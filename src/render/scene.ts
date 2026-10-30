@@ -26,9 +26,9 @@ import { drawGorilla, type ArmPose } from './gorilla-sprite.ts';
 export const SKY_ATTR = 0;
 export const GORILLA_ATTR = 1; // OBJECTCOLOR
 export const SUN_ATTR = 3; // SUNATTR
-export const BUILDING_ATTR = 5;
-export const WINDOW_LIT_ATTR = 8;
-export const WINDOW_DARK_ATTR = 6;
+export const BUILDING_ATTR = 5; // default/fallback; per-building colour is b.colorAttr
+export const WINDOW_LIT_ATTR = 14; // WINDOWCOLOR -> bright yellow (master 62)
+export const WINDOW_DARK_ATTR = 8; // unlit -> grey (master 56)
 
 export const WINDOW_W = 10;
 export const WINDOW_H = 15;
@@ -38,7 +38,7 @@ export const GORILLA_HALF_W = 7;
 export const GORILLA_H = 28;
 
 function stampBuilding(buf: DenseAttrBuffer, b: Building): void {
-  buf.fillRect(b.x, b.top, b.width, b.height, BUILDING_ATTR);
+  buf.fillRect(b.x, b.top, b.width, b.height, b.colorAttr);
   // windows
   let idx = 0;
   for (let row = 0; row < b.rows; row++) {

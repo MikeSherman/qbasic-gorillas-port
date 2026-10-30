@@ -49,6 +49,8 @@ export interface Building {
   litWindows: boolean[];
   cols: number;
   rows: number;
+  /** building colour attribute (5/6/7 -> grey/red/teal after SetScreen remap) */
+  colorAttr: number;
 }
 
 export interface GorillaPos {
@@ -118,14 +120,21 @@ export function generateCityscape(
     const clampedH = Math.max(WINDOW_H + 4, Math.min(bh, height - 20));
     const top = height - clampedH;
 
+    // Building colour attribute: FnRan(3)+4 -> 5/6/7 (grey/red/teal after the
+    // SetScreen remap) [VS]. Drawn BEFORE windows in the original, so the RNG
+    // is consumed here to preserve stream order.
+    const colorAttr = rng.fnRan(3) + 4;
+
     const cols = Math.max(1, Math.floor((bw - 4) / WINDOW_W));
     const rows = Math.max(1, Math.floor((clampedH - 4) / WINDOW_H));
     const litWindows: boolean[] = [];
     for (let i = 0; i < cols * rows; i++) {
-      litWindows.push(rng.fnRan(4) === 1); // ~1 in 4 lit [VS]
+      // [VS] EGA: FnRan(4)===1 -> UNLIT (attr 8, grey); else LIT (attr 14,
+      // bright yellow). So ~3 in 4 windows are lit, matching the references.
+      litWindows.push(rng.fnRan(4) !== 1);
     }
 
-    buildings.push({ x, width: bw, top, height: clampedH, litWindows, cols, rows });
+    buildings.push({ x, width: bw, top, height: clampedH, litWindows, cols, rows, colorAttr });
     x += bw + 2;
   }
 
