@@ -13,6 +13,12 @@ export default [
       globals: {
         process: 'readonly',
         console: 'readonly',
+        requestAnimationFrame: 'readonly',
+        performance: 'readonly',
+        ImageData: 'readonly',
+        document: 'readonly',
+        HTMLCanvasElement: 'readonly',
+        window: 'readonly',
       },
     },
     plugins: { '@typescript-eslint': tseslint },
