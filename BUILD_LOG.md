@@ -180,3 +180,25 @@ Confirmed end-to-end 2026-10-30. Produces a clean seed-locked render of the REAL
   does NOT byte-match QB64's seed-2024 skyline, because QBasic's RANDOMIZE-to-RND seed mixing
   differs from the port's LCG. The port is Tier-1 (internally deterministic) by design;
   Tier-2 byte-identical would require replicating QB64's exact RNG seeding (deferred).
+
+
+## Fidelity + gameplay complete (2026-10-30) — paused at the SOUND boundary for review
+
+All visual/gameplay fidelity done; SOUND is the only remaining piece (deferred per user).
+
+- Palette bit-order fix (gorilla tan, blue sky) — PR #27
+- Per-building colour grey/red/teal + bright-yellow lit windows — PR #30
+- Sun with rays + smiling face (DoSun port) — PR #32
+- Both-arms-raised standing gorilla pose — PR #34
+- HUD overlay (names, Angle/Velocity, n>Score<m) — PR #36
+- Explosion frames + destructible crater carve (DoExplosion port) — PR #38
+- Live animated match in canvas (banana flight, explosion on hit, Watch AI vs AI) — PR #40
+
+Scene now closely matches the reference screenshots (evidence/reference/). Runnable:
+`npm run dev` (play / Watch AI vs AI), `npm run snapshot -- <seed>`, `npm run demo`,
+`npm run match`, `npm run ai-match`, `npm test`, `npm run check`.
+
+### Remaining (deferred): SOUND
+- `PLAY "MBO0L32EFGEFDC"` (explosion) + victory tune via a Web Audio PLAY-macro parser.
+- This is the only unported subsystem; everything else (physics, RNG, skyline, collision,
+  render, HUD, explosion/crater, AI, match loop) is implemented and tested.
