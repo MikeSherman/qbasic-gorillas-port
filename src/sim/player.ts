@@ -79,7 +79,7 @@ export function aimingPlayer(_seed = 1, velocities = [60, 72, 85, 95]): Player {
       let hitScore = Infinity;
 
       for (const velocity of velocities) {
-        for (let aDeg = 20; aDeg <= 88; aDeg += 1) {
+        for (let aDeg = 20; aDeg <= 88; aDeg += 0.5) {
           const candidate: Move = { angleDeg: aDeg, velocity };
           const r = step(view, candidate, buf);
           const last = r.path[r.path.length - 1];
@@ -105,3 +105,4 @@ export function aimingPlayer(_seed = 1, velocities = [60, 72, 85, 95]): Player {
     },
   };
 }
+
