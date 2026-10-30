@@ -10,6 +10,10 @@ export default [
     languageOptions: {
       parser: tsparser,
       parserOptions: { ecmaVersion: 'latest', sourceType: 'module' },
+      globals: {
+        process: 'readonly',
+        console: 'readonly',
+      },
     },
     plugins: { '@typescript-eslint': tseslint },
     rules: {

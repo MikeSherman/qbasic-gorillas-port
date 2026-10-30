@@ -95,6 +95,20 @@ describe('step rules', () => {
     expect(r.path.length).toBeGreaterThan(0);
   });
 
+  it('REGRESSION: the thrower does not instantly self-hit its own gorilla at launch', () => {
+    // The banana spawns inside the thrower's own silhouette; launch clearance
+    // must suppress collision until it has left that bubble. With a sane shot
+    // into open sky this must fly (miss), not register a 1-step self-hit.
+    const g = createGame({ seed: 2024 });
+    const buf = bufferFor(g); // both gorillas stamped OBJECTCOLOR
+    const r = step(g, { angleDeg: 60, velocity: 55 }, buf);
+    // Not an instant self-hit on step 1
+    const instantSelfHit =
+      r.outcome.type === 'hit' && r.outcome.victim === g.current && r.path.length <= 1;
+    expect(instantSelfHit).toBe(false);
+    expect(r.path.length).toBeGreaterThan(2);
+  });
+
   it('game ends after the configured number of rounds', () => {
     let g = createGame({ seed: 21, rounds: 1 });
     const r = step(g, { angleDeg: 45, velocity: 1 }, emptyBuffer(g)); // self-hit ends round 1
