@@ -101,5 +101,27 @@ original to a fixed seed for deterministic side-by-side pixel diffing) is a
 
 ## Next
 
-- S3 React canvas renderer (sprite blit + primitive draw) + EGA palette decode.
 - S4 fidelity/comparison harness (QB64 review-only this run).
+
+### 2026-10-30 — S3 React canvas renderer
+
+- `src/render/ega-palette.ts` — EGA 64-colour 6-bit RGB decode + GORILLA.BAS
+  `SetScreen` remap. Issue #13 / PR #14 (merged `ba4d640`).
+- `src/render/scene.ts` — scene rasterizer stamping cityscape/gorillas/sun into an
+  `AttrBuffer` (collision-consistent: gorilla silhouette = OBJECTCOLOR) + `attrBufferToRGBA`.
+  Same PR #14. Also fixed ESLint to ignore the gitignored `qb64/` oracle.
+- `src/render/loop.ts` — fixed-timestep accumulator with `STEP_HZ` named cadence constant
+  (replaces the original `Rest/SPEEDCONST` hardware pacing). Caught + fixed a float-drift
+  step-count bug. Issue #15 / PR #16 (merged `4e1f7e8`).
+- `src/render/GorillaCanvas.tsx` + `src/App.tsx` + `src/main.tsx` + `index.html` +
+  `vite.config.ts` — React canvas renders the EGA scene as ImageData and animates a throw
+  along the sim path. `npm run dev` serves it (127.0.0.1); `npm run build` bundles clean.
+  Same PR #16.
+- **86 tests green**, `npm run check` + `npm run build` both clean.
+
+## QB64 oracle (review-only, host)
+
+- QB64 Phoenix Compiler **V2.1** at `./qb64` (gitignored, never committed). Headless compile
+  confirmed: `qb64.exe -x -c <file.bas> -o <out.exe>` (first run warms the C++ backend;
+  `.bas` needs a trailing newline + `SYSTEM` terminator; programs open a graphics window so
+  observe via screenshot, not stdout).
