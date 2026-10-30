@@ -19,6 +19,7 @@ export default [
         document: 'readonly',
         HTMLCanvasElement: 'readonly',
         window: 'readonly',
+        TextEncoder: 'readonly',
       },
     },
     plugins: { '@typescript-eslint': tseslint },
