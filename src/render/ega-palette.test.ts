@@ -20,13 +20,21 @@ describe('decodeEga6bit (6-bit rgbRGB -> RGB)', () => {
     expect(decodeEga6bit(0xc0 | 63)).toEqual(decodeEga6bit(63));
   });
 
-  it('each channel has 4 distinct levels (0,85,170,255)', () => {
-    // pure-red low bit only (R=1): value = 0b000100 = 4 -> r level 1 = 85
-    expect(decodeEga6bit(0b000100)).toEqual({ r: 85, g: 0, b: 0 });
-    // pure-red high bit only (r=1): value = 0b100000 = 32 -> r level 2 = 170
-    expect(decodeEga6bit(0b100000)).toEqual({ r: 170, g: 0, b: 0 });
-    // both red bits: value = 0b100100 = 36 -> r level 3 = 255
+  it('each channel has 4 distinct levels (0,85,170,255) with correct EGA bit order', () => {
+    // bit2 = red PRIMARY (high) -> level 2 = 170
+    expect(decodeEga6bit(0b000100)).toEqual({ r: 170, g: 0, b: 0 });
+    // bit5 = red SECONDARY (low) -> level 1 = 85
+    expect(decodeEga6bit(0b100000)).toEqual({ r: 85, g: 0, b: 0 });
+    // both red bits -> level 3 = 255
     expect(decodeEga6bit(0b100100)).toEqual({ r: 255, g: 0, b: 0 });
+  });
+
+  it('master 46 is the TAN gorilla colour (verified vs GORILLA.BAS PALETTE OBJECTCOLOR,46)', () => {
+    expect(decodeEga6bit(46)).toEqual({ r: 255, g: 170, b: 85 });
+  });
+
+  it('master 1 (background) is a mid blue, not near-black', () => {
+    expect(decodeEga6bit(1)).toEqual({ r: 0, g: 0, b: 170 });
   });
 
   it('channels are independent (green only)', () => {

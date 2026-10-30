@@ -26,23 +26,30 @@ const LEVEL = [0, 85, 170, 255] as const;
 
 /**
  * Decode a 6-bit EGA master-palette number (0..63) to RGB.
- * Bit layout (EGA): bit5..0 = r g b R G B, where lowercase = high-intensity
- * bit, uppercase = low-intensity bit, combined into a 2-bit level per channel.
- *   value = r<<5 | g<<4 | b<<3 | R<<2 | G<<1 | B
- *   redLevel   = (r<<1) | R   (0..3)
+ *
+ * EGA bit layout (verified against GORILLA.BAS: PALETTE OBJECTCOLOR,46 must be
+ * the tan gorilla, not magenta): value bits, high to low, are
+ *   bit5 bit4 bit3 bit2 bit1 bit0  =  r  g  b  R  G  B
+ * where lowercase r/g/b are the SECONDARY (low-intensity) channel bits and
+ * uppercase R/G/B are the PRIMARY (high-intensity) bits. Each channel's 2-bit
+ * level is (primary<<1 | secondary):
+ *   red   level = (bit2 << 1) | bit5
+ *   green level = (bit1 << 1) | bit4
+ *   blue  level = (bit0 << 1) | bit3
+ * This yields master 46 (101110) -> rgb(255,170,85) tan, matching the game.
  */
 export function decodeEga6bit(value: number): RGB {
   const v = value & 0x3f;
-  const rHi = (v >> 5) & 1;
-  const gHi = (v >> 4) & 1;
-  const bHi = (v >> 3) & 1;
-  const rLo = (v >> 2) & 1;
-  const gLo = (v >> 1) & 1;
-  const bLo = v & 1;
+  const rSec = (v >> 5) & 1;
+  const gSec = (v >> 4) & 1;
+  const bSec = (v >> 3) & 1;
+  const rPri = (v >> 2) & 1;
+  const gPri = (v >> 1) & 1;
+  const bPri = v & 1;
   return {
-    r: LEVEL[(rHi << 1) | rLo]!,
-    g: LEVEL[(gHi << 1) | gLo]!,
-    b: LEVEL[(bHi << 1) | bLo]!,
+    r: LEVEL[(rPri << 1) | rSec]!,
+    g: LEVEL[(gPri << 1) | gSec]!,
+    b: LEVEL[(bPri << 1) | bSec]!,
   };
 }
 
