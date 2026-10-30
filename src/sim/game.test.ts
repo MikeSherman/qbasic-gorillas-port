@@ -8,6 +8,7 @@ import {
   type Move,
 } from './game.ts';
 import { DenseAttrBuffer, OBJECTCOLOR } from './collision.ts';
+import { rasterizeScene } from '../render/scene.ts';
 
 /** A buffer with both gorillas stamped as OBJECTCOLOR so hits can register. */
 function bufferFor(state: GameState): DenseAttrBuffer {
@@ -107,6 +108,24 @@ describe('step rules', () => {
       r.outcome.type === 'hit' && r.outcome.victim === g.current && r.path.length <= 1;
     expect(instantSelfHit).toBe(false);
     expect(r.path.length).toBeGreaterThan(2);
+  });
+
+  it('REGRESSION: no instant self-hit with the DETAILED sprite across seeds/angles (growing-sprite clearance)', () => {
+    // A bigger sprite must not re-open the launch self-hit hole: scan a grid of
+    // shots against the real rasterized scene (detailed gorilla) and assert no
+    // throw self-hits the thrower within the first few steps.
+    for (const seed of [2024, 777, 13, 55, 909]) {
+      const g = createGame({ seed });
+      const buf = rasterizeScene(g.cityscape);
+      for (let a = 15; a <= 89; a += 5) {
+        for (const v of [20, 40, 60, 80]) {
+          const r = step(g, { angleDeg: a, velocity: v }, buf);
+          if (r.outcome.type === 'hit' && r.outcome.victim === g.current) {
+            expect(r.path.length, `seed ${seed} a${a} v${v} early self-hit`).toBeGreaterThan(5);
+          }
+        }
+      }
+    }
   });
 
   it('game ends after the configured number of rounds', () => {

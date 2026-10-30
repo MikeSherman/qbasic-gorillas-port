@@ -163,12 +163,20 @@ export function step(state: GameState, move: Move, buffer: AttrBuffer): StepResu
   let t = FIXED_DT;
   const maxT = 100000;
   // Launch clearance: the banana spawns inside the thrower's own gorilla
-  // silhouette, so collision sampling must not begin until the shot has left
-  // that bounding box -- otherwise every throw is an instant self-hit. This
-  // reproduces the original's LookX/LookY launch offset (the collision scan
-  // starts ahead of the throwing gorilla). CLEARANCE is a generous radius
-  // around the launch point covering the gorilla sprite.
-  const CLEARANCE = 16;
+  // sprite, so collision sampling must not begin until the shot has fully left
+  // that sprite's BOUNDING BOX -- otherwise a throw self-hits the thrower's own
+  // head/arms/body (reproduces the original's LookX/LookY launch offset). The
+  // box must cover the whole detailed sprite (feet at start.y; body/head rise
+  // ~32px above; arms span ~+-12px), with margin, else a growing sprite
+  // re-introduces instant self-hits.
+  const CLR_HALF_W = 16;
+  const CLR_UP = 36;
+  const CLR_DOWN = 4;
+  const inOwnSprite = (x: number, y: number): boolean =>
+    x >= start.x - CLR_HALF_W &&
+    x <= start.x + CLR_HALF_W &&
+    y >= start.y - CLR_UP &&
+    y <= start.y + CLR_DOWN;
   let cleared = false;
   for (let i = 0; i < maxT; i++) {
     const p = shotPositionAt(params, t);
@@ -179,13 +187,11 @@ export function step(state: GameState, move: Move, buffer: AttrBuffer): StepResu
       return finishThrow(state, { type: 'miss' }, path);
     }
 
-    const dxl = p.x - start.x;
-    const dyl = p.y - start.y;
     if (!cleared) {
-      if (dxl * dxl + dyl * dyl > CLEARANCE * CLEARANCE) {
+      if (!inOwnSprite(p.x, p.y)) {
         cleared = true;
       } else {
-        // still inside the launch-clearance bubble; do not sample collision
+        // still inside the thrower's own sprite box; do not sample collision
         t += FIXED_DT;
         continue;
       }

@@ -26,11 +26,11 @@ describe('rasterizeScene (sim -> attribute buffer)', () => {
     const s = scene(2024);
     const buf = rasterizeScene(s);
     // sample the centre of each gorilla's body
-    const gl = classifyPoint(buf, s.leftGorilla.x, s.leftGorilla.y - 10, 39);
-    const gr = classifyPoint(buf, s.rightGorilla.x, s.rightGorilla.y - 10, 39);
+    const gl = classifyPoint(buf, s.leftGorilla.x, s.leftGorilla.y - 16, 39);
+    const gr = classifyPoint(buf, s.rightGorilla.x, s.rightGorilla.y - 16, 39);
     expect(gl.kind).toBe('gorilla');
     expect(gr.kind).toBe('gorilla');
-    expect(buf.attrAt(s.leftGorilla.x, s.leftGorilla.y - 10)).toBe(GORILLA_ATTR);
+    expect(buf.attrAt(s.leftGorilla.x, s.leftGorilla.y - 16)).toBe(GORILLA_ATTR);
   });
 
   it('places the sun (SUNATTR) near the top centre', () => {
@@ -67,3 +67,4 @@ describe('attrBufferToRGBA', () => {
     expect(isPureBlack).toBe(false); // remap makes bg dark-blue, not black
   });
 });
+

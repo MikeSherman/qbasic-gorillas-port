@@ -34,9 +34,9 @@ describe('seed-matrix: scene generation invariants (200 seeds)', () => {
     for (const seed of SEEDS) {
       const s = generateCityscape(new QBasicRng(seed));
       const buf = rasterizeScene(s);
-      expect(buf.attrAt(s.leftGorilla.x, s.leftGorilla.y - 10), `L seed ${seed}`).toBe(OBJECTCOLOR);
-      expect(buf.attrAt(s.rightGorilla.x, s.rightGorilla.y - 10), `R seed ${seed}`).toBe(OBJECTCOLOR);
-      expect(classifyPoint(buf, s.leftGorilla.x, s.leftGorilla.y - 10, 39).kind).toBe('gorilla');
+      expect(buf.attrAt(s.leftGorilla.x, s.leftGorilla.y - 16), `L seed ${seed}`).toBe(OBJECTCOLOR);
+      expect(buf.attrAt(s.rightGorilla.x, s.rightGorilla.y - 16), `R seed ${seed}`).toBe(OBJECTCOLOR);
+      expect(classifyPoint(buf, s.leftGorilla.x, s.leftGorilla.y - 16, 39).kind).toBe('gorilla');
     }
   });
 
@@ -88,3 +88,4 @@ describe('seed-matrix: physics invariants (every seed, a real throw)', () => {
     }
   });
 });
+
