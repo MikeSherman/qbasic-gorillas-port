@@ -153,3 +153,30 @@ the authoritative visual target. Key facts they establish (cross-checked vs GORI
 ### Palette fix
 - `src/render/ega-palette.ts` EGA 6-bit decode corrected to `R G B r g b` order; master 46
   now tan (gorilla), master 1 mid-blue (sky). 14 palette tests updated to the verified values.
+
+
+## QB64 live oracle — working procedure (review-only, gitignored under evidence/oracle/)
+
+Confirmed end-to-end 2026-10-30. Produces a clean seed-locked render of the REAL GORILLA.BAS.
+
+1. `make-oracle.ps1` edits a COPY of the source into `GORILLA_oracle.BAS`:
+   - `RANDOMIZE (TIMER)` becomes `RANDOMIZE 2024` (fixed seed)
+   - skip `Intro`/`GetInputs`/`GorillaIntro` (hardcode names + NumGames=3)
+   - inject `SaveImage 0` + `SYSTEM` right after `DoSun SUNHAPPY`
+   - convert the single-line `DEF FnRan` to a proper `FUNCTION` (QB64 rejects single-line DEF FN)
+   - append Galleon's `SaveImage` SUB (QB64 has no native save-image; source in
+     `qb64/internal/help/SAVEIMAGE.md`)
+2. Compile: `qb64.exe -x -c GORILLA_oracle.BAS -o gorilla_oracle.exe` (first compile warms
+   the C++ backend ~1-2 min; later compiles fast).
+3. Run the exe in its dir; it writes `oracle-scene.bmp` (640x350) then exits.
+4. Convert BMP to PNG with System.Drawing for viewing.
+
+### Findings
+- The saved BMP shows the RAW/default EGA palette (brown/magenta/grey/cyan), NOT the
+  `SetScreen`-remapped palette the reference screenshots show: `SaveImage` reads the palette
+  colour, which does not reflect the game's `PALETTE` remap. So the BMP is authoritative for
+  LAYOUT/geometry, while the user's reference screenshots remain the COLOUR oracle.
+- Tier-1 vs Tier-2 confirmed empirically: the port's seed-2024 skyline (12 buildings, slope 6)
+  does NOT byte-match QB64's seed-2024 skyline, because QBasic's RANDOMIZE-to-RND seed mixing
+  differs from the port's LCG. The port is Tier-1 (internally deterministic) by design;
+  Tier-2 byte-identical would require replicating QB64's exact RNG seeding (deferred).
