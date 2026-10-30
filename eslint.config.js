@@ -21,6 +21,7 @@ export default [
         window: 'readonly',
         TextEncoder: 'readonly',
         CanvasRenderingContext2D: 'readonly',
+        setTimeout: 'readonly',
       },
     },
     plugins: { '@typescript-eslint': tseslint },
