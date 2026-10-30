@@ -3,6 +3,7 @@ import { createGame, step, type GameState, type Move } from '../sim/game.ts';
 import { rasterizeScene, attrBufferToRGBA } from './scene.ts';
 import { buildGorillaPalette } from './ega-palette.ts';
 import { createAccumulator, stepsForElapsed } from './loop.ts';
+import { hudTexts, cellToPixel, TEXT_COLS, type HudText } from './hud.ts';
 
 const PALETTE = buildGorillaPalette();
 
@@ -15,6 +16,38 @@ function toImageData(rgba: Uint8ClampedArray, w: number, h: number): ImageData {
   const img = new ImageData(w, h);
   img.data.set(rgba);
   return img;
+}
+
+/** Draw the HUD text elements (names, angle/velocity, score) over the scene. */
+function drawHud(
+  ctx: CanvasRenderingContext2D,
+  g: GameState,
+  angle: number,
+  velocity: number,
+): void {
+  const texts: HudText[] = hudTexts(g, {
+    player1Name: 'Player 1',
+    player2Name: 'Player 2',
+    current: g.current,
+    angle,
+    velocity,
+  });
+  ctx.save();
+  ctx.font = '12px monospace';
+  ctx.textBaseline = 'top';
+  ctx.fillStyle = '#ffffff';
+  const chW = g.config.width / TEXT_COLS;
+  for (const t of texts) {
+    const px = cellToPixel(t.row, t.col, g.config.width, g.config.height);
+    if (t.align === 'center') {
+      ctx.textAlign = 'center';
+      ctx.fillText(t.text, g.config.width / 2, px.y);
+    } else {
+      ctx.textAlign = 'left';
+      ctx.fillText(t.text, t.col === 1 ? 2 : px.x - chW, px.y);
+    }
+  }
+  ctx.restore();
 }
 
 interface Props {
@@ -49,7 +82,8 @@ export function GorillaCanvas({ seed }: Props) {
     const rgba = attrBufferToRGBA(buf, PALETTE);
     const img = toImageData(rgba, buf.width, buf.height);
     ctx.putImageData(img, 0, 0);
-  }, []);
+    drawHud(ctx, g, angle, velocity);
+  }, [angle, velocity]);
 
   useEffect(() => {
     drawBackdrop(game);
