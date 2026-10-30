@@ -22,6 +22,7 @@ import { DenseAttrBuffer } from '../sim/collision.ts';
 import type { Cityscape, Building, GorillaPos } from '../sim/cityscape.ts';
 import { buildGorillaPalette, type RGB } from './ega-palette.ts';
 import { drawGorilla, type ArmPose } from './gorilla-sprite.ts';
+import { drawSun } from './sun.ts';
 
 export const SKY_ATTR = 0;
 export const GORILLA_ATTR = 1; // OBJECTCOLOR
@@ -57,13 +58,7 @@ function stampGorilla(buf: DenseAttrBuffer, g: GorillaPos, pose: ArmPose = 'down
   drawGorilla(buf, g.x, g.y, pose);
 }
 
-function stampSun(buf: DenseAttrBuffer, cx: number, cy: number, radius: number): void {
-  for (let y = -radius; y <= radius; y++) {
-    for (let x = -radius; x <= radius; x++) {
-      if (x * x + y * y <= radius * radius) buf.setAttr(cx + x, cy + y, SUN_ATTR);
-    }
-  }
-}
+
 
 /**
  * Rasterise a cityscape into a fresh attribute buffer. The sun is centred at
@@ -72,7 +67,7 @@ function stampSun(buf: DenseAttrBuffer, cx: number, cy: number, radius: number):
 export function rasterizeScene(scene: Cityscape): DenseAttrBuffer {
   const buf = new DenseAttrBuffer(scene.width, scene.height, SKY_ATTR);
   for (const b of scene.buildings) stampBuilding(buf, b);
-  stampSun(buf, Math.floor(scene.width / 2), 20, 12);
+  drawSun(buf, Math.floor(scene.width / 2), 25, 'happy');
   stampGorilla(buf, scene.leftGorilla);
   stampGorilla(buf, scene.rightGorilla);
   return buf;
