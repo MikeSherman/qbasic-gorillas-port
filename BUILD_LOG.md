@@ -9,6 +9,21 @@ This run is a **credit-soak prototype + research base** for a later guided v2.
 - Commits: **unsigned** for this repo only (local `commit.gpgsign=false`)
 - Convention: TDD, `main` stays green (typecheck + vitest).
 
+## Quick start (test it now, no browser needed)
+
+```bash
+cd C:\Users\email\code\gorillas-port
+npm install
+npm test            # 60 unit tests (deterministic sim core)
+npm run demo        # headless ASCII demo: seed 2024, 45deg, v55
+npm run demo -- 777 60 70   # custom: seed angle velocity
+npm run check       # typecheck + lint + test (the green gate)
+```
+
+The demo generates a seeded skyline, fires one shot, prints the banana arc as
+ASCII, and shows the outcome. Same seed + move always draws the same picture —
+that determinism is the whole point. (The React canvas renderer is S3.)
+
 ---
 
 ## Settled decisions (S0)
