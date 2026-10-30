@@ -26,3 +26,6 @@ GORILLA.BAS.txt
 
 # QB64 reference oracle checkout — review-only tooling, never committed
 qb64/
+
+# Generated visual-snapshot output
+evidence/
