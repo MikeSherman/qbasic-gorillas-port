@@ -1,0 +1,138 @@
+import { describe, it, expect } from 'vitest';
+import {
+  createGame,
+  step,
+  effectiveAngleDeg,
+  nextRoundSeed,
+  type GameState,
+  type Move,
+} from './game.ts';
+import { DenseAttrBuffer, OBJECTCOLOR } from './collision.ts';
+
+/** A buffer with both gorillas stamped as OBJECTCOLOR so hits can register. */
+function bufferFor(state: GameState): DenseAttrBuffer {
+  const b = new DenseAttrBuffer(state.config.width, state.config.height);
+  const stamp = (x: number, y: number) => b.fillRect(x - 6, y - 6, 12, 12, OBJECTCOLOR);
+  stamp(state.cityscape.leftGorilla.x, state.cityscape.leftGorilla.y);
+  stamp(state.cityscape.rightGorilla.x, state.cityscape.rightGorilla.y);
+  return b;
+}
+
+const emptyBuffer = (s: GameState) => new DenseAttrBuffer(s.config.width, s.config.height);
+
+describe('createGame (deterministic setup)', () => {
+  it('same seed -> identical initial state', () => {
+    expect(createGame({ seed: 123 })).toEqual(createGame({ seed: 123 }));
+  });
+
+  it('Player 1 throws first [VS]', () => {
+    expect(createGame({ seed: 1 }).current).toBe(1);
+  });
+
+  it('defaults to 3 rounds, zero scores', () => {
+    const g = createGame({ seed: 1 });
+    expect(g.config.rounds).toBe(3);
+    expect(g.scores).toEqual({ 1: 0, 2: 0 });
+    expect(g.round).toBe(1);
+    expect(g.over).toBe(false);
+  });
+});
+
+describe('effectiveAngleDeg (Player-2 mirror [VS])', () => {
+  it('leaves Player 1 angle unchanged', () => {
+    expect(effectiveAngleDeg(1, 45)).toBe(45);
+  });
+  it('mirrors Player 2 angle as 180 - angle', () => {
+    expect(effectiveAngleDeg(2, 45)).toBe(135);
+    expect(effectiveAngleDeg(2, 60)).toBe(120);
+  });
+});
+
+describe('step validation', () => {
+  it('rejects an angle > 360 as invalid', () => {
+    const g = createGame({ seed: 5 });
+    const r = step(g, { angleDeg: 400, velocity: 50 }, emptyBuffer(g));
+    expect(r.outcome.type).toBe('invalid');
+    expect(r.state).toBe(g); // unchanged
+  });
+
+  it('rejects a negative angle', () => {
+    const g = createGame({ seed: 5 });
+    expect(step(g, { angleDeg: -1, velocity: 50 }, emptyBuffer(g)).outcome.type).toBe('invalid');
+  });
+});
+
+describe('step rules', () => {
+  it('velocity < 2 is an immediate self-hit; point to opponent [VS]', () => {
+    const g = createGame({ seed: 7 }); // current = P1
+    const r = step(g, { angleDeg: 45, velocity: 1 }, emptyBuffer(g));
+    expect(r.outcome).toEqual({ type: 'hit', victim: 1, scorer: 2 });
+    // round 1 hit, rounds=3 -> advance round, P2 credited
+    expect(r.state.scores).toEqual({ 1: 0, 2: 1 });
+  });
+
+  it('a miss passes the turn to the other player', () => {
+    const g = createGame({ seed: 9 });
+    const r = step(g, { angleDeg: 45, velocity: 50 }, emptyBuffer(g)); // empty buffer -> no hit
+    expect(r.outcome.type).toBe('miss');
+    expect(r.state.current).toBe(2);
+  });
+
+  it('is pure: same inputs -> same result', () => {
+    const g = createGame({ seed: 11 });
+    const move: Move = { angleDeg: 50, velocity: 60 };
+    const buf = bufferFor(g);
+    const a = step(g, move, buf);
+    const b = step(g, move, buf);
+    expect(a.state).toEqual(b.state);
+    expect(a.outcome).toEqual(b.outcome);
+    expect(a.path).toEqual(b.path);
+  });
+
+  it('produces a non-empty banana path for a real throw', () => {
+    const g = createGame({ seed: 13 });
+    const r = step(g, { angleDeg: 45, velocity: 50 }, emptyBuffer(g));
+    expect(r.path.length).toBeGreaterThan(0);
+  });
+
+  it('game ends after the configured number of rounds', () => {
+    let g = createGame({ seed: 21, rounds: 1 });
+    const r = step(g, { angleDeg: 45, velocity: 1 }, emptyBuffer(g)); // self-hit ends round 1
+    expect(r.state.over).toBe(true);
+  });
+});
+
+describe('nextRoundSeed', () => {
+  it('is deterministic and round-dependent', () => {
+    expect(nextRoundSeed(100, 2)).toBe(nextRoundSeed(100, 2));
+    expect(nextRoundSeed(100, 2)).not.toBe(nextRoundSeed(100, 3));
+  });
+  it('returns an unsigned 32-bit integer', () => {
+    const s = nextRoundSeed(0xffffffff, 7);
+    expect(s).toBeGreaterThanOrEqual(0);
+    expect(s).toBeLessThanOrEqual(0xffffffff);
+    expect(Number.isInteger(s)).toBe(true);
+  });
+});
+
+describe('match replay (the agent-vs-agent seam)', () => {
+  it('replays identically from (seed, moves) via repeated pure step calls', () => {
+    const moves: Move[] = [
+      { angleDeg: 45, velocity: 40 },
+      { angleDeg: 50, velocity: 55 },
+      { angleDeg: 30, velocity: 70 },
+    ];
+    const run = () => {
+      let g = createGame({ seed: 2024, rounds: 3 });
+      const outcomes: string[] = [];
+      for (const m of moves) {
+        if (g.over) break;
+        const r = step(g, m, emptyBuffer(g));
+        outcomes.push(r.outcome.type);
+        g = r.state;
+      }
+      return { scores: g.scores, outcomes };
+    };
+    expect(run()).toEqual(run());
+  });
+});

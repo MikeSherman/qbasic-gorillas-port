@@ -48,8 +48,43 @@ original to a fixed seed for deterministic side-by-side pixel diffing) is a
 
 ---
 
+### 2026-10-30 — S2.2 pixel-buffer collision
+- `src/sim/collision.ts` — `AttrBuffer`/`DenseAttrBuffer` + `classifyPoint` reproducing
+  the `POINT` colour-read model (0 sky/miss, 1 gorilla-hit, 3 sun passthrough above
+  SunHt else impact, else building impact). Out-of-bounds = sky; integer-truncated reads.
+- Issue: https://github.com/MikeSherman/gorillas-port-unattended-prototype/issues/5
+- PR: https://github.com/MikeSherman/gorillas-port-unattended-prototype/pull/6 (merged `901b03e`)
+- 44 tests green overall (11 new).
+
+### 2026-10-30 — S2.3 game state + reducer (step(move) turn API)
+- `src/sim/game.ts` — pure deterministic turn engine tying rng→cityscape, trajectory,
+  collision behind `step(state, move, buffer) → {state, outcome, path}`. P1 throws first,
+  P2 angle mirror (180−angle), accumulating scores over N rounds, self-hit scores the
+  opponent, velocity<2 self-hit, angle>360 invalid. `Player = (view)=>Move` seam for the
+  future agent-vs-agent extension; whole match replays from (seed, moves[]).
+- Issue/PR: see below.
+- 59 tests green overall (15 new).
+
+---
+
+## Environment / provenance (recorded 2026-10-30 per request)
+
+- **Kiro CLI harness:** `kiro-cli-chat 2.31.1`.
+- **Kiro Crew version:** no readable version/VERSION file under `~/.kiro/crew`; the
+  `kirocrew` CLI is not on PATH in this shell, so an exact Crew release number could not
+  be read here. (Known from prior research this session: current line is **0.9.x** — the
+  0.9.0 "Crewmate Profiles, Dynamic Dashboards, Remote Crews" changelog was fetched
+  2026-10-29. Treat 0.9.x as the working assumption, not a file-read fact.)
+- **Model under "Auto":** `agent_model_state.json` shows `kirocrew` = `{model_managed: true}`
+  — i.e. Auto is **server-managed**; the concrete model chosen per turn is **not exposed**
+  in a readable local file, so it cannot be pinned from here (consistent with the known
+  limitation that Auto hides the routed model). Sibling agents in that file use
+  `claude-sonnet-4.6` (`kirocrew-heartbeat`, `kirocrew-lite`) — but that is **their** pin,
+  not proof of what served this session's turns. The earlier read-only orchestration
+  sub-agent reported **3.02 credits** for its run; per-turn model identity remains
+  unavailable under Auto.
+
 ## Next
 
-- S2.2 pixel-buffer collision (`POINT` colour model).
-- S2.3 game state + reducer with `step(move)` turn API seam.
 - S3 React canvas renderer (sprite blit + primitive draw) + EGA palette decode.
+- S4 fidelity/comparison harness (QB64 review-only this run).
