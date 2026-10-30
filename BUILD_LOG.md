@@ -125,3 +125,31 @@ original to a fixed seed for deterministic side-by-side pixel diffing) is a
   confirmed: `qb64.exe -x -c <file.bas> -o <out.exe>` (first run warms the C++ backend;
   `.bas` needs a trailing newline + `SYSTEM` terminator; programs open a graphics window so
   observe via screenshot, not stdout).
+
+## Reference ground truth (added 2026-10-30 — should have anchored S3 from the start)
+
+Three real QBasic-Gorillas screenshots saved under `evidence/reference/` (gitignored):
+`ref1-closeup-gorilla-sun.png`, `ref2-full-game-hud.png`, `ref3-lowres-scene.png`. These are
+the authoritative visual target. Key facts they establish (cross-checked vs GORILLA.BAS):
+
+- **Gorilla is TAN/peach** (`PALETTE OBJECTCOLOR, 46` -> rgb(255,170,85)), with raised bent
+  arms as the standing pose. (Fixed a palette bit-order bug that had rendered it magenta —
+  EGA 6-bit order is R G B r g b with primary bits 2/1/0, secondary 5/4/3.)
+- **Sky is mid-blue** (`PALETTE 0,1` -> rgb(0,0,170)), not near-black.
+- **Buildings** come in three hues: teal/cyan, grey, dark-red. Windows are **bright yellow
+  (lit)** or dark-grey (unlit).
+- **Sun** is a smiling face (two eyes + smile) with radiating line rays, ~12px radius.
+- **HUD**: player names top-left/top-right, `Angle:`/`Velocity:` under the active player,
+  `n>Score<n` centre-bottom.
+- Buildings show **explosion craters** (dark divots) where prior shots landed.
+
+### Fidelity gaps still open vs the references
+1. Building palette: match teal/grey/red hues + **yellow lit windows** (currently dark-red windows).
+2. Gorilla default pose = arms raised (sprite supports it; wire it as the standing pose).
+3. Sun face (eyes + smile) + rays.
+4. HUD (names, angle/velocity, score).
+5. Explosion craters (destructible building tops).
+
+### Palette fix
+- `src/render/ega-palette.ts` EGA 6-bit decode corrected to `R G B r g b` order; master 46
+  now tan (gorilla), master 1 mid-blue (sky). 14 palette tests updated to the verified values.
