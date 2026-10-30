@@ -4,6 +4,8 @@ import { rasterizeScene, attrBufferToRGBA } from './scene.ts';
 import { buildGorillaPalette } from './ega-palette.ts';
 import { createAccumulator, stepsForElapsed } from './loop.ts';
 import { hudTexts, cellToPixel, TEXT_COLS, type HudText } from './hud.ts';
+import { explosionFrames } from './explosion.ts';
+import { aimingPlayer } from '../sim/player.ts';
 
 const PALETTE = buildGorillaPalette();
 
@@ -89,26 +91,47 @@ export function GorillaCanvas({ seed }: Props) {
     drawBackdrop(game);
   }, [game, drawBackdrop]);
 
-  const fire = useCallback(() => {
+  const animateThrow = useCallback((state: GameState, move: Move, onDone: (next: GameState) => void) => {
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    const buf = rasterizeScene(game.cityscape);
-    const move: Move = { angleDeg: angle, velocity };
-    const result = step(game, move, buf);
-    setStatus(`throwing (player ${game.current})`);
+    const buf = rasterizeScene(state.cityscape);
+    const result = step(state, move, buf);
+    setStatus(`throwing (player ${state.current})`);
 
-    // Animate the banana along result.path at the fixed cadence.
     const path = result.path;
     let acc = createAccumulator();
     let idx = 0;
     let last = performance.now();
 
-    // repaint backdrop first
-    const rgba = attrBufferToRGBA(buf, PALETTE);
-    ctx.putImageData(toImageData(rgba, buf.width, buf.height), 0, 0);
+    const paint = (uptoIdx: number) => {
+      ctx.putImageData(toImageData(attrBufferToRGBA(buf, PALETTE), buf.width, buf.height), 0, 0);
+      ctx.fillStyle = '#ffff00';
+      for (let i = 0; i < uptoIdx; i++) {
+        const p = path[i]!;
+        ctx.fillRect(Math.round(p.x) - 2, Math.round(p.y) - 2, 4, 4);
+      }
+      drawHud(ctx, state, move.angleDeg, move.velocity);
+    };
+
+    const playExplosion = (ex: number, ey: number, done: () => void) => {
+      const frames = explosionFrames(state.config.height, 1);
+      let fi = 0;
+      const efr = () => {
+        paint(path.length);
+        const f = frames[fi]!;
+        ctx.strokeStyle = f.expanding ? '#ffaa00' : '#000000';
+        ctx.beginPath();
+        ctx.arc(ex, ey, Math.max(0.5, f.radius), 0, Math.PI * 2);
+        ctx.stroke();
+        fi++;
+        if (fi < frames.length) setTimeout(() => requestAnimationFrame(efr), 24);
+        else done();
+      };
+      requestAnimationFrame(efr);
+    };
 
     const frame = (now: number) => {
       const elapsed = (now - last) / 1000;
@@ -116,24 +139,41 @@ export function GorillaCanvas({ seed }: Props) {
       const { steps, acc: next } = stepsForElapsed(acc, elapsed);
       acc = next;
       idx = Math.min(path.length, idx + steps);
-
-      // redraw backdrop + banana trail up to idx
-      ctx.putImageData(toImageData(attrBufferToRGBA(buf, PALETTE), buf.width, buf.height), 0, 0);
-      ctx.fillStyle = '#ffff00';
-      for (let i = 0; i < idx; i++) {
-        const p = path[i]!;
-        ctx.fillRect(Math.round(p.x) - 2, Math.round(p.y) - 2, 4, 4);
-      }
-
+      paint(idx);
       if (idx < path.length) {
         requestAnimationFrame(frame);
       } else {
-        setStatus(`outcome: ${result.outcome.type}  |  P1 ${result.state.scores[1]} - P2 ${result.state.scores[2]}`);
-        setGame(result.state);
+        const last2 = path[path.length - 1];
+        const finish = () => {
+          setStatus(`${result.outcome.type}  |  P1 ${result.state.scores[1]} - P2 ${result.state.scores[2]}`);
+          onDone(result.state);
+        };
+        if (result.outcome.type === 'hit' && last2) {
+          // carve the crater into a fresh buffer reference for the next scene draw
+          playExplosion(last2.x, last2.y, finish);
+        } else finish();
       }
     };
     requestAnimationFrame(frame);
-  }, [game, angle, velocity]);
+  }, []);
+
+  const fire = useCallback(() => {
+    animateThrow(game, { angleDeg: angle, velocity }, setGame);
+  }, [game, angle, velocity, animateThrow]);
+
+  const watchAI = useCallback(() => {
+    const ai = aimingPlayer();
+    const playNext = (state: GameState) => {
+      if (state.over) {
+        setStatus(`GAME OVER — P1 ${state.scores[1]} - P2 ${state.scores[2]}`);
+        setGame(state);
+        return;
+      }
+      const move = ai.decide(state);
+      animateThrow(state, move, (next) => setTimeout(() => playNext(next), 400));
+    };
+    playNext(game);
+  }, [game, animateThrow]);
 
   return (
     <div style={{ fontFamily: 'monospace', color: '#ddd' }}>
@@ -153,6 +193,7 @@ export function GorillaCanvas({ seed }: Props) {
           <input type="number" value={velocity} min={0} max={200} onChange={(e) => setVelocity(Number(e.target.value))} style={{ width: 64 }} />
         </label>
         <button onClick={fire}>Fire</button>
+        <button onClick={watchAI}>Watch AI vs AI</button>
         <span>seed {seed} · wind {game.wind} · {status}</span>
       </div>
     </div>
