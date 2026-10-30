@@ -21,6 +21,7 @@
 import { DenseAttrBuffer } from '../sim/collision.ts';
 import type { Cityscape, Building, GorillaPos } from '../sim/cityscape.ts';
 import { buildGorillaPalette, type RGB } from './ega-palette.ts';
+import { drawGorilla, type ArmPose } from './gorilla-sprite.ts';
 
 export const SKY_ATTR = 0;
 export const GORILLA_ATTR = 1; // OBJECTCOLOR
@@ -50,10 +51,10 @@ function stampBuilding(buf: DenseAttrBuffer, b: Building): void {
   }
 }
 
-function stampGorilla(buf: DenseAttrBuffer, g: GorillaPos): void {
-  // Silhouette: a body block. (Detailed arms/head come with the S3 sprite;
-  // this box is what collision reads as a direct hit.)
-  buf.fillRect(g.x - GORILLA_HALF_W, g.y - GORILLA_H, GORILLA_HALF_W * 2, GORILLA_H, GORILLA_ATTR);
+function stampGorilla(buf: DenseAttrBuffer, g: GorillaPos, pose: ArmPose = 'down'): void {
+  // Detailed gorilla sprite (head/body/legs/arms) stamped as OBJECTCOLOR so
+  // POINT-read collision still registers a direct hit. Feet sit at g.y.
+  drawGorilla(buf, g.x, g.y, pose);
 }
 
 function stampSun(buf: DenseAttrBuffer, cx: number, cy: number, radius: number): void {
