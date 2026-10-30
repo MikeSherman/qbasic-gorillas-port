@@ -20,6 +20,7 @@ export default [
         HTMLCanvasElement: 'readonly',
         window: 'readonly',
         TextEncoder: 'readonly',
+        CanvasRenderingContext2D: 'readonly',
       },
     },
     plugins: { '@typescript-eslint': tseslint },
