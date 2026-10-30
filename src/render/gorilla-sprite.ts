@@ -19,7 +19,7 @@ import type { DenseAttrBuffer } from '../sim/collision.ts';
 
 export const GORILLA_ATTR = 1; // OBJECTCOLOR
 
-export type ArmPose = 'down' | 'left-up' | 'right-up';
+export type ArmPose = 'down' | 'left-up' | 'right-up' | 'both-up';
 
 /** Gorilla bounding box relative to its feet position (x = centre, y = feet). */
 export const GORILLA_WIDTH = 28;
@@ -49,13 +49,13 @@ export function drawGorilla(buf: DenseAttrBuffer, cx: number, feetY: number, pos
 
   // Arms depend on pose. Each arm is an upper + fore segment.
   // Left arm (gorilla's left = screen left, cx-side).
-  if (pose === 'left-up') {
+  if (pose === 'left-up' || pose === 'both-up') {
     rect(buf, cx - 10, top + 4, 4, 8); // raised
   } else {
     rect(buf, cx - 10, top + 10, 4, 10); // down
   }
   // Right arm
-  if (pose === 'right-up') {
+  if (pose === 'right-up' || pose === 'both-up') {
     rect(buf, cx + 6, top + 4, 4, 8); // raised
   } else {
     rect(buf, cx + 6, top + 10, 4, 10); // down
