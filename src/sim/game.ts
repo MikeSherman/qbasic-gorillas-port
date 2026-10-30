@@ -162,6 +162,14 @@ export function step(state: GameState, move: Move, buffer: AttrBuffer): StepResu
   const path: { x: number; y: number; t: number }[] = [];
   let t = FIXED_DT;
   const maxT = 100000;
+  // Launch clearance: the banana spawns inside the thrower's own gorilla
+  // silhouette, so collision sampling must not begin until the shot has left
+  // that bounding box -- otherwise every throw is an instant self-hit. This
+  // reproduces the original's LookX/LookY launch offset (the collision scan
+  // starts ahead of the throwing gorilla). CLEARANCE is a generous radius
+  // around the launch point covering the gorilla sprite.
+  const CLEARANCE = 16;
+  let cleared = false;
   for (let i = 0; i < maxT; i++) {
     const p = shotPositionAt(params, t);
     path.push(p);
@@ -169,6 +177,18 @@ export function step(state: GameState, move: Move, buffer: AttrBuffer): StepResu
     // Off the sides or past the bottom -> miss (left the play area).
     if (p.x < 0 || p.x > state.config.width || p.y > state.config.height) {
       return finishThrow(state, { type: 'miss' }, path);
+    }
+
+    const dxl = p.x - start.x;
+    const dyl = p.y - start.y;
+    if (!cleared) {
+      if (dxl * dxl + dyl * dyl > CLEARANCE * CLEARANCE) {
+        cleared = true;
+      } else {
+        // still inside the launch-clearance bubble; do not sample collision
+        t += FIXED_DT;
+        continue;
+      }
     }
 
     const c = classifyPoint(buffer, p.x, p.y, state.config.sunHeight);
