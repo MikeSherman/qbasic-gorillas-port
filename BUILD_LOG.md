@@ -14,7 +14,7 @@ This run is a **credit-soak prototype + research base** for a later guided v2.
 ```bash
 cd C:\Users\email\code\gorillas-port
 npm install
-npm test            # 214 unit tests as of 2026-11-26 (was 60 when first written); see README.md for all scripts
+npm test            # 215 unit tests as of 2026-11-26 (was 60 when first written); see README.md for all scripts
 npm run demo        # headless ASCII demo: seed 2024, 45deg, v55
 npm run demo -- 777 60 70   # custom: seed angle velocity
 npm run check       # typecheck + lint + test (the green gate)
