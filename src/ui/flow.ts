@@ -14,7 +14,8 @@ import { applyJournal, copyBuffer, LiveMatch, type Playback } from '../render/li
 import { centerCol, hudTexts, stampHud, stampText } from '../render/hud.ts';
 import type { ArmPose } from '../render/gorilla-sprite.ts';
 import { TextConsole } from './console.ts';
-import { getNumKey, qbVal } from './get-num-local.ts';
+import { getNumKey, getNumStart, runGetNum, toAngle, toVelocity, type GetNumStep } from '../sim/get-num.ts';
+import { qbVal } from './qb-val.ts';
 import {
   AI_ECHO_MS,
   CURSOR_BLINK_MS,
@@ -140,8 +141,8 @@ export function drawPlayAgain(con: TextConsole): void {
 
 interface Aim {
   stage: 'angle' | 'velocity';
-  angleText: string;
-  velText: string;
+  angle: GetNumStep;
+  vel: GetNumStep;
 }
 
 interface Fly {
@@ -174,7 +175,7 @@ export class Flow {
   private cursorOn = true;
   // game phases
   private view: { buf: DenseAttrBuffer; step: number; left: number } | null = null;
-  private aim: Aim = { stage: 'angle', angleText: '', velText: '' };
+  private aim: Aim = { stage: 'angle', angle: getNumStart(), vel: getNumStart() };
   private aiState: { stage: 'think' | 'show'; ms: number; angle: number; velocity: number } | null = null;
   private fly: Fly | null = null;
   private sleepMs = 0;
@@ -469,7 +470,7 @@ export class Flow {
 
   private enterAim(): void {
     this.phase = 'aim';
-    this.aim = { stage: 'angle', angleText: '', velText: '' };
+    this.aim = { stage: 'angle', angle: getNumStart(), vel: getNumStart() };
     this.aiState = this.ai ? { stage: 'think', ms: 0, angle: 0, velocity: 0 } : null;
     this.dirty = true;
   }
@@ -487,24 +488,26 @@ export class Flow {
     const lc = this.locateCol();
     const a = this.aim;
     stampText(b, 2, lc, 'Angle:');
-    stampText(b, 2, lc + 7, a.stage === 'angle' ? `${a.angleText}_    ` : `${a.angleText} `);
+    stampText(b, 2, lc + 7, a.angle.echo);
     if (a.stage === 'velocity') {
       stampText(b, 3, lc, 'Velocity:');
-      stampText(b, 3, lc + 10, `${a.velText}_    `);
+      stampText(b, 3, lc + 10, a.vel.echo);
     }
     return b;
   }
 
   private aimKey(key: string): void {
     const a = this.aim;
-    const cur = a.stage === 'angle' ? a.angleText : a.velText;
-    if (key.length === 1 && cur.length >= MAX_NUM_CHARS) return;
-    const r = getNumKey(cur, key);
-    if (a.stage === 'angle') a.angleText = r.text;
-    else a.velText = r.text;
+    const cur = a.stage === 'angle' ? a.angle : a.vel;
+    if (key.length === 1 && cur.state.result.length >= MAX_NUM_CHARS) return;
+    // getNumKey speaks INKEY$: CR for Enter, BS for Backspace; other named keys beep (ignored)
+    const k = key === 'Enter' ? '\r' : key === 'Backspace' ? '\b' : key.length === 1 ? key : '\0';
+    const r = getNumKey(cur.state, k);
+    if (a.stage === 'angle') a.angle = r;
+    else a.vel = r;
     if (!r.done) return;
     if (a.stage === 'angle') a.stage = 'velocity';
-    else this.startFly(qbVal(a.angleText), cint(qbVal(a.velText)));
+    else this.startFly(toAngle(a.angle.value), toVelocity(a.vel.value));
   }
 
   private advanceAi(ms: number): void {
@@ -514,8 +517,8 @@ export class Flow {
       const mv = aimingPlayer().decide(this.match!.view());
       st.angle = mv.angleDeg;
       st.velocity = Math.round(mv.velocity);
-      this.aim.angleText = String(st.angle);
-      this.aim.velText = String(st.velocity);
+      this.aim.angle = runGetNum([], [...String(st.angle), '\r']);
+      this.aim.vel = runGetNum([], [...String(st.velocity), '\r']);
       this.aim.stage = 'velocity';
       st.stage = 'show';
       st.ms = AI_ECHO_MS;

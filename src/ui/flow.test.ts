@@ -5,7 +5,7 @@ import { stampText } from '../render/hud.ts';
 import { aimingPlayer } from '../sim/player.ts';
 import { Flow, drawGameOver, drawIntro } from './flow.ts';
 import { TextConsole } from './console.ts';
-import { getNumKey, qbVal } from './get-num-local.ts';
+import { qbVal } from './qb-val.ts';
 
 /** column (1-based) where `text` starts on a console row, -1 if absent */
 function colOf(con: TextConsole, row: number, text: string): number {
@@ -21,24 +21,13 @@ function runUntil(f: Flow, phase: string, stepMs = 50, capMs = 600000): void {
   expect(f.phase).toBe(phase);
 }
 
-describe('VAL and GetNum# keys', () => {
+describe('VAL for INPUT', () => {
   it('VAL reads the leading number', () => {
     expect(qbVal('45abc')).toBe(45);
     expect(qbVal(' 2.5')).toBe(2.5);
     expect(qbVal('.5')).toBe(0.5);
     expect(qbVal('x')).toBe(0);
     expect(qbVal('1d2')).toBe(100);
-  });
-
-  it('accepts digits and one dot, backspaces, rejects > 360 on Enter', () => {
-    let t = '';
-    for (const k of ['4', '5', '.', '.', '5']) t = getNumKey(t, k).text;
-    expect(t).toBe('45.5');
-    expect(getNumKey(t, 'Backspace').text).toBe('45.');
-    expect(getNumKey('', 'Backspace').text).toBe('');
-    expect(getNumKey('a', 'x')).toEqual({ text: 'a', done: false });
-    expect(getNumKey('361', 'Enter')).toEqual({ text: '', done: false });
-    expect(getNumKey('360', 'Enter')).toEqual({ text: '360', done: true });
   });
 });
 

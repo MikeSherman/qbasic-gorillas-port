@@ -34,8 +34,9 @@ Measured against the original compiled with QB64 V2.1 (the "oracle"), not by eye
 
 - **Sound is built but unheard.** The game's 12 `PLAY` calls (no `SOUND`) play through Web Audio (`src/audio/`) at the times of the wait schedule; M mutes. Mike has listened to the WAVs. Each note now ends after its last whole cycle, as QB64 does, so the notes no longer click at the end (issue #127). Recordings of real QBasic under DOSBox-X confirm the octave and that N0 is a rest. The wave shape follows the render target (issue #129): `qbasic` (default) plays the PC speaker's square wave, as in real QBasic and a YouTube recording of the original; `qb64` keeps QB64's triangle. Timing and note lengths are the same in both. See `docs/reports/sound-parity.md` and `docs/reports/sound-waveform-compare.md`.
 - **Text-mode UI** (intro screen, SparklePause, name and points prompts, game-over
-  screen): not on `main`. It lives on branch `feat/original-ui` (draft PR #69 on origin) and is
-  deliberately never merged. See `evidence/compare/feature-gap-audit.md` for the full gap list.
+  screen) is on branch `feat/original-ui` (draft PR #69, never merged; see "Original-style UI" below). It is
+  checked against the source's LOCATE/PRINT positions, not against the oracle.
+  See `evidence/compare/feature-gap-audit.md` for the full gap list.
 - **Real QBasic is a second target (`qbasic`), matched on the scripted matches.** The port has a render target setting (`qbasic` default since issue #125, `qb64`; see "Render target" below). Real QBasic 1.1 under DOSBox-X differs from QB64 in the HUD font, sloped LINE, CIRCLE (aspect, arcs) and so the gorilla sprite and sun; the `qbasic` target reproduces QBasic's font, LINE and CIRCLE (PAINT is the same flood fill) and equals every DOS frame (10,019 frames of the 20 scripted matches) at 0 px. That is the 20 scripted matches, not the 600-game campaign (a DOS capture takes 6 to 130 s per match). `qbasic` is the default; QB64 stays selectable with `--target qb64` (CLI), `target: 'qb64'` (GameConfig, `LiveOptions`) or `DEFAULT_TARGET` in `src/sim/target.ts`.
 - The original calls `RANDOMIZE (TIMER)` every round, so its round seeds cannot be
   reproduced. The port derives them (`nextRoundSeed`); the oracle matches use explicit
@@ -54,6 +55,16 @@ npm run check      # typecheck + lint + test (the green gate; it prints the file
 
 On Windows PowerShell, use `npm.cmd` instead of `npm` when passing flags after `--`
 (`npm.ps1` drops the `--`).
+
+### Original-style UI (branch `feat/original-ui`)
+
+The page is one canvas, no form controls. Everything is typed in the canvas as in the
+original: Intro and "Press any key", GetInputs (names, points, gravity), the V/P choice
+and the view-intro animation, `Angle:` / `Velocity:` entry, GAME OVER, "Would you like to
+play again?". Text screens are SCREEN 0 (80x25, QB64 8x16 font, 640x400); the game is SCREEN 9
+(640x350, 8x14). Keys: **F** or **Alt+Enter** (or a double-click) toggles full screen (F is
+a normal letter while a name is typed); **Tab** at the intro starts AI vs AI. `npm run ui-screens`
+writes a PNG per screen. Code: `src/ui/` (`flow.ts` is the whole program flow, headless).
 
 ### npm scripts
 
