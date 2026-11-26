@@ -1,4 +1,4 @@
-﻿# Build Log — gorillas-port
+# Build Log — gorillas-port
 
 Chronological record of the unattended agentic build, for analysis later.
 This run is a **credit-soak prototype + research base** for a later guided v2.
@@ -14,7 +14,7 @@ This run is a **credit-soak prototype + research base** for a later guided v2.
 ```bash
 cd C:\Users\email\code\gorillas-port
 npm install
-npm test            # 60 unit tests (deterministic sim core)
+npm test            # 214 unit tests as of 2026-11-26 (was 60 when first written); see README.md for all scripts
 npm run demo        # headless ASCII demo: seed 2024, 45deg, v55
 npm run demo -- 777 60 70   # custom: seed angle velocity
 npm run check       # typecheck + lint + test (the green gate)
@@ -40,6 +40,8 @@ that determinism is the whole point. (The React canvas renderer is S3.)
 original for human comparison. An **agent-controlled, seed-locked QB64 oracle** (edit the
 original to a fixed seed for deterministic side-by-side pixel diffing) is a
 **future-version item, explicitly out of scope now**. See `gorilla-research-findings` artifact.
+**Correction 2026-11-26:** this was superseded. The seed-locked oracle was built and the port is now compared
+against it pixel by pixel (see "Oracle parity" below). QB64 stays the oracle; real QBasic under DOSBox is untested.
 
 ---
 
@@ -101,7 +103,7 @@ original to a fixed seed for deterministic side-by-side pixel diffing) is a
 
 ## Next
 
-- S4 fidelity/comparison harness (QB64 review-only this run).
+- (Outdated, written 2026-10-30.) S4 and the comparison harness are done, see "Oracle parity". Next: sound, then the text-mode UI (branch `feat/original-ui`, not merged).
 
 ### 2026-10-30 — S3 React canvas renderer
 
@@ -143,7 +145,7 @@ the authoritative visual target. Key facts they establish (cross-checked vs GORI
   `n>Score<n` centre-bottom.
 - Buildings show **explosion craters** (dark divots) where prior shots landed.
 
-### Fidelity gaps still open vs the references
+### Fidelity gaps still open vs the references (all closed by 2026-10-30, see "Fidelity + gameplay complete")
 1. Building palette: match teal/grey/red hues + **yellow lit windows** (currently dark-red windows).
 2. Gorilla default pose = arms raised (sprite supports it; wire it as the standing pose).
 3. Sun face (eyes + smile) + rays.
@@ -172,6 +174,10 @@ Confirmed end-to-end 2026-10-30. Produces a clean seed-locked render of the REAL
 4. Convert BMP to PNG with System.Drawing for viewing.
 
 ### Findings
+- **Corrected 2026-11-26: the two findings below were wrong about their cause.** The raw palette and missing
+  gorillas came from the harness skipping `GorillaIntro` (it holds the only `SetScreen` call and builds the gorilla
+  sprites) and `Intro` (sets `MaxCol=80`). The skyline mismatch came from the port's LCG constants, not from
+  Tier 1 vs Tier 2 as a design limit. Both are fixed; see "Oracle parity". Original text kept for the record:
 - The saved BMP shows the RAW/default EGA palette (brown/magenta/grey/cyan), NOT the
   `SetScreen`-remapped palette the reference screenshots show: `SaveImage` reads the palette
   colour, which does not reflect the game's `PALETTE` remap. So the BMP is authoritative for
@@ -184,7 +190,8 @@ Confirmed end-to-end 2026-10-30. Produces a clean seed-locked render of the REAL
 
 ## Fidelity + gameplay complete (2026-10-30) — paused at the SOUND boundary for review
 
-All visual/gameplay fidelity done; SOUND is the only remaining piece (deferred per user).
+All visual/gameplay fidelity done *by eye against reference screenshots*; SOUND is the only remaining piece (deferred per user).
+(2026-11-26 note: "done" here meant visually close. Pixel parity was only proven later, see "Oracle parity".)
 
 - Palette bit-order fix (gorilla tan, blue sky) — PR #27
 - Per-building colour grey/red/teal + bright-yellow lit windows — PR #30
@@ -206,3 +213,42 @@ Scene now closely matches the reference screenshots (evidence/reference/). Runna
 ### G8: GetNum# reducer (2026-11-26)
 - `src/sim/get-num.ts`: pure port of GORILLA.BAS `GetNum#` (lines 1097-1175); 15 new tests, 214 total. Issue [#63](https://github.com/MikeSherman/gorillas-port-unattended-prototype/issues/63), PR [#64](https://github.com/MikeSherman/gorillas-port-unattended-prototype/pull/64). Not wired into the UI yet; no oracle text-mode hook exists, so verified by source reading only.
 - G2 score rule (issue [#62](https://github.com/MikeSherman/gorillas-port-unattended-prototype/issues/62), PR [#65](https://github.com/MikeSherman/gorillas-port-unattended-prototype/pull/65)): the audit's "thrower always scores, even on a self-hit" is WRONG. The oracle match `j_selfhit_2rounds` (P1 self-hit, round 2) prints `0>Score<1` at `r2-open`: DoShot's `PlayerNum = 3 - PlayerNum` (source 667) changes the caller's Tosser (QBasic by-reference), so UpdateScores sees the opponent. Port kept; match added to the mid-game drift gate (296 frames, 0 px).
+
+---
+
+## Oracle parity (2026-11-26): PR #43 to #61
+
+Goal: prove the port equals the original, pixel by pixel, using GORILLA.BAS compiled with QB64 V2.1. Reports for each step are in `evidence/compare/` (gitignored, local).
+
+- Pixel-diff tool: [issue #42](https://github.com/MikeSherman/gorillas-port-unattended-prototype/issues/42), [PR #43](https://github.com/MikeSherman/gorillas-port-unattended-prototype/pull/43). First measurement, seed 2024: 90501 differing pixels (40.40%); seed 7: 40.32%.
+- Gorilla sprite: [issue #44](https://github.com/MikeSherman/gorillas-port-unattended-prototype/issues/44), [PR #45](https://github.com/MikeSherman/gorillas-port-unattended-prototype/pull/45). `DrawGorilla` plus QB64's `CIRCLE` rasteriser ported; arms-down mask 0 differing pixels.
+- Level parity: [issue #46](https://github.com/MikeSherman/gorillas-port-unattended-prototype/issues/46), [PR #47](https://github.com/MikeSherman/gorillas-port-unattended-prototype/pull/47). QB64 RNG constants, `MakeCityScape`, `PlaceGorillas` and wind arrow; 11 seeds deep-equal; 40.4% -> 0.68% differing.
+- Standing pose: [PR #48](https://github.com/MikeSherman/gorillas-port-unattended-prototype/pull/48). Gorillas are stamped in the original's `GorD` (arms down) pose explicitly.
+- Sun: [issue #49](https://github.com/MikeSherman/gorillas-port-unattended-prototype/issues/49), [PR #50](https://github.com/MikeSherman/gorillas-port-unattended-prototype/pull/50). `DoSun` ported, shared circle code in `src/render/qb-circle.ts`; sun region 118 -> 0 px (seeds 2024, 7, 42).
+- HUD glyphs: [issue #51](https://github.com/MikeSherman/gorillas-port-unattended-prototype/issues/51), PR #52 (merge de489ea). Original 8x14 font; 1530 px (0.68%) -> 0 px on whole frame.
+- Compare hardening: [issue #53](https://github.com/MikeSherman/gorillas-port-unattended-prototype/issues/53), [PR #54](https://github.com/MikeSherman/gorillas-port-unattended-prototype/pull/54). Seed 0 no longer becomes 2024, gorilla boxes use x as left edge, per-region provenance, committed RLE oracle fixtures and `oracle-frame-gate.test.ts`.
+- Oracle error handler: [PR #55](https://github.com/MikeSherman/gorillas-port-unattended-prototype/pull/55). `ON ERROR` re-armed inside `PlayGame`. Independent check of 6 seeds (0, -5, 1, 31337, 123456, 2024): 0 px, 0 bytes differ.
+- `compare-match` batch mode: [PR #56](https://github.com/MikeSherman/gorillas-port-unattended-prototype/pull/56). Pairs frames by name, per-frame table, events diff.
+- `playShot` layer and `match-frames` CLI: [PR #57](https://github.com/MikeSherman/gorillas-port-unattended-prototype/pull/57). PlotShot, banana PUT, explosions, dance.
+- Scripted-match oracle: [PR #58](https://github.com/MikeSherman/gorillas-port-unattended-prototype/pull/58). `make-match-oracle.ps1` / `capture-match.ps1`, named frame hooks (`tools/oracle/FRAMES.md`).
+- Mid-game fixes: [PR #59](https://github.com/MikeSherman/gorillas-port-unattended-prototype/pull/59). Banana path bit-exact (x87 long double), frame selection, events fields; 2533 frames in 6 matches at 0 px, then an independent run of 9 matches / 4960 frames at 0 px.
+- Live canvas through `doShot`: [issue #60](https://github.com/MikeSherman/gorillas-port-unattended-prototype/issues/60), [PR #61](https://github.com/MikeSherman/gorillas-port-unattended-prototype/pull/61). Browser plays what was compared; integer AI moves; 199 tests.
+
+### Oracle findings
+
+- **GorillaIntro / SetScreen:** the first oracle skipped `GorillaIntro`, which holds the only `SetScreen` call (palette remap) and builds the gorilla sprites. It also skipped `Intro`, which sets `MaxCol = 80`. Restoring those inits (dropping only the key wait) fixed the palette and sprites. Do not recolour output to hide a missing init.
+- **ON ERROR re-arm:** `SetScreen` runs `ON ERROR GOTO 0`, disarming the harness handler, so it is re-armed at the `RANDOMIZE` line in `PlayGame` ([PR #55](https://github.com/MikeSherman/gorillas-port-unattended-prototype/pull/55)). A runtime error then logs err and line to a file and exits nonzero with no dialog.
+- **QB64 RNG:** `RND` is `seed = (seed * 16598013 + 12820163) mod 2^24` (`libqb.cpp`). `RANDOMIZE n` sets bits 8..23 from the high word of the double and keeps the low byte of the previous state. The port's old LCG (214013, 2531011) was a different generator.
+- **Gravity:** the oracle sets `gravity# = 9.8` itself, because `GetInputs` (which sets it) is skipped.
+- **Round-2 RNG carry:** `RANDOMIZE (TIMER)` runs once per round and the low byte carries over, so round 2 of seed 7 is not the same scene as round 1 of seed 7 (match `c_hit_round2`). Oracle matches use explicit per-round seeds.
+- **Building floor:** the original draws buildings to `BottomLine = 335`, not 350.
+- **Banana arithmetic:** QB64 compiles `t# ^ 2` to an x87 long double; matching it removed 1 ULP errors.
+- **Open:** match `g_negwind_3rounds` has a 1 ULP difference in banana x in round 2 throw 1 (pixels 0). Cause not found.
+
+### Lesson: reference screenshots vs the oracle
+
+The reference screenshots were the colour truth while the port was built by eye, and the project was declared "fidelity complete" on 2026-10-30 on that basis. The oracle then showed 40.4% of pixels differing. A visual match to screenshots does not show parity; only a diff against the running original does. The oracle (`.attr` POINT dumps) is authoritative for layout and colour; the screenshots are a sanity check.
+
+### Correction to the 2026-10-30 entries
+
+"Fidelity + gameplay complete" and the Tier-1/Tier-2 finding above were true only as far as the checks of that day went. Pixel parity of the opening screen (6 seeds) and of 9 mid-game matches was reached on 2026-11-26.
