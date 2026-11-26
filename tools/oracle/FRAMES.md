@@ -36,6 +36,7 @@ Plain text, no JSON (QB64 parsing). Read by both sides, one format:
 match <name>
 round seed <int>        # one per round, in order
 throw <angle> <integer velocity>
+gravity <n>             # optional, > 0, GetInputs' gravity# (default 9.8); one per file
 ```
 
 Angle is the player's entered angle (player 2 is mirrored by DoShot at 631-635, as in the port). Integers only for velocity (the original's `Velocity` is an INTEGER; the oracle uses velocity >= 2 only).
@@ -57,3 +58,4 @@ Throws are one global queue in play order; a `round` line starts a new round (th
 - The oracle sets `gravity# = 9.8` itself (GetInputs, which sets it, is skipped).
 - `gx1/gx2/gx3` indices are the loop counter `i` (1..16, 1..32, 48..1); `dance-<N>` is the loop counter (1..4).
 - Scoring (j_selfhit_2rounds): after a self-hit the OPPONENT scores. DoShot's `PlayerNum = 3 - PlayerNum` (667) writes through to the caller's `Tosser` (by reference), so `UpdateScores(TotalWins(), Tosser, Hit)` (1781) credits the dancer. `r2-open` shows `0>Score<1` after a P1 self-hit.
+- Gravity and edge inputs (l_gravity5, m_gravity20, n_vel01_decimal): `gravity <n>` is set after GetInputs' default; velocity 0 and 1 and decimal angles (e.g. 33.333, 71.5; P2 mirrors to 180 - angle) are valid in a move file. The port matched the oracle on all three with no physics change.

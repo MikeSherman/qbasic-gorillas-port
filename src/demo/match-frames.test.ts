@@ -20,6 +20,15 @@ describe('parseMoveFile', () => {
     expect(sample.seeds).toEqual([2024, 7]);
     expect(sample.throws).toHaveLength(3);
   });
+  it('reads a gravity line, velocity 0/1 and decimal angles; no gravity line means undefined (9.8)', () => {
+    const mf = parseMoveFile('gravity 5\nround seed 1\nthrow 33.333 0\nthrow 12.5 1');
+    expect(mf.gravity).toBe(5);
+    expect(mf.throws).toEqual([{ angle: 33.333, velocity: 0 }, { angle: 12.5, velocity: 1 }]);
+    expect(parseMoveFile('round seed 1').gravity).toBeUndefined();
+  });
+  it('rejects gravity 0', () => {
+    expect(() => parseMoveFile('gravity 0')).toThrow(/gravity must be > 0/);
+  });
   it('rejects a fractional velocity', () => {
     expect(() => parseMoveFile('throw 45 60.5')).toThrow(/integer/);
   });

@@ -10,6 +10,8 @@
  * g_negwind_3rounds: wind 1 in round 2 needs the x87 cos (cosSin); Math.cos is 1 ULP off.
  * h_p2_sun_lob, i_extremes: P2 sun lob, building clip, angle 0/90, velocity 2, huge velocities.
  * k_top_return: bananas that leave through the top (y <= 0, not drawn) and come back, then land or hit.
+ * l_gravity5, m_gravity20: `gravity <n>` move-file line (GetInputs gravity#).
+ * n_vel01_decimal: velocity 0 and 1 (source 1925), decimal angles incl. the P2 mirror.
  * j_selfhit_2rounds: self-hit in round 1; r2-open pins the score line (the opponent scores, 0>Score<1).
  */
 import { describe, it, expect } from 'vitest';
@@ -18,7 +20,7 @@ import { parseMoveFile, runMatch } from './match-frames.ts';
 import { frameHash } from './oracle-hashes.ts';
 
 describe('mid-game oracle gate (QB64 frames, attr space)', () => {
-  for (const match of ['b_sun', 'c_hit_round2', 'j_selfhit_2rounds', 'g_negwind_3rounds', 'h_p2_sun_lob', 'i_extremes', 'k_top_return']) {
+  for (const match of ['b_sun', 'c_hit_round2', 'j_selfhit_2rounds', 'g_negwind_3rounds', 'h_p2_sun_lob', 'i_extremes', 'k_top_return', 'l_gravity5', 'm_gravity20', 'n_vel01_decimal']) {
     it(`${match}: every frame and banana position equals the oracle`, () => {
       const want = readFileSync(`${process.cwd()}/src/demo/__fixtures__/oracle-${match}.hashes`, 'utf8')
         .split(/\r?\n/)

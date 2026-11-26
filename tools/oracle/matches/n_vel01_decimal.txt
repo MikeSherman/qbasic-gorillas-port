@@ -1,0 +1,11 @@
+match n_vel01_decimal
+# velocity 0 and 1 (self-hit path, source 1925), decimal angles (Angle# is a DOUBLE), P2 mirror of a decimal angle. Seeds 2024, 7, 99.
+round seed 2024
+throw 30.25 0
+round seed 7
+throw 12.75 1
+round seed 99
+throw 33.333 60
+throw 71.5 55
+throw 44.4 70
+throw 45.5 62

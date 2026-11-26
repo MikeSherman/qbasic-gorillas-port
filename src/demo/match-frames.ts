@@ -31,10 +31,12 @@ export interface MoveFile {
   match: string | undefined;
   seeds: number[];
   throws: { angle: number; velocity: number }[];
+  /** `gravity <n>` line (GetInputs' gravity#, > 0); undefined = the default 9.8 */
+  gravity: number | undefined;
 }
 
 export function parseMoveFile(text: string): MoveFile {
-  const out: MoveFile = { match: undefined, seeds: [], throws: [] };
+  const out: MoveFile = { match: undefined, seeds: [], throws: [], gravity: undefined };
   text.split(/\r?\n/).forEach((raw, n) => {
     const line = raw.replace(/#.*/, '').trim();
     if (line === '') return;
@@ -43,7 +45,10 @@ export function parseMoveFile(text: string): MoveFile {
     };
     let m: RegExpMatchArray | null;
     if ((m = line.match(/^match\s+(\S+)$/i))) out.match = m[1];
-    else if ((m = line.match(/^round(?:\s+seed)?\s+(-?\d+)$/i))) out.seeds.push(Number(m[1]));
+    else if ((m = line.match(/^gravity\s+(\d+(?:\.\d+)?)$/i))) {
+      if (!(Number(m[1]) > 0)) bad('gravity must be > 0 (GetInputs asks again otherwise)');
+      out.gravity = Number(m[1]);
+    } else if ((m = line.match(/^round(?:\s+seed)?\s+(-?\d+)$/i))) out.seeds.push(Number(m[1]));
     else if ((m = line.match(/^throw\s+(-?\d+(?:\.\d+)?)\s+(\S+)$/i))) {
       const angle = Number(m[1]);
       const velocity = Number(m[2]);
@@ -151,7 +156,7 @@ export function runMatch(mf: MoveFile, sink: FrameSink, opts: RunOptions = {}): 
         const ev = event(kind, d);
         sink(ev.frame, snapshot(buf), ev);
       };
-      const out = doShot(buf, { player, angle: mv.angle, velocity: mv.velocity, wind: game.wind, gorillas }, hook);
+      const out = doShot(buf, { player, angle: mv.angle, velocity: mv.velocity, wind: game.wind, gorillas, ...(mf.gravity === undefined ? {} : { gravity: mf.gravity }) }, hook);
       if (out.hit) {
         scores[out.winner as 1 | 2]++;
         hitRound = true;
