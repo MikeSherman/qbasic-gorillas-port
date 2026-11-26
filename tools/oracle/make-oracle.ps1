@@ -45,7 +45,8 @@ $lines[233 - 1] = '  Name1$ = "Player 1": Name2$ = "Player 2": NumGames = 3'
 $lines[1203 - 1] = '  Char$ = "P"'
 $lines[1205 - 1] = "  ' (key wait removed)"
 $lines[1207 - 1] = "  ' (key wait removed)"
-$lines[1741 - 1] = '    seed$ = LTRIM$(RTRIM$(COMMAND$)): opt$ = "": sp = INSTR(seed$, " "): IF sp THEN opt$ = MID$(seed$, sp + 1): seed$ = LEFT$(seed$, sp - 1)' + "`r`n" + '    RANDOMIZE VAL(seed$)'
+# SetScreen (inside GorillaIntro) runs ON ERROR GOTO 0, which disarms the line-229 handler; re-arm it here, inside PlayGame.
+$lines[1741 - 1] = '    ON ERROR GOTO OracleErr' + "`r`n" + '    seed$ = LTRIM$(RTRIM$(COMMAND$)): opt$ = "": sp = INSTR(seed$, " "): IF sp THEN opt$ = MID$(seed$, sp + 1): seed$ = LEFT$(seed$, sp - 1)' + "`r`n" + '    RANDOMIZE VAL(seed$)'
 
 $inject = @(
   '    IF INSTR(opt$, "nohud") = 0 THEN',
