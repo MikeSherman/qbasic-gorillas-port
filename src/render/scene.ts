@@ -82,7 +82,7 @@ function stampWindArrow(buf: DenseAttrBuffer, wind: number): void {
   stampLine(buf, tip, y, tip + arrowDir, y + 2, EXPLOSION_ATTR);
 }
 
-function stampGorilla(buf: DenseAttrBuffer, g: GorillaPos, pose: ArmPose = 'both-up'): void {
+function stampGorilla(buf: DenseAttrBuffer, g: GorillaPos, pose: ArmPose = 'down'): void {
   // Detailed gorilla sprite (head/body/legs/arms) stamped as OBJECTCOLOR so
   // POINT-read collision still registers a direct hit. Feet sit at g.y.
   drawGorilla(buf, g.x, g.y, pose);
