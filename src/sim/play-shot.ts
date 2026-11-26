@@ -18,7 +18,7 @@
 
 import { OBJECTCOLOR, SUNATTR, BACKATTR, type DenseAttrBuffer } from './collision.ts';
 import { cint } from './qb-math.ts';
-import { add, divInt, fromDouble, fromInt, mul, neg, toDouble, DBL, LDBL } from './long-double.ts';
+import { add, cosSin, divInt, fromDouble, fromInt, mul, neg, toDouble, DBL, LDBL } from './long-double.ts';
 import { BANANAS, putSprite } from '../render/banana.ts';
 import { circleQB, type Pen } from '../render/qb-circle.ts';
 import { drawSun } from '../render/sun.ts';
@@ -181,8 +181,9 @@ export function plotShot(buf: DenseAttrBuffer, a: PlotShotArgs, hook?: FrameHook
   const gravity = a.gravity ?? 9.8;
   const start = a.gorillas[player - 1]!;
   const angle = (a.angle / 180) * Math.PI;
-  const initXVel = Math.cos(angle) * velocity;
-  const initYVel = Math.sin(angle) * velocity;
+  const trig = cosSin(angle);
+  const initXVel = trig.cos * velocity;
+  const initYVel = trig.sin * velocity;
   const adjust = 4; // Scl(4)
 
   putGorilla(buf, start, player === 1 ? 'left-up' : 'right-up');

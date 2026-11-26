@@ -1,0 +1,10 @@
+match i_extremes
+# extremes: angle 0/90, velocity 2, huge velocities (seed -77)
+round seed -77
+throw 0 2
+throw 90 2
+throw 89 150
+throw 1 199
+throw 20 100
+throw 70 35
+throw 5 60
