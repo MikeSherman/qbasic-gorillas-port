@@ -7,6 +7,7 @@
  *
  * b_sun: sun shock and reset, crater, gorilla explosion, dance.
  * c_hit_round2: hit in round 1, round 2 with carried RNG and turn order, second hit.
+ * j_selfhit_2rounds: self-hit in round 1; r2-open pins the score line (the opponent scores, 0>Score<1).
  */
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
@@ -14,7 +15,7 @@ import { parseMoveFile, runMatch } from './match-frames.ts';
 import { frameHash } from './oracle-hashes.ts';
 
 describe('mid-game oracle gate (QB64 frames, attr space)', () => {
-  for (const match of ['b_sun', 'c_hit_round2']) {
+  for (const match of ['b_sun', 'c_hit_round2', 'j_selfhit_2rounds']) {
     it(`${match}: every frame and banana position equals the oracle`, () => {
       const want = readFileSync(`${process.cwd()}/src/demo/__fixtures__/oracle-${match}.hashes`, 'utf8')
         .split(/\r?\n/)
