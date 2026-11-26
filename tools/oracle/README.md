@@ -36,3 +36,20 @@ npm.cmd run compare -- 2024 --nohud
 In Windows PowerShell, `npm` resolves to `npm.ps1`, which drops the `--`, so npm swallows `--nohud` as its own flag. Use `npm.cmd` (or `npx tsx src/tools/compare.ts 2024 --nohud`) for flags; a bare seed works either way.
 
 Outputs: `.attr` = 640x350 bytes, one attribute index per pixel (POINT), row-major. `.pal` = 16 x RGB from `_PALETTECOLOR` after the game's PALETTE remap. `.json` = seed, wind, lastBuilding, gorillas (PUT top-left of each 30x30 sprite box), building top-left corners.
+
+## Mid-game match oracle (R1a)
+
+Frame names and the move-file format are in `FRAMES.md`. Move files are in `tools\oracle\matches\`.
+
+| script | does |
+|---|---|
+| `make-match-oracle.ps1 [-Source <bas>] [-OutDir <dir>]` | writes `GORILLA_match.BAS`: PLAY stripped, Rest and CalcDelay skipped, GetNum# replaced by the move file, explicit per-round seeds, frame hooks. The opening-frame oracle (`make-oracle.ps1`) is untouched |
+| `capture-match.ps1 -Match <name> [-BanEvery K] [-Rebuild]` | builds/compiles if needed, runs the match, writes `evidence\oracle\oracle-<match>-<frame>.attr/.png`, `oracle-<match>-events.json`, `oracle-<match>.pal`. Warns if the moves ran out before the last round ended |
+| `attr-to-png.mjs <dir> <match>` | PNGs from the attr frames and the palette (no dependencies) |
+
+Frames are dumped from the QB64 screen image (`_MEMIMAGE`), about 2 ms each. The first dump of every run is also read with POINT (about 4 s) and compared; if the two differ, the run falls back to POINT for every frame (`dumpMode` in the events file). The exe accepts `nocheck` to skip that check, for probing only.
+
+```
+powershell -File tools\oracle\capture-match.ps1 -Match a_crater
+powershell -File tools\oracle\capture-match.ps1 -Match f_floor -BanEvery 4
+```

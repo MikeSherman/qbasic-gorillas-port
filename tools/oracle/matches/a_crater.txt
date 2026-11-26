@@ -1,0 +1,6 @@
+match a_crater
+# Misses into buildings: two craters (P1, then P2), then P1 hits P2 so the round ends. Seed 2024.
+round seed 2024
+throw 30 40
+throw 45 50
+throw 45 53

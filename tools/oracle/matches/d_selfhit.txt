@@ -1,0 +1,4 @@
+match d_selfhit
+# P1 lobs straight up and lands on its own gorilla; the opponent dances. Seed 2024.
+round seed 2024
+throw 90 12
