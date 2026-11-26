@@ -31,6 +31,7 @@ career-portfolio showcase of **agentic, test-driven development**.
 - `src/sim/` — pure, deterministic simulation core (no DOM):
   - `qb-math.ts` — QuickBASIC numeric helpers (`cint` banker's rounding, `idiv`)
   - `rng.ts` — QuickBASIC-compatible seeded PRNG (LCG, `FnRan`)
+  - `get-num.ts` - pure port of `GetNum#` (keystroke reducer, echo string, beep flag; angle/velocity conversion)
   - `trajectory.ts` — verbatim `PlotShot` projectile physics, fixed timestep
   - (upcoming) skyline/gorilla generation, pixel-buffer collision
 - `src/render/` — React canvas renderer (upcoming): sprite blit + primitive draw
