@@ -37,11 +37,11 @@ Expect 1207 'LOOP'
 
 After 207 'DIM SHARED MachSpeed*' @(
   'DIM SHARED ZmMatch AS STRING, ZmRound, ZmThrow, ZmPlayer, ZmNRounds, ZmNThrow, ZmNext, ZmBanEvery, ZmEv, ZmNEv, ZmMode, ZmPalDone',
-  'DIM SHARED ZmSeed#(1 TO 20), ZmAng#(1 TO 400), ZmVel(1 TO 400)')
+  'DIM SHARED ZmSeed#(1 TO 20), ZmAng#(1 TO 400), ZmVel(1 TO 400), ZmGrav#')
 Replace 211 'DEF FnRan*' "  ' DEF FnRan replaced by FUNCTION appended at end (QB64 lacks DEF FN)"
 Replace 229 'Intro' @('  MaxCol = 80  '' Intro skipped; Intro SUB is what sets MaxCol (HUD LOCATE for Player2 needs it)', '  ON ERROR GOTO OracleErr')
 Replace 233 'GetInputs*' @('  Name1$ = "Player 1": Name2$ = "Player 2"', '  gravity# = 9.8  '' GetInputs default; skipping GetInputs would leave gravity at 0',
-  '  ZmLoad COMMAND$', '  NumGames = ZmNRounds')
+  '  ZmLoad COMMAND$', '  IF ZmGrav# > 0 THEN gravity# = ZmGrav#  '' move file line "gravity <n>"', '  NumGames = ZmNRounds')
 Replace 339 'MachSpeed = CalcDelay' '  MachSpeed = 1  '' CalcDelay skipped'
 Replace 1203 'DO WHILE Char$ = ""' '  Char$ = "P"'
 Replace 1205 'Char$ = INKEY$' "  ' (key wait removed)"
@@ -142,6 +142,8 @@ SUB ZmLoad (arg$)
     l$ = LTRIM$(RTRIM$(l$))
     IF LEFT$(l$, 6) = "match " THEN
       ZmMatch = LTRIM$(MID$(l$, 7))
+    ELSEIF LEFT$(l$, 8) = "gravity " THEN
+      ZmGrav# = VAL(MID$(l$, 9))
     ELSEIF LEFT$(l$, 11) = "round seed " THEN
       ZmNRounds = ZmNRounds + 1: ZmSeed#(ZmNRounds) = VAL(MID$(l$, 12))
     ELSEIF LEFT$(l$, 6) = "throw " THEN

@@ -1,0 +1,9 @@
+match l_gravity5
+# gravity 5 (GetInputs gravity#): floaty shots, P2 mirrored, one off the top. Seed 2024.
+gravity 5
+round seed 2024
+throw 45 30
+throw 50 35
+throw 70 40
+throw 35 28
+throw 45 33
