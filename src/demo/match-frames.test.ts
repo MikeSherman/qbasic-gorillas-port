@@ -40,10 +40,11 @@ describe('runMatch', () => {
     expect(events.find((e) => e.frame === 'r2-t1-pose')?.player).toBe(2);
     expect(frames.has('r1-final')).toBe(true);
   });
-  it('always captures the first and last drawn banana step and every k-th', () => {
+  it('captures only banana steps that are multiples of k, like the oracle BanEvery', () => {
     const steps = events.filter((e) => e.frame.startsWith('r1-t1-ban-')).map((e) => e.step!);
     expect(steps[0]).toBe(0);
-    expect(steps.filter((s) => s > 0 && s < steps[steps.length - 1]!).every((s) => s % 5 === 0)).toBe(true);
-    expect(events.findIndex((e) => e.frame === 'r1-t1-flightend')).toBeGreaterThan(0);
+    expect(steps.length).toBeGreaterThan(1);
+    expect(steps.every((s) => s % 5 === 0)).toBe(true);
+    expect(events.find((e) => e.frame === 'r1-t1-flightend')?.impact?.xHex).toMatch(/^[0-9A-F]{16}$/);
   });
 });

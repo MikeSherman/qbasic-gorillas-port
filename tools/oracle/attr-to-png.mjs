@@ -1,5 +1,6 @@
 // Turn oracle match frames (oracle-<match>-<frame>.attr + oracle-<match>.pal) into PNGs, no dependencies.
 // Usage: node tools/oracle/attr-to-png.mjs <dir> <match>
+/* global process, console, Buffer */
 import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';

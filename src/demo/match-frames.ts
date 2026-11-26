@@ -17,7 +17,7 @@
  * Default out dir is ./evidence (gitignored), like `npm run snapshot`.
  */
 
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readdirSync, readFileSync, unlinkSync, writeFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { createGame } from '../sim/game.ts';
@@ -59,13 +59,31 @@ export interface FrameEvent {
   frame: string;
   round: number;
   throw?: number;
-  player?: 1 | 2;
+  player?: 0 | 1 | 2;
   wind: number;
   gorillas: [[number, number], [number, number]];
   step?: number;
-  banana?: { x: number; y: number; rot: number };
+  banana?: { x: number; y: number; rot: number; xHex: string; yHex: string };
+  impact?: { x: number; y: number; xHex: string; yHex: string };
   idx?: number;
 }
+
+/**
+ * The decimal x/y the oracle prints: QB64 qbs_str(double) formats "% .15E"
+ * (16 significant digits) and falls back to 15 when the 16th digit is a 9.
+ * The exact bits travel separately as xHex/yHex.
+ */
+function num16(v: number): number {
+  const s = v.toExponential(15);
+  return Number(s.charAt(s.indexOf('e') - 1) === '9' ? v.toExponential(14) : s);
+}
+const num2 = (x: number, y: number): { x: number; y: number } => ({ x: num16(x), y: num16(y) });
+function hex(v: number): string {
+  const dv = new DataView(new ArrayBuffer(8));
+  dv.setFloat64(0, v, true);
+  return Array.from({ length: 8 }, (_, i) => dv.getUint8(i).toString(16).padStart(2, '0')).join('').toUpperCase();
+}
+const hex2 = (x: number, y: number): { xHex: string; yHex: string } => ({ xHex: hex(x), yHex: hex(y) });
 
 export type FrameSink = (name: string, attrs: Uint8Array, event: FrameEvent) => void;
 
@@ -76,7 +94,7 @@ function snapshot(buf: DenseAttrBuffer): Uint8Array {
 }
 
 export interface RunOptions {
-  /** capture every k-th banana step (plus the first and last drawn step) */
+  /** capture banana steps whose number (CINT(t * 10)) is a multiple of k, like the oracle's BanEvery */
   banEvery?: number;
 }
 
@@ -98,8 +116,8 @@ export function runMatch(mf: MoveFile, sink: FrameSink, opts: RunOptions = {}): 
       { x: c.leftGorilla.x - 14, y: c.leftGorilla.y - 30 },
       { x: c.rightGorilla.x - 14, y: c.rightGorilla.y - 30 },
     ];
-    const base = { round, wind: game.wind, gorillas: [[gorillas[0].x, gorillas[0].y], [gorillas[1].x, gorillas[1].y]] as FrameEvent['gorillas'] };
-    sink(`r${round}-open`, snapshot(buf), { frame: `r${round}-open`, ...base });
+    const base = { wind: game.wind, gorillas: [[gorillas[0].x, gorillas[0].y], [gorillas[1].x, gorillas[1].y]] as FrameEvent['gorillas'] };
+    sink(`r${round}-open`, snapshot(buf), { frame: `r${round}-open`, round, throw: 0, player: 0, ...base });
 
     let hitRound = false;
     let t = 0;
@@ -113,35 +131,31 @@ export function runMatch(mf: MoveFile, sink: FrameSink, opts: RunOptions = {}): 
       const score = `${scores[1]}>Score<${scores[2]}`;
       stampText(buf, 23, centerCol(score), score); // PlayGame re-prints the score line every throw
 
-      let pending: { name: string; attrs: Uint8Array; ev: FrameEvent } | undefined;
-      let firstBan = true;
       const event = (kind: string, data?: Record<string, unknown>): FrameEvent => {
-        const ev: FrameEvent = { frame: `r${round}-t${t}-${kind}`, ...base, throw: t, player, ...data };
+        const ev: FrameEvent = { frame: `r${round}-t${t}-${kind}`, round, throw: t, player, ...data, wind: base.wind, gorillas: base.gorillas };
         const m = kind.match(/^(?:exp-[ec]|gx\d-)(\d+)$/);
         if (m) ev.idx = Number(m[1]);
         return ev;
       };
       const hook: FrameHook = (kind, data) => {
+        let d = data;
         if (kind.startsWith('ban-')) {
-          const ev = event(kind, data);
-          if (firstBan || (data as { step: number }).step % k === 0) {
-            firstBan = false;
-            pending = undefined;
-            sink(ev.frame, snapshot(buf), ev);
-          } else pending = { name: ev.frame, attrs: snapshot(buf), ev };
-          return;
+          const step = (data as { step: number }).step;
+          if (step % k !== 0) return; // the oracle's `CINT(t# * 10) MOD BanEvery = 0`
+          const b = (data as { banana: { x: number; y: number; rot: number } }).banana;
+          d = { step, banana: { ...num2(b.x, b.y), rot: b.rot, ...hex2(b.x, b.y) } };
+        } else if (kind === 'flightend') {
+          const i = (data as { impact: { x: number; y: number } }).impact;
+          d = { impact: { ...num2(i.x, i.y), ...hex2(i.x, i.y) } };
         }
-        if (kind === 'flightend' && pending) {
-          sink(pending.name, pending.attrs, pending.ev); // the last drawn step is always captured
-          pending = undefined;
-        }
-        const ev = event(kind, data);
+        const ev = event(kind, d);
         sink(ev.frame, snapshot(buf), ev);
-      };      const out = doShot(buf, { player, angle: mv.angle, velocity: mv.velocity, wind: game.wind, gorillas }, hook);
+      };
+      const out = doShot(buf, { player, angle: mv.angle, velocity: mv.velocity, wind: game.wind, gorillas }, hook);
       if (out.hit) {
         scores[out.winner as 1 | 2]++;
         hitRound = true;
-        sink(`r${round}-final`, snapshot(buf), { frame: `r${round}-final`, ...base });
+        sink(`r${round}-final`, snapshot(buf), { frame: `r${round}-final`, round, throw: t, player: 0, ...base });
       }
     }
   }
@@ -166,6 +180,9 @@ function main(): void {
   const match = mf.match ?? basename(file!).replace(/\.[^.]*$/, '');
   const dir = flag('--out') ?? join(process.cwd(), 'evidence');
   mkdirSync(dir, { recursive: true });
+  // A previous run with other options may have left frames this run does not emit; compare would pair them as stale.
+  const prefix = `scene-${match}-`;
+  for (const f of readdirSync(dir)) if (f.startsWith(prefix) && /^r\d+-/.test(f.slice(prefix.length)) && f.endsWith('.attr')) unlinkSync(join(dir, f));
   const events: FrameEvent[] = [];
   const scores = runMatch(
     mf,
