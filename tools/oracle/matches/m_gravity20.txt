@@ -1,0 +1,9 @@
+match m_gravity20
+# gravity 20: heavy shots, short arcs. Seed 7.
+gravity 20
+round seed 7
+throw 45 90
+throw 40 100
+throw 55 80
+throw 30 120
+throw 45 95
