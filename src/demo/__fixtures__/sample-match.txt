@@ -1,0 +1,7 @@
+# sample match: round 1 ends on the first throw (seed 2024: P1 angle 14 vel 64 hits P2), round 2 re-seeds and P2 throws first (J carries over).
+match sample
+round seed 2024
+throw 14 64
+round seed 7
+throw 45 60
+throw 45 60
