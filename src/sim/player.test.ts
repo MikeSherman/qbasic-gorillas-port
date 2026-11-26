@@ -1,23 +1,21 @@
 import { describe, it, expect } from 'vitest';
-import { createGame, step, type GameState } from './game.ts';
-import { rasterizeScene } from '../render/scene.ts';
+import { createGame, type GameState } from './game.ts';
+import { LiveMatch } from '../render/live-match.ts';
 import { randomPlayer, aimingPlayer, type Player } from './player.ts';
 
-/** Play a full match between two Players; return final state + hit count. */
+/** Play a full match between two Players through the live (faithful) shot path; return final state + hit count. */
 function playMatch(seed: number, p1: Player, p2: Player, maxThrows = 60) {
-  let game: GameState = createGame({ seed, rounds: 3 });
+  const m = new LiveMatch(seed);
   let hits = 0;
   let throws = 0;
-  for (let i = 0; i < maxThrows && !game.over; i++) {
+  for (let i = 0; i < maxThrows && !m.over; i++) {
     throws++;
-    const player = game.current === 1 ? p1 : p2;
-    const move = player.decide(game);
-    const buf = rasterizeScene(game.cityscape);
-    const r = step(game, move, buf);
-    if (r.outcome.type === 'hit') hits++;
-    game = r.state;
+    const player = m.current === 1 ? p1 : p2;
+    const move = player.decide(m.view());
+    const pb = m.throwShot(move.angleDeg, move.velocity);
+    if (pb.hit) hits++;
   }
-  return { game, hits, throws };
+  return { game: { scores: m.scores, over: m.over } as Pick<GameState, 'scores' | 'over'>, hits, throws };
 }
 
 describe('Player interface + AIs (the agent-vs-agent seam)', () => {
@@ -32,6 +30,14 @@ describe('Player interface + AIs (the agent-vs-agent seam)', () => {
     const a = randomPlayer(42);
     const b = randomPlayer(42);
     expect(a.decide(g)).toEqual(b.decide(g));
+  });
+
+  it('aimer and random moves are whole numbers (as INPUT would take them)', () => {
+    const g = createGame({ seed: 2024 });
+    for (const m of [aimingPlayer().decide(g), randomPlayer(3).decide(g)]) {
+      expect(Number.isInteger(m.angleDeg)).toBe(true);
+      expect(Number.isInteger(m.velocity)).toBe(true);
+    }
   });
 
   it('aimingPlayer returns a valid in-range move', () => {

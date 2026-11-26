@@ -13,7 +13,9 @@
  *    verifying against reality, not an idealized physics model.
  */
 
-import { step, type GameState, type Move, type PlayerId } from './game.ts';
+import type { GameState, Move, PlayerId } from './game.ts';
+import { doShot, type GorillaBox } from './play-shot.ts';
+import { copyBuffer, JournalBuffer } from '../render/live-match.ts';
 import { rasterizeScene } from '../render/scene.ts';
 
 /** What a Player may observe. Deliberately the full state for now (both AIs are
@@ -37,15 +39,6 @@ function mulberry32(seed: number): () => number {
   };
 }
 
-/** Deterministic hash of a view -> a stable [0,1) jitter, so decide() stays a
- * pure function of the view (no mutating RNG, no call-order dependence). */
-function viewJitter(view: GameState): number {
-  const g = view.cityscape.leftGorilla;
-  let h = (view.wind * 73856093) ^ (g.x * 19349663) ^ (view.round * 83492791) ^ (view.current * 2654435761);
-  h = (h ^ (h >>> 13)) >>> 0;
-  return h / 4294967296;
-}
-
 export function randomPlayer(seed = 1): Player {
   const rnd = mulberry32(seed);
   return {
@@ -55,15 +48,16 @@ export function randomPlayer(seed = 1): Player {
 }
 
 /**
- * Aiming AI (ENGINE-BASED): instead of trusting an idealized physics model, it
- * tries candidate shots through the REAL reducer (step) against the actual
- * rasterized scene and picks one that genuinely lands a hit on the opponent —
- * verifying against reality (pixel-buffer collision + buildings), not a proxy
- * model. If no candidate hits outright, it falls back to the shot whose real
- * impact point lands closest to the opponent gorilla.
+ * Aiming AI (ENGINE-BASED): tries whole-number (angle, velocity) candidates
+ * through the SAME faithful shot layer the live game plays (doShot on the
+ * rasterized scene) and picks one that really hits the opponent. With no hit it
+ * falls back to the candidate whose impact point is closest to the opponent.
+ * Angles and velocities are integers, as the original's INPUT path would take.
  *
- * Pure: deterministic for a given view (candidate grid is fixed; a view-hashed
- * tie-break keeps it stable), so decide() satisfies the Player contract.
+ * Pure: the candidate grid is fixed and the scene buffer is rewound after every
+ * trial, so decide() depends on the view only.
+ * shortcut: searches the freshly rasterized scene, so craters left by earlier
+ * misses in the round are not seen; fine for a demo AI, upgrade by passing the live buffer.
  */
 export function aimingPlayer(_seed = 1, velocities = [60, 72, 85, 95]): Player {
   return {
@@ -71,7 +65,13 @@ export function aimingPlayer(_seed = 1, velocities = [60, 72, 85, 95]): Player {
     decide: (view: GameState): Move => {
       const me: PlayerId = view.current;
       const foe = me === 1 ? view.cityscape.rightGorilla : view.cityscape.leftGorilla;
-      const buf = rasterizeScene(view.cityscape);
+      const c = view.cityscape;
+      const gorillas: [GorillaBox, GorillaBox] = [
+        { x: c.leftGorilla.x - 14, y: c.leftGorilla.y - 30 },
+        { x: c.rightGorilla.x - 14, y: c.rightGorilla.y - 30 },
+      ];
+      const buf = copyBuffer(rasterizeScene(view.cityscape), new JournalBuffer(640, 350));
+      buf.journal = [];
 
       let bestMove: Move = { angleDeg: 45, velocity: velocities[1]! };
       let bestMiss = Infinity;
@@ -79,30 +79,29 @@ export function aimingPlayer(_seed = 1, velocities = [60, 72, 85, 95]): Player {
       let hitScore = Infinity;
 
       for (const velocity of velocities) {
-        for (let aDeg = 20; aDeg <= 88; aDeg += 0.5) {
-          const candidate: Move = { angleDeg: aDeg, velocity };
-          const r = step(view, candidate, buf);
-          const last = r.path[r.path.length - 1];
-          if (!last) continue;
-          const miss = Math.hypot(last.x - foe.x, last.y - foe.y);
-          if (r.outcome.type === 'hit' && r.outcome.victim !== me) {
-            // a real hit on the opponent — prefer the one closest to dead-centre
-            if (miss < hitScore) {
-              hitScore = miss;
-              hitMove = candidate;
+        for (let aDeg = 20; aDeg <= 88; aDeg++) {
+          let ix = Infinity;
+          let iy = Infinity;
+          const out = doShot(buf, { player: me, angle: aDeg, velocity, wind: view.wind, gorillas }, (kind, data) => {
+            if (kind === 'flightend') {
+              const p = (data as { impact: { x: number; y: number } }).impact;
+              ix = p.x;
+              iy = p.y;
             }
+          });
+          buf.rewind();
+          const miss = Math.hypot(ix - foe.x, iy - foe.y);
+          if (out.hit && out.victim !== me && miss < hitScore) {
+            hitScore = miss;
+            hitMove = { angleDeg: aDeg, velocity };
           }
           if (miss < bestMiss) {
             bestMiss = miss;
-            bestMove = candidate;
+            bestMove = { angleDeg: aDeg, velocity };
           }
         }
       }
-      // view-hashed sub-degree jitter keeps rallies varied but deterministic
-      const chosen = hitMove ?? bestMove;
-      const jitter = (viewJitter(view) - 0.5) * 0.4;
-      return { angleDeg: Math.max(0, Math.min(360, chosen.angleDeg + jitter)), velocity: chosen.velocity };
+      return hitMove ?? bestMove;
     },
   };
 }
-
