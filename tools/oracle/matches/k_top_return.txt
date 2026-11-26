@@ -1,0 +1,7 @@
+match k_top_return
+# lobs that leave through the top of the screen (y <= 0, the original keeps the banana flying) and come back: P1 70/60, P2 70/60 (mirrored, flies left), P1 66/62, P2 68/64. Seed 2024.
+round seed 2024
+throw 70 60
+throw 70 60
+throw 66 62
+throw 68 64
