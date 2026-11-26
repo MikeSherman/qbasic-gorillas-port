@@ -202,3 +202,6 @@ Scene now closely matches the reference screenshots (evidence/reference/). Runna
 - `PLAY "MBO0L32EFGEFDC"` (explosion) + victory tune via a Web Audio PLAY-macro parser.
 - This is the only unported subsystem; everything else (physics, RNG, skyline, collision,
   render, HUD, explosion/crater, AI, match loop) is implemented and tested.
+
+### G8: GetNum# reducer (2026-11-26)
+- `src/sim/get-num.ts`: pure port of GORILLA.BAS `GetNum#` (lines 1097-1175); 15 new tests, 214 total. Issue [#63](https://github.com/MikeSherman/gorillas-port-unattended-prototype/issues/63), PR [#64](https://github.com/MikeSherman/gorillas-port-unattended-prototype/pull/64). Not wired into the UI yet; no oracle text-mode hook exists, so verified by source reading only.
