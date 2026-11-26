@@ -19,7 +19,15 @@
  */
 
 import { DenseAttrBuffer } from '../sim/collision.ts';
-import type { Cityscape, Building, GorillaPos } from '../sim/cityscape.ts';
+import {
+  W_WIDTH,
+  W_HEIGHT,
+  WINDOW_LIT_ATTR,
+  WINDOW_DARK_ATTR,
+  type Cityscape,
+  type Building,
+  type GorillaPos,
+} from '../sim/cityscape.ts';
 import { buildGorillaPalette, type RGB } from './ega-palette.ts';
 import { drawGorilla, type ArmPose } from './gorilla-sprite.ts';
 import { drawSun } from './sun.ts';
@@ -28,28 +36,50 @@ export const SKY_ATTR = 0;
 export const GORILLA_ATTR = 1; // OBJECTCOLOR
 export const SUN_ATTR = 3; // SUNATTR
 export const BUILDING_ATTR = 5; // default/fallback; per-building colour is b.colorAttr
-export const WINDOW_LIT_ATTR = 14; // WINDOWCOLOR -> bright yellow (master 62)
-export const WINDOW_DARK_ATTR = 8; // unlit -> grey (master 56)
-
-export const WINDOW_W = 10;
-export const WINDOW_H = 15;
+export const EXPLOSION_ATTR = 2; // ExplosionColor: also the wind arrow
+export { WINDOW_LIT_ATTR, WINDOW_DARK_ATTR };
 
 /** Gorilla silhouette footprint (collision-critical bounding box). */
 export const GORILLA_HALF_W = 7;
 export const GORILLA_H = 28;
 
 function stampBuilding(buf: DenseAttrBuffer, b: Building): void {
-  buf.fillRect(b.x, b.top, b.width, b.height, b.colorAttr);
-  // windows
-  let idx = 0;
-  for (let row = 0; row < b.rows; row++) {
-    for (let col = 0; col < b.cols; col++) {
-      const lit = b.litWindows[idx++] ?? false;
-      const wx = b.x + 3 + col * WINDOW_W;
-      const wy = b.top + 3 + row * WINDOW_H;
-      buf.fillRect(wx, wy, WINDOW_W - 4, WINDOW_H - 6, lit ? WINDOW_LIT_ATTR : WINDOW_DARK_ATTR);
-    }
+  // LINE (x, 335)-(x+BWidth, 335-BHeight), colour, BF: inclusive corners
+  buf.fillRect(b.x, b.top, b.width + 1, b.height + 1, b.colorAttr);
+  // LINE (c, y)-(c+WWidth, y+WHeight), WinColr, BF: a 4 x 7 box
+  for (const w of b.windows) {
+    buf.fillRect(w.x, w.y, W_WIDTH + 1, W_HEIGHT + 1, w.lit ? WINDOW_LIT_ATTR : WINDOW_DARK_ATTR);
   }
+}
+
+/** Plain Bresenham, enough for the horizontal and exact-diagonal lines the wind arrow uses. */
+function stampLine(buf: DenseAttrBuffer, x0: number, y0: number, x1: number, y1: number, attr: number): void {
+  const dx = Math.abs(x1 - x0);
+  const dy = Math.abs(y1 - y0);
+  const sx = x0 < x1 ? 1 : -1;
+  const sy = y0 < y1 ? 1 : -1;
+  let err = dx - dy;
+  let x = x0;
+  let y = y0;
+  for (;;) {
+    buf.setAttr(x, y, attr);
+    if (x === x1 && y === y1) return;
+    const e2 = 2 * err;
+    if (e2 > -dy) { err -= dy; x += sx; }
+    if (e2 < dx) { err += dx; y += sy; }
+  }
+}
+
+/** Wind arrow from MakeCityScape: a line from screen centre, length Wind*6, plus a 2 px head. */
+function stampWindArrow(buf: DenseAttrBuffer, wind: number): void {
+  if (wind === 0) return;
+  const cx = Math.trunc(buf.width / 2);
+  const y = buf.height - 5;
+  const tip = cx + wind * 3 * Math.trunc(buf.width / 320);
+  const arrowDir = wind > 0 ? -2 : 2;
+  stampLine(buf, cx, y, tip, y, EXPLOSION_ATTR);
+  stampLine(buf, tip, y, tip + arrowDir, y - 2, EXPLOSION_ATTR);
+  stampLine(buf, tip, y, tip + arrowDir, y + 2, EXPLOSION_ATTR);
 }
 
 function stampGorilla(buf: DenseAttrBuffer, g: GorillaPos, pose: ArmPose = 'both-up'): void {
@@ -67,6 +97,8 @@ function stampGorilla(buf: DenseAttrBuffer, g: GorillaPos, pose: ArmPose = 'both
 export function rasterizeScene(scene: Cityscape): DenseAttrBuffer {
   const buf = new DenseAttrBuffer(scene.width, scene.height, SKY_ATTR);
   for (const b of scene.buildings) stampBuilding(buf, b);
+  stampWindArrow(buf, scene.wind);
+  stampWindArrow(buf, scene.wind);
   drawSun(buf, Math.floor(scene.width / 2), 25, 'happy');
   stampGorilla(buf, scene.leftGorilla);
   stampGorilla(buf, scene.rightGorilla);
