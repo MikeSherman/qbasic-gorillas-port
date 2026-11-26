@@ -1,55 +1,134 @@
 # gorillas-port
 
-A pixel-perfect **JS/TS/React** port of IBM QBasic **GORILLA.BAS** (1991), built as a
-career-portfolio showcase of **agentic, test-driven development**.
+A JS/TS/React port of IBM QBasic **GORILLA.BAS** (1991), checked pixel by pixel
+against the original running under QB64. Built as a showcase of agentic,
+test-driven development.
 
-> **Attribution:** inspired by QBasic Gorillas (IBM, 1991). This is a *clean-room*
-> TypeScript reimplementation built from documented behaviour and verified
-> constants — the original `.BAS` source is **not** included in this repository.
+> **Attribution and licence:** inspired by QBasic Gorillas (IBM, 1991). This is a
+> clean-room TypeScript reimplementation. The original `.BAS` source is **not** in
+> this repository and must never be committed (`*.BAS`, `*.bas` and `qb64/` are
+> gitignored, as is `evidence/`). The port's own code is MIT (see `package.json`).
 
-## Project goals
+## How faithful is it?
 
-- **Pixel-perfect fidelity** to the EGA `SCREEN 9` (640×350) build of the original.
-- **Deterministic, test-driven core** — the simulation is a pure, DOM-free
-  `state + reducer` with a seedable PRNG and a fixed physics timestep, so every
-  rule is a unit test and scenes are reproducible for visual regression.
-- **Forward-compatible agentic build** — orchestrated on the Kiro Crew default
-  surface (sub-agents + workflows + ledger + artifacts).
+Measured against the original compiled with QB64 V2.1 (the "oracle"), not by eye:
 
-## Fidelity decisions (settled)
+- **Opening screen:** 0 differing pixels over the full 640x350 frame on 6 seeds
+  (0, -5, 1, 31337, 123456, 2024), HUD on. See `evidence/compare/first-compare.md`.
+- **Mid-game:** 10 scripted matches (7 move files committed in `tools/oracle/matches/`), 5256 frames (banana flight, explosions, craters,
+  gorilla explosion, victory dance, sun shock, round 2 and 3), 0 differing pixels in
+  every frame (9 matches and 4960 frames by an independent run, plus `j_selfhit_2rounds`, 296 frames, added in PR #65). Banana positions and impact points are bit-exact in 8 of 9 matches;
+  `g_negwind_3rounds` has a 1 ULP difference in banana x in round 2 (pixels still 0).
+  See `evidence/compare/midgame-compare.md`.
+- **Live game:** the canvas plays throws through the same verified `doShot` path
+  (`src/sim/play-shot.ts`) that the mid-game comparison uses, so what you see in the
+  browser is what was compared. The browser itself (rAF pacing, buttons) has not been
+  checked by a person or an automated browser run; only the frame data was.
+- Committed regression gates: `src/render/oracle-frame-gate.test.ts` (opening frames,
+  seeds 2024 and 7, with and without HUD) and `src/demo/midgame-oracle-gate.test.ts`
+  (frame hashes of three mid-game matches).
 
-| Decision | Choice |
-| --- | --- |
-| Target mode | EGA `SCREEN 9`, 640×350, 64-colour 6-bit RGB palette |
-| Fidelity tier | Tier 1 (port-internal determinism) + QB64 as visual oracle |
-| Speed model | Fixed `Δt = 0.1` pure sim + named display cadence constant |
-| Aspect ratio | Square buffer for v1.0 (optional 4:3 display stretch later) |
-| Licensing | Clean-room reimplementation; original `.BAS` never committed |
+### Not done
 
-## Architecture
+- **Sound.** Deferred on purpose (explosion `PLAY`, victory tune). It is the only
+  unported subsystem in the simulation and renderer.
+- **Text-mode UI** (intro screen, SparklePause, name and points prompts, game-over
+  screen): not on `main`. It lives on the local branch `feat/original-ui` and is not
+  merged. See `evidence/compare/feature-gap-audit.md` for the full gap list.
+- **Real QBasic under DOSBox** has never been compared. Only QB64 is the oracle.
+- The original calls `RANDOMIZE (TIMER)` every round, so its round seeds cannot be
+  reproduced. The port derives them (`nextRoundSeed`); the oracle matches use explicit
+  per-round seeds. Other gaps are listed in `evidence/compare/feature-gap-audit.md` (one of its findings, the scoring rule, was disproved by the oracle in PR #65; the port was right).
+- CGA mode is out of scope; the target is EGA `SCREEN 9`, 640x350.
 
-- `src/sim/` — pure, deterministic simulation core (no DOM):
-  - `qb-math.ts` — QuickBASIC numeric helpers (`cint` banker's rounding, `idiv`)
-  - `rng.ts` — QuickBASIC-compatible seeded PRNG (LCG, `FnRan`)
-  - `get-num.ts` - pure port of `GetNum#` (keystroke reducer, echo string, beep flag; angle/velocity conversion)
-  - `trajectory.ts` — verbatim `PlotShot` projectile physics, fixed timestep
-  - (upcoming) skyline/gorilla generation, pixel-buffer collision
-- `src/render/` — React canvas renderer (upcoming): sprite blit + primitive draw
-- Turn API seam (`step(move)`) designed in from the start to allow a later
-  agent-vs-agent extension.
+## Quick start
 
-## Conventions
-
-- **TDD, tests must pass** — `main` stays green.
-- Branch-per-feature → **PR to `main`**.
-- Semantic versioning from `v0.1.0`.
-- Portable: Node + npm, no OS-specific build steps.
-
-## Scripts
+Needs Node and npm. No other tools are needed to play or run the tests.
 
 ```bash
 npm install
-npm test          # vitest run
-npm run check     # typecheck + lint + test
-npm run dev       # vite dev server
+npm run dev        # Vite dev server at http://127.0.0.1:5173 (play, or Watch AI vs AI)
+npm run check      # typecheck + lint + test (the green gate; 26 files, 215 tests)
 ```
+
+On Windows PowerShell, use `npm.cmd` instead of `npm` when passing flags after `--`
+(`npm.ps1` drops the `--`).
+
+### npm scripts
+
+| script | what it does |
+|---|---|
+| `npm run dev` | Vite dev server on 127.0.0.1 (React canvas game) |
+| `npm run build` | `tsc -b` then `vite build` into `dist/` |
+| `npm run preview` | serve the production build |
+| `npm test` | `vitest run` |
+| `npm run test:watch` | vitest in watch mode |
+| `npm run lint` | ESLint |
+| `npm run typecheck` | `tsc --noEmit` |
+| `npm run check` | typecheck + lint + test |
+| `npm run demo [-- seed angle velocity]` | headless ASCII picture of one throw (default seed 2024, 45 deg, v55) |
+| `npm run match` | full-match replay printed as text |
+| `npm run ai-match` | two AIs play a match, printed as text |
+| `npm run snapshot [-- seed]` | headless PNG and `.attr` of the opening scene into `evidence/` (default seed 2024) |
+| `npm run match-frames -- <move-file> [--ban-every k] [--out dir]` | plays a move file (see `tools/oracle/FRAMES.md`) and writes every named frame as `evidence/scene-<match>-<frame>.attr` plus events JSON |
+| `npm run compare -- <seed> [--nohud]` | pixel diff of one oracle opening frame against the port's, with per-region counts |
+| `npm run compare-match -- <match>` | pairs the oracle and port frames of a match, prints a per-frame table and an events diff; exit 1 on any difference |
+
+`npx tsx src/demo/live-frames.ts [seed] [out dir]` renders PNGs of the live canvas
+path headlessly (no npm script).
+
+## Comparing against the QB64 oracle
+
+Everything generated goes under `evidence/` (gitignored). You must bring your own
+`GORILLA.BAS` and QB64; see `tools/oracle/README.md` for details.
+
+- Put the original at `evidence\oracle\GORILLA.BAS` (or set `GORILLA_BAS`).
+- QB64 V2.1 at `qb64\qb64.exe` (or set `QB64_EXE`).
+
+Opening frame, one seed (Windows PowerShell 5.1, from the repo root):
+
+```
+powershell -File tools\oracle\capture.ps1 -Seed 2024    # QB64 side: writes evidence\oracle\oracle-2024.*
+npm run snapshot -- 2024                                 # port side: evidence\scene-2024.attr
+npm run compare -- 2024                                  # report + evidence\compare\diff-2024.png
+```
+
+Mid-game match (move files are in `tools\oracle\matches\`):
+
+```
+powershell -File tools\oracle\capture-match.ps1 -Match a_crater   # QB64 side
+npm run match-frames -- tools/oracle/matches/a_crater.txt          # port side
+npm run compare-match -- a_crater                                  # per-frame table, events diff
+```
+
+Use the same `--ban-every k` on both sides (`capture-match.ps1 -BanEvery k`). Run
+`match-frames` before `compare-match`, or every frame shows `missing-port`.
+
+## Project layout
+
+- `src/sim/`: pure, deterministic simulation (no DOM). QBasic RNG with the QB64
+  constants (`rng.ts`), skyline and gorilla placement (`cityscape.ts`), pixel-buffer
+  collision (`collision.ts`), turn engine (`game.ts`), `doShot` and the frame hooks
+  (`play-shot.ts`), x87 long-double arithmetic (`long-double.ts`), AI players
+  (`player.ts`), the `GetNum#` keystroke reducer (`get-num.ts`, source-checked only, not wired into the UI).
+- `src/render/`: EGA palette, scene rasteriser, gorilla sprite, sun, banana,
+  explosion, 8x14 HUD font, the live match driver (`live-match.ts`), the React canvas
+  (`GorillaCanvas.tsx`) and the fixed-timestep loop.
+- `src/demo/`: command-line tools (`cli`, `match`, `ai-match`, `snapshot`,
+  `match-frames`, `live-frames`).
+- `src/tools/`: `compare` and `compare-match` (oracle vs port).
+- `tools/oracle/`: PowerShell and node scripts that build and run the QB64 oracle,
+  the frame-name contract `FRAMES.md`, and the match move files.
+- `evidence/` (gitignored): oracle captures, port snapshots, and `evidence/compare/*.md`
+  reports of each comparison.
+- `BUILD_LOG.md`: dated record of what was built, with issue and PR links.
+  `RESUME.md`: rules and how a cold session picks the work up.
+
+## Conventions
+
+- Test-driven; `main` stays green (`npm run check`).
+- Feature branch, then a pull request linked to an issue, then squash-merge. Never push
+  to `main` directly.
+- Before a PR is merged its author reviews and updates `README.md`, `BUILD_LOG.md`
+  and `RESUME.md` in that PR.
+- Portable: Node and npm only; the oracle scripts are Windows PowerShell.

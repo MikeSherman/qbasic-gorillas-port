@@ -53,3 +53,12 @@ Frames are dumped from the QB64 screen image (`_MEMIMAGE`), about 2 ms each. The
 powershell -File tools\oracle\capture-match.ps1 -Match a_crater
 powershell -File tools\oracle\capture-match.ps1 -Match f_floor -BanEvery 4
 ```
+
+Port side and comparison (use the same `--ban-every k` / `-BanEvery k` on both sides; run `match-frames` first or every frame is `missing-port`):
+
+```
+npm run match-frames -- tools/oracle/matches/a_crater.txt
+npm run compare-match -- a_crater
+```
+
+State on 2026-11-26: 9 matches, 4960 frames, 0 px. Only the 7 move files in `tools\oracle\matches\` are committed (the 6 above plus `j_selfhit_2rounds`); `g_negwind_3rounds`, `h_p2_sun_lob` and `i_extremes` were written by the independent run and exist only in a removed local worktree.
