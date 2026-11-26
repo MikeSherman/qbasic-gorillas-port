@@ -1,0 +1,49 @@
+import { describe, it, expect } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { createGame } from '../sim/game.ts';
+import { hudTexts } from '../render/hud.ts';
+import { rasterizeScene } from '../render/scene.ts';
+import { parseMoveFile, runMatch, type FrameEvent } from './match-frames.ts';
+
+const sample = parseMoveFile(readFileSync(`${process.cwd()}/src/demo/__fixtures__/sample-match.txt`, 'utf8'));
+
+function play(banEvery = 1) {
+  const frames = new Map<string, Uint8Array>();
+  const events: FrameEvent[] = [];
+  const scores = runMatch(sample, (n, a, e) => { frames.set(n, a); events.push(e); }, { banEvery });
+  return { frames, events, scores };
+}
+
+describe('parseMoveFile', () => {
+  it('reads match, per-round seeds and the global throw queue, skipping comments', () => {
+    expect(sample.match).toBe('sample');
+    expect(sample.seeds).toEqual([2024, 7]);
+    expect(sample.throws).toHaveLength(3);
+  });
+  it('rejects a fractional velocity', () => {
+    expect(() => parseMoveFile('throw 45 60.5')).toThrow(/integer/);
+  });
+});
+
+describe('runMatch', () => {
+  const { frames, events, scores } = play(5);
+  it('r1-open equals today\'s opening frame for seed 2024 (0 differing pixels)', () => {
+    const game = createGame({ seed: 2024 });
+    const want = rasterizeScene(game.cityscape, hudTexts(game, { player1Name: 'Player 1', player2Name: 'Player 2', current: 1 }));
+    const got = frames.get('r1-open')!;
+    let diff = 0;
+    for (let y = 0; y < 350; y++) for (let x = 0; x < 640; x++) if (want.attrAt(x, y) !== got[y * 640 + x]) diff++;
+    expect(diff).toBe(0);
+  });
+  it('scores the hit, and J carries over so player 2 throws first in round 2', () => {
+    expect(scores).toEqual({ 1: 1, 2: 0 });
+    expect(events.find((e) => e.frame === 'r2-t1-pose')?.player).toBe(2);
+    expect(frames.has('r1-final')).toBe(true);
+  });
+  it('always captures the first and last drawn banana step and every k-th', () => {
+    const steps = events.filter((e) => e.frame.startsWith('r1-t1-ban-')).map((e) => e.step!);
+    expect(steps[0]).toBe(0);
+    expect(steps.filter((s) => s > 0 && s < steps[steps.length - 1]!).every((s) => s % 5 === 0)).toBe(true);
+    expect(events.findIndex((e) => e.frame === 'r1-t1-flightend')).toBeGreaterThan(0);
+  });
+});
