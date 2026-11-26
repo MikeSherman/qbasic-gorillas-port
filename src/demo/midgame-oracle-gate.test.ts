@@ -1,0 +1,32 @@
+/**
+ * Regression gate: every frame of two scripted matches must equal the QB64
+ * oracle's, pixel for pixel in attr space, and every banana position must equal
+ * the oracle's x#/y# bit for bit. Fixtures: per-frame SHA-256 of the oracle
+ * captures (src/demo/oracle-hashes.ts), since the frames themselves are ~200 KB
+ * each. Moves come from tools/oracle/matches/.
+ *
+ * b_sun: sun shock and reset, crater, gorilla explosion, dance.
+ * c_hit_round2: hit in round 1, round 2 with carried RNG and turn order, second hit.
+ */
+import { describe, it, expect } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { parseMoveFile, runMatch } from './match-frames.ts';
+import { frameHash } from './oracle-hashes.ts';
+
+describe('mid-game oracle gate (QB64 frames, attr space)', () => {
+  for (const match of ['b_sun', 'c_hit_round2']) {
+    it(`${match}: every frame and banana position equals the oracle`, () => {
+      const want = readFileSync(`${process.cwd()}/src/demo/__fixtures__/oracle-${match}.hashes`, 'utf8')
+        .split(/\r?\n/)
+        .filter((l) => l && !l.startsWith('#'))
+        .map((l) => l.split(' '));
+      const got: string[][] = [];
+      runMatch(parseMoveFile(readFileSync(`${process.cwd()}/tools/oracle/matches/${match}.txt`, 'utf8')), (name, attrs, ev) => {
+        got.push([name, frameHash(attrs), ...(ev.banana ? [ev.banana.xHex, ev.banana.yHex] : [])]);
+      });
+      const drift = want.findIndex((w, i) => (got[i] ?? []).join(' ') !== w.join(' '));
+      expect(drift === -1 ? null : { oracle: want[drift]!.join(' '), port: (got[drift] ?? ['(none)']).join(' ') }).toBeNull();
+      expect(got.length).toBe(want.length);
+    });
+  }
+});

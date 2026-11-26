@@ -11,14 +11,14 @@
  *  - `t#` is accumulated (t += .1), never computed as i * .1.
  *  - `Velocity` is an INTEGER (DEFINT A-Z), so callers pass integers.
  *
- * shortcut: `Wind / 5` is evaluated in double precision. QB64 may evaluate it in
- * single precision; revisit if an oracle banana path differs in the last bits.
+ *  - x#, y# follow QB64's long double evaluation exactly (see bananaAt).
  * shortcut: a banana PUT that would touch an off-screen pixel is skipped (QB64
  * raises error 5 there and the oracle's ON ERROR handler decides what follows).
  */
 
 import { OBJECTCOLOR, SUNATTR, BACKATTR, type DenseAttrBuffer } from './collision.ts';
 import { cint } from './qb-math.ts';
+import { add, divInt, fromDouble, fromInt, mul, neg, toDouble, DBL, LDBL } from './long-double.ts';
 import { BANANAS, putSprite } from '../render/banana.ts';
 import { circleQB, type Pen } from '../render/qb-circle.ts';
 import { drawSun } from '../render/sun.ts';
@@ -137,6 +137,27 @@ export function victoryDance(buf: DenseAttrBuffer, g: GorillaBox, hook?: FrameHo
   }
 }
 
+/**
+ * x#, y# at time t exactly as QB64 compiles PlotShot (internal/temp/main.txt):
+ *   x = STARTXPOS + (INITXVEL*T) + (0.5 * (WIND / (long double)5)) * pow2(T, 2)
+ *   y = STARTYPOS + ((-1*(INITYVEL*T)) + (0.5*GRAVITY*pow2(T, 2))) * (SCRHEIGHT / (long double)350)
+ * double*double products are rounded to double (x64 SSE); every operation with
+ * a long double operand is rounded to 64 bits; the store rounds to double.
+ * Matches all 1283 banana positions of the six oracle matches bit for bit.
+ */
+export function bananaAt(sx: number, sy: number, ix: number, iy: number, wind: number, gravity: number, t: number): [number, number] {
+  const T = fromDouble(t);
+  const p = mul(T, T, LDBL); // pow2(t, 2)
+  const xa = add(fromInt(sx), mul(fromDouble(ix), T, DBL), DBL);
+  const xb = mul(mul(fromDouble(0.5), divInt(wind, 5, LDBL), LDBL), p, LDBL);
+  const x = toDouble(add(xa, xb, LDBL));
+  const ya = neg(mul(fromDouble(iy), T, DBL));
+  const yb = mul(mul(fromDouble(0.5), fromDouble(gravity), DBL), p, LDBL);
+  const ys = mul(add(ya, yb, LDBL), divInt(SCR_H, 350, LDBL), LDBL);
+  const y = toDouble(add(fromInt(sy), ys, LDBL));
+  return [x, y];
+}
+
 export interface PlotShotArgs {
   player: Player;
   /** Angle# after DoShot's player-2 mirror (180 - angle), in degrees */
@@ -192,7 +213,6 @@ export function plotShot(buf: DenseAttrBuffer, a: PlotShotArgs, hook?: FrameHook
   let rot = 0;
   let oldrot = 0;
   let pointval = 0;
-  let lastDrawn: { x: number; y: number; rot: number; step: number } | undefined;
   if (velocity < 2) {
     x = start.x;
     y = start.y;
@@ -205,8 +225,7 @@ export function plotShot(buf: DenseAttrBuffer, a: PlotShotArgs, hook?: FrameHook
       drawBan(buf, oldx, oldy, oldrot, false);
     }
 
-    x = startXPos + initXVel * t + 0.5 * (wind / 5) * (t * t);
-    y = startYPos + (-1 * (initYVel * t) + 0.5 * gravity * (t * t)) * (SCR_H / 350);
+    [x, y] = bananaAt(startXPos, startYPos, initXVel, initYVel, wind, gravity, t);
 
     if (x >= SCR_W - 10 || x <= 3 || y >= SCR_H - 3) onScreen = false;
 
@@ -237,7 +256,6 @@ export function plotShot(buf: DenseAttrBuffer, a: PlotShotArgs, hook?: FrameHook
         rot = ((step % 4) + 4) % 4; // (t# * 10) MOD 4
         drawBan(buf, x, y, rot, true);
         needErase = true;
-        lastDrawn = { x, y, rot, step };
         hook?.(`ban-${pad(step, 3)}`, { step, banana: { x, y, rot } });
       }
 
@@ -249,7 +267,7 @@ export function plotShot(buf: DenseAttrBuffer, a: PlotShotArgs, hook?: FrameHook
     t += 0.1;
   }
 
-  hook?.('flightend', lastDrawn ? { step: lastDrawn.step } : undefined);
+  hook?.('flightend', { impact: { x, y } });
 
   let playerHit: 0 | Player = 0;
   if (pointval !== OBJECTCOLOR && impact) {

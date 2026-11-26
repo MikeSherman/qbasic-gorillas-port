@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { DenseAttrBuffer } from './collision.ts';
 import { createGame } from './game.ts';
 import { rasterizeScene } from '../render/scene.ts';
-import { pointAt, qbRound, eraseInput, plotShot, doShot, type GorillaBox } from './play-shot.ts';
+import { pointAt, qbRound, eraseInput, plotShot, doShot, bananaAt, type GorillaBox } from './play-shot.ts';
 
 describe('QB64 rounding', () => {
   it('rounds half to even and through float32', () => {
@@ -13,6 +13,24 @@ describe('QB64 rounding', () => {
     const b = new DenseAttrBuffer(10, 10);
     b.setAttr(5, 5, 7);
     expect([pointAt(b, 4.6, 5.4), pointAt(b, -0.6, 0), pointAt(b, 0, 10), pointAt(b, 9.4, 9.4)]).toEqual([7, -1, -1, 0]);
+  });
+});
+
+describe('bananaAt (QB64 long double evaluation)', () => {
+  it('reproduces oracle x#/y# bits where plain double arithmetic is 1 ulp off', () => {
+    // a_crater throw 1 (P1 30/40, wind 4), step 5: oracle y# bits 6766666666CE5D40
+    const a = (30 / 180) * Math.PI;
+    let t = 0;
+    for (let i = 0; i < 5; i++) t += 0.1;
+    const [, y] = bananaAt(156, 128, Math.cos(a) * 40, Math.sin(a) * 40, 4, 9.8, t);
+    const plain = 128 + (-1 * (Math.sin(a) * 40 * t) + 0.5 * 9.8 * (t * t));
+    const bits = (v: number): string => {
+      const dv = new DataView(new ArrayBuffer(8));
+      dv.setFloat64(0, v, true);
+      return Array.from({ length: 8 }, (_, i) => dv.getUint8(i).toString(16).padStart(2, '0')).join('').toUpperCase();
+    };
+    expect(bits(y)).toBe('6766666666CE5D40');
+    expect(bits(plain)).toBe('6666666666CE5D40');
   });
 });
 
