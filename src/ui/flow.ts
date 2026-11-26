@@ -1,0 +1,569 @@
+/**
+ * The original's whole program flow as one headless state machine (GORILLA.BAS main program,
+ * lines 227-271): Intro -> GetInputs -> GorillaIntro -> PlayGame -> GAME OVER -> "play again?".
+ *
+ * The DOM only feeds it keys (`key`) and time (`advance`) and paints `frame()`. Text screens are
+ * SCREEN 0 (80x25, 8x16 font, 640x400); the game is SCREEN 9 (640x350, 8x14 font).
+ */
+
+import { DenseAttrBuffer } from '../sim/collision.ts';
+import { cint } from '../sim/qb-math.ts';
+import { putGorilla } from '../sim/play-shot.ts';
+import { aimingPlayer } from '../sim/player.ts';
+import { applyJournal, copyBuffer, LiveMatch, type Playback } from '../render/live-match.ts';
+import { centerCol, hudTexts, stampHud, stampText } from '../render/hud.ts';
+import type { ArmPose } from '../render/gorilla-sprite.ts';
+import { TextConsole } from './console.ts';
+import { getNumKey, qbVal } from './get-num-local.ts';
+import {
+  AI_ECHO_MS,
+  CURSOR_BLINK_MS,
+  frameHoldMs,
+  ROUND_SLEEP_MS,
+  SPARKLE_STEP_MS,
+  VIEW_DANCE_MS,
+  VIEW_HOLD_MS,
+  VIEW_POSE_MS,
+} from './timing.ts';
+
+export type Phase =
+  | 'intro'
+  | 'name1'
+  | 'name2'
+  | 'points'
+  | 'gravity'
+  | 'choice'
+  | 'view'
+  | 'aim'
+  | 'fly'
+  | 'sleep'
+  | 'gameover'
+  | 'again';
+
+export type ScreenKind = 'text' | 'game';
+
+export interface Frame {
+  screen: ScreenKind;
+  buf: DenseAttrBuffer;
+}
+
+export interface FlowOptions {
+  /** RANDOMIZE (TIMER) stand-in: a fresh seed per match */
+  seed?: () => number;
+}
+
+const SPARKLE = '*    '.repeat(17); // a$ in SparklePause (2187)
+/** Longest typed angle/velocity we echo; the original is unbounded (it would wrap past column 80). */
+const MAX_NUM_CHARS = 15;
+const OBJECTS = { left: { x: 265, y: 175 }, right: { x: 325, y: 175 } }; // PUT (x-13, y), (x+47, y) with x=278, y=175
+
+interface ViewStep {
+  ms: number;
+  left: ArmPose;
+  right: ArmPose;
+}
+
+const VIEW_STEPS: ViewStep[] = [
+  { ms: VIEW_HOLD_MS, left: 'down', right: 'down' },
+  { ms: VIEW_POSE_MS, left: 'left-up', right: 'right-up' },
+  { ms: VIEW_POSE_MS, left: 'right-up', right: 'left-up' },
+  { ms: VIEW_POSE_MS, left: 'left-up', right: 'right-up' },
+  { ms: VIEW_POSE_MS, left: 'right-up', right: 'left-up' },
+  ...Array.from({ length: 4 }, (): ViewStep[] => [
+    { ms: VIEW_DANCE_MS, left: 'left-up', right: 'right-up' },
+    { ms: VIEW_DANCE_MS, left: 'right-up', right: 'left-up' },
+  ]).flat(),
+];
+
+/** INKEY$ returns something for these; modifier presses and browser function keys are not game input. */
+export function isGameKey(key: string): boolean {
+  if (key.length === 1) return true;
+  return ['Enter', 'Backspace', 'Tab', 'Escape', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Delete', 'Insert', 'Home', 'End', 'PageUp', 'PageDown'].includes(key);
+}
+
+function center(con: TextConsole, row: number, text: string): void {
+  con.locate(row, centerCol(text));
+  con.print(text);
+}
+
+export function sparkleStep(con: TextConsole, a: number): void {
+  con.color = 4;
+  con.locate(1, 1);
+  con.print(SPARKLE.substr(a - 1, 80));
+  con.locate(22, 1);
+  con.print(SPARKLE.substr(6 - a - 1, 80));
+  for (let b = 2; b <= 21; b++) {
+    const star = (a + b) % 5 === 1 ? '*' : ' ';
+    con.locate(b, 80);
+    con.print(star);
+    con.locate(23 - b, 1);
+    con.print(star);
+  }
+}
+
+export function drawIntro(con: TextConsole): void {
+  con.color = 15;
+  con.cls();
+  center(con, 4, 'Q B a s i c    G O R I L L A S');
+  con.color = 7;
+  center(con, 6, 'Copyright (C) IBM Corporation 1991');
+  center(con, 8, 'Your mission is to hit your opponent with the exploding');
+  center(con, 9, 'banana by varying the angle and power of your throw, taking');
+  center(con, 10, 'into account wind speed, gravity, and the city skyline.');
+  center(con, 11, 'The wind speed is shown by a directional arrow at the bottom');
+  center(con, 12, 'of the playing field, its length relative to its strength.');
+  center(con, 24, 'Press any key to continue');
+}
+
+export function drawGameOver(con: TextConsole, names: readonly [string, string], scores: readonly [number, number]): void {
+  con.color = 7;
+  con.cls();
+  center(con, 8, 'GAME OVER!');
+  center(con, 10, 'Score:');
+  for (const i of [0, 1] as const) {
+    con.locate(11 + i, 30);
+    con.print(names[i]);
+    con.locate(11 + i, 50); // TAB(50)
+    con.print(` ${scores[i]} `); // PRINT of a number: sign space, digits, trailing space
+  }
+  center(con, 24, 'Press any key to continue');
+}
+
+export function drawPlayAgain(con: TextConsole): void {
+  con.color = 7;
+  con.cls();
+  con.locate(11, 24);
+  con.color = 5;
+  con.print('Would you like to play again?');
+  con.color = 7;
+}
+
+interface Aim {
+  stage: 'angle' | 'velocity';
+  angleText: string;
+  velText: string;
+}
+
+interface Fly {
+  pb: Playback;
+  disp: DenseAttrBuffer;
+  starts: number[];
+  total: number;
+  elapsed: number;
+  shown: number;
+  at: number;
+}
+
+export class Flow {
+  phase: Phase = 'intro';
+  /** set whenever `frame()` would return something new */
+  dirty = true;
+  private readonly con = new TextConsole();
+  private readonly seed: () => number;
+  private names: [string, string] = ['Player 1', 'Player 2'];
+  private numGames = 3;
+  private gravity = 9.8;
+  private ai = false;
+  private match: LiveMatch | null = null;
+  // text phases
+  private line = '';
+  private lineStart = 0;
+  private sparkleA = 0;
+  private sparkleMs = 0;
+  private blinkMs = 0;
+  private cursorOn = true;
+  // game phases
+  private view: { buf: DenseAttrBuffer; step: number; left: number } | null = null;
+  private aim: Aim = { stage: 'angle', angleText: '', velText: '' };
+  private aiState: { stage: 'think' | 'show'; ms: number; angle: number; velocity: number } | null = null;
+  private fly: Fly | null = null;
+  private sleepMs = 0;
+
+  constructor(opts: FlowOptions = {}) {
+    this.seed = opts.seed ?? ((): number => Math.floor(Math.random() * 30000) + 1);
+    this.enterIntro();
+  }
+
+  /** True while the keyboard types text (F and Alt+Enter must then not be eaten as shortcuts: F is a letter). */
+  get acceptsText(): boolean {
+    return this.phase === 'name1' || this.phase === 'name2' || this.phase === 'points' || this.phase === 'gravity';
+  }
+
+  get screen(): ScreenKind {
+    return this.phase === 'view' || this.phase === 'aim' || this.phase === 'fly' || this.phase === 'sleep' ? 'game' : 'text';
+  }
+
+  /** The current picture. */
+  frame(): Frame {
+    switch (this.phase) {
+      case 'view':
+        return { screen: 'game', buf: this.view!.buf };
+      case 'fly':
+      case 'sleep':
+        return { screen: 'game', buf: this.fly!.disp };
+      case 'aim':
+        return { screen: 'game', buf: this.aimFrame() };
+      default:
+        return { screen: 'text', buf: this.con.render(this.acceptsText && this.cursorOn) };
+    }
+  }
+
+  /** The text console, for tests. */
+  get text(): TextConsole {
+    return this.con;
+  }
+
+  // ---- keys -------------------------------------------------------------------------------
+
+  /** Feed one KeyboardEvent.key. Returns true when the game used it (the page should not). */
+  key(key: string): boolean {
+    if (!isGameKey(key)) return false;
+    this.dirty = true;
+    switch (this.phase) {
+      case 'intro':
+        if (key === 'Tab') this.startAiMatch(); // keyboard-only AI vs AI
+        else this.startInputs();
+        return true;
+      case 'name1':
+      case 'name2':
+      case 'points':
+      case 'gravity':
+        this.lineKey(key);
+        return true;
+      case 'choice':
+        if (key.toUpperCase() === 'V') this.startView();
+        else this.startPlay();
+        return true;
+      case 'aim':
+        if (!this.ai) this.aimKey(key);
+        return true;
+      case 'gameover':
+        if (this.ai) this.enterIntro();
+        else this.enterPlayAgain();
+        return true;
+      case 'again':
+        if (key.toLowerCase() === 'y') this.startInputs();
+        else if (key.toLowerCase() === 'n') this.enterIntro(); // the original ENDs here
+        return true;
+      default:
+        return true; // view / fly / sleep ignore keys (the buffer is flushed by GetNum#)
+    }
+  }
+
+  // ---- time -------------------------------------------------------------------------------
+
+  advance(ms: number): void {
+    switch (this.phase) {
+      case 'intro':
+      case 'gameover':
+        this.sparkleMs += ms;
+        while (this.sparkleMs >= SPARKLE_STEP_MS) {
+          this.sparkleMs -= SPARKLE_STEP_MS;
+          this.sparkleA = (this.sparkleA % 5) + 1;
+          sparkleStep(this.con, this.sparkleA);
+          this.dirty = true;
+        }
+        break;
+      case 'name1':
+      case 'name2':
+      case 'points':
+      case 'gravity':
+        this.blinkMs += ms;
+        while (this.blinkMs >= CURSOR_BLINK_MS) {
+          this.blinkMs -= CURSOR_BLINK_MS;
+          this.cursorOn = !this.cursorOn;
+          this.dirty = true;
+        }
+        break;
+      case 'view':
+        this.advanceView(ms);
+        break;
+      case 'aim':
+        if (this.aiState) this.advanceAi(ms);
+        break;
+      case 'fly':
+        this.advanceFly(ms);
+        break;
+      case 'sleep':
+        this.sleepMs -= ms;
+        if (this.sleepMs <= 0) this.afterRound();
+        break;
+      default:
+        break;
+    }
+  }
+
+  // ---- text screens -----------------------------------------------------------------------
+
+  private enterIntro(): void {
+    this.ai = false;
+    this.match = null;
+    this.phase = 'intro';
+    drawIntro(this.con);
+    this.sparkleA = 0;
+    this.sparkleMs = 0;
+    this.dirty = true;
+  }
+
+  private startInputs(): void {
+    this.con.color = 7;
+    this.con.cls();
+    this.beginLine('name1', 8, 15, "Name of Player 1 (Default = 'Player 1'): ");
+  }
+
+  private beginLine(phase: Phase, row: number, col: number, prompt: string): void {
+    this.phase = phase;
+    this.con.locate(row, col);
+    this.con.print(prompt);
+    this.line = '';
+    this.lineStart = this.con.linear;
+    this.cursorOn = true;
+    this.blinkMs = 0;
+    this.dirty = true;
+  }
+
+  private lineKey(key: string): void {
+    if (key === 'Enter') {
+      this.con.newline();
+      this.lineDone();
+    } else if (key === 'Backspace') {
+      if (this.line.length === 0) return;
+      this.line = this.line.slice(0, -1);
+      this.con.setLinear(this.lineStart + this.line.length);
+      this.con.print(' ');
+      this.con.setLinear(this.lineStart + this.line.length);
+    } else if (key.length === 1 && key >= ' ' && key <= '~' && this.line.length < 200) {
+      // shortcut: ASCII 32..126 only (the port's fonts), LINE INPUT also takes the upper 128
+      this.line += key;
+      this.con.print(key);
+    }
+  }
+
+  private lineDone(): void {
+    const s = this.line;
+    switch (this.phase) {
+      case 'name1':
+        this.names[0] = s === '' ? 'Player 1' : s.slice(0, 10);
+        this.beginLine('name2', 10, 15, "Name of Player 2 (Default = 'Player 2'): ");
+        break;
+      case 'name2':
+        this.names[1] = s === '' ? 'Player 2' : s.slice(0, 10);
+        this.askPoints();
+        break;
+      case 'points': {
+        const n = cint(qbVal(s.slice(0, 2)));
+        if ((n > 0 && s.length < 3) || s.length === 0) {
+          this.numGames = n === 0 ? 3 : n;
+          this.askGravity();
+        } else this.askPoints();
+        break;
+      }
+      case 'gravity': {
+        const g = qbVal(s);
+        if (g > 0 || s.length === 0) {
+          this.gravity = g === 0 ? 9.8 : g;
+          this.enterChoice();
+        } else this.askGravity();
+        break;
+      }
+      default:
+        break;
+    }
+  }
+
+  private askPoints(): void {
+    this.con.locate(12, 56);
+    this.con.print(' '.repeat(25));
+    this.beginLine('points', 12, 13, 'Play to how many total points (Default = 3)? ');
+  }
+
+  private askGravity(): void {
+    this.con.locate(14, 53);
+    this.con.print(' '.repeat(28));
+    this.beginLine('gravity', 14, 17, 'Gravity in Meters/Sec (Earth = 9.8)? ');
+  }
+
+  private enterChoice(): void {
+    this.phase = 'choice';
+    this.con.locate(16, 34);
+    this.con.print('--------------');
+    this.con.locate(18, 34);
+    this.con.print('V = View Intro');
+    this.con.locate(19, 34);
+    this.con.print('P = Play Game');
+    this.con.locate(21, 35);
+    this.con.print('Your Choice?');
+    this.dirty = true;
+  }
+
+  private enterGameOver(): void {
+    const m = this.match!;
+    this.phase = 'gameover';
+    drawGameOver(this.con, this.names, [m.scores[1], m.scores[2]]);
+    this.sparkleA = 0;
+    this.sparkleMs = 0;
+    this.dirty = true;
+  }
+
+  private enterPlayAgain(): void {
+    this.phase = 'again';
+    drawPlayAgain(this.con);
+    this.dirty = true;
+  }
+
+  // ---- GorillaIntro view ------------------------------------------------------------------
+
+  private startView(): void {
+    const buf = new DenseAttrBuffer(640, 350);
+    const lines: [number, string][] = [
+      [2, 'Q B A S I C   G O R I L L A S'],
+      [5, '             STARRING:               '],
+      [7, `${this.names[0]} AND ${this.names[1]}`],
+    ];
+    for (const [row, t] of lines) stampText(buf, row, centerCol(t), t);
+    this.view = { buf, step: 0, left: 0 };
+    this.showViewStep();
+    this.phase = 'view';
+  }
+
+  private showViewStep(): void {
+    const v = this.view!;
+    const s = VIEW_STEPS[v.step]!;
+    putGorilla(v.buf, OBJECTS.left, s.left);
+    putGorilla(v.buf, OBJECTS.right, s.right);
+    v.left = s.ms;
+    this.dirty = true;
+  }
+
+  private advanceView(ms: number): void {
+    const v = this.view!;
+    v.left -= ms;
+    while (v.left <= 0) {
+      const carry = v.left;
+      v.step++;
+      if (v.step >= VIEW_STEPS.length) {
+        this.view = null;
+        this.startPlay();
+        return;
+      }
+      this.showViewStep();
+      v.left += carry;
+    }
+  }
+
+  // ---- PlayGame ---------------------------------------------------------------------------
+
+  private startAiMatch(): void {
+    this.ai = true;
+    this.names = ['Player 1', 'Player 2'];
+    this.numGames = 3;
+    this.gravity = 9.8;
+    this.startPlay();
+  }
+
+  private startPlay(): void {
+    const s = this.seed();
+    this.match = new LiveMatch(s, { rounds: this.numGames, names: this.names, gravity: this.gravity });
+    this.enterAim();
+  }
+
+  private enterAim(): void {
+    this.phase = 'aim';
+    this.aim = { stage: 'angle', angleText: '', velText: '' };
+    this.aiState = this.ai ? { stage: 'think', ms: 0, angle: 0, velocity: 0 } : null;
+    this.dirty = true;
+  }
+
+  private locateCol(): number {
+    return this.match!.current === 1 ? 1 : 66; // DoShot 595-611 (Mode 9)
+  }
+
+  private aimFrame(): DenseAttrBuffer {
+    const m = this.match!;
+    const b = copyBuffer(m.buf, new DenseAttrBuffer(640, 350));
+    // PlayGame prints the names and the score line at the top of every turn (1755-1763)
+    const hud = hudTexts(m.view(), { player1Name: this.names[0], player2Name: this.names[1], current: m.current });
+    stampHud(b, hud.filter((t) => t.row === 1 || t.row === 23));
+    const lc = this.locateCol();
+    const a = this.aim;
+    stampText(b, 2, lc, 'Angle:');
+    stampText(b, 2, lc + 7, a.stage === 'angle' ? `${a.angleText}_    ` : `${a.angleText} `);
+    if (a.stage === 'velocity') {
+      stampText(b, 3, lc, 'Velocity:');
+      stampText(b, 3, lc + 10, `${a.velText}_    `);
+    }
+    return b;
+  }
+
+  private aimKey(key: string): void {
+    const a = this.aim;
+    const cur = a.stage === 'angle' ? a.angleText : a.velText;
+    if (key.length === 1 && cur.length >= MAX_NUM_CHARS) return;
+    const r = getNumKey(cur, key);
+    if (a.stage === 'angle') a.angleText = r.text;
+    else a.velText = r.text;
+    if (!r.done) return;
+    if (a.stage === 'angle') a.stage = 'velocity';
+    else this.startFly(qbVal(a.angleText), cint(qbVal(a.velText)));
+  }
+
+  private advanceAi(ms: number): void {
+    const st = this.aiState!;
+    if (st.stage === 'think') {
+      // one frame has been painted with the empty prompt; the search blocks for a moment
+      const mv = aimingPlayer().decide(this.match!.view());
+      st.angle = mv.angleDeg;
+      st.velocity = Math.round(mv.velocity);
+      this.aim.angleText = String(st.angle);
+      this.aim.velText = String(st.velocity);
+      this.aim.stage = 'velocity';
+      st.stage = 'show';
+      st.ms = AI_ECHO_MS;
+      this.dirty = true;
+    } else {
+      st.ms -= ms;
+      if (st.ms <= 0) {
+        this.aiState = null;
+        this.startFly(st.angle, st.velocity);
+      }
+    }
+  }
+
+  private startFly(angle: number, velocity: number): void {
+    const pb = this.match!.throwShot(angle, velocity);
+    const starts: number[] = [];
+    let t = 0;
+    for (const f of pb.frames) {
+      starts.push(t);
+      t += frameHoldMs(f.name);
+    }
+    this.fly = { pb, disp: copyBuffer(pb.start, new DenseAttrBuffer(640, 350)), starts, total: t, elapsed: 0, shown: -1, at: 0 };
+    this.phase = 'fly';
+    this.dirty = true;
+    this.advanceFly(0);
+  }
+
+  private advanceFly(ms: number): void {
+    const f = this.fly!;
+    f.elapsed += ms;
+    const n = f.pb.frames.length;
+    while (f.shown + 1 < n && f.starts[f.shown + 1]! <= f.elapsed) {
+      f.shown++;
+      const upto = f.pb.frames[f.shown]!.upto;
+      applyJournal(f.disp, f.pb.journal, f.at, upto);
+      f.at = upto;
+      this.dirty = true;
+    }
+    if (f.shown === n - 1 && f.elapsed >= f.total) {
+      if (f.pb.hit) {
+        this.phase = 'sleep';
+        this.sleepMs = ROUND_SLEEP_MS;
+      } else this.enterAim();
+    }
+  }
+
+  private afterRound(): void {
+    if (this.match!.over) this.enterGameOver();
+    else this.enterAim();
+  }
+}
