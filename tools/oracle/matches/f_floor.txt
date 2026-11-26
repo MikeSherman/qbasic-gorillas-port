@@ -1,0 +1,24 @@
+match f_floor
+# P1 digs the same spot ten times (P2 exits left in between) until the banana falls through the floor: the shot lands at y 345.4 (< 347, still on screen) and the second POINT sample is below row 349 (-1 = Impact). Then P1 hits P2. Seed 2024. Capture with -BanEvery 4 (about 1000 frames at k=1).
+round seed 2024
+throw 82 94
+throw 45 80
+throw 82 94
+throw 45 80
+throw 82 94
+throw 45 80
+throw 82 94
+throw 45 80
+throw 82 94
+throw 45 80
+throw 82 94
+throw 45 80
+throw 82 94
+throw 45 80
+throw 82 94
+throw 45 80
+throw 82 94
+throw 45 80
+throw 82 94
+throw 45 80
+throw 45 53

@@ -1,0 +1,6 @@
+match e_offscreen
+# P1 exits right, P2 exits left (no explosion, no crater), then P1 hits P2. Seed 2024.
+round seed 2024
+throw 45 60
+throw 45 80
+throw 45 53
