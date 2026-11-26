@@ -1,68 +1,84 @@
 /**
- * Skyline + gorilla generator, ported from GORILLA.BAS SUB MakeCityScape
- * and the gorilla-placement logic.
+ * Skyline, wind and gorilla placement, ported line by line from GORILLA.BAS
+ * SUB MakeCityScape and SUB PlaceGorillas (SCREEN 9 branch).
  *
- * FIDELITY CONTRACT: the RNG draw ORDER here must match the original exactly,
- * because a single shared PRNG stream means any divergence in draw order
- * desynchronises every subsequent value (skyline, then wind). Reproducing the
- * order is what makes "same seed -> same scene" hold for visual regression.
+ * FIDELITY CONTRACT: for the same RANDOMIZE seed this produces the same level
+ * as the original compiled with QB64 (see src/sim/__fixtures__/qb64-levels.json
+ * and cityscape.test.ts). The RNG draw ORDER is part of the contract:
+ *   slope, then per building: width, height, colour, one FnRan(4) per window
+ *   (columns every 10 px, rows every 15 px from the roof), then wind (1-3
+ *   draws), then the two gorilla building picks.
  *
- * Research source: gorilla-research-findings (artifact), verified against
- * GORILLA.BAS. Values tagged [VS] are verbatim from the source.
- *
- * Original generation (EGA SCREEN 9, 640x350), paraphrased:
- *   - Slope type = FnRan(6)  [VS] (biases the run of building heights)
- *   - Walk left->right laying down buildings until x exceeds screen width.
- *   - Each building: width in a fixed range, height from FnRan plus a
- *     slope-dependent base, windows lit ~1 in 4.
- *   - Gorillas placed on buildings near each edge (2nd/3rd from the side).
- *
- * NOTE: the original mixes pixel drawing into MakeCityScape; here we SEPARATE
- * generation (pure data: building rectangles + lit-window grid) from rendering.
- * The renderer later draws these rectangles with primitives, matching the
- * original's LINE BF / window PSET output.
+ * The original draws while it generates; here generation is pure data and
+ * src/render/scene.ts draws it. The original is `DEFINT A-Z`: every untyped
+ * variable is a 16-bit integer, and assigning a fraction rounds half to even
+ * (cint). Building colours are attrs 5/6/7 (grey/red/teal after SetScreen).
  */
 
 import { QBasicRng } from './rng.ts';
+import { cint, idiv } from './qb-math.ts';
 
 export const EGA_WIDTH = 640;
 export const EGA_HEIGHT = 350;
 
-/** Building width bounds [VS]: EGA buildings span ~37..74 px wide. */
-export const BUILDING_WIDTH_MIN = 37;
+/** SCREEN 9 constants from MakeCityScape / PlaceGorillas. */
+export const BOTTOM_LINE = 335; // buildings end here; the strip below stays sky (wind arrow lives there)
+export const HT_INC = 10;
+export const DEF_BWIDTH = 37;
+export const RANDOM_HEIGHT = 120;
+export const W_WIDTH = 3; // LINE box is inclusive: drawn 4 px wide
+export const W_HEIGHT = 6; // drawn 7 px tall
+export const W_DIF_V = 15;
+export const W_DIF_H = 10;
+export const G_HEIGHT = 25;
+export const MAX_HEIGHT = 0; // never assigned in GORILLA.BAS
+export const GORILLA_X_ADJ = 14;
+export const GORILLA_Y_ADJ = 30;
+
+/** Building width bounds: FnRan(37) + 37 = 38..74 (the last one may be clamped narrower). */
+export const BUILDING_WIDTH_MIN = 38;
 export const BUILDING_WIDTH_MAX = 74;
 
-/** Height generation [VS]: FnRan(120) + a slope-dependent base. */
-export const BUILDING_HEIGHT_RAND = 120;
+export const WINDOW_LIT_ATTR = 14; // WINDOWCOLOR
+export const WINDOW_DARK_ATTR = 8;
 
-/** Window cell size (px) used for the lit-window grid. */
-export const WINDOW_W = 10;
-export const WINDOW_H = 15;
+export interface WindowBox {
+  /** left x of the (W_WIDTH+1) x (W_HEIGHT+1) box */
+  x: number;
+  /** top y */
+  y: number;
+  lit: boolean;
+}
 
 export interface Building {
+  /** left edge (BCoor.XCoor) */
   x: number;
+  /** BWidth: the filled box spans x .. x+width inclusive (width + 1 pixels) */
   width: number;
-  /** building top y (smaller = taller). Buildings sit on the bottom edge. */
+  /** top y (BCoor.YCoor) = BOTTOM_LINE - height */
   top: number;
+  /** BHeight: the filled box spans top .. BOTTOM_LINE inclusive */
   height: number;
-  /** lit-window flags, row-major, true = lit */
-  litWindows: boolean[];
-  cols: number;
-  rows: number;
-  /** building colour attribute (5/6/7 -> grey/red/teal after SetScreen remap) */
+  /** building colour attribute 5/6/7 */
   colorAttr: number;
+  /** windows in original draw order (column-major) */
+  windows: WindowBox[];
 }
 
 export interface GorillaPos {
-  /** index into buildings[] the gorilla stands on */
+  /** index into buildings[] the gorilla stands on (0-based) */
   buildingIndex: number;
+  /** horizontal centre: PUT x (GorillaX) + GORILLA_X_ADJ */
   x: number;
+  /** feet / building top: PUT y (GorillaY) + GORILLA_Y_ADJ */
   y: number;
 }
 
 export interface Cityscape {
   buildings: Building[];
   slope: number;
+  /** Wind (MakeCityScape): FnRan(10)-5, plus a gust 1 time in 3 */
+  wind: number;
   leftGorilla: GorillaPos;
   rightGorilla: GorillaPos;
   width: number;
@@ -70,89 +86,87 @@ export interface Cityscape {
 }
 
 /**
- * Slope profiles bias how building bases trend across the screen.
- * FnRan(6) -> 1..6. Index 0 unused. These bases are added to the random
- * height component. (Exact per-slope curves are a documented approximation of
- * the original's visual intent; the draw-ORDER and FnRan calls are what must
- * match for determinism.)
+ * Generate one round's level from an already-seeded RNG. The caller does
+ * `RANDOMIZE` (see QBasicRng) first, exactly as PlayGame does per round.
  */
-function slopeBase(slope: number, fraction: number): number {
-  switch (slope) {
-    case 1: // rising left->right
-      return Math.round(40 + fraction * 120);
-    case 2: // falling left->right
-      return Math.round(160 - fraction * 120);
-    case 3: // V-shape (low middle)
-      return Math.round(40 + Math.abs(fraction - 0.5) * 2 * 120);
-    case 4: // peak in middle
-      return Math.round(160 - Math.abs(fraction - 0.5) * 2 * 120);
-    case 5: // flat-ish high
-      return 150;
-    case 6: // flat-ish low
-    default:
-      return 60;
-  }
-}
-
-/**
- * Generate the full cityscape deterministically from a seeded RNG.
- * The RNG is advanced in the original's order: slope first, then per-building
- * width, height, and window lights.
- */
-export function generateCityscape(
-  rng: QBasicRng,
-  width = EGA_WIDTH,
-  height = EGA_HEIGHT,
-): Cityscape {
-  const slope = rng.fnRan(6); // [VS] first draw
+export function generateCityscape(rng: QBasicRng): Cityscape {
+  const slope = rng.fnRan(6);
+  // CASE 1,3 TO 5: 15; CASE 2,6: 130
+  let newHt = slope === 2 || slope === 6 ? 130 : 15;
 
   const buildings: Building[] = [];
   let x = 2;
-  while (x < width - 2) {
-    const fraction = x / width;
-    const bw = Math.min(
-      BUILDING_WIDTH_MIN + rng.fnRan(BUILDING_WIDTH_MAX - BUILDING_WIDTH_MIN),
-      width - 2 - x,
-    );
-    if (bw < 10) break;
+  do {
+    // SELECT CASE Slope. CASE 4 is unreachable in the original (shadowed by CASE 3 TO 5).
+    if (slope === 1) newHt += HT_INC;
+    else if (slope === 2) newHt -= HT_INC;
+    else if (slope >= 3 && slope <= 5) newHt += x > idiv(EGA_WIDTH, 2) ? -2 * HT_INC : 2 * HT_INC;
 
-    const bh = rng.fnRan(BUILDING_HEIGHT_RAND) + slopeBase(slope, fraction);
-    const clampedH = Math.max(WINDOW_H + 4, Math.min(bh, height - 20));
-    const top = height - clampedH;
+    let bWidth = rng.fnRan(DEF_BWIDTH) + DEF_BWIDTH;
+    if (x + bWidth > EGA_WIDTH) bWidth = EGA_WIDTH - x - 2;
 
-    // Building colour attribute: FnRan(3)+4 -> 5/6/7 (grey/red/teal after the
-    // SetScreen remap) [VS]. Drawn BEFORE windows in the original, so the RNG
-    // is consumed here to preserve stream order.
+    let bHeight = rng.fnRan(RANDOM_HEIGHT) + newHt;
+    if (bHeight < HT_INC) bHeight = HT_INC;
+    if (BOTTOM_LINE - bHeight <= MAX_HEIGHT + G_HEIGHT) bHeight = MAX_HEIGHT + G_HEIGHT - 5;
+
     const colorAttr = rng.fnRan(3) + 4;
 
-    const cols = Math.max(1, Math.floor((bw - 4) / WINDOW_W));
-    const rows = Math.max(1, Math.floor((clampedH - 4) / WINDOW_H));
-    const litWindows: boolean[] = [];
-    for (let i = 0; i < cols * rows; i++) {
-      // [VS] EGA: FnRan(4)===1 -> UNLIT (attr 8, grey); else LIT (attr 14,
-      // bright yellow). So ~3 in 4 windows are lit, matching the references.
-      litWindows.push(rng.fnRan(4) !== 1);
-    }
+    const windows: WindowBox[] = [];
+    let c = x + 3;
+    do {
+      for (let i = bHeight - 3; i >= 7; i -= W_DIF_V) {
+        const lit = rng.fnRan(4) !== 1; // 1 -> WinColr = 8 (dark), else WINDOWCOLOR
+        windows.push({ x: c, y: BOTTOM_LINE - i, lit });
+      }
+      c += W_DIF_H;
+    } while (c < x + bWidth - 3);
 
-    buildings.push({ x, width: bw, top, height: clampedH, litWindows, cols, rows, colorAttr });
-    x += bw + 2;
+    buildings.push({ x, width: bWidth, top: BOTTOM_LINE - bHeight, height: bHeight, colorAttr, windows });
+    x += bWidth + 2;
+  } while (x <= EGA_WIDTH - HT_INC);
+
+  let wind = rng.fnRan(10) - 5;
+  if (rng.fnRan(3) === 1) {
+    wind = wind > 0 ? wind + rng.fnRan(10) : wind - rng.fnRan(10);
   }
 
-  // Gorillas on the 2nd building from each edge (3rd if too few) [VS intent].
-  const leftIdx = buildings.length > 3 ? 1 : 0;
-  const rightIdx = buildings.length > 3 ? buildings.length - 2 : buildings.length - 1;
-
-  const place = (idx: number): GorillaPos => {
-    const b = buildings[idx]!;
-    return { buildingIndex: idx, x: b.x + Math.floor(b.width / 2), y: b.top };
+  // PlaceGorillas: second or third building from each edge (BCoor is 1-based; ours 0-based)
+  const last = buildings.length; // LastBuilding
+  const place = (bNum: number): GorillaPos => {
+    const b = buildings[bNum - 1]!;
+    const next = buildings[bNum]!;
+    const bw = next.x - b.x;
+    return {
+      buildingIndex: bNum - 1,
+      x: cint(b.x + bw / 2 - GORILLA_X_ADJ) + GORILLA_X_ADJ,
+      y: b.top,
+    };
   };
+  const leftGorilla = place(rng.fnRan(2) + 1);
+  const rightGorilla = place(last - rng.fnRan(2));
 
+  return { buildings, slope, wind, leftGorilla, rightGorilla, width: EGA_WIDTH, height: EGA_HEIGHT };
+}
+
+/** The level in the shape the QB64 oracle dumps (evidence/oracle make-oracle.ps1). */
+export interface OracleLevel {
+  seed: number;
+  wind: number;
+  lastBuilding: number;
+  gorillas: [[number, number], [number, number]];
+  /** BCoor(1..LastBuilding+1); the final entry is the untouched [0, 0] element */
+  buildingsTopLeft: number[][];
+}
+
+export function toOracleLevel(seed: number, c: Cityscape): OracleLevel {
   return {
-    buildings,
-    slope,
-    leftGorilla: place(leftIdx),
-    rightGorilla: place(rightIdx),
-    width,
-    height,
+    seed,
+    wind: c.wind,
+    lastBuilding: c.buildings.length,
+    gorillas: [
+      [c.leftGorilla.x - GORILLA_X_ADJ, c.leftGorilla.y - GORILLA_Y_ADJ],
+      [c.rightGorilla.x - GORILLA_X_ADJ, c.rightGorilla.y - GORILLA_Y_ADJ],
+    ],
+    buildingsTopLeft: [...c.buildings.map((b) => [b.x, b.top]), [0, 0]],
   };
 }

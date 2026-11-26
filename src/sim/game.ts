@@ -23,7 +23,7 @@
  *    the reducer treats an out-of-range angle as an invalid move).
  */
 
-import { QBasicRng } from './rng.ts';
+import { QBasicRng, INITIAL_STATE } from './rng.ts';
 import { generateCityscape, type Cityscape } from './cityscape.ts';
 import { shotPositionAt, FIXED_DT, DEFAULT_GRAVITY } from './trajectory.ts';
 import {
@@ -62,6 +62,8 @@ export interface GameState {
   config: GameConfig;
   cityscape: Cityscape;
   wind: number;
+  /** QBasicRng state after generating this round's level (carried into the next RANDOMIZE) */
+  rngState: number;
   /** whose turn it is to throw */
   current: PlayerId;
   scores: { 1: number; 2: number };
@@ -82,37 +84,34 @@ export interface StepResult {
   path: { x: number; y: number; t: number }[];
 }
 
-/** Derive the per-round wind exactly as MakeCityScape does [VS]. */
-function rollWind(rng: QBasicRng): number {
-  let wind = rng.fnRan(10) - 5; // base -4..+5
-  if (rng.fnRan(3) === 1) {
-    // ~1 in 3: a gust extends magnitude
-    wind += wind >= 0 ? rng.fnRan(10) : -rng.fnRan(10);
-  }
-  return wind;
-}
-
 /**
  * Create the initial state for a new game. Deterministic from config.seed:
- * the cityscape is generated first (consuming the RNG stream in the original's
- * order), then wind -- matching GORILLA.BAS round setup.
+ * `RANDOMIZE seed` then MakeCityScape (skyline, windows, wind) then
+ * PlaceGorillas, in the original's RNG order, so the level equals QB64's.
+ *
+ * @param rngState generator state carried from the previous round. RANDOMIZE
+ *   keeps the low byte of the current state, so rounds after the first must
+ *   pass it for parity with the original. Omit for a fresh process.
  */
-export function createGame(partial: { seed: number } & Partial<GameConfig>): GameState {
+export function createGame(
+  partial: { seed: number } & Partial<GameConfig>,
+  rngState: number = INITIAL_STATE,
+): GameState {
   const config: GameConfig = { ...DEFAULT_CONFIG, ...partial };
-  const rng = new QBasicRng(config.seed);
-  const cityscape = generateCityscape(rng, config.width, config.height);
-  const wind = rollWind(rng);
+  const rng = QBasicRng.fromState(rngState);
+  rng.randomize(config.seed);
+  const cityscape = generateCityscape(rng);
   return {
     config,
     cityscape,
-    wind,
+    wind: cityscape.wind,
+    rngState: rng.getSeed(),
     current: 1, // Player 1 throws first [VS]
     scores: { 1: 0, 2: 0 },
     round: 1,
     over: false,
   };
 }
-
 /** The effective launch angle after the Player-2 mirror [VS]. */
 export function effectiveAngleDeg(player: PlayerId, angleDeg: number): number {
   return player === 2 ? 180 - angleDeg : angleDeg;
@@ -238,7 +237,7 @@ function finishThrow(
       over = true;
     } else {
       round += 1;
-      const next = createGame({ ...state.config, seed: nextRoundSeed(state.config.seed, round) });
+      const next = createGame({ ...state.config, seed: nextRoundSeed(state.config.seed, round) }, state.rngState);
       return {
         state: { ...next, scores, round, over: false },
         outcome,
