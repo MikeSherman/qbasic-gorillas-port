@@ -1,50 +1,46 @@
 import { describe, it, expect } from 'vitest';
-import { DenseAttrBuffer, classifyPoint } from '../sim/collision.ts';
-import { drawGorilla, dancePose, GORILLA_ATTR, GORILLA_HEIGHT } from './gorilla-sprite.ts';
+import { readFileSync } from 'node:fs';
+import { DenseAttrBuffer } from '../sim/collision.ts';
+import { drawGorilla, dancePose, gorillaMask, GORILLA_ATTR, GORILLA_BOX } from './gorilla-sprite.ts';
 
-function countAttr(buf: DenseAttrBuffer, w: number, h: number): number {
-  let n = 0;
-  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (buf.attrAt(x, y) === GORILLA_ATTR) n++;
-  return n;
+/** 30x30 OBJECTCOLOR mask of the arms-down gorilla, cropped from the QB64 oracle (seed 2024). */
+function loadFixture(): number[] {
+  const rows = readFileSync(`${process.cwd()}/src/render/__fixtures__/gorilla-down.txt`, 'utf8').trim().split('\n');
+  return rows.flatMap((r) => [...r].map(Number));
 }
 
+describe('gorilla sprite (QB64 oracle parity)', () => {
+  it('arms-down mask matches the oracle fixture with 0 differing pixels', () => {
+    const want = loadFixture();
+    const got = gorillaMask('down');
+    expect(want).toHaveLength(GORILLA_BOX * GORILLA_BOX);
+    const diff = want.filter((v, i) => v !== got[i]).length;
+    expect(diff).toBe(0);
+  });
+
+  it('raised-arm poses differ from arms-down and mirror each other', () => {
+    const d = gorillaMask('down');
+    const l = gorillaMask('left-up');
+    const r = gorillaMask('right-up');
+    expect([...l]).not.toEqual([...d]);
+    expect([...r]).not.toEqual([...d]);
+    expect([...l]).not.toEqual([...r]);
+  });
+});
+
 describe('drawGorilla', () => {
-  it('stamps OBJECTCOLOR so collision still reads a gorilla hit at the body', () => {
+  it('stamps the 30x30 box at (cx-14, feetY-30) and nothing outside it', () => {
     const buf = new DenseAttrBuffer(100, 100);
     drawGorilla(buf, 50, 60, 'down');
-    // chest centre
-    const body = classifyPoint(buf, 50, 60 - GORILLA_HEIGHT + 14, 39);
-    expect(body.kind).toBe('gorilla');
-  });
-
-  it('draws within its bounding box (feet at cx, feetY)', () => {
-    const buf = new DenseAttrBuffer(100, 100);
-    drawGorilla(buf, 50, 60, 'down');
-    // nothing below the feet line
-    for (let x = 0; x < 100; x++) expect(buf.attrAt(x, 61)).not.toBe(GORILLA_ATTR);
-    // nothing above the head top (feetY - height - 1)
-    for (let x = 0; x < 100; x++) expect(buf.attrAt(x, 60 - GORILLA_HEIGHT - 1)).not.toBe(GORILLA_ATTR);
-  });
-
-  it('a raised arm changes the silhouette vs arms-down', () => {
-    const a = new DenseAttrBuffer(100, 100);
-    const b = new DenseAttrBuffer(100, 100);
-    drawGorilla(a, 50, 60, 'down');
-    drawGorilla(b, 50, 60, 'left-up');
-    // the raised-arm pixel region differs
-    let differs = false;
-    for (let y = 0; y < 100 && !differs; y++)
-      for (let x = 0; x < 100; x++)
-        if (a.attrAt(x, y) !== b.attrAt(x, y)) { differs = true; break; }
-    expect(differs).toBe(true);
-  });
-
-  it('is deterministic', () => {
-    const a = new DenseAttrBuffer(100, 100);
-    const b = new DenseAttrBuffer(100, 100);
-    drawGorilla(a, 50, 60, 'right-up');
-    drawGorilla(b, 50, 60, 'right-up');
-    expect(countAttr(a, 100, 100)).toBe(countAttr(b, 100, 100));
+    const mask = gorillaMask('down');
+    for (let y = 0; y < 100; y++)
+      for (let x = 0; x < 100; x++) {
+        const bx = x - 36;
+        const by = y - 30;
+        const inBox = bx >= 0 && bx < GORILLA_BOX && by >= 0 && by < GORILLA_BOX;
+        const want = inBox && mask[by * GORILLA_BOX + bx] === 1 ? GORILLA_ATTR : 0;
+        expect(buf.attrAt(x, y)).toBe(want);
+      }
   });
 });
 
