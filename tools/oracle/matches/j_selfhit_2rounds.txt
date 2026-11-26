@@ -1,0 +1,6 @@
+match j_selfhit_2rounds
+# round 1: P1 lobs onto its own gorilla (self-hit), round 2 (seed 7, RNG carried) opens with P2 who hits P1. Decides who scores a self-hit via the r2-open score line. Seeds 2024, 7.
+round seed 2024
+throw 90 12
+round seed 7
+throw 60 78
