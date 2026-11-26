@@ -205,3 +205,4 @@ Scene now closely matches the reference screenshots (evidence/reference/). Runna
 
 ### G8: GetNum# reducer (2026-11-26)
 - `src/sim/get-num.ts`: pure port of GORILLA.BAS `GetNum#` (lines 1097-1175); 15 new tests, 214 total. Issue [#63](https://github.com/MikeSherman/gorillas-port-unattended-prototype/issues/63), PR [#64](https://github.com/MikeSherman/gorillas-port-unattended-prototype/pull/64). Not wired into the UI yet; no oracle text-mode hook exists, so verified by source reading only.
+- G2 score rule (issue #62, PR #63): the audit's "thrower always scores, even on a self-hit" is WRONG. The oracle match `j_selfhit_2rounds` (P1 self-hit, round 2) prints `0>Score<1` at `r2-open`: DoShot's `PlayerNum = 3 - PlayerNum` (source 667) changes the caller's Tosser (QBasic by-reference), so UpdateScores sees the opponent. Port kept; match added to the mid-game drift gate (296 frames, 0 px).

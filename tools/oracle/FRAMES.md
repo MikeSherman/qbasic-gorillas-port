@@ -56,3 +56,4 @@ Throws are one global queue in play order; a `round` line starts a new round (th
 - `r<R>-open` for round 2+ is NOT the scene a fresh run of the same seed gives: RANDOMIZE keeps RNG state from the previous round (c_hit_round2: seed 7 as round 2 differs from seed 7 as round 1).
 - The oracle sets `gravity# = 9.8` itself (GetInputs, which sets it, is skipped).
 - `gx1/gx2/gx3` indices are the loop counter `i` (1..16, 1..32, 48..1); `dance-<N>` is the loop counter (1..4).
+- Scoring (j_selfhit_2rounds): after a self-hit the OPPONENT scores. DoShot's `PlayerNum = 3 - PlayerNum` (667) writes through to the caller's `Tosser` (by reference), so `UpdateScores(TotalWins(), Tosser, Hit)` (1781) credits the dancer. `r2-open` shows `0>Score<1` after a P1 self-hit.

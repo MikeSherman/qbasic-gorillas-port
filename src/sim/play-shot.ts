@@ -302,6 +302,7 @@ export function doShot(
   const r = plotShot(buf, { ...a, angle: mirrored }, hook);
   let winner: 0 | Player = 0;
   if (r.playerHit !== 0) {
+    // QBasic passes PlayerNum by reference: DoShot's flip (source 667) changes the caller's Tosser, so on a self-hit the opponent both dances and scores (UpdateScores 1781 sees the flipped Tosser). Oracle-proved: j_selfhit_2rounds r2-open prints 0>Score<1 after a P1 self-hit.
     winner = (3 - r.playerHit) as Player;
     victoryDance(buf, a.gorillas[winner - 1]!, hook);
   }
