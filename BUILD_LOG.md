@@ -243,7 +243,7 @@ Goal: prove the port equals the original, pixel by pixel, using GORILLA.BAS comp
 - **Round-2 RNG carry:** `RANDOMIZE (TIMER)` runs once per round and the low byte carries over, so round 2 of seed 7 is not the same scene as round 1 of seed 7 (match `c_hit_round2`). Oracle matches use explicit per-round seeds.
 - **Building floor:** the original draws buildings to `BottomLine = 335`, not 350.
 - **Banana arithmetic:** QB64 compiles `t# ^ 2` to an x87 long double; matching it removed 1 ULP errors.
-- **Open:** match `g_negwind_3rounds` has a 1 ULP difference in banana x in round 2 throw 1 (pixels 0). Cause not found.
+- **Fixed (G9):** the `g_negwind_3rounds` 1 ULP was cos(55 deg): QB64 uses the x87 libm, V8's Math.cos is 1 ULP off. See the G9 entry below.
 
 ### Lesson: reference screenshots vs the oracle
 
@@ -252,3 +252,5 @@ The reference screenshots were the colour truth while the port was built by eye,
 ### Correction to the 2026-10-30 entries
 
 "Fidelity + gameplay complete" and the Tier-1/Tier-2 finding above were true only as far as the checks of that day went. Pixel parity of the opening screen (6 seeds) and of 9 mid-game matches was reached on 2026-11-26.
+
+- G9 1-ULP banana x (issue [#68](https://github.com/MikeSherman/gorillas-port-unattended-prototype/issues/68), PR [#70](https://github.com/MikeSherman/gorillas-port-unattended-prototype/pull/70)): `initXVel = COS(angle) * v` with the angle 125 deg (P2 mirror) / 55 deg differs by 1 ULP between V8's `Math.cos` and QB64's x87 libm. New `cosSin` in `src/sim/long-double.ts` (300-bit Taylor, rounded to 64 then 53 bits) is used by `plotShot`. `g_negwind_3rounds` (643 frames) is now bit-exact (0 event mismatches, was 61); `g_negwind_3rounds`, `h_p2_sun_lob`, `i_extremes` joined the drift gate. All 9 captured matches stay identical.
