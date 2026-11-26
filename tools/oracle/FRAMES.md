@@ -1,0 +1,51 @@
+# Mid-game frame names and move file (shared contract)
+
+Both the oracle (`tools/oracle`, original GORILLA.BAS under QB64) and the port emit frames under ONE naming scheme, so `npm run compare` can pair them. Do not rename frames or change the move-file format without changing both sides.
+
+Name pattern: `<match>-r<R>-t<T>-<kind>[-<idx>]`, where R = round (1..), T = throw number inside the round (1..), idx = zero-padded counter. Round-level frames have no `t<T>` part (`r<R>-open`, `r<R>-final`).
+
+- The oracle writes `oracle-<match>-<frame>.attr` (640x350 bytes, POINT attribute per pixel, row-major) and `.png`, plus `oracle-<match>-events.json` and `oracle-<match>.pal`.
+- The port writes `scene-<match>-<frame>.attr`; compare pairs them by the part after the prefix.
+
+Line numbers are 1-based lines of the ORIGINAL GORILLA.BAS before any oracle edit.
+
+| Frame name | Original hook (source line, after the statement) | Note |
+|---|---|---|
+| `r<R>-open` | after 1747 `DoSun SUNHAPPY` (HUD printed as in make-oracle) | matched at 0 px for round 1. Round 2+ needs explicit per-round seeds |
+| `r<R>-t<T>-pose` | after 1865 `PUT ... GorL/GorR, PSET` | before PLAY and Rest .1. The input erase (641-651) is applied: no prompt text in frame |
+| `r<R>-t<T>-armsdown` | after 1881 `PUT GorD&, PSET` | |
+| `r<R>-t<T>-ban-<S>` | after 2025 `CALL DrawBan(x#, y#, rot, TRUE)` | S = round(t# * 10), zero-padded to 3, drawn steps only. Every k-th step (capture option, default 1) |
+| `r<R>-t<T>-flightend` | after 2051 `LOOP` | state after the final erase and before the explosion |
+| `r<R>-t<T>-sun-shock` | after 1999 `DoSun SUNSHOCK` | once per shot |
+| `r<R>-t<T>-exp-e<NN>` | after 555 `CIRCLE ... ExplosionColor` | NN = c# * 2 (0..14) |
+| `r<R>-t<T>-exp-c<NN>` | after 561 `CIRCLE ... BACKATTR` | NN = c# * 2, counting down 14..0 |
+| `r<R>-t<T>-crater` | after 569 `NEXT c#`, back in PlotShot (2057) | final crater |
+| `r<R>-t<T>-gx1-<NN>` | after 971 `LINE` (loop of 8 * SclX# = 16) | gorilla explosion phase 1 |
+| `r<R>-t<T>-gx2-<NN>` | after 981 `CIRCLE` (loop of 32) | phase 2 |
+| `r<R>-t<T>-gx3-<NN>` | after 989 `CIRCLE ... BACKATTR` (loop 48 to 1) | phase 3 (leaves a radius-48 hole) |
+| `r<R>-t<T>-gx-end` | after 999 | |
+| `r<R>-t<T>-dance-<N><L/R>` | after 2285 and 2291 (4 loops x 2 poses) | PUT GorL/GorR PSET at the WINNER's GorillaX/Y |
+| `r<R>-t<T>-sun-reset` | after 1777 (`IF SunHit THEN DoSun SUNHAPPY`) | only if the sun was shocked |
+| `r<R>-final` | before 1785 `SLEEP 1` | board at the end of the round (after the dance) |
+
+## Move file
+
+Plain text, no JSON (QB64 parsing). Read by both sides, one format:
+
+```
+match <name>
+round seed <int>        # one per round, in order
+throw <angle> <integer velocity>
+```
+
+Angle is the player's entered angle (player 2 is mirrored by DoShot at 631-635, as in the port). Integers only for velocity (the original's `Velocity` is an INTEGER; the oracle uses velocity >= 2 only).
+
+Throws are one global queue in play order; a `round` line starts a new round (the original's `J` turn order carries across rounds, so round 2 opens with the opponent of the last thrower). `#` starts a comment.
+
+## Events JSON
+
+`oracle-<match>-events.json`: per frame `frame`, `round`, `throw`, `player`, `wind`, `gorillas` ([[x,y],[x,y]], PUT top-left), and for `ban-*` frames `step`, `banana` {x, y, rot, xHex, yHex}. `xHex`/`yHex` are the 8 bytes of the QB64 DOUBLE (little-endian hex), for exact comparison. Other indexed frames carry `idx`.
+
+## Notes from building the oracle side
+
+(see `evidence/compare/r1a-oracle-match.md` for the run; corrections to the table are listed here as they are found)
