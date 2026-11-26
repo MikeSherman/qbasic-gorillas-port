@@ -1,0 +1,6 @@
+match c_hit_round2
+# P1 hits P2 (gorilla explosion + dance), round 2 on seed 7 (a different scene than a fresh seed 7: the RNG carries over) opens with P2 (turn order carries over) and P2 hits P1. Seeds 2024, 7.
+round seed 2024
+throw 45 53
+round seed 7
+throw 60 78

@@ -1,0 +1,5 @@
+match b_sun
+# P1 flies through the sun (shock, then reset) and craters; P2 then hits P1. Seed 2024.
+round seed 2024
+throw 60 50
+throw 45 70

@@ -49,3 +49,10 @@ Throws are one global queue in play order; a `round` line starts a new round (th
 ## Notes from building the oracle side
 
 (see `evidence/compare/r1a-oracle-match.md` for the run; corrections to the table are listed here as they are found)
+
+- `ban-<S>` frames are skipped while the banana is inside the sun (ShotInSun), so S can jump (e.g. ban-021 then ban-103).
+- `ban-<S>` S counts from t = 0: `ban-000` is the first drawn banana, at (gorilla x [+25 for player 2], gorilla y - 7).
+- `flightend` events also carry `impact` {x, y, xHex, yHex}: the last computed banana position (the one that hit, or left the screen).
+- `r<R>-open` for round 2+ is NOT the scene a fresh run of the same seed gives: RANDOMIZE keeps RNG state from the previous round (c_hit_round2: seed 7 as round 2 differs from seed 7 as round 1).
+- The oracle sets `gravity# = 9.8` itself (GetInputs, which sets it, is skipped).
+- `gx1/gx2/gx3` indices are the loop counter `i` (1..16, 1..32, 48..1); `dance-<N>` is the loop counter (1..4).
