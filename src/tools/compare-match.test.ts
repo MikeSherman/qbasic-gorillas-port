@@ -1,0 +1,80 @@
+/** Synthetic fixtures only: frame names come from midgame-plan-review.md section 3, pixels are made up. */
+import { describe, it, expect } from 'vitest';
+import { mkdtempSync, mkdirSync, writeFileSync, existsSync, readFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { compareFrameNames, diffEvents, formatTable, pairFrames, runMatch, W, H } from './compare-match.ts';
+
+describe('frame order', () => {
+  it('sorts by round, throw, hook order, then index', () => {
+    const shuffled = [
+      'r2-open', 'r1-final', 'r1-t2-pose', 'r1-t1-crater', 'r1-t1-exp-c00', 'r1-t1-exp-c14', 'r1-t1-exp-e14', 'r1-t1-exp-e00',
+      'r1-t1-ban-10', 'r1-t1-ban-02', 'r1-t1-flightend', 'r1-t1-pose', 'r1-t1-armsdown', 'r1-open', 'r1-t1-sun-shock',
+      'r1-t1-dance-1R', 'r1-t1-dance-1L', 'r1-t1-dance-2L', 'r1-t1-gx3-48', 'r1-t1-gx3-01', 'r1-t1-gx1-02', 'r1-t1-gx-end', 'r1-t1-sun-reset',
+    ];
+    expect([...shuffled].sort(compareFrameNames)).toEqual([
+      'r1-open', 'r1-t1-pose', 'r1-t1-armsdown', 'r1-t1-ban-02', 'r1-t1-ban-10', 'r1-t1-flightend', 'r1-t1-sun-shock',
+      'r1-t1-exp-e00', 'r1-t1-exp-e14', 'r1-t1-exp-c14', 'r1-t1-exp-c00', 'r1-t1-crater', 'r1-t1-gx1-02', 'r1-t1-gx3-48', 'r1-t1-gx3-01',
+      'r1-t1-gx-end', 'r1-t1-dance-1L', 'r1-t1-dance-1R', 'r1-t1-dance-2L', 'r1-t1-sun-reset', 'r1-t2-pose', 'r1-final', 'r2-open',
+    ]);
+  });
+
+  it('pairs the union and flags the side that is missing', () => {
+    expect(pairFrames(['r1-open', 'r1-final'], ['r1-open', 'r1-t1-pose'])).toEqual([
+      { frame: 'r1-open', oracle: true, port: true },
+      { frame: 'r1-t1-pose', oracle: false, port: true },
+      { frame: 'r1-final', oracle: true, port: false },
+    ]);
+  });
+});
+
+describe('diffEvents', () => {
+  const ev = (x: number, wind = 3) => [
+    { frame: 'r1-t1-ban-01', round: 1, throw: 1, step: 1, 'x#': x, 'y#': 10, rot: 1, wind, gorillas: [[10, 20], [600, 30]] },
+    { frame: 'r1-t1-ban-02', round: 1, throw: 1, step: 2, 'x#': 12, 'y#': 11, rot: 2, wind, gorillas: [[10, 20], [600, 30]] },
+  ];
+  it('identical -> no mismatches', () => expect(diffEvents(ev(5), { events: ev(5) })).toEqual([]));
+  it('reports the first differing field in frame order', () => {
+    const m = diffEvents(ev(5), ev(6, 4));
+    expect(m[0]).toEqual({ frame: 'r1-t1-ban-01', field: 'x#', oracle: 5, port: 6 });
+    expect(m.map((x) => x.field)).toContain('wind');
+  });
+  it('flags a frame present on one side only', () => {
+    expect(diffEvents(ev(5), ev(5).slice(0, 1))[0]).toMatchObject({ frame: 'r1-t1-ban-02', field: '(frame)', port: 'missing' });
+  });
+});
+
+describe('runMatch', () => {
+  const buf = (v: number, patch: [number, number][] = []) => {
+    const b = new Uint8Array(W * H).fill(v);
+    for (const [i, a] of patch) b[i] = a;
+    return b;
+  };
+  it('tables frames, names the first diverging frame and writes json + diff png', () => {
+    const ev = mkdtempSync(join(tmpdir(), 'cmp-'));
+    mkdirSync(join(ev, 'oracle'));
+    const put = (side: 'oracle' | 'scene', frame: string, b: Uint8Array) =>
+      writeFileSync(side === 'oracle' ? join(ev, 'oracle', `oracle-m1-${frame}.attr`) : join(ev, `scene-m1-${frame}.attr`), b);
+    put('oracle', 'r1-open', buf(1)); put('scene', 'r1-open', buf(1));
+    put('oracle', 'r1-t1-pose', buf(1)); put('scene', 'r1-t1-pose', buf(1, [[5, 2], [6, 2], [7, 2]]));
+    put('oracle', 'r1-t1-armsdown', buf(1)); // port side missing
+    put('scene', 'r1-final', buf(1)); // oracle side missing
+    writeFileSync(join(ev, 'oracle', 'oracle-m1-events.json'), JSON.stringify([{ frame: 'r1-open', wind: 1 }]));
+    writeFileSync(join(ev, 'scene-m1-events.json'), JSON.stringify([{ frame: 'r1-open', wind: 2 }]));
+
+    const r = runMatch(ev, 'm1');
+    expect(r.frames.map((f) => [f.frame, f.status, f.attrDiff])).toEqual([
+      ['r1-open', 'ok', 0],
+      ['r1-t1-pose', 'diff', 3],
+      ['r1-t1-armsdown', 'missing-port', 0],
+      ['r1-final', 'missing-oracle', 0],
+    ]);
+    expect(r.firstDivergingFrame).toBe('r1-t1-pose');
+    expect(r.events.first).toMatchObject({ frame: 'r1-open', field: 'wind' });
+    expect(r.failures).toBe(4);
+    expect(existsSync(join(ev, 'compare', 'match-m1-r1-t1-pose.png'))).toBe(true);
+    expect(existsSync(join(ev, 'compare', 'match-m1-r1-open.png'))).toBe(false);
+    expect(JSON.parse(readFileSync(join(ev, 'compare', 'match-m1.json'), 'utf8')).firstDivergingFrame).toBe('r1-t1-pose');
+    expect(formatTable(r)).toContain('first diverging frame: r1-t1-pose');
+  });
+});
