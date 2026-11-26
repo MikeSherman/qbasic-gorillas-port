@@ -1,0 +1,8 @@
+match g_negwind_3rounds
+round seed 5
+throw 45 40
+throw 35 90
+round seed 123
+throw 55 70
+round seed 2468
+throw 65 80

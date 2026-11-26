@@ -80,3 +80,33 @@ export function toDouble(x: Bin): number {
 
 export const DBL = 53;
 export const LDBL = 64;
+
+/**
+ * cos and sin of a double, as the x87 FPU delivers them: evaluated with ~300 bits, rounded to a
+ * 64-bit mantissa, then to double when stored (QB64's COS/SIN go through the MinGW x87 libm; V8's
+ * Math.cos is fdlibm and differs by 1 ULP for some angles, e.g. cos(55 deg) in g_negwind_3rounds).
+ * shortcut: |x| below about 2^-200 returns the first Taylor terms only; angles here are 0..360 degrees.
+ */
+const TRIG_F = 300n;
+export function cosSin(x: number): { cos: number; sin: number } {
+  const a = fromDouble(x);
+  const sh = BigInt(a.e) + TRIG_F;
+  const fx = sh >= 0n ? a.m << sh : a.m >> -sh; // x * 2^F
+  const one = 1n << TRIG_F;
+  const x2 = (fx * fx) >> TRIG_F;
+  let cos = 0n;
+  let sin = 0n;
+  let c = one; // x^(2k)/(2k)!
+  let s = fx; // x^(2k+1)/(2k+1)!
+  for (let k = 0; c !== 0n || s !== 0n; k++) {
+    const sign = k % 2 === 0 ? 1n : -1n;
+    cos += sign * c;
+    sin += sign * s;
+    c = (c * x2) >> TRIG_F;
+    c /= BigInt((2 * k + 1) * (2 * k + 2));
+    s = (s * x2) >> TRIG_F;
+    s /= BigInt((2 * k + 2) * (2 * k + 3));
+  }
+  const e = -Number(TRIG_F);
+  return { cos: toDouble(round({ m: cos, e }, LDBL)), sin: toDouble(round({ m: sin, e }, LDBL)) };
+}

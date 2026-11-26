@@ -15,8 +15,7 @@ committed. This run is a credit-soak prototype and research base for a later gui
   `npm run check`: 26 files, 215 tests green.
 - Not done: **sound** (deferred, do it last), the text-mode UI (local branch
   `feat/original-ui`, worktree `gorillas-port-ui`, not on origin, **must not be merged**),
-  real QBasic under DOSBox, browser-level check of the live canvas, the 1 ULP banana x
-  difference in `g_negwind_3rounds` round 2, and the items in
+  real QBasic under DOSBox, browser-level check of the live canvas, and the items in
   `evidence/compare/feature-gap-audit.md`.
 - Details and links: `README.md` (what works, scripts, oracle how-to), `BUILD_LOG.md`
   (dated entries with issue and PR links), `evidence/compare/*.md` (local reports).

@@ -1,0 +1,9 @@
+match h_p2_sun_lob
+# P2 lobs through the sun (seed 9001), then P1 shots that clip a building wall, fly off right, and miss
+round seed 9001
+throw 50 60
+throw 80 120
+throw 35 150
+throw 80 100
+throw 45 120
+throw 70 50
