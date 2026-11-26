@@ -15,9 +15,9 @@ Measured against the original compiled with QB64 V2.1 (the "oracle"), not by eye
 
 - **Opening screen:** 0 differing pixels over the full 640x350 frame on 6 seeds
   (0, -5, 1, 31337, 123456, 2024), HUD on. See `evidence/compare/first-compare.md`.
-- **Mid-game:** 10 scripted matches (7 move files committed in `tools/oracle/matches/`), 5256 frames (banana flight, explosions, craters,
+- **Mid-game:** 11 scripted matches (11 move files committed in `tools/oracle/matches/`), 5256 frames (banana flight, explosions, craters,
   gorilla explosion, victory dance, sun shock, round 2 and 3), 0 differing pixels in
-  every frame (9 matches and 4960 frames by an independent run, plus `j_selfhit_2rounds`, 296 frames, added in PR #65). Banana positions and impact points are bit-exact in every captured match (`g_negwind_3rounds`, `h_p2_sun_lob` and `i_extremes` joined the drift gate in PR #70).
+  every frame (9 matches and 4960 frames by an independent run, plus `j_selfhit_2rounds`, 296 frames, added in PR #65). Banana positions and impact points are bit-exact in every captured match (`g_negwind_3rounds`, `h_p2_sun_lob` and `i_extremes` joined the drift gate in PR #70, `k_top_return`, 437 frames with bananas leaving through the top and returning, in PR #72).
   See `evidence/compare/midgame-compare.md`.
 - **Live game:** the canvas plays throws through the same verified `doShot` path
   (`src/sim/play-shot.ts`) that the mid-game comparison uses, so what you see in the
@@ -25,7 +25,7 @@ Measured against the original compiled with QB64 V2.1 (the "oracle"), not by eye
   checked by a person or an automated browser run; only the frame data was.
 - Committed regression gates: `src/render/oracle-frame-gate.test.ts` (opening frames,
   seeds 2024 and 7, with and without HUD) and `src/demo/midgame-oracle-gate.test.ts`
-  (frame hashes of three mid-game matches).
+  (frame hashes of the mid-game matches).
 
 ### Not done
 
