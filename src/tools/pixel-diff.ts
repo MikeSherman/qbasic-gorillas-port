@@ -165,19 +165,68 @@ export function renderDiffRgba(
 
 const box = (b: Box) => (x: number, y: number) => x >= b.x0 && x <= b.x1 && y >= b.y0 && y <= b.y1;
 
+/** QB CINT: round half to even. */
+function cint(n: number): number {
+  const f = Math.floor(n);
+  const d = n - f;
+  if (d < 0.5) return f;
+  if (d > 0.5) return f + 1;
+  return f % 2 === 0 ? f : f + 1;
+}
+
+const CELL_W = 8; // SCREEN 9 text cell: 640/80 x 350/25 -> 8 x 14
+const CELL_H = 14;
+
+/**
+ * Pixel boxes of the text the oracle HUD prints (PlayGame): row 1 Player1$ at
+ * LOCATE 1,1 and Player2$ at LOCATE 1,(MaxCol-1-LEN), and row 23
+ * `Center 23, score` = LOCATE 23, MaxCol\2 - (LEN/2 + .5) (CINT, half-even).
+ * Only the cells that hold characters are boxed, so buildings in the same rows
+ * are not HUD.
+ */
+export function hudBoxes(player1: string, player2: string, score: string, maxCol = 80): Box[] {
+  const cells = (row: number, col: number, len: number): Box => ({
+    x0: (col - 1) * CELL_W,
+    y0: (row - 1) * CELL_H,
+    x1: (col - 1 + len) * CELL_W - 1,
+    y1: row * CELL_H - 1,
+  });
+  const scoreCol = cint(Math.trunc(maxCol / 2) - (score.length / 2 + 0.5));
+  return [
+    cells(1, 1, player1.length),
+    cells(1, maxCol - 1 - player2.length, player2.length),
+    cells(23, scoreCol, score.length),
+  ];
+}
+
+/** Default HUD of a fresh game in the oracle harness (names "Player 1"/"Player 2", score 0>Score<0). */
+export const DEFAULT_HUD_BOXES: readonly Box[] = hudBoxes('Player 1', 'Player 2', '0>Score<0');
+
 /**
  * The region set used by `npm run compare` on the 640x350 SCREEN 9 frame.
- * First match wins: gorillas, sun, hud, bottom, then "other" (buildings, sky).
- * Gorilla box: x-15..x+14, y..y+29 (GET area of the original, 30x30).
- * HUD: text rows 1 (y 0-13) and 23 (y 308-321). Sun box: x 290-350, y 0-50.
+ * FIRST MATCH WINS, in this order: gorilla1, gorilla2, sun, hud, windarrow,
+ * bottom, then "other" (buildings, windows, sky). A pixel belongs to exactly
+ * one region, so an earlier region hides overlap with a later one.
+ *  - gorillaN: the 30x30 sprite box. The oracle JSON gives the PUT left x and
+ *    top y, so the box is x..x+29, y..y+29.
+ *  - sun: x 290-350, y 0-50.
+ *  - hud: only the cells holding HUD text (see hudBoxes); building pixels in
+ *    the same rows fall through to "other".
+ *  - windarrow: rows 343-347 (the wind arrow is drawn at ScrHeight-5 +-2).
+ *  - bottom: everything else at y >= 335 (building bottoms, not the arrow).
  */
-export function defaultRegions(gorillas: readonly (readonly [number, number])[], height = 350): Region[] {
+export function defaultRegions(
+  gorillas: readonly (readonly [number, number])[],
+  height = 350,
+  hud: readonly Box[] = DEFAULT_HUD_BOXES,
+): Region[] {
   const regions: Region[] = gorillas.map(([gx, gy], i) => ({
     name: `gorilla${i + 1}`,
-    contains: box({ x0: gx - 15, y0: gy, x1: gx + 14, y1: gy + 29 }),
+    contains: box({ x0: gx, y0: gy, x1: gx + 29, y1: gy + 29 }),
   }));
   regions.push({ name: 'sun', contains: box({ x0: 290, y0: 0, x1: 350, y1: 50 }) });
-  regions.push({ name: 'hud', contains: (_x, y) => y <= 13 || (y >= 308 && y <= 321) });
+  regions.push({ name: 'hud', contains: (x, y) => hud.some((b) => box(b)(x, y)) });
+  regions.push({ name: 'windarrow', contains: (_x, y) => y >= height - 7 && y <= height - 3 });
   regions.push({ name: 'bottom', contains: (_x, y) => y >= 335 && y < height });
   return regions;
 }

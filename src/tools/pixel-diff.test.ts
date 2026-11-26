@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { defaultRegions, diffBuffers, renderDiffRgba, topConfusions, type Rgb } from './pixel-diff.ts';
+import { readFileSync } from 'node:fs';
+import { hudBoxes, defaultRegions, diffBuffers, renderDiffRgba, topConfusions, type Rgb } from './pixel-diff.ts';
 
 const pal: Rgb[] = Array.from({ length: 16 }, (_, i) => ({ r: i * 16, g: 0, b: 0 }));
 
@@ -44,6 +45,54 @@ describe('diffBuffers', () => {
     const r = diffBuffers(a, b, w, h, pal, pal, defaultRegions([[156, 135]], h));
     expect(r.regions).toMatchObject({ gorilla1: 1, sun: 1, hud: 0, bottom: 1, other: 1 });
     expect(Object.values(r.regions).reduce((s, n) => s + n, 0)).toBe(r.attrDiff);
+  });
+
+  it('attributes a diff at the sprite right edge to gorilla1 (box is x..x+29, not centred)', () => {
+    const rows = readFileSync(`${process.cwd()}/src/render/__fixtures__/gorilla-down.txt`, 'utf8').trim().split('\n');
+    let maxX = 0;
+    let maxY = 0;
+    rows.forEach((r, y) => [...r].forEach((c, x) => { if (c === '1' && x >= maxX) { maxX = x; maxY = y; } }));
+    const [gx, gy] = [156, 135]; // oracle JSON: PUT left x, top y
+    const w = 640;
+    const a = new Uint8Array(w * 350);
+    const b = a.slice();
+    b[(gy + maxY) * w + gx + maxX] = 1; // sprite's right-most set pixel
+    b[(gy + 29) * w + gx + 29] = 1; // last pixel of the 30x30 box
+    b[(gy + 29) * w + gx + 30] = 1; // one past the box -> other
+    const r = diffBuffers(a, b, w, 350, pal, pal, defaultRegions([[gx, gy]]));
+    expect(r.regions).toMatchObject({ gorilla1: 2, other: 1 });
+  });
+
+  it('hud claims only text cells; buildings in the HUD rows fall to other', () => {
+    const w = 640;
+    const a = new Uint8Array(w * 350);
+    const b = a.slice();
+    b[5 * w + 10] = 1; // row 1, inside "Player 1" (x 0-63)
+    b[5 * w + 200] = 1; // row 1, no text -> other
+    b[310 * w + 280] = 1; // row 23, inside "0>Score<0" (x 272-343)
+    b[310 * w + 100] = 1; // row 23, no text -> other
+    const r = diffBuffers(a, b, w, 350, pal, pal, defaultRegions([]));
+    expect(r.regions).toMatchObject({ hud: 2, other: 2 });
+  });
+
+  it('hudBoxes follows LOCATE/Center (CINT half-even)', () => {
+    expect(hudBoxes('Player 1', 'Player 2', '0>Score<0')).toEqual([
+      { x0: 0, y0: 0, x1: 63, y1: 13 },
+      { x0: 560, y0: 0, x1: 623, y1: 13 },
+      { x0: 272, y0: 308, x1: 343, y1: 321 },
+    ]);
+    // 10-char score: col = 40 - 5.5 = 34.5 -> CINT 34 (half-even)
+    expect(hudBoxes('a', 'b', '10>Score<0')[2]).toEqual({ x0: 264, y0: 308, x1: 343, y1: 321 });
+  });
+
+  it('reports the wind arrow rows separately from bottom', () => {
+    const w = 640;
+    const a = new Uint8Array(w * 350);
+    const b = a.slice();
+    b[345 * w + 330] = 2; // wind arrow
+    b[338 * w + 330] = 2; // building bottom strip
+    const r = diffBuffers(a, b, w, 350, pal, pal, defaultRegions([]));
+    expect(r.regions).toMatchObject({ windarrow: 1, bottom: 1 });
   });
 
   it('rejects a size mismatch', () => {
