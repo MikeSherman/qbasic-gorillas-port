@@ -1,5 +1,5 @@
 /**
- * Headless PNG snapshot of the rendered scene — no browser, no dev server.
+ * Headless PNG snapshot of the rendered scene (no browser, no dev server).
  *
  * Uses the same pure render modules the canvas uses (rasterizeScene +
  * attrBufferToRGBA) so the PNG is exactly what the React canvas paints for a
@@ -9,7 +9,8 @@
  * Also writes evidence/scene-<seed>.attr: width*height bytes, one attribute
  * index (0..15) per pixel, row-major from the top-left, the same layout as the
  * QB64 oracle's evidence/oracle/oracle-<seed>.attr. `npm run compare` reads it.
- * The snapshot draws no HUD text, so there is nothing to hide for HUD parity.
+ * The snapshot draws the round-start HUD (Player 1, Player 2, 0>Score<0) with the
+ * original's 8x14 glyphs, like the oracle does.
  *
  *   npm run snapshot                 # seed 2024 -> evidence/scene-2024.png
  *   npm run snapshot -- 777          # seed 777
@@ -17,14 +18,21 @@
 
 import { writeFileSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { QBasicRng } from '../sim/rng.ts';
-import { generateCityscape } from '../sim/cityscape.ts';
+import { createGame } from '../sim/game.ts';
+import { hudTexts } from '../render/hud.ts';
 import { rasterizeScene, attrBufferToRGBA } from '../render/scene.ts';
 import { encodePng } from '../tools/png.ts';
 
-const seed = Number(process.argv[2]) || 2024;
-const scene = generateCityscape(new QBasicRng(seed));
-const buf = rasterizeScene(scene);
+const seed = process.argv[2] === undefined ? 2024 : Number(process.argv[2]);
+if (Number.isNaN(seed)) {
+  console.error(`snapshot: seed must be a number, got "${process.argv[2]}"`);
+  process.exit(2);
+}
+const game = createGame({ seed });
+const scene = game.cityscape;
+// The HUD the original prints at the start of a round: both names and the 0>Score<0 line.
+const hud = hudTexts(game, { player1Name: 'Player 1', player2Name: 'Player 2', current: 1 });
+const buf = rasterizeScene(scene, hud);
 const rgba = attrBufferToRGBA(buf);
 const png = encodePng(rgba, buf.width, buf.height);
 
