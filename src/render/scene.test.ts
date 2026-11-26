@@ -68,3 +68,35 @@ describe('attrBufferToRGBA', () => {
   });
 });
 
+describe('original geometry (MakeCityScape)', () => {
+  it('buildings are drawn inclusive to BottomLine 335; the strip below stays sky', () => {
+    const s = scene(2024);
+    const buf = rasterizeScene(s);
+    const b = s.buildings[0]!;
+    expect(buf.attrAt(b.x, b.top)).toBe(b.colorAttr);
+    expect(buf.attrAt(b.x + b.width, 335)).toBe(b.colorAttr);
+    expect(buf.attrAt(b.x + b.width + 1, 335)).toBe(SKY_ATTR);
+    expect(buf.attrAt(b.x, 336)).toBe(SKY_ATTR);
+    expect(buf.attrAt(b.x, b.top - 1)).toBe(SKY_ATTR);
+  });
+
+  it('windows are 4x7 boxes in the lit/dark window colours', () => {
+    const s = scene(2024);
+    const buf = rasterizeScene(s);
+    const w = s.buildings[0]!.windows[0]!;
+    const want = w.lit ? 14 : 8;
+    expect(buf.attrAt(w.x, w.y)).toBe(want);
+    expect(buf.attrAt(w.x + 3, w.y + 6)).toBe(want);
+  });
+
+  it('draws the wind arrow in attr 2 on row 345, from the screen centre, with a head (seed 2024: wind 4)', () => {
+    const s = scene(2024);
+    expect(s.wind).toBe(4);
+    const buf = rasterizeScene(s);
+    for (let x = 320; x <= 344; x++) expect(buf.attrAt(x, 345), `x ${x}`).toBe(2);
+    expect(buf.attrAt(345, 345)).toBe(SKY_ATTR);
+    // wind > 0: head points back (ArrowDir -2): (342,343) and (342,347)
+    expect(buf.attrAt(342, 343)).toBe(2);
+    expect(buf.attrAt(342, 347)).toBe(2);
+  });
+});

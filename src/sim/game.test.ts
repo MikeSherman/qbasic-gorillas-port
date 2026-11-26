@@ -8,6 +8,8 @@ import {
   type Move,
 } from './game.ts';
 import { DenseAttrBuffer, OBJECTCOLOR } from './collision.ts';
+import { QBasicRng } from './rng.ts';
+import { generateCityscape } from './cityscape.ts';
 import { rasterizeScene } from '../render/scene.ts';
 
 /** A buffer with both gorillas stamped as OBJECTCOLOR so hits can register. */
@@ -167,5 +169,22 @@ describe('match replay (the agent-vs-agent seam)', () => {
       return { scores: g.scores, outcomes };
     };
     expect(run()).toEqual(run());
+  });
+});
+
+describe('level generation (QB64 parity, see cityscape.test.ts)', () => {
+  it('createGame wind and level come from MakeCityScape on RANDOMIZE seed', () => {
+    const g = createGame({ seed: 2024 });
+    expect(g.wind).toBe(4);
+    expect(g.cityscape).toEqual(generateCityscape(new QBasicRng(2024)));
+  });
+
+  it('later rounds carry the generator state: RANDOMIZE keeps the low byte, like the original', () => {
+    const g1 = createGame({ seed: 2024, rounds: 3 });
+    const g2 = createGame({ seed: nextRoundSeed(2024, 2), rounds: 3 }, g1.rngState);
+    const rng = QBasicRng.fromState(g1.rngState);
+    rng.randomize(nextRoundSeed(2024, 2));
+    expect(g2.cityscape).toEqual(generateCityscape(rng));
+    expect(g2.rngState).toBe(rng.getSeed());
   });
 });

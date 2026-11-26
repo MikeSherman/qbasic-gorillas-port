@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { QBasicRng } from './rng.ts';
 
-describe('QBasicRng (QuickBASIC LCG: seed = (seed*214013 + 2531011) mod 2^24)', () => {
+describe('QBasicRng (QB64 RANDOMIZE/RND: state*16598013 + 12820163 mod 2^24)', () => {
   it('is deterministic: same seed produces the same sequence', () => {
     const a = new QBasicRng(12345);
     const b = new QBasicRng(12345);
@@ -25,17 +25,27 @@ describe('QBasicRng (QuickBASIC LCG: seed = (seed*214013 + 2531011) mod 2^24)', 
     }
   });
 
-  it('matches the LCG recurrence exactly for a known seed', () => {
-    // From seed 0: seed = (0*214013 + 2531011) mod 2^24 = 2531011
-    const rng = new QBasicRng(0);
-    expect(rng.next()).toBeCloseTo(2531011 / 0x1000000, 12);
-    expect(rng.getSeed()).toBe(2531011);
-    // Next: (2531011*214013 + 2531011) mod 2^24
-    const expected2 = (2531011 * 214013 + 2531011) % 0x1000000;
-    rng.next();
-    expect(rng.getSeed()).toBe(expected2);
+  it('starts at QB64 rnd_seed 327680 and steps (s*16598013 + 12820163) & 0xFFFFFF', () => {
+    const rng = new QBasicRng();
+    expect(rng.getSeed()).toBe(327680);
+    const expected = Number((327680n * 16598013n + 12820163n) & 0xffffffn);
+    expect(rng.next()).toBe(expected / 0x1000000);
+    expect(rng.getSeed()).toBe(expected);
   });
 
+  it('RANDOMIZE mixes the high word of the double into bits 8..23 (2024 -> 0xE09F00)', () => {
+    // 2024.0 = 0x409FA000_00000000; m = 0x409FA000; m ^= m >>> 16 -> 0x409FE09F; (m & 0xffff) << 8
+    expect(new QBasicRng(2024).getSeed()).toBe(0xe09f00);
+  });
+
+  it('RANDOMIZE keeps the low byte of the current state (why one generator is carried across rounds)', () => {
+    const rng = new QBasicRng(2024);
+    rng.next();
+    const low = rng.getSeed() & 0xff;
+    rng.randomize(7);
+    expect(rng.getSeed() & 0xff).toBe(low);
+    expect(QBasicRng.fromState(rng.getSeed()).getSeed()).toBe(rng.getSeed());
+  });
   it('fnRan(x) returns integers in [1, x] inclusive (FnRan from GORILLA.BAS)', () => {
     const rng = new QBasicRng(777);
     for (let i = 0; i < 5000; i++) {
