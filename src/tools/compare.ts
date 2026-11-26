@@ -17,6 +17,7 @@ import { join } from 'node:path';
 import { buildGorillaPalette } from '../render/ega-palette.ts';
 import { defaultRegions, diffBuffers, renderDiffRgba, topConfusions, type Rgb } from './pixel-diff.ts';
 import { encodePng } from './png.ts';
+import { formatTable, runMatch } from './compare-match.ts';
 import { gatherProvenance, parseSeed } from './compare-lib.ts';
 import { createGame } from '../sim/game.ts';
 import { rasterizeScene } from '../render/scene.ts';
@@ -30,6 +31,15 @@ function fail(msg: string): never {
 }
 
 const args = process.argv.slice(2);
+if (args[0] === '--match') {
+  // npm run compare-match -- <match>: batch mode, see compare-match.ts
+  const match = args[1];
+  if (!match) fail('usage: npm run compare-match -- <match>');
+  const report = runMatch(join(process.cwd(), 'evidence'), match);
+  console.log(formatTable(report));
+  console.log(`wrote evidence/compare/match-${match}.json`);
+  process.exit(report.failures > 0 ? 1 : 0);
+}
 const noHud = args.includes('--nohud');
 const seedArg = args.find((a) => !a.startsWith('--'));
 const seed = parseSeed(seedArg);
