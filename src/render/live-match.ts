@@ -1,0 +1,178 @@
+/**
+ * Live match driver: plays each throw through the faithful shot layer
+ * (src/sim/play-shot.ts doShot) exactly as `npm run match-frames` does, but
+ * records the buffer writes instead of snapshotting every frame, so the canvas
+ * can replay a throw at its own pace.
+ *
+ * A throw returns a Playback: the buffer before the throw, the write journal and
+ * one marker per named hook (FRAMES.md names). Applying the journal up to marker i
+ * to a copy of `start` reproduces the attribute frame match-frames writes for that
+ * name. Turn order (J), the RNG carry-over and the score line follow runMatch.
+ *
+ * shortcut: the live round seed is derived from the base seed (nextRoundSeed), the
+ * original re-seeds from TIMER; pass `roundSeed` to pin seeds (the equality test does).
+ */
+
+import { DenseAttrBuffer } from '../sim/collision.ts';
+import { createGame, nextRoundSeed, type GameState, type PlayerId } from '../sim/game.ts';
+import { doShot, type GorillaBox } from '../sim/play-shot.ts';
+import { INITIAL_STATE } from '../sim/rng.ts';
+import { centerCol, hudTexts, stampHud, stampText, type HudText } from './hud.ts';
+import { rasterizeScene } from './scene.ts';
+
+/** A DenseAttrBuffer that logs every write as (index, old, new). */
+export class JournalBuffer extends DenseAttrBuffer {
+  /** flat triples: pixel index, old attribute, new attribute */
+  journal: number[] = [];
+
+  override setAttr(x: number, y: number, attr: number): void {
+    const xi = Math.trunc(x);
+    const yi = Math.trunc(y);
+    if (xi < 0 || yi < 0 || xi >= this.width || yi >= this.height) return;
+    this.journal.push(yi * this.width + xi, this.attrAt(xi, yi), attr);
+    super.setAttr(xi, yi, attr);
+  }
+
+  /** Undo every write after journal length `to` (default: all) and drop them. */
+  rewind(to = 0): void {
+    for (let i = this.journal.length - 3; i >= to; i -= 3) {
+      const idx = this.journal[i]!;
+      super.setAttr(idx % this.width, Math.trunc(idx / this.width), this.journal[i + 1]!);
+    }
+    this.journal.length = to;
+  }
+}
+
+export function copyBuffer<T extends DenseAttrBuffer>(src: DenseAttrBuffer, dst: T): T {
+  for (let y = 0; y < src.height; y++) for (let x = 0; x < src.width; x++) dst.setAttr(x, y, src.attrAt(x, y));
+  return dst;
+}
+
+/** Apply journal entries [from, to) (flat-array offsets) to `dst`. */
+export function applyJournal(dst: DenseAttrBuffer, journal: readonly number[], from: number, to: number): void {
+  for (let i = from; i < to; i += 3) {
+    const idx = journal[i]!;
+    dst.setAttr(idx % dst.width, Math.trunc(idx / dst.width), journal[i + 2]!);
+  }
+}
+
+export interface PlaybackFrame {
+  /** FRAMES.md kind, e.g. `ban-012`, `exp-e03`, `dance-2L`; the last frame of a hit is `final` */
+  name: string;
+  /** journal length (flat offset) at this frame */
+  upto: number;
+}
+
+export interface Playback {
+  round: number;
+  throwNo: number;
+  player: PlayerId;
+  /** buffer as it was when the throw started (score line already printed) */
+  start: DenseAttrBuffer;
+  journal: readonly number[];
+  frames: readonly PlaybackFrame[];
+  hit: boolean;
+  /** the player who scored (0 on a miss) */
+  winner: 0 | PlayerId;
+}
+
+export interface LiveOptions {
+  rounds?: number;
+  roundSeed?: (round: number) => number;
+}
+
+const NAMES = { player1Name: 'Player 1', player2Name: 'Player 2' };
+
+export class LiveMatch {
+  scores: { 1: number; 2: number } = { 1: 0, 2: 0 };
+  round = 0;
+  over = false;
+  buf: JournalBuffer = new JournalBuffer(640, 350);
+  private game!: GameState;
+  private gorillas!: [GorillaBox, GorillaBox];
+  private rngState = INITIAL_STATE;
+  private j = 1; // J: carries across rounds
+  private throwNo = 0;
+  private readonly rounds: number;
+  private readonly roundSeed: (round: number) => number;
+
+  constructor(seed: number, opts: LiveOptions = {}) {
+    this.rounds = opts.rounds ?? 3;
+    this.roundSeed = opts.roundSeed ?? ((r) => (r === 1 ? seed : nextRoundSeed(seed, r)));
+    this.openRound();
+  }
+
+  /** Who throws next. */
+  get current(): PlayerId {
+    return (2 - this.j) as PlayerId;
+  }
+
+  /** The state a Player (AI) observes. */
+  view(): GameState {
+    return { ...this.game, scores: { ...this.scores }, round: this.round, over: this.over, current: this.current };
+  }
+
+  get wind(): number {
+    return this.game.wind;
+  }
+
+  private openRound(): void {
+    this.round++;
+    this.throwNo = 0;
+    this.game = createGame({ seed: this.roundSeed(this.round), rounds: this.rounds }, this.rngState);
+    this.rngState = this.game.rngState;
+    const c = this.game.cityscape;
+    this.gorillas = [
+      { x: c.leftGorilla.x - 14, y: c.leftGorilla.y - 30 },
+      { x: c.rightGorilla.x - 14, y: c.rightGorilla.y - 30 },
+    ];
+    const texts = hudTexts({ ...this.game, scores: { ...this.scores } }, { ...NAMES, current: 1 });
+    this.buf = copyBuffer(rasterizeScene(this.game.cityscape, texts), new JournalBuffer(640, 350));
+    this.buf.journal.length = 0;
+  }
+
+  /** The board while a player is typing: a copy of the buffer with the Angle/Velocity prompt. */
+  idleFrame(angle: number, velocity: number): DenseAttrBuffer {
+    const out = copyBuffer(this.buf, new DenseAttrBuffer(640, 350));
+    const t: HudText[] = hudTexts(this.view(), { ...NAMES, current: this.current, angle, velocity });
+    stampHud(out, t.filter((x) => x.row === 2 || x.row === 3));
+    return out;
+  }
+
+  /** Play one throw (angle as entered, INTEGER velocity). Advances turn, scores and, on a hit, the round. */
+  throwShot(angle: number, velocity: number): Playback {
+    if (this.over) throw new Error('match is over');
+    if (!Number.isInteger(velocity)) throw new Error('velocity must be an integer');
+    this.j = 1 - this.j;
+    const player = (this.j + 1) as PlayerId;
+    this.throwNo++;
+    const score = `${this.scores[1]}>Score<${this.scores[2]}`;
+    stampText(this.buf, 23, centerCol(score), score); // PlayGame re-prints the score line every throw
+    const start = copyBuffer(this.buf, new DenseAttrBuffer(640, 350));
+    const buf = this.buf;
+    buf.journal = []; // the previous playback keeps its own array
+    const frames: PlaybackFrame[] = [];
+    const out = doShot(
+      buf,
+      { player, angle, velocity, wind: this.game.wind, gorillas: this.gorillas },
+      (kind) => frames.push({ name: kind, upto: buf.journal.length }),
+    );
+    const pb: Playback = {
+      round: this.round,
+      throwNo: this.throwNo,
+      player,
+      start,
+      journal: buf.journal,
+      frames,
+      hit: out.hit,
+      winner: out.winner,
+    };
+    if (out.hit) {
+      frames.push({ name: 'final', upto: buf.journal.length });
+      this.scores[out.winner as PlayerId]++;
+      if (this.round >= this.rounds) this.over = true;
+      else this.openRound();
+    }
+    return pb;
+  }
+}
