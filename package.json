@@ -17,6 +17,7 @@
     "snapshot": "tsx src/demo/snapshot.ts",
     "compare": "tsx src/tools/compare.ts",
     "match": "tsx src/demo/match.ts",
+    "match-frames": "tsx src/demo/match-frames.ts",
     "ai-match": "tsx src/demo/ai-match.ts",
     "check": "npm run typecheck && npm run lint && npm run test"
   },
