@@ -13,6 +13,9 @@
  */
 
 import type { GameState, PlayerId } from '../sim/game.ts';
+import type { DenseAttrBuffer } from '../sim/collision.ts';
+import { cint } from '../sim/qb-math.ts';
+import { glyphRows, GLYPH_W, GLYPH_H } from './font8x14.ts';
 
 export const TEXT_COLS = 80;
 export const TEXT_ROWS = 25;
@@ -72,4 +75,48 @@ export function cellToPixel(
   const cw = width / TEXT_COLS;
   const ch = height / TEXT_ROWS;
   return { x: (col - 1) * cw, y: (row - 1) * ch };
+}
+
+/** SCREEN 9 text colours: foreground 15 (white), background 0 (sky). */
+export const TEXT_FG_ATTR = 15;
+export const TEXT_BG_ATTR = 0;
+
+/**
+ * Column the original's `Center Row, Text$` prints at:
+ * `LOCATE Row, Col - (LEN(Text$) / 2 + .5)` with Col = MaxCol \ 2 = 40,
+ * the argument rounded half to even (CINT) like any LOCATE operand.
+ */
+export function centerCol(text: string): number {
+  return cint(TEXT_COLS / 2 - (text.length / 2 + 0.5));
+}
+
+/**
+ * PRINT one string at a 1-based text cell: every 8x14 cell is opaque (glyph bits
+ * in fg, the rest in bg), exactly as SCREEN 9 text overwrites what is underneath.
+ */
+export function stampText(
+  buf: DenseAttrBuffer,
+  row: number,
+  col: number,
+  text: string,
+  fg = TEXT_FG_ATTR,
+  bg = TEXT_BG_ATTR,
+): void {
+  for (let i = 0; i < text.length; i++) {
+    const rows = glyphRows(text.charCodeAt(i));
+    const x0 = (col - 1 + i) * GLYPH_W;
+    const y0 = (row - 1) * GLYPH_H;
+    for (let r = 0; r < GLYPH_H; r++) {
+      for (let c = 0; c < GLYPH_W; c++) {
+        buf.setAttr(x0 + c, y0 + r, (rows[r]! >> (GLYPH_W - 1 - c)) & 1 ? fg : bg);
+      }
+    }
+  }
+}
+
+/** Draw the HUD elements from hudTexts() into the attribute buffer. */
+export function stampHud(buf: DenseAttrBuffer, texts: readonly HudText[]): void {
+  for (const t of texts) {
+    stampText(buf, t.row, t.align === 'center' ? centerCol(t.text) : t.col, t.text);
+  }
 }

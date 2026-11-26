@@ -31,6 +31,7 @@ import {
 import { buildGorillaPalette, type RGB } from './ega-palette.ts';
 import { drawGorilla, type ArmPose } from './gorilla-sprite.ts';
 import { drawSun } from './sun.ts';
+import { stampHud, type HudText } from './hud.ts';
 
 export const SKY_ATTR = 0;
 export const GORILLA_ATTR = 1; // OBJECTCOLOR
@@ -94,7 +95,7 @@ function stampGorilla(buf: DenseAttrBuffer, g: GorillaPos, pose: ArmPose = 'down
  * Rasterise a cityscape into a fresh attribute buffer. The sun is centred at
  * the top middle (matches the original's sun placement region).
  */
-export function rasterizeScene(scene: Cityscape): DenseAttrBuffer {
+export function rasterizeScene(scene: Cityscape, hud: readonly HudText[] = []): DenseAttrBuffer {
   const buf = new DenseAttrBuffer(scene.width, scene.height, SKY_ATTR);
   for (const b of scene.buildings) stampBuilding(buf, b);
   stampWindArrow(buf, scene.wind);
@@ -102,6 +103,7 @@ export function rasterizeScene(scene: Cityscape): DenseAttrBuffer {
   drawSun(buf, Math.floor(scene.width / 2), 25, 'happy');
   stampGorilla(buf, scene.leftGorilla);
   stampGorilla(buf, scene.rightGorilla);
+  stampHud(buf, hud); // text is printed last in the original, over everything
   return buf;
 }
 
