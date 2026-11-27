@@ -10,7 +10,7 @@ import { DenseAttrBuffer } from '../sim/collision.ts';
 import { DEFAULT_CONFIG, finalScores, normalizeName, parseRounds, timerSeed } from '../sim/game.ts';
 import { putGorilla } from '../sim/play-shot.ts';
 import { aimingPlayer } from '../sim/player.ts';
-import { applyJournal, copyBuffer, LiveMatch, type Playback } from '../render/live-match.ts';
+import { applyJournal, copyBuffer, frameTimes, LiveMatch, type Playback } from '../render/live-match.ts';
 import { centerCol, hudTexts, P2_PROMPT_COL, stampHud, stampText } from '../render/hud.ts';
 import type { ArmPose } from '../render/gorilla-sprite.ts';
 import { TextConsole } from './console.ts';
@@ -19,8 +19,6 @@ import { qbVal } from './qb-val.ts';
 import {
   AI_ECHO_MS,
   CURSOR_BLINK_MS,
-  frameHoldMs,
-  ROUND_SLEEP_MS,
   SPARKLE_STEP_MS,
   VIEW_DANCE_MS,
   VIEW_HOLD_MS,
@@ -548,13 +546,11 @@ export class Flow {
 
   private startFly(angle: number, velocity: number): void {
     const pb = this.match!.throwShot(angle, velocity);
-    const starts: number[] = [];
-    let t = 0;
-    for (const f of pb.frames) {
-      starts.push(t);
-      t += frameHoldMs(f.name);
-    }
-    this.fly = { pb, disp: copyBuffer(pb.start, new DenseAttrBuffer(640, 350)), starts, total: t, elapsed: 0, shown: -1, at: 0 };
+    // the original's Rest/PLAY schedule (src/sim/timing.ts); a hit's SLEEP 1 is the sleep phase below
+    const times = frameTimes(pb);
+    const starts = times.at.map((s) => s * 1000);
+    const total = pb.hit ? (starts[starts.length - 1] ?? 0) : times.end * 1000;
+    this.fly = { pb, disp: copyBuffer(pb.start, new DenseAttrBuffer(640, 350)), starts, total, elapsed: 0, shown: -1, at: 0 };
     this.phase = 'fly';
     this.dirty = true;
     this.advanceFly(0);
@@ -574,7 +570,7 @@ export class Flow {
     if (f.shown === n - 1 && f.elapsed >= f.total) {
       if (f.pb.hit) {
         this.phase = 'sleep';
-        this.sleepMs = ROUND_SLEEP_MS;
+        this.sleepMs = f.pb.tailWait * 1000; // SLEEP 1, 1785
       } else this.enterAim();
     }
   }
