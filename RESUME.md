@@ -10,8 +10,8 @@ the original compiled by QB64. Clean-room reimplementation; the original `.BAS` 
 committed. This run is a credit-soak prototype and research base for a later guided v2.
 
 ## State (as of origin/main d378d6d plus the campaign-3 leftovers PRs, 2026-11-27)
-- Opening screen: 0 differing pixels on 6 seeds. Mid-game: 21 scripted matches (all move
-  files committed) at 0 px with identical events, all 21 in the drift gate
+- Opening screen: 0 differing pixels on 6 seeds. Mid-game: 20 scripted matches (all move
+  files committed) at 0 px with identical events, all 20 in the drift gate
   (`src/demo/midgame-oracle-gate.test.ts`, frame hashes plus banana and flight-end impact bits).
   The live canvas plays through the verified `doShot` path.
 - Feature-gap items G1 to G9 are done (gravity, self-hit scoring, names, rounds, game over,
