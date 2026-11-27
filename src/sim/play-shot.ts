@@ -18,7 +18,7 @@
 
 import { OBJECTCOLOR, SUNATTR, BACKATTR, type DenseAttrBuffer } from './collision.ts';
 import { cint } from './qb-math.ts';
-import { add, cosSin, divInt, fromDouble, fromInt, mul, neg, toDouble, DBL, LDBL } from './long-double.ts';
+import { add, cosSin, cosSinBin, divDoubleInt, divInt, fromDouble, fromInt, mul, neg, toDouble, DBL, LDBL } from './long-double.ts';
 import { BANANAS, putSprite } from '../render/banana.ts';
 import { circleQB, type Pen } from '../render/qb-circle.ts';
 import { drawSun } from '../render/sun.ts';
@@ -167,6 +167,23 @@ export function bananaAt(sx: number, sy: number, ix: number, iy: number, wind: n
   return [x, y];
 }
 
+/**
+ * qbasic target: QBasic's x87 keeps every intermediate of one statement at 64 bits and rounds only when a
+ * variable is stored (DOSBox-X FPU), so the whole expression is evaluated in long double.
+ */
+export function bananaAtQbasic(sx: number, sy: number, ix: number, iy: number, wind: number, gravity: number, t: number): [number, number] {
+  const T = fromDouble(t);
+  const p = mul(T, T, LDBL);
+  const xa = add(fromInt(sx), mul(fromDouble(ix), T, LDBL), LDBL);
+  const xb = mul(mul(fromDouble(0.5), divInt(wind, 5, LDBL), LDBL), p, LDBL);
+  const x = toDouble(add(xa, xb, LDBL));
+  const ya = neg(mul(fromDouble(iy), T, LDBL));
+  const yb = mul(mul(fromDouble(0.5), fromDouble(gravity), LDBL), p, LDBL);
+  const ys = mul(add(ya, yb, LDBL), divInt(SCR_H, 350, LDBL), LDBL);
+  const y = toDouble(add(fromInt(sy), ys, LDBL));
+  return [x, y];
+}
+
 export interface PlotShotArgs {
   player: Player;
   /** Angle# after DoShot's player-2 mirror (180 - angle), in degrees */
@@ -192,12 +209,24 @@ export interface PlotShotResult {
 export function plotShot(buf: DenseAttrBuffer, a: PlotShotArgs, hook?: FrameHook): PlotShotResult {
   const { player, velocity, wind } = a;
   const target = a.target ?? DEFAULT_TARGET;
-  const gravity = a.gravity ?? 9.8;
+  // qbasic stores the literal 9.8 (BAS 1083) and .1 (BAS 2047) as SINGLE; a typed gravity (VAL) stays double.
+  const gravity = a.gravity ?? (target === 'qbasic' ? Math.fround(9.8) : 9.8);
+  const dt = target === 'qbasic' ? Math.fround(0.1) : 0.1;
   const start = a.gorillas[player - 1]!;
-  const angle = (a.angle / 180) * Math.PI;
-  const trig = cosSin(angle);
-  const initXVel = trig.cos * velocity;
-  const initYVel = trig.sin * velocity;
+  let initXVel: number;
+  let initYVel: number;
+  if (target === 'qbasic') {
+    // Angle# = Angle# / 180 * pi# keeps the quotient at 64 bits; COS(Angle#) * Velocity does too (stored once)
+    const rad = toDouble(mul(divDoubleInt(a.angle, 180, LDBL), fromDouble(Math.PI), LDBL));
+    const cs = cosSinBin(rad);
+    initXVel = toDouble(mul(cs.cos, fromInt(velocity), LDBL));
+    initYVel = toDouble(mul(cs.sin, fromInt(velocity), LDBL));
+  } else {
+    const trig = cosSin((a.angle / 180) * Math.PI);
+    initXVel = trig.cos * velocity;
+    initYVel = trig.sin * velocity;
+  }
+  const bananaPos = target === 'qbasic' ? bananaAtQbasic : bananaAt;
   const adjust = 4; // Scl(4)
 
   putGorilla(buf, start, player === 1 ? 'left-up' : 'right-up', target);
@@ -243,7 +272,7 @@ export function plotShot(buf: DenseAttrBuffer, a: PlotShotArgs, hook?: FrameHook
       drawBan(buf, oldx, oldy, oldrot, false);
     }
 
-    [x, y] = bananaAt(startXPos, startYPos, initXVel, initYVel, wind, gravity, t);
+    [x, y] = bananaPos(startXPos, startYPos, initXVel, initYVel, wind, gravity, t);
 
     if (x >= SCR_W - 10 || x <= 3 || y >= SCR_H - 3) onScreen = false;
 
@@ -286,7 +315,7 @@ export function plotShot(buf: DenseAttrBuffer, a: PlotShotArgs, hook?: FrameHook
       hook?.(`top-${pad(cint(t * 10), 3)}`);
     }
 
-    t += 0.1;
+    t += dt;
   }
 
   hook?.('flightend', { impact: { x, y } });
