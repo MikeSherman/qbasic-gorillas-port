@@ -121,6 +121,11 @@ match diverged. `node tools/campaign/analyze.mjs evidence/campaign/<seed>...` cl
 event mismatches (ULP size, wind, player, round). Two runners with different `-Seed`
 values can run side by side when memory allows. Needs the same QB64 and `GORILLA.BAS` as above.
 
+Campaign 2 (`-Edge`, i.e. `gen-matches --edge`): gravity, names, 1 to 8 rounds, velocity 0/1/>200,
+angles 0/90/180/270/360 and decimals; `node tools/campaign/coverage.mjs <moves dir>...` tallies
+what a set of games covered. Two runners at once need two checkouts (worktrees): the oracle exe
+`evidence\oracle\gorilla_match.exe` is shared inside one checkout. Result: `evidence/compare/whole-game-campaign-2.md`.
+
 ## Project layout
 
 - `src/sim/`: pure, deterministic simulation (no DOM). QBasic RNG with the QB64
