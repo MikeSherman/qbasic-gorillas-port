@@ -9,22 +9,32 @@ A JS/TS/React port of IBM QBasic **GORILLA.BAS** (1991), compared pixel by pixel
 the original compiled by QB64. Clean-room reimplementation; the original `.BAS` is never
 committed. This run is a credit-soak prototype and research base for a later guided v2.
 
-## State (as of origin/main d378d6d plus the campaign-3 leftovers PRs, 2026-11-27)
+## State (2026-11-27; run `git log origin/main --oneline -15` for the exact head, no sha is pinned here)
 - Opening screen: 0 differing pixels on 6 seeds. Mid-game: 20 scripted matches (all move
   files committed) at 0 px with identical events, all 20 in the drift gate
   (`src/demo/midgame-oracle-gate.test.ts`, frame hashes plus banana and flight-end impact bits).
   The live canvas plays through the verified `doShot` path.
 - Feature-gap items G1 to G9 are done (gravity, self-hit scoring, names, rounds, game over,
   top-return, x87 cos/sin ULP fix, P2 prompt column 66). Whole-game campaign (PR #80): 320 random
-  games, all identical to the oracle after the G9 fix (report `evidence/compare/whole-game-campaign.md`).
+  games, all identical to the oracle after the G9 fix (report `docs/reports/whole-game-campaign.md`).
+- Campaigns (run arguments and tables in `docs/campaigns/README.md`): campaign 1 = 320 games (seeds 1 to 4, ban-every 2),
+  campaign 2 (`-Edge`) = 120 games, 119 identical plus 1 oracle frame-name wrap artifact (fixed in the oracle, re-run clean),
+  campaign 3 (`-Edge -Frac`) = 46 games, all identical. The `summary.jsonl` files of campaigns 2 and 3 were lost; re-run to regenerate.
+  Reports: `docs/reports/whole-game-campaign-2.md`, `docs/reports/campaign-3-leftovers.md`.
+- Review: `docs/reports/round-review-3.md` (independent review of PRs #82 to #90) and its fixes (PRs #91, #92 and the docs PR after them).
+  Known and left alone: L1 (generator velocity range above GetNum's 360), L2, L3 (live canvas input range, UI branch), L6, L7.
+- Merged PR trail: #54 compare hardening, #57 play-shot, #58 oracle match capture, #59 bit-exact banana, #61 live canvas via doShot,
+  #70 x87 cos/sin, #74 gravity and decimal angles, #76 names/rounds/game over, #80 campaign runner, #82 gate all matches,
+  #84 campaign 2, #86 fractional seeds and TIMER seed, #88 `--frac`, #91 compare/campaign gates, #92 TIMER fixture and records.
 - `npm run check`: 29 files, 291 tests green. `gen-matches --edge --frac` covers fractional seeds and decimal velocities (46 games, all identical). Move files accept fractional seeds and decimal velocities (rounded half to even).
 - Not done: **sound** (deferred, do it last), the original-style canvas UI (branch
-  `feat/original-ui`, **draft PR #69 on origin**, rebased onto main after this PR, **never
-  merge it or mark it ready**; Mike reviews it), real QBasic under DOSBox, browser-level check
+  `feat/original-ui`, **draft PR #69 on origin, unmerged; it may need a rebase after any merge to
+  main** (another session does that), **never merge it or mark it ready**; Mike reviews it), real QBasic under DOSBox, browser-level check
   of the live canvas (no browser run was done; headless PNGs only), and the open items in
   `evidence/compare/feature-gap-audit.md`.
 - Details and links: `README.md` (what works, scripts, oracle how-to), `BUILD_LOG.md`
-  (dated entries with issue and PR links), `evidence/compare/*.md` (local reports).
+  (dated entries with issue and PR links), `docs/reports/*.md` (committed copies of the reports a resumer needs; the
+  rest of `evidence/compare/*.md` is gitignored and exists only on Mike's host).
 - Whole-game campaign (random full matches vs the oracle): `tools/campaign/run-campaign.ps1`, see README; the report is `evidence/compare/whole-game-campaign.md`.
 
 ## Rules (do not violate)
@@ -56,7 +66,7 @@ committed. This run is a credit-soak prototype and research base for a later gui
    branch; check `git status -sb` and `git worktree list`. If it is dirty or on an old branch,
    work in a new worktree off `origin/main`.
 2. `git log origin/main --oneline -15` and `gh pr list --state open`: see what has landed
-   and what is in flight. Read `BUILD_LOG.md` (newest entries last) and the session ledger
+   and what is in flight. Read `BUILD_LOG.md` (the 2026-11-27 entries are in PR order, but check dates, newest is not guaranteed last) and the session ledger
    (`session_ledger_read`, its `next` field).
 3. `npm install` if `node_modules` is missing, then `npm run check`.
 4. To use the oracle you need `qb64\qb64.exe` and `evidence\oracle\GORILLA.BAS`; see
