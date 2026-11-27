@@ -17,11 +17,11 @@ export const frameHash = (attrs: Uint8Array): string => createHash('sha256').upd
 function main(): void {
   const ev = join(process.cwd(), 'evidence', 'oracle');
   for (const match of process.argv.slice(2)) {
-    const events = (JSON.parse(readFileSync(join(ev, `oracle-${match}-events.json`), 'utf8')) as { events: { frame: string; banana?: { xHex: string; yHex: string } }[] }).events;
+    const events = (JSON.parse(readFileSync(join(ev, `oracle-${match}-events.json`), 'utf8')) as { events: { frame: string; banana?: { xHex: string; yHex: string }; final?: unknown }[] }).events;
     const lines = [`# oracle frame hashes for ${match} (src/demo/oracle-hashes.ts)`];
     for (const e of events) {
       const h = frameHash(new Uint8Array(readFileSync(join(ev, `oracle-${match}-${e.frame}.attr`))));
-      lines.push([e.frame, h, ...(e.banana ? [e.banana.xHex, e.banana.yHex] : [])].join(' '));
+      lines.push([e.frame, h, ...(e.banana ? [e.banana.xHex, e.banana.yHex] : []), ...(e.final ? [JSON.stringify(e.final)] : [])].join(' '));
     }
     const out = join(process.cwd(), 'src', 'demo', '__fixtures__', `oracle-${match}.hashes`);
     writeFileSync(out, lines.join('\n') + '\n');

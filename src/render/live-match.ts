@@ -14,7 +14,7 @@
  */
 
 import { DenseAttrBuffer } from '../sim/collision.ts';
-import { createGame, nextRoundSeed, type GameState, type PlayerId } from '../sim/game.ts';
+import { DEFAULT_CONFIG, nextRoundSeed, startRound, type GameState, type PlayerId } from '../sim/game.ts';
 import { doShot, type GorillaBox } from '../sim/play-shot.ts';
 import { INITIAL_STATE } from '../sim/rng.ts';
 import { centerCol, hudTexts, stampHud, stampText, type HudText } from './hud.ts';
@@ -119,7 +119,12 @@ export class LiveMatch {
   private openRound(): void {
     this.round++;
     this.throwNo = 0;
-    this.game = createGame({ seed: this.roundSeed(this.round), rounds: this.rounds }, this.rngState);
+    this.game = startRound(
+      { ...DEFAULT_CONFIG, seed: this.roundSeed(1), rounds: this.rounds, roundSeed: this.roundSeed },
+      this.rngState,
+      this.round,
+      this.scores,
+    );
     this.rngState = this.game.rngState;
     const c = this.game.cityscape;
     this.gorillas = [

@@ -37,11 +37,12 @@ Expect 1207 'LOOP'
 
 After 207 'DIM SHARED MachSpeed*' @(
   'DIM SHARED ZmMatch AS STRING, ZmRound, ZmThrow, ZmPlayer, ZmNRounds, ZmNThrow, ZmNext, ZmBanEvery, ZmEv, ZmNEv, ZmMode, ZmPalDone',
-  'DIM SHARED ZmSeed#(1 TO 20), ZmAng#(1 TO 400), ZmVel(1 TO 400), ZmGrav#')
+  'DIM SHARED ZmSeed#(1 TO 20), ZmAng#(1 TO 400), ZmVel(1 TO 400), ZmGrav#, ZmRounds',
+  'DIM SHARED ZmName1 AS STRING, ZmName2 AS STRING, ZmP1 AS STRING, ZmP2 AS STRING, ZmS1, ZmS2')
 Replace 211 'DEF FnRan*' "  ' DEF FnRan replaced by FUNCTION appended at end (QB64 lacks DEF FN)"
 Replace 229 'Intro' @('  MaxCol = 80  '' Intro skipped; Intro SUB is what sets MaxCol (HUD LOCATE for Player2 needs it)', '  ON ERROR GOTO OracleErr')
 Replace 233 'GetInputs*' @('  Name1$ = "Player 1": Name2$ = "Player 2"', '  gravity# = 9.8  '' GetInputs default; skipping GetInputs would leave gravity at 0',
-  '  ZmLoad COMMAND$', '  IF ZmGrav# > 0 THEN gravity# = ZmGrav#  '' move file line "gravity <n>"', '  NumGames = ZmNRounds')
+  '  ZmLoad COMMAND$', '  IF ZmGrav# > 0 THEN gravity# = ZmGrav#  '' move file line "gravity <n>"', '  IF ZmName1 <> "" THEN Name1$ = LEFT$(ZmName1, 10)', '  IF ZmName2 <> "" THEN Name2$ = LEFT$(ZmName2, 10)', '  NumGames = ZmNRounds: IF ZmRounds > 0 THEN NumGames = ZmRounds')
 Replace 339 'MachSpeed = CalcDelay' '  MachSpeed = 1  '' CalcDelay skipped'
 Replace 1203 'DO WHILE Char$ = ""' '  Char$ = "P"'
 Replace 1205 'Char$ = INKEY$' "  ' (key wait removed)"
@@ -78,7 +79,7 @@ After 1747 'DoSun SUNHAPPY' @(
   '    ZmDump "~open", -1, 0, 0, 0')
 After 1777 'IF SunHit THEN DoSun SUNHAPPY' '      IF SunHit THEN ZmDump "sun-reset", -1, 0, 0, 0'
 Replace 1785 'SLEEP 1' @('    ZmPlayer = 0', '    ZmDump "~final", -1, 0, 0, 0')
-After 1787 'NEXT i' '  ZmFinish "complete"'
+After 1787 'NEXT i' @('  ZmPlayer = 0: ZmS1 = TotalWins(1): ZmS2 = TotalWins(2): ZmP1 = Player1$: ZmP2 = Player2$', '  ZmDump "~gameover", -1, 0, 0, 0', '  ZmFinish "complete"')
 After 1867 'END IF' '  ZmDump "pose", -1, 0, 0, 0'
 After 1881 'PUT (StartX, StartY), GorD&, PSET' '  ZmDump "armsdown", -1, 0, 0, 0'
 Replace 1999 'IF NOT SunHit THEN DoSun SUNSHOCK' @('        IF NOT SunHit THEN', '          DoSun SUNSHOCK', '          ZmDump "sun-shock", -1, 0, 0, 0', '        END IF')
@@ -142,6 +143,12 @@ SUB ZmLoad (arg$)
     l$ = LTRIM$(RTRIM$(l$))
     IF LEFT$(l$, 6) = "match " THEN
       ZmMatch = LTRIM$(MID$(l$, 7))
+    ELSEIF LEFT$(l$, 6) = "name1 " THEN
+      ZmName1 = LTRIM$(MID$(l$, 7))
+    ELSEIF LEFT$(l$, 6) = "name2 " THEN
+      ZmName2 = LTRIM$(MID$(l$, 7))
+    ELSEIF LEFT$(l$, 7) = "rounds " THEN
+      ZmRounds = VAL(MID$(l$, 8))
     ELSEIF LEFT$(l$, 8) = "gravity " THEN
       ZmGrav# = VAL(MID$(l$, 9))
     ELSEIF LEFT$(l$, 11) = "round seed " THEN
@@ -218,6 +225,8 @@ SUB ZmDump (kind$, st, bx#, by#, brot)
     e$ = e$ + "," + q$ + "step" + q$ + ":" + LTRIM$(STR$(st)) + "," + q$ + "banana" + q$ + ":{" + q$ + "x" + q$ + ":" + ZmNum$(bx#) + "," + q$ + "y" + q$ + ":" + ZmNum$(by#) + "," + q$ + "rot" + q$ + ":" + LTRIM$(STR$(brot)) + "," + q$ + "xHex" + q$ + ":" + q$ + ZmHex$(bx#) + q$ + "," + q$ + "yHex" + q$ + ":" + q$ + ZmHex$(by#) + q$ + "}"
   ELSEIF kind$ = "flightend" THEN
     e$ = e$ + "," + q$ + "impact" + q$ + ":{" + q$ + "x" + q$ + ":" + ZmNum$(bx#) + "," + q$ + "y" + q$ + ":" + ZmNum$(by#) + "," + q$ + "xHex" + q$ + ":" + q$ + ZmHex$(bx#) + q$ + "," + q$ + "yHex" + q$ + ":" + q$ + ZmHex$(by#) + q$ + "}"
+  ELSEIF kind$ = "~gameover" THEN
+    e$ = e$ + "," + q$ + "final" + q$ + ":{" + q$ + "scores" + q$ + ":[" + LTRIM$(STR$(ZmS1)) + "," + LTRIM$(STR$(ZmS2)) + "]," + q$ + "names" + q$ + ":[" + q$ + ZmP1 + q$ + "," + q$ + ZmP2 + q$ + "]}"
   ELSEIF st >= 0 THEN
     e$ = e$ + "," + q$ + "idx" + q$ + ":" + LTRIM$(STR$(st))
   END IF

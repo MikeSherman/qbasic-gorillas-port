@@ -188,3 +188,51 @@ describe('level generation (QB64 parity, see cityscape.test.ts)', () => {
     expect(g2.rngState).toBe(rng.getSeed());
   });
 });
+
+describe('GetInputs rules (G3), round start (G6) and game over data (G5)', () => {
+  it('normalizeName: empty -> default, otherwise the first 10 characters', async () => {
+    const { normalizeName } = await import('./game.ts');
+    expect(normalizeName('', 'Player 1')).toBe('Player 1');
+    expect(normalizeName('Alexandria the Great', 'Player 1')).toBe('Alexandria');
+    expect(normalizeName('Zed', 'Player 2')).toBe('Zed');
+  });
+
+  it('parseRounds follows 1055-1067: VAL(LEFT$(s,2)), re-ask unless > 0 and under 3 chars, empty = 3', async () => {
+    const { parseRounds } = await import('./game.ts');
+    expect(parseRounds('')).toBe(3);
+    expect(parseRounds('7')).toBe(7);
+    expect(parseRounds('12')).toBe(12);
+    expect(parseRounds('0')).toBeUndefined();
+    expect(parseRounds('abc')).toBeUndefined();
+    expect(parseRounds('123')).toBeUndefined();
+    expect(parseRounds('-4')).toBeUndefined();
+  });
+
+  it('startRound carries the generator state and opens with the opponent of the last thrower', async () => {
+    const { startRound, DEFAULT_CONFIG } = await import('./game.ts');
+    const cfg = { ...DEFAULT_CONFIG, seed: 2024, roundSeed: () => 7 };
+    const r1 = startRound(cfg, createGame({ seed: 1 }).rngState, 1, { 1: 0, 2: 0 });
+    expect(r1.current).toBe(1);
+    const r2 = startRound(cfg, r1.rngState, 2, { 1: 1, 2: 0 }, 1);
+    expect(r2.current).toBe(2);
+    expect(r2.scores).toEqual({ 1: 1, 2: 0 });
+    expect(r2.round).toBe(2);
+    // the seed comes from the injected source, not from nextRoundSeed
+    const same = startRound({ ...cfg, roundSeed: () => 7 }, r1.rngState, 5, { 1: 0, 2: 0 });
+    expect(same.cityscape).toEqual(r2.cityscape);
+  });
+
+  it('a hit opens the next round for the opponent of the thrower (J carries)', () => {
+    const g = createGame({ seed: 7 });
+    const r = step(g, { angleDeg: 45, velocity: 1 }, emptyBuffer(g)); // P1 self-hit
+    expect(r.state.round).toBe(2);
+    expect(r.state.current).toBe(2);
+  });
+
+  it('finalScores and timerSeed', async () => {
+    const { finalScores, timerSeed, isGameOver } = await import('./game.ts');
+    expect(finalScores({ player1Name: 'A', player2Name: 'B' }, { 1: 2, 2: 1 })).toEqual({ names: ['A', 'B'], scores: [2, 1] });
+    expect(timerSeed(new Date(2026, 0, 1, 1, 2, 3, 500))).toBe(3723.5);
+    expect(isGameOver(createGame({ seed: 1 }))).toBe(false);
+  });
+});

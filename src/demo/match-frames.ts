@@ -20,7 +20,7 @@
 import { mkdirSync, readdirSync, readFileSync, unlinkSync, writeFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { createGame } from '../sim/game.ts';
+import { DEFAULT_CONFIG, finalScores, normalizeName, startRound, type GameConfig } from '../sim/game.ts';
 import { INITIAL_STATE } from '../sim/rng.ts';
 import { doShot, type FrameHook, type GorillaBox } from '../sim/play-shot.ts';
 import { centerCol, hudTexts, stampText } from '../render/hud.ts';
@@ -33,10 +33,15 @@ export interface MoveFile {
   throws: { angle: number; velocity: number }[];
   /** `gravity <n>` line (GetInputs' gravity#, > 0); undefined = the default 9.8 */
   gravity: number | undefined;
+  /** `name1 <text>` / `name2 <text>` (GetInputs names; LEFT$ 10, empty = default) */
+  name1: string;
+  name2: string;
+  /** `rounds <n>` = NumGames; undefined = one round per `round seed` line */
+  rounds: number | undefined;
 }
 
 export function parseMoveFile(text: string): MoveFile {
-  const out: MoveFile = { match: undefined, seeds: [], throws: [], gravity: undefined };
+  const out: MoveFile = { match: undefined, seeds: [], throws: [], gravity: undefined, name1: '', name2: '', rounds: undefined };
   text.split(/\r?\n/).forEach((raw, n) => {
     const line = raw.replace(/#.*/, '').trim();
     if (line === '') return;
@@ -45,7 +50,13 @@ export function parseMoveFile(text: string): MoveFile {
     };
     let m: RegExpMatchArray | null;
     if ((m = line.match(/^match\s+(\S+)$/i))) out.match = m[1];
-    else if ((m = line.match(/^gravity\s+(\d+(?:\.\d+)?)$/i))) {
+    else if ((m = line.match(/^name([12])(?:\s+(.*))?$/i))) {
+      if (m[1] === '1') out.name1 = m[2] ?? '';
+      else out.name2 = m[2] ?? '';
+    } else if ((m = line.match(/^rounds\s+(\d+)$/i))) {
+      out.rounds = Number(m[1]);
+      if (!(out.rounds >= 1)) bad('rounds must be >= 1');
+    } else if ((m = line.match(/^gravity\s+(\d+(?:\.\d+)?)$/i))) {
       if (!(Number(m[1]) > 0)) bad('gravity must be > 0 (GetInputs asks again otherwise)');
       out.gravity = Number(m[1]);
     } else if ((m = line.match(/^round(?:\s+seed)?\s+(-?\d+)$/i))) out.seeds.push(Number(m[1]));
@@ -57,6 +68,7 @@ export function parseMoveFile(text: string): MoveFile {
       out.throws.push({ angle, velocity });
     } else bad('unrecognised line');
   });
+  if (out.rounds !== undefined && out.rounds > out.seeds.length) throw new Error(`move file: rounds ${out.rounds} needs ${out.rounds} 'round seed' lines, has ${out.seeds.length}`);
   return out;
 }
 
@@ -71,6 +83,8 @@ export interface FrameEvent {
   banana?: { x: number; y: number; rot: number; xHex: string; yHex: string };
   impact?: { x: number; y: number; xHex: string; yHex: string };
   idx?: number;
+  /** `r<R>-gameover` only: the GAME OVER screen data (finalScores) */
+  final?: { scores: [number, number]; names: [string, string] };
 }
 
 /**
@@ -108,13 +122,22 @@ export function runMatch(mf: MoveFile, sink: FrameSink, opts: RunOptions = {}): 
   const k = opts.banEvery ?? 1;
   const scores = { 1: 0, 2: 0 };
   let rngState = INITIAL_STATE;
-  let j = 1; // J, declared outside the round loop in PlayGame
+  let lastThrower: 1 | 2 | undefined; // J carries across rounds: a round opens with the opponent of the last thrower
   let throwIdx = 0;
+  const numGames = mf.rounds ?? mf.seeds.length;
+  const config: GameConfig = {
+    ...DEFAULT_CONFIG,
+    seed: mf.seeds[0]!,
+    rounds: numGames,
+    player1Name: normalizeName(mf.name1, DEFAULT_CONFIG.player1Name),
+    player2Name: normalizeName(mf.name2, DEFAULT_CONFIG.player2Name),
+    roundSeed: (r) => mf.seeds[r - 1]!,
+  };
 
-  for (let round = 1; round <= mf.seeds.length; round++) {
-    const game = createGame({ seed: mf.seeds[round - 1]! }, rngState);
+  for (let round = 1; round <= numGames; round++) {
+    const game = startRound(config, rngState, round, scores, lastThrower);
     rngState = game.rngState;
-    const names = { player1Name: 'Player 1', player2Name: 'Player 2', current: 1 as const };
+    const names = { player1Name: config.player1Name, player2Name: config.player2Name, current: 1 as const };
     const buf = rasterizeScene(game.cityscape, hudTexts({ ...game, scores: { ...scores } }, names));
     const c = game.cityscape;
     const gorillas: [GorillaBox, GorillaBox] = [
@@ -125,14 +148,16 @@ export function runMatch(mf: MoveFile, sink: FrameSink, opts: RunOptions = {}): 
     sink(`r${round}-open`, snapshot(buf), { frame: `r${round}-open`, round, throw: 0, player: 0, ...base });
 
     let hitRound = false;
+    let next = game.current;
     let t = 0;
     while (!hitRound) {
       const mv = mf.throws[throwIdx];
       if (!mv) return scores; // throws exhausted mid-round
       throwIdx++;
       t++;
-      j = 1 - j;
-      const player = (j + 1) as 1 | 2;
+      const player = next;
+      next = (3 - player) as 1 | 2;
+      lastThrower = player;
       const score = `${scores[1]}>Score<${scores[2]}`;
       stampText(buf, 23, centerCol(score), score); // PlayGame re-prints the score line every throw
 
@@ -161,6 +186,11 @@ export function runMatch(mf: MoveFile, sink: FrameSink, opts: RunOptions = {}): 
         scores[out.winner as 1 | 2]++;
         hitRound = true;
         sink(`r${round}-final`, snapshot(buf), { frame: `r${round}-final`, round, throw: t, player: 0, ...base });
+        if (round === numGames) {
+          // the loop at 1735 has ended; the oracle dumps the board before 1791 `SCREEN 0` with the GAME OVER data
+          const f = finalScores(config, scores);
+          sink(`r${round}-gameover`, snapshot(buf), { frame: `r${round}-gameover`, round, throw: t, player: 0, ...base, final: { scores: f.scores, names: f.names } });
+        }
       }
     }
   }
