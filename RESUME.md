@@ -38,7 +38,7 @@ committed. This run is a credit-soak prototype and research base for a later gui
 - Details and links: `README.md` (what works, scripts, oracle how-to), `BUILD_LOG.md`
   (dated entries with issue and PR links), `docs/reports/*.md` (committed copies of the reports a resumer needs; the
   rest of `evidence/compare/*.md` is gitignored and exists only on Mike's host).
-- Whole-game campaign (random full matches vs the oracle): `tools/campaign/run-campaign.ps1`, see README; the report is `docs/reports/whole-game-campaign.md`.
+- Whole-game campaign (random full matches vs the oracle): `tools/campaign/run-campaign.ps1`, see README; its rules are tested by `npm run test:runner` (Pester, `tools/campaign/run-campaign.Tests.ps1`, run it after changing the runner); the report is `docs/reports/whole-game-campaign.md`.
 
 ## Rules (do not violate)
 - **Write access: this repo only**, `git@github.com:MikeSherman/gorillas-port-unattended-prototype.git`.

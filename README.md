@@ -67,6 +67,7 @@ On Windows PowerShell, use `npm.cmd` instead of `npm` when passing flags after `
 | `npm run lint` | ESLint |
 | `npm run typecheck` | `tsc --noEmit` |
 | `npm run check` | typecheck + lint + test |
+| `npm run test:runner` | Pester tests of `tools/campaign/run-campaign.ps1` (Windows PowerShell 5.1, built-in Pester 3.4; stub capture and npm, no QB64/DOSBox-X; about 20 s, so not part of `check`) |
 | `npm run demo [-- seed angle velocity]` | headless ASCII picture of one throw (default seed 2024, 45 deg, v55) |
 | `npm run timing [-- <move-file>]` | wall time per throw of a scripted match under the original's Rest/PLAY pacing (headless) |
 | `npm run sound-wavs` | renders the original's tunes to `evidence/compare/audio/*.wav` (`<tune>-qbasic.wav` square wave and `<tune>-qb64.wav` QB64 triangle) so they can be listened to |
