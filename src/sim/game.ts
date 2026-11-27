@@ -329,7 +329,9 @@ export function finalScores(
  * seconds since local midnight rounded to a tick of 1/18.2 s (round half even, as fistp does), stored as a
  * SINGLE. Checked against 40 readings of a real QB64 TIMER. RANDOMIZE mixes the double's high word, so a
  * plain milliseconds value would give another level. Pass it as GameConfig.roundSeed for a real game.
- * QB64 wraps before rounding, so from 23:59:59.973 it reads 86400 (libqb.cpp; kept).
+ * QB64 wraps before rounding, so from 23:59:59.973 it reads 86400 (libqb.cpp; kept). Run on real QB64 across both edges
+ * (src/sim/__fixtures__/qb64-timer-edges.txt): 86400 at 23:59:59.973, 0 next, exactly 43200 at 11:59:59.973. QB64 waits for a second tick
+ * before it reads localtime() (libqb.cpp 27549), so its launch-second base equals the wall clock to a tick, not a truncation.
  *
  * Target 'qbasic': real QBasic's TIMER is the DOS time (INT 21h AH=2Ch) in hundredths, so it steps by 0.05/0.06 s
  * and never reads n/18.2. DOS keeps the BIOS tick count, set from the clock as DOSBox-X's AH=2Dh does
