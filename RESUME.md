@@ -96,3 +96,8 @@ committed. This run is a credit-soak prototype and research base for a later gui
 
 ### QBasic arc rule and fixtures (2026-11-27)
 - Port target 'qbasic' uses tools/dos/qbasic-circle.mjs, qbasic-line.mjs, paint-check.mjs (flood fill) and the fixtures in tools/dos/fixtures/qbasic-raster/ (all at 0 px). Report evidence/compare/qbasic-arc-rule.md.
+
+### Render target (2026-11-27, issue #115, PR 0)
+- The port has a render target setting: `qb64` (default) or `qbasic` (`GameConfig.target`, `src/sim/target.ts`; per-target rules in `src/render/target.ts`; a parameter, never a global). In PR 0 qbasic == qb64. PRs A (font + LINE), B (circles), C (arcs) replace the qbasic rules; the same chat owns src/render and src/sim for them.
+- Hard rule: the qb64 fixtures (`src/demo/__fixtures__/oracle-*.hashes`, `src/render/__fixtures__/oracle-frame-*.rle`) must stay byte-identical.
+- QBasic gate: `src/demo/dos-gate.test.ts` ratchets against `dos-<match>.hashes` and `dos-crop-*.rle` (fails only on worse). After an improvement lower the numbers: `npx tsx src/demo/dos-ratchet.ts` (frame kinds) and `CROP_BASELINE` in the test. Regenerate DOS fixtures with `npx tsx src/demo/oracle-hashes.ts --dos <match>...` and `npx tsx src/demo/dos-crops.ts` (needs evidence/dos/frames; do not run DOSBox-X while another chat uses it).

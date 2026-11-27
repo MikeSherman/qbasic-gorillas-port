@@ -1,5 +1,5 @@
 /**
- * `npm run match-frames -- <move-file> [--ban-every k] [--out dir] [--strict]`
+ * `npm run match-frames -- <move-file> [--ban-every k] [--out dir] [--target qb64|qbasic] [--strict]`
  *
  * Plays a scripted match through the mutable shot layer (src/sim/play-shot.ts)
  * and writes the attribute frames the oracle writes, under the shared names of
@@ -14,6 +14,8 @@
  * (one global queue in play order), `#` comments. J (who throws first) carries across
  * rounds as in PlayGame, and the RNG state carries too (RANDOMIZE keeps its low byte).
  *
+ * `--target qbasic` writes scene-qbasic-<match>-<frame>.attr (qb64 names are unchanged).
+ *
  * Default out dir is ./evidence (gitignored), like `npm run snapshot`.
  */
 
@@ -26,6 +28,7 @@ import { toIntegerVelocity } from '../sim/qb-math.ts';
 import { doShot, type FrameHook, type GorillaBox } from '../sim/play-shot.ts';
 import { centerCol, hudTexts, stampText } from '../render/hud.ts';
 import { rasterizeScene } from '../render/scene.ts';
+import { DEFAULT_TARGET, parseTarget, targetSuffix, type RenderTarget } from '../sim/target.ts';
 import type { DenseAttrBuffer } from '../sim/collision.ts';
 
 export interface MoveFile {
@@ -126,11 +129,14 @@ function snapshot(buf: DenseAttrBuffer): Uint8Array {
 export interface RunOptions {
   /** capture banana steps whose number (CINT(t * 10)) is a multiple of k, like the oracle's BanEvery */
   banEvery?: number;
+  /** raster target (default qb64) */
+  target?: RenderTarget;
 }
 
 /** Play the match and hand every frame to `sink`. Returns the final scores. */
 export function runMatch(mf: MoveFile, sink: FrameSink, opts: RunOptions = {}): { 1: number; 2: number } {
   const k = opts.banEvery ?? 1;
+  const target = opts.target ?? DEFAULT_TARGET;
   const scores = { 1: 0, 2: 0 };
   let rngState = INITIAL_STATE;
   let lastThrower: 1 | 2 | undefined; // J carries across rounds: a round opens with the opponent of the last thrower
@@ -143,13 +149,14 @@ export function runMatch(mf: MoveFile, sink: FrameSink, opts: RunOptions = {}): 
     player1Name: normalizeName(mf.name1, DEFAULT_CONFIG.player1Name),
     player2Name: normalizeName(mf.name2, DEFAULT_CONFIG.player2Name),
     roundSeed: (r) => mf.seeds[r - 1]!,
+    target,
   };
 
   for (let round = 1; round <= numGames; round++) {
     const game = startRound(config, rngState, round, scores, lastThrower);
     rngState = game.rngState;
     const names = { player1Name: config.player1Name, player2Name: config.player2Name, current: 1 as const };
-    const buf = rasterizeScene(game.cityscape, hudTexts({ ...game, scores: { ...scores } }, names));
+    const buf = rasterizeScene(game.cityscape, hudTexts({ ...game, scores: { ...scores } }, names), target);
     const c = game.cityscape;
     const gorillas: [GorillaBox, GorillaBox] = [
       { x: c.leftGorilla.x - 14, y: c.leftGorilla.y - 30 },
@@ -170,7 +177,7 @@ export function runMatch(mf: MoveFile, sink: FrameSink, opts: RunOptions = {}): 
       next = (3 - player) as 1 | 2;
       lastThrower = player;
       const score = `${scores[1]}>Score<${scores[2]}`;
-      stampText(buf, 23, centerCol(score), score); // PlayGame re-prints the score line every throw
+      stampText(buf, 23, centerCol(score), score, undefined, undefined, target); // PlayGame re-prints the score line every throw
 
       const event = (kind: string, data?: Record<string, unknown>): FrameEvent => {
         const ev: FrameEvent = { frame: `r${round}-t${t}-${kind}`, round, throw: t, player, ...data, wind: base.wind, gorillas: base.gorillas };
@@ -192,7 +199,7 @@ export function runMatch(mf: MoveFile, sink: FrameSink, opts: RunOptions = {}): 
         const ev = event(kind, d);
         sink(ev.frame, snapshot(buf), ev);
       };
-      const out = doShot(buf, { player, angle: mv.angle, velocity: mv.velocity, wind: game.wind, gorillas, ...(mf.gravity === undefined ? {} : { gravity: mf.gravity }) }, hook);
+      const out = doShot(buf, { player, angle: mv.angle, velocity: mv.velocity, wind: game.wind, gorillas, target, ...(mf.gravity === undefined ? {} : { gravity: mf.gravity }) }, hook);
       if (out.hit) {
         scores[out.winner as 1 | 2]++;
         hitRound = true;
@@ -228,22 +235,31 @@ function main(): void {
     console.log(`match-frames: stress, outside the original's input range: ${[...new Set(mf.stress)].slice(0, 5).join('; ')}`);
     if (process.argv.includes('--strict')) fail('--strict: move file has stress values');
   }
+  let target: RenderTarget = DEFAULT_TARGET;
+  const targetArg = flag('--target');
+  if (targetArg !== undefined) {
+    try {
+      target = parseTarget(targetArg);
+    } catch (e) {
+      fail((e as Error).message);
+    }
+  }
   const match = mf.match ?? basename(file!).replace(/\.[^.]*$/, '');
   const dir = flag('--out') ?? join(process.cwd(), 'evidence');
   mkdirSync(dir, { recursive: true });
   // A previous run with other options may have left frames this run does not emit; compare would pair them as stale.
-  const prefix = `scene-${match}-`;
+  const prefix = `scene${targetSuffix(target)}-${match}-`;
   for (const f of readdirSync(dir)) if (f.startsWith(prefix) && /^r\d+-/.test(f.slice(prefix.length)) && f.endsWith('.attr')) unlinkSync(join(dir, f));
   const events: FrameEvent[] = [];
   const scores = runMatch(
     mf,
     (name, attrs, ev) => {
-      writeFileSync(join(dir, `scene-${match}-${name}.attr`), attrs);
+      writeFileSync(join(dir, `${prefix}${name}.attr`), attrs);
       events.push(ev);
     },
-    { banEvery },
+    { banEvery, target },
   );
-  writeFileSync(join(dir, `scene-${match}-events.json`), JSON.stringify(events, null, 1));
+  writeFileSync(join(dir, `${prefix}events.json`), JSON.stringify(events, null, 1));
   console.log(`match-frames: ${match}: ${events.length} frames, ${mf.seeds.length} round(s), score ${scores[1]}>Score<${scores[2]} -> ${dir}`);
 }
 

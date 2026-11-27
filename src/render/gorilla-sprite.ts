@@ -17,7 +17,9 @@
  */
 
 import type { DenseAttrBuffer } from '../sim/collision.ts';
+import { DEFAULT_TARGET, type RenderTarget } from '../sim/target.ts';
 import { circle, type Pen } from './qb-circle.ts';
+import { rule } from './target.ts';
 
 export const GORILLA_ATTR = 1; // OBJECTCOLOR
 
@@ -42,7 +44,7 @@ function bf(pen: Pen, x1: number, y1: number, x2: number, y2: number, col: numbe
   for (let y = y1; y <= y2; y++) for (let x = x1; x <= x2; x++) pen(x, y, col);
 }
 
-function render(arms: 1 | 2 | 3): Uint8Array {
+function render(arms: 1 | 2 | 3, target: RenderTarget): Uint8Array {
   const box = new Uint8Array(GORILLA_BOX * GORILLA_BOX);
   const pen: Pen = (x, y, col) => {
     const bx = x + OX;
@@ -70,39 +72,48 @@ function render(arms: 1 | 2 | 3): Uint8Array {
   bf(pen, -6, 15, 5, 20, C);
   // legs
   for (let i = 0; i <= 4; i++) {
-    circle(pen, i, 25, 10, C, (3 * PI) / 4, (9 * PI) / 8);
-    circle(pen, -6 + i, 25, 10, C, (15 * PI) / 8, PI / 4);
+    circle(pen, i, 25, 10, C, (3 * PI) / 4, (9 * PI) / 8, target);
+    circle(pen, -6 + i, 25, 10, C, (15 * PI) / 8, PI / 4, target);
   }
   // chest
-  circle(pen, -5, 10, 5, 0, (3 * PI) / 2, 0);
-  circle(pen, 5, 10, 5, 0, PI, (3 * PI) / 2);
+  circle(pen, -5, 10, 5, 0, (3 * PI) / 2, 0, target);
+  circle(pen, 5, 10, 5, 0, PI, (3 * PI) / 2, target);
   // arms
   const upY1 = arms === 1 ? 14 : arms === 2 ? 4 : 14;
   const upY2 = arms === 1 ? 4 : arms === 2 ? 14 : 14;
   for (let i = -5; i <= -1; i++) {
-    circle(pen, i, upY1, 9, C, (3 * PI) / 4, (5 * PI) / 4);
-    circle(pen, 5 + i, upY2, 9, C, (7 * PI) / 4, PI / 4);
+    circle(pen, i, upY1, 9, C, (3 * PI) / 4, (5 * PI) / 4, target);
+    circle(pen, 5 + i, upY2, 9, C, (7 * PI) / 4, PI / 4, target);
   }
   return box;
 }
 
-const MASKS: Record<'down' | 'left-up' | 'right-up', Uint8Array> = {
-  down: render(3),
-  'left-up': render(2),
-  'right-up': render(1),
-};
+type MaskSet = Record<'down' | 'left-up' | 'right-up', Uint8Array>;
+
+/** Masks are cached PER TARGET: a qbasic mask can never serve a qb64 call. Built lazily, never shared between targets. */
+const MASKS = new Map<RenderTarget, MaskSet>();
+
+function masksFor(target: RenderTarget): MaskSet {
+  let m = MASKS.get(target);
+  if (!m) {
+    if (rule(target, 'gorillaMask') !== 'qb64') throw new Error('gorilla mask rule not implemented for ' + target);
+    m = { down: render(3, target), 'left-up': render(2, target), 'right-up': render(1, target) };
+    MASKS.set(target, m);
+  }
+  return m;
+}
 
 /** The 30x30 sprite mask (row-major, 1 = OBJECTCOLOR) for a pose. */
-export function gorillaMask(pose: ArmPose = 'down'): Uint8Array {
-  return MASKS[pose === 'both-up' ? 'down' : pose];
+export function gorillaMask(pose: ArmPose = 'down', target: RenderTarget = DEFAULT_TARGET): Uint8Array {
+  return masksFor(target)[pose === 'both-up' ? 'down' : pose];
 }
 
 /**
  * Stamp a gorilla whose centre column is cx and whose feet rest on feetY (the
  * building top). The 30x30 box sits at (cx-14, feetY-30), as in PlaceGorillas.
  */
-export function drawGorilla(buf: DenseAttrBuffer, cx: number, feetY: number, pose: ArmPose = 'down'): void {
-  const mask = gorillaMask(pose);
+export function drawGorilla(buf: DenseAttrBuffer, cx: number, feetY: number, pose: ArmPose = 'down', target: RenderTarget = DEFAULT_TARGET): void {
+  const mask = gorillaMask(pose, target);
   const left = cx - 14;
   const top = feetY - GORILLA_BOX;
   for (let y = 0; y < GORILLA_BOX; y++)

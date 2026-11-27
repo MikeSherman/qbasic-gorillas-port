@@ -15,6 +15,9 @@
  * Verify against fast_line before relying on negative start/end.
  */
 
+import { DEFAULT_TARGET, type RenderTarget } from '../sim/target.ts';
+import { rule } from './target.ts';
+
 export type Pen = (x: number, y: number, col: number) => void;
 
 const PI = Math.PI;
@@ -26,6 +29,8 @@ export interface CircleOptions {
   start?: number;
   end?: number;
   aspect?: number;
+  /** raster rules to use (default qb64); see ./target.ts */
+  target?: RenderTarget;
 }
 
 function bresenham(pen: Pen, x0: number, y0: number, x1: number, y1: number, col: number): void {
@@ -53,6 +58,8 @@ function bresenham(pen: Pen, x0: number, y0: number, x1: number, y1: number, col
 
 /** Port of QB64 sub_circle (libqb.cpp:9931). Returns without drawing on an illegal arc (QB error 5). */
 export function circleQB(pen: Pen, x: number, y: number, rIn: number, col: number, opts: CircleOptions = {}): void {
+  const target = opts.target ?? DEFAULT_TARGET;
+  if (rule(target, 'circle') !== 'qb64' || rule(target, 'aspect') !== 'qb64') throw new Error('circle rule not implemented for ' + target);
   let start = opts.start ?? 0;
   let end = opts.end ?? PI2;
   let lineToStart = false;
@@ -155,6 +162,6 @@ export function circleQB(pen: Pen, x: number, y: number, rIn: number, col: numbe
 }
 
 /** Integer-centre CIRCLE with the SCREEN 9 default aspect and positive start/end (sun, gorilla sprites). */
-export function circle(pen: Pen, cx: number, cy: number, r: number, col: number, startIn = 0, endIn = PI2): void {
-  circleQB(pen, cx, cy, r, col, { start: startIn, end: endIn });
+export function circle(pen: Pen, cx: number, cy: number, r: number, col: number, startIn = 0, endIn = PI2, target: RenderTarget = DEFAULT_TARGET): void {
+  circleQB(pen, cx, cy, r, col, { start: startIn, end: endIn, target });
 }

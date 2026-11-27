@@ -16,6 +16,8 @@ import type { GameState, PlayerId } from '../sim/game.ts';
 import type { DenseAttrBuffer } from '../sim/collision.ts';
 import { cint } from '../sim/qb-math.ts';
 import { glyphRows, GLYPH_W, GLYPH_H } from './font8x14.ts';
+import { DEFAULT_TARGET, type RenderTarget } from '../sim/target.ts';
+import { rule } from './target.ts';
 
 export const TEXT_COLS = 80;
 export const TEXT_ROWS = 25;
@@ -104,7 +106,9 @@ export function stampText(
   text: string,
   fg = TEXT_FG_ATTR,
   bg = TEXT_BG_ATTR,
+  target: RenderTarget = DEFAULT_TARGET,
 ): void {
+  if (rule(target, 'glyphs') !== 'qb64-vga8x16-rows1-14') throw new Error('glyph table not implemented for ' + target);
   for (let i = 0; i < text.length; i++) {
     const rows = glyphRows(text.charCodeAt(i));
     const x0 = (col - 1 + i) * GLYPH_W;
@@ -118,8 +122,8 @@ export function stampText(
 }
 
 /** Draw the HUD elements from hudTexts() into the attribute buffer. */
-export function stampHud(buf: DenseAttrBuffer, texts: readonly HudText[]): void {
+export function stampHud(buf: DenseAttrBuffer, texts: readonly HudText[], target: RenderTarget = DEFAULT_TARGET): void {
   for (const t of texts) {
-    stampText(buf, t.row, t.align === 'center' ? centerCol(t.text) : t.col, t.text);
+    stampText(buf, t.row, t.align === 'center' ? centerCol(t.text) : t.col, t.text, TEXT_FG_ATTR, TEXT_BG_ATTR, target);
   }
 }
