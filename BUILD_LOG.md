@@ -323,3 +323,6 @@ The reference screenshots were the colour truth while the port was built by eye,
 
 ### DOS frame oracle on real QBasic (2026-11-27, issue #111)
 - tools/dos/make-dos-oracle.ps1 patches GORILLA.BAS for QBasic (BSAVE bit-plane dump, planes = POINT on r1-open). All 20 scripted matches (10,017 frames) run in 6-130 s each under DOSBox-X. Port = QB64 on all frames; QBasic differs from both on every frame: HUD text (306 px), sun rays (56), gorilla sprite arcs (42 each), CIRCLE explosions, gorilla explosion/dance. Banana x#/y# differ only in the last bits (single .1) and no step rounds to another pixel. fpu on/off gives identical frames. Report: evidence/compare/qbasic-dos-frames.md (gitignored). No game code changed.
+
+### QBasic raster causes (2026-11-27, report only)
+- New probes (tools/dos/probes/raster.bas, font.bas, play.bas) and rule checkers. Font: QBasic glyphs equal the IBM EGA and VGA 8x14 ROM dumps (spacerace/romfont) 95/95; QB64 differs in 81 glyphs. LINE: rule found that reproduces 576/576 grid lines and the sun/fan image at 0 px. CIRCLE: rule reproduces circles r 1..30 and 0.5..10, the explosion ring stack and 5 aspects at 0 px; aspect -1.57 behaves as 0.43 in QBasic (QB64: true circle); arcs within 9-26 px. machine=vgaonly/svga_s3 and fpu=false change nothing. PLAY MB blocks once QBasic's note queue is full. No game code changed.
