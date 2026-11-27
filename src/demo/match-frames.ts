@@ -1,5 +1,5 @@
 /**
- * `npm run match-frames -- <move-file> [--ban-every k] [--out dir]`
+ * `npm run match-frames -- <move-file> [--ban-every k] [--out dir] [--strict]`
  *
  * Plays a scripted match through the mutable shot layer (src/sim/play-shot.ts)
  * and writes the attribute frames the oracle writes, under the shared names of
@@ -39,10 +39,12 @@ export interface MoveFile {
   name2: string;
   /** `rounds <n>` = NumGames; undefined = one round per `round seed` line */
   rounds: number | undefined;
+  /** values the original cannot produce (velocity > 360, round seed < 0 or >= 86400): physics stress for the oracle harness, not real play */
+  stress: string[];
 }
 
 export function parseMoveFile(text: string): MoveFile {
-  const out: MoveFile = { match: undefined, seeds: [], throws: [], gravity: undefined, name1: '', name2: '', rounds: undefined };
+  const out: MoveFile = { match: undefined, seeds: [], throws: [], gravity: undefined, name1: '', name2: '', rounds: undefined, stress: [] };
   text.split(/\r?\n/).forEach((raw, n) => {
     const line = raw.replace(/#.*/, '').trim();
     if (line === '') return;
@@ -60,8 +62,11 @@ export function parseMoveFile(text: string): MoveFile {
     } else if ((m = line.match(/^gravity\s+(\d+(?:\.\d+)?)$/i))) {
       if (!(Number(m[1]) > 0)) bad('gravity must be > 0 (GetInputs asks again otherwise)');
       out.gravity = Number(m[1]);
-    } else if ((m = line.match(/^round(?:\s+seed)?\s+(-?\d+(?:\.\d+)?)$/i))) out.seeds.push(Number(m[1]));
-    else if ((m = line.match(/^throw\s+(-?\d+(?:\.\d+)?)\s+(\d+(?:\.\d+)?)$/i))) {
+    } else if ((m = line.match(/^round(?:\s+seed)?\s+(-?\d+(?:\.\d+)?)$/i))) {
+      const s = Number(m[1]);
+      out.seeds.push(s);
+      if (s < 0 || s >= 86400) out.stress.push(`round seed ${s} (RANDOMIZE (TIMER) gives 0..86400)`);
+    } else if ((m = line.match(/^throw\s+(-?\d+(?:\.\d+)?)\s+(\d+(?:\.\d+)?)$/i))) {
       const angle = Number(m[1]);
       let velocity: number;
       try {
@@ -69,6 +74,7 @@ export function parseMoveFile(text: string): MoveFile {
       } catch (e) {
         return bad((e as Error).message);
       }
+      if (Number(m[2]) > 360) out.stress.push(`velocity ${m[2]} (GetNum# rejects > 360)`);
       if (!(angle >= 0 && angle <= 360)) bad('angle must be 0..360');
       out.throws.push({ angle, velocity });
     } else bad('unrecognised line');
@@ -217,6 +223,11 @@ function main(): void {
   const banEvery = flag('--ban-every') === undefined ? 1 : Number(flag('--ban-every'));
   if (!Number.isInteger(banEvery) || banEvery < 1) fail('--ban-every must be a positive integer');
   const mf = parseMoveFile(readFileSync(file!, 'utf8'));
+  if (mf.stress.length > 0) {
+    // allowed (the oracle harness needs them) but labelled; `--strict` rejects them for "real" matches
+    console.log(`match-frames: stress, outside the original's input range: ${[...new Set(mf.stress)].slice(0, 5).join('; ')}`);
+    if (process.argv.includes('--strict')) fail('--strict: move file has stress values');
+  }
   const match = mf.match ?? basename(file!).replace(/\.[^.]*$/, '');
   const dir = flag('--out') ?? join(process.cwd(), 'evidence');
   mkdirSync(dir, { recursive: true });
