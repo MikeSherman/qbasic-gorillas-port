@@ -313,3 +313,31 @@ describe('sound sink (PLAY 1391, 1289-1339, then the game tunes)', () => {
     expect(run(() => {})).toBe(run());
   }, 60000);
 });
+
+describe('render target (qb64 | qbasic) in the UI', () => {
+  it('qb64 text screens are 640x400 (8x16), qbasic text screens are 640x350 with the EGA 8x14 font', () => {
+    const a = new TextConsole('qb64');
+    const b = new TextConsole('qbasic');
+    for (const c of [a, b]) {
+      c.locate(1, 1);
+      c.print('Player 1');
+    }
+    expect(a.render().height).toBe(400);
+    expect(b.render().height).toBe(350);
+    expect(new TextConsole().render().height).toBe(400);
+    // the 'P' of the qbasic screen is QBasic's glyph, not QB64's
+    const rows = (con: TextConsole, h: number): string => {
+      const buf = con.render();
+      let s = '';
+      for (let y = 0; y < h; y++) for (let x = 0; x < 8; x++) s += buf.attrAt(x, y) ? '1' : '0';
+      return s;
+    };
+    expect(rows(b, 14)).not.toBe(rows(a, 14).slice(0, 14 * 8));
+  });
+
+  it('a Flow with target qbasic opens on a 640x350 text screen and plays the game with that target', () => {
+    const f = new Flow({ seed: () => 2024, target: 'qbasic' });
+    expect(f.frame().buf.height).toBe(350);
+    expect(new Flow({ seed: () => 2024 }).frame().buf.height).toBe(400);
+  });
+});

@@ -3,6 +3,8 @@ import { Flow } from './flow.ts';
 import { buildDefaultPalette, buildGamePalette } from './palettes.ts';
 import { attrBufferToRGBA } from '../render/scene.ts';
 import { createAudioPlayer, MUTE_KEY } from '../audio/player.ts';
+import type { PlayCall } from '../audio/types.ts';
+import { DEFAULT_TARGET, parseTarget } from '../sim/target.ts';
 
 const TEXT_PALETTE = buildDefaultPalette();
 const GAME_PALETTE = buildGamePalette();
@@ -22,7 +24,10 @@ export function OriginalUi() {
 
   useEffect(() => {
     const audio = createAudioPlayer(); // null without Web Audio
-    const flow = new Flow(audio ? { sound: (call, delay) => audio.play(call, delay) } : {});
+    // ?target=qbasic selects real QBasic's look (EGA 8x14 text screens, QBasic font and LINE); default qb64
+    const t = new URLSearchParams(window.location.search).get('target');
+    const target = t === null ? DEFAULT_TARGET : parseTarget(t);
+    const flow = new Flow({ target, ...(audio ? { sound: (call: PlayCall, delay: number) => audio.play(call, delay) } : {}) });
     const canvas = canvasRef.current!;
     const ctx = canvas.getContext('2d')!;
     let last = performance.now();

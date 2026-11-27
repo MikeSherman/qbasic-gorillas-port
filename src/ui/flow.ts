@@ -16,6 +16,7 @@ import type { PlayCall } from '../audio/types.ts';
 import { centerCol, hudTexts, P2_PROMPT_COL, stampHud, stampText } from '../render/hud.ts';
 import type { ArmPose } from '../render/gorilla-sprite.ts';
 import { TextConsole } from './console.ts';
+import { DEFAULT_TARGET, type RenderTarget } from '../sim/target.ts';
 import { getNumKey, getNumStart, runGetNum, toAngle, toVelocity, type GetNumStep } from '../sim/get-num.ts';
 import { qbVal } from './qb-val.ts';
 import {
@@ -56,6 +57,11 @@ export interface FlowOptions {
   seed?: () => number;
   /** Receives every PLAY statement the flow reaches, `delay` seconds from now. Unset in tests and tools, so they stay silent. */
   sound?: (call: PlayCall, delay: number) => void;
+  /**
+   * Render target (default qb64). 'qbasic' draws the game with QBasic's font and LINE and the text screens
+   * with the EGA 8x14 font (80x25 in 640x350, as QBasic's own SCREEN 0 on EGA); qb64 keeps the 8x16 font (640x400).
+   */
+  target?: RenderTarget;
 }
 
 /** GorillaIntro's four pose tunes (1289, 1299, 1309, 1319) and its dance tune (1331, 1339). */
@@ -175,7 +181,8 @@ export class Flow {
   phase: Phase = 'intro';
   /** set whenever `frame()` would return something new */
   dirty = true;
-  private readonly con = new TextConsole();
+  private readonly target: RenderTarget;
+  private readonly con: TextConsole;
   private readonly seed: (() => number) | undefined;
   private readonly sound: FlowOptions['sound'];
   /** the program's one PLAY state (QB64 keeps it in statics, audio.cpp 898-905) */
@@ -200,6 +207,8 @@ export class Flow {
   private sleepMs = 0;
 
   constructor(opts: FlowOptions = {}) {
+    this.target = opts.target ?? DEFAULT_TARGET;
+    this.con = new TextConsole(this.target);
     this.seed = opts.seed;
     this.sound = opts.sound;
     this.enterIntro();
@@ -449,7 +458,7 @@ export class Flow {
       [5, '             STARRING:               '],
       [7, `${this.names[0]} AND ${this.names[1]}`],
     ];
-    for (const [row, t] of lines) stampText(buf, row, centerCol(t), t);
+    for (const [row, t] of lines) stampText(buf, row, centerCol(t), t, undefined, undefined, this.target);
     this.view = { buf, step: 0, left: 0 };
     this.showViewStep();
     this.phase = 'view';
@@ -458,8 +467,8 @@ export class Flow {
   private showViewStep(): void {
     const v = this.view!;
     const s = VIEW_STEPS[v.step]!;
-    putGorilla(v.buf, OBJECTS.left, s.left);
-    putGorilla(v.buf, OBJECTS.right, s.right);
+    putGorilla(v.buf, OBJECTS.left, s.left, this.target);
+    putGorilla(v.buf, OBJECTS.right, s.right, this.target);
     // PUT, PUT, PLAY, Rest (1285-1341); step 0 is the Rest 1 hold with no tune
     if (v.step >= 1) this.playTune(VIEW_TUNES[v.step - 1] ?? VIEW_DANCE_TUNE);
     v.left = s.ms;
@@ -493,7 +502,7 @@ export class Flow {
   }
 
   private startPlay(): void {
-    const game = { rounds: this.numGames, names: this.names, gravity: this.gravity, playState: this.playState };
+    const game = { rounds: this.numGames, names: this.names, gravity: this.gravity, playState: this.playState, target: this.target };
     // real game: RANDOMIZE (TIMER) every round; an injected seed gives a reproducible match
     this.match = this.seed ? new LiveMatch(this.seed(), game) : new LiveMatch(0, { ...game, roundSeed: () => timerSeed() });
     this.enterAim();
@@ -515,14 +524,15 @@ export class Flow {
     const b = copyBuffer(m.buf, new DenseAttrBuffer(640, 350));
     // PlayGame prints the names and the score line at the top of every turn (1755-1763)
     const hud = hudTexts(m.view(), { player1Name: this.names[0], player2Name: this.names[1], current: m.current });
-    stampHud(b, hud.filter((t) => t.row === 1 || t.row === 23));
+    stampHud(b, hud.filter((t) => t.row === 1 || t.row === 23), this.target);
     const lc = this.locateCol();
     const a = this.aim;
-    stampText(b, 2, lc, 'Angle:');
-    stampText(b, 2, lc + 7, a.angle.echo);
+    const t = this.target;
+    stampText(b, 2, lc, 'Angle:', undefined, undefined, t);
+    stampText(b, 2, lc + 7, a.angle.echo, undefined, undefined, t);
     if (a.stage === 'velocity') {
-      stampText(b, 3, lc, 'Velocity:');
-      stampText(b, 3, lc + 10, a.vel.echo);
+      stampText(b, 3, lc, 'Velocity:', undefined, undefined, t);
+      stampText(b, 3, lc + 10, a.vel.echo, undefined, undefined, t);
     }
     return b;
   }

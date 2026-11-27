@@ -14,6 +14,7 @@ export default [
         process: 'readonly',
         console: 'readonly',
         requestAnimationFrame: 'readonly',
+      URLSearchParams: 'readonly',
         performance: 'readonly',
         ImageData: 'readonly',
         document: 'readonly',

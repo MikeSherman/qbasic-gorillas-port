@@ -65,6 +65,9 @@ play again?". Text screens are SCREEN 0 (80x25, QB64 8x16 font, 640x400); the ga
 (640x350, 8x14). Keys: **F** or **Alt+Enter** (or a double-click) toggles full screen (F is
 a normal letter while a name is typed); **Tab** at the intro starts AI vs AI. `npm run ui-screens`
 writes a PNG per screen. Code: `src/ui/` (`flow.ts` is the whole program flow, headless).
+Render target: `?target=qbasic` in the URL (or `new Flow({ target: 'qbasic' })`) selects real QBasic's look: the game uses
+QBasic's font and LINE, and the text screens use the EGA 8x14 font (80x25 in 640x350, as QBasic's SCREEN 0 on EGA)
+instead of QB64's 8x16 font (640x400). The default is `qb64`.
 The setup prompts feed the sim's own APIs: names (`normalizeName`, LEFT$ 10), points (`parseRounds`)
 and gravity go into the match's `GameConfig` (HUD, shot physics and the AI use it), GAME OVER shows
 `finalScores`, and the real game seeds every round from the clock (`timerSeed`, like
