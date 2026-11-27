@@ -32,6 +32,7 @@ import { buildGorillaPalette, type RGB } from './ega-palette.ts';
 import { drawGorilla, type ArmPose } from './gorilla-sprite.ts';
 import { drawSun } from './sun.ts';
 import { stampHud, type HudText } from './hud.ts';
+import { DEFAULT_TARGET, type RenderTarget } from '../sim/target.ts';
 
 export const SKY_ATTR = 0;
 export const GORILLA_ATTR = 1; // OBJECTCOLOR
@@ -83,10 +84,10 @@ function stampWindArrow(buf: DenseAttrBuffer, wind: number): void {
   stampLine(buf, tip, y, tip + arrowDir, y + 2, EXPLOSION_ATTR);
 }
 
-function stampGorilla(buf: DenseAttrBuffer, g: GorillaPos, pose: ArmPose = 'down'): void {
+function stampGorilla(buf: DenseAttrBuffer, g: GorillaPos, target: RenderTarget, pose: ArmPose = 'down'): void {
   // Detailed gorilla sprite (head/body/legs/arms) stamped as OBJECTCOLOR so
   // POINT-read collision still registers a direct hit. Feet sit at g.y.
-  drawGorilla(buf, g.x, g.y, pose);
+  drawGorilla(buf, g.x, g.y, pose, target);
 }
 
 
@@ -95,15 +96,15 @@ function stampGorilla(buf: DenseAttrBuffer, g: GorillaPos, pose: ArmPose = 'down
  * Rasterise a cityscape into a fresh attribute buffer. The sun is centred at
  * the top middle (matches the original's sun placement region).
  */
-export function rasterizeScene(scene: Cityscape, hud: readonly HudText[] = []): DenseAttrBuffer {
+export function rasterizeScene(scene: Cityscape, hud: readonly HudText[] = [], target: RenderTarget = DEFAULT_TARGET): DenseAttrBuffer {
   const buf = new DenseAttrBuffer(scene.width, scene.height, SKY_ATTR);
   for (const b of scene.buildings) stampBuilding(buf, b);
   stampWindArrow(buf, scene.wind);
   stampWindArrow(buf, scene.wind);
-  drawSun(buf, Math.floor(scene.width / 2), 25, 'happy');
-  stampGorilla(buf, scene.leftGorilla);
-  stampGorilla(buf, scene.rightGorilla);
-  stampHud(buf, hud); // text is printed last in the original, over everything
+  drawSun(buf, Math.floor(scene.width / 2), 25, 'happy', target);
+  stampGorilla(buf, scene.leftGorilla, target);
+  stampGorilla(buf, scene.rightGorilla, target);
+  stampHud(buf, hud, target); // text is printed last in the original, over everything
   return buf;
 }
 
