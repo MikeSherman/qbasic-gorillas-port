@@ -153,6 +153,7 @@ export class LiveMatch {
       player2Name: opts.names?.[1] ?? DEFAULT_CONFIG.player2Name,
       gravity: opts.gravity ?? DEFAULT_CONFIG.gravity,
       roundSeed: this.roundSeed,
+      target: this.target,
     };
     this.openRound();
   }
