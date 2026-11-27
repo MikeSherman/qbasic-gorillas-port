@@ -166,3 +166,7 @@ Campaign 3 (`-Edge -Frac`, i.e. `gen-matches --edge --frac`; `--frac` has its ow
 - Before a PR is merged its author reviews and updates `README.md`, `BUILD_LOG.md`
   and `RESUME.md` in that PR.
 - Portable: Node and npm only; the oracle scripts are Windows PowerShell.
+
+### DOS comparison (planned)
+
+DOSBox-X 2026.10.01 is installed outside the repo. The install's settings, the render-affecting ones and a pinned comparison profile are recorded in docs/dos/dosbox-x-settings.md (with docs/dos/dosbox-x.mike.conf and docs/dos/dosbox-x.pinned.conf). Nothing is run against real QBasic yet: QBASIC.EXE has not been supplied.
