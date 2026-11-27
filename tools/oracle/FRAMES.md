@@ -15,6 +15,7 @@ Line numbers are 1-based lines of the ORIGINAL GORILLA.BAS before any oracle edi
 | `r<R>-t<T>-pose` | after 1865 `PUT ... GorL/GorR, PSET` | before PLAY and Rest .1. The input erase (641-651) is applied: no prompt text in frame |
 | `r<R>-t<T>-armsdown` | after 1881 `PUT GorD&, PSET` | |
 | `r<R>-t<T>-ban-<S>` | after 2025 `CALL DrawBan(x#, y#, rot, TRUE)` | S = round(t# * 10), zero-padded to 3, drawn steps only. Every k-th step (capture option, default 1) |
+| `r<R>-t<T>-top-<S>` | after 2041 `END IF` | only with the `top` option (capture-match.ps1 -Top, match-frames --top): an on-screen step with y# <= 0. The erase at the top of the step has run, nothing is drawn: the board without the banana. S = round(t# * 10), every k-th step |
 | `r<R>-t<T>-flightend` | after 2051 `LOOP` | state after the final erase and before the explosion |
 | `r<R>-t<T>-sun-shock` | after 1999 `DoSun SUNSHOCK` | once per shot |
 | `r<R>-t<T>-exp-e<NN>` | after 555 `CIRCLE ... ExplosionColor` | NN = c# * 2 (0..14) |
