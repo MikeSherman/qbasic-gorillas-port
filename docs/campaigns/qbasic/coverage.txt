@@ -1,0 +1,37 @@
+games: 159
+STRESS seeds outside TIMER range 0..86400 (outside the original): 244
+STRESS throws velocity >360 (outside the original: GetNum# rejects > 360): 49
+games gravity 1..9.8: 30
+games gravity <1: 2
+games gravity >20: 30
+games gravity >9.8..20: 16
+games gravity decimal: 43
+games rounds=1: 34
+games rounds=2: 10
+games rounds=3: 16
+games rounds=5: 19
+games rounds=6: 15
+games rounds=8: 14
+games rounds=default: 51
+names custom: 108
+names longer than 10 (cut): 38
+seeds 0: 68
+seeds 1..32767: 164
+seeds > 32767: 175
+seeds above 2^32 (campaign 3): 19
+seeds fractional (campaign 3): 143
+seeds negative: 139
+throws: 1390
+throws angle .25/.5/.75: 264
+throws angle 0: 7
+throws angle 180: 6
+throws angle 270: 3
+throws angle 360: 4
+throws angle 90: 6
+throws angle 90..180 (excl): 43
+throws angle >180: 26
+throws angle other decimal (.333 ...): 89
+throws velocity 0: 15
+throws velocity 1: 18
+throws velocity >200: 128
+throws velocity decimal (campaign 3): 187
