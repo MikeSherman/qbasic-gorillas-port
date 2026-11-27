@@ -29,8 +29,13 @@ describe('parseMoveFile', () => {
   it('rejects gravity 0', () => {
     expect(() => parseMoveFile('gravity 0')).toThrow(/gravity must be > 0/);
   });
-  it('rejects a fractional velocity', () => {
-    expect(() => parseMoveFile('throw 45 60.5')).toThrow(/integer/);
+  it('rounds a decimal velocity like QB64 (half to even) and rejects an INTEGER overflow', () => {
+    const v = parseMoveFile('throw 45 55.5\nthrow 45 56.5\nthrow 45 0.5\nthrow 45 1.5\nthrow 45 199.51').throws.map((t) => t.velocity);
+    expect(v).toEqual([56, 56, 0, 2, 200]);
+    expect(() => parseMoveFile('throw 45 32767.5')).toThrow(/overflows/);
+  });
+  it('reads fractional and large round seeds', () => {
+    expect(parseMoveFile('round seed 43200.57\nround seed -0.5\nround seed 4294967296.5').seeds).toEqual([43200.57, -0.5, 4294967296.5]);
   });
 });
 

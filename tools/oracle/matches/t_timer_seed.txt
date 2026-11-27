@@ -1,0 +1,4 @@
+match t_timer_seed
+# a real QB64 TIMER value (10629.06640625 = float32 of a 1/18.2 s tick); see timerSeed()
+round seed 10629.06640625
+throw 45 50

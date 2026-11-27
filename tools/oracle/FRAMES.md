@@ -35,8 +35,8 @@ Plain text, no JSON (QB64 parsing). Read by both sides, one format:
 
 ```
 match <name>
-round seed <int>        # one per round, in order
-throw <angle> <integer velocity>
+round seed <number>     # one per round, in order; fractional and above 2^32 are fine (RANDOMIZE takes a double)
+throw <angle> <velocity>   # velocity may be decimal: rounded to the INTEGER half-to-even (55.5 -> 56, 56.5 -> 56), as QB64 does
 gravity <n>             # optional, > 0, GetInputs' gravity# (default 9.8); one per file
 name1 <text>            # optional, GetInputs' Player1$ (LEFT$ 10; absent or empty = "Player 1"); name2 likewise
 rounds <n>              # optional, NumGames (default = number of `round seed` lines; n must not exceed them)

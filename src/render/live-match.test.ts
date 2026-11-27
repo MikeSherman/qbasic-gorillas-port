@@ -65,7 +65,9 @@ describe('live path == match-frames', () => {
     expect(live.current).toBe(2);
   });
 
-  it('rejects a fractional velocity', () => {
-    expect(() => new LiveMatch(2024).throwShot(45, 50.5)).toThrow(/integer/);
+  it('rounds a typed decimal velocity like the original INTEGER (50.5 -> 50, 51.5 -> 52)', () => {
+    expect(new LiveMatch(2024).throwShot(45, 50.5).journal).toEqual(new LiveMatch(2024).throwShot(45, 50).journal);
+    expect(new LiveMatch(2024).throwShot(45, 51.5).journal).toEqual(new LiveMatch(2024).throwShot(45, 52).journal);
+    expect(() => new LiveMatch(2024).throwShot(45, 40000)).toThrow(/overflows/);
   });
 });

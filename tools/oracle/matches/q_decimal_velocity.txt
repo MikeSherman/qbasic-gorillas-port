@@ -1,0 +1,25 @@
+match q_decimal_velocity
+# decimal velocity: CINT-style INTEGER assignment of GetNum#
+round seed 2024
+round seed 7
+round seed 99
+round seed 5
+round seed 11
+round seed 12
+round seed 13
+round seed 14
+throw 45 55.5
+throw 45 56.5
+throw 40 0.5
+throw 40 1.5
+throw 50 2.5
+throw 50 3.5
+throw 35 199.5
+throw 35 100.49
+throw 60 100.51
+throw 60 54.5
+throw 30 53.5
+throw 45 20.5
+throw 45 21.5
+throw 70 99.5
+throw 70 98.5

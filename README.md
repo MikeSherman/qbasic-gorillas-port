@@ -126,6 +126,8 @@ angles 0/90/180/270/360 and decimals; `node tools/campaign/coverage.mjs <moves d
 what a set of games covered. Two runners at once need two checkouts (worktrees): the oracle exe
 `evidence\oracle\gorilla_match.exe` is shared inside one checkout. Result: `evidence/compare/whole-game-campaign-2.md`.
 
+Campaign 3 leftovers: move files take fractional and large `round seed` values and decimal velocities (QB64 rounds a velocity to the INTEGER half to even, `cint`); `timerSeed()` returns a QB64 TIMER value (1/18.2 s tick stored as a SINGLE); the oracle's `ZmPad`$ no longer wraps frame names at step 1000 (`ban-1000`); the live `LiveMatch.throwShot` and the canvas velocity box accept decimals. Not wired: `timerSeed()` is not used by the live canvas (the seed box takes any number).
+
 ## Project layout
 
 - `src/sim/`: pure, deterministic simulation (no DOM). QBasic RNG with the QB64

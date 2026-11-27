@@ -16,6 +16,7 @@
 import { DenseAttrBuffer } from '../sim/collision.ts';
 import { DEFAULT_CONFIG, nextRoundSeed, startRound, type GameState, type PlayerId } from '../sim/game.ts';
 import { doShot, type GorillaBox } from '../sim/play-shot.ts';
+import { toIntegerVelocity } from '../sim/qb-math.ts';
 import { INITIAL_STATE } from '../sim/rng.ts';
 import { centerCol, hudTexts, stampHud, stampText, type HudText } from './hud.ts';
 import { rasterizeScene } from './scene.ts';
@@ -148,10 +149,10 @@ export class LiveMatch {
     return out;
   }
 
-  /** Play one throw (angle as entered, INTEGER velocity). Advances turn, scores and, on a hit, the round. */
+  /** Play one throw (angle as entered; velocity as typed, rounded to the INTEGER like QB64). Advances turn, scores and, on a hit, the round. */
   throwShot(angle: number, velocity: number): Playback {
     if (this.over) throw new Error('match is over');
-    if (!Number.isInteger(velocity)) throw new Error('velocity must be an integer');
+    velocity = toIntegerVelocity(velocity);
     this.j = 1 - this.j;
     const player = (this.j + 1) as PlayerId;
     this.throwNo++;
