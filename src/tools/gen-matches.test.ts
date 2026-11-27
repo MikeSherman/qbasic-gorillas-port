@@ -24,4 +24,17 @@ describe('gen-matches', () => {
     }, { banEvery: 50 });
     expect(finals).toBe(m.rounds);
   });
+
+  it('edge mode keeps campaign-1 files unchanged and writes parseable gravity/names/rounds games', () => {
+    expect(generateMatch(7, 1, { edge: false }).text).toBe(generateMatch(7, 1).text);
+    let withGravity = 0;
+    for (let i = 1; i <= 6; i++) {
+      const m = generateMatch(11, i, { edge: true });
+      const mf = parseMoveFile(m.text);
+      expect(mf.rounds).toBe(m.rounds);
+      if (mf.gravity !== undefined) withGravity++;
+      for (const t of mf.throws) expect(Number.isInteger(t.velocity)).toBe(true);
+    }
+    expect(withGravity).toBeGreaterThan(0);
+  });
 });

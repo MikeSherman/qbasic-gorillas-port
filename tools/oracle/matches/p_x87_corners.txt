@@ -1,0 +1,30 @@
+match p_x87_corners
+# x87 cos/sin corners: angles 0/90/180/270/360 and near-misses of them (89.9, 90.1, 269.9, 270.1, 0.25, 359.667), P2 mirrors 180-a (0 -> 180, 270 -> -90), velocity 200..1000.
+# Seeds 2024, 7, 99, 5; gravity 9.8. Rounds end on the 4th, 8th(r2), 13th and last throw (self-hits, found by probing the port).
+rounds 4
+round seed 2024
+throw 90 200   # r1 P1
+throw 0 200   # r1 P2
+throw 180 200   # r1 P1
+throw 270 200   # r1 P2 ENDS ROUND
+round seed 7
+throw 90 500   # r2 P1
+throw 0 300   # r2 P2
+throw 180 300   # r2 P1
+throw 270 250   # r2 P2 ENDS ROUND
+round seed 99
+throw 0.25 201   # r3 P1
+throw 89.75 250   # r3 P2
+throw 90.5 220   # r3 P1
+throw 179.5 210   # r3 P2
+throw 0.333 400   # r3 P1
+throw 359.667 230   # r3 P2
+throw 360 200   # r3 P1
+throw 45 1000   # r3 P2
+throw 135 300   # r3 P1
+throw 225 300   # r3 P2
+throw 89.9 500   # r3 P1
+throw 90.1 500   # r3 P2
+throw 269.9 220   # r3 P1 ENDS ROUND
+round seed 5
+throw 270.1 220   # r4 P2 ENDS ROUND
