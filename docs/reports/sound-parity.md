@@ -19,6 +19,10 @@ Branch `feat/original-sound`. Nobody has listened to this: there is no browser o
 
 "Inherits mode": QB64 keeps `mb`, `t`, `l`, `o`, `pause` and `v` in `static` variables, so a `PLAY` without `MB` or `MF` keeps the last mode (audio.cpp 898-905).
 
+**Intro-dance mode: the timing chat's answer is used, and my reading agrees.** The intro strings at 1289-1341 have no MB or MF. The timing chat settled this in `docs/reports/timing-parity.md` (PR #103, from source; PR #104, measured in QB64 with `evidence/oracle/play-block-probe.bas`). `Intro` runs first and its only PLAY is line 1391 `MBT160...`. MB persists, so the intro tunes are background and do not block. The intro waits are only the `Rest` values. My own reading of `audio.cpp` gives the same result. `mb` is a function-level `static` (904) and is only changed by an explicit `MB` (1205-1216) or `MF` (1217-1223). The block-or-return choice at the end of `sub_play` reads that static (1516-1525). The sound code adds no rule of its own. It plays whatever `background` flag the shared `PlayState` gives. Neither reading has been checked against DOS QBasic.
+
+**Dance length.** EFGEFDC is 7 notes. At T120 L32 each slot is 60/120 * 4/32 = 62.5 ms, so the tune is 0.4375 s, as the conductor states. Under MN each note sounds for 54.7 ms and is followed by 7.8 ms of silence (`src/audio/audio.test.ts`). After the intro's T160 the same string lasts 0.328 s (section 5).
+
 Lines 1289 to 1391 only run in the intro, which the main-branch live game does not have yet. They are rendered to WAV and wired when #69 is rebased.
 
 ## 2. QB64 semantics (internal/c/parts/audio/out/audio.cpp)
@@ -36,7 +40,7 @@ Lines 1289 to 1391 only run in the intro, which the main-branch live game does n
 
 - `N0` is a **rest** (QBasic rule). QB64's handler has no special case: `n = -33 + 0` (1245) would sound a 65 Hz blip. The intro tunes use `n0` between notes (1289 to 1319), where a rest is clearly what the author meant. Unverified against DOS.
 - `N1..84` follow QB64 (`n = number - 33`, 1245), as the one parser in `src/sim/play-music.ts` (PR #101) does. Unused by the game apart from N0.
-- Parser: since PR #101 the grammar lives in `src/sim/play-music.ts`, owned by the timing work; `parsePlay` maps its events to `{freq, fullSeconds, soundSeconds}` for `src/audio/`. The audio code has no parser of its own.
+- Parser: since PR #101 the grammar lives in `src/sim/play-music.ts`, owned by the timing work; `parsePlay` maps its events to `{freq, fullSeconds, soundSeconds}` for `src/audio/`. The audio code has no parser of its own. History: PR #100 added pitch and note events to `parsePlay` in `timing.ts` before the timing chat's follow-up existed. PR #101 replaced that code with the timing chat's parser and kept the same event shape (`{freq, fullSeconds, soundSeconds}`). None of the #100 pitch code is left.
 - Octave table is QB64's (O2 A = 440 Hz). My memory is that QBasic help puts middle C at octave 3, which would make DOS QBasic sound one octave lower than QB64. I could not confirm this from a source here. If it is true, every tune would need `octave - 1`. This is the largest unverified item.
 
 ## 4. What plays where
