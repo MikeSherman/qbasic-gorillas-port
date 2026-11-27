@@ -389,3 +389,7 @@ The reference screenshots were the colour truth while the port was built by eye,
 
 ### Pester tests for the campaign runner (2026-11-27, issue #141)
 - `tools/campaign/run-campaign.Tests.ps1` (Pester 3.4, built into Windows PowerShell 5.1): 9 tests run the real runner and `summarize.mjs` in a fake repo root with stub capture scripts (`test-stubs/capture-stub.ps1` at both capture paths) and a stub `npm.cmd` (`test-stubs/npm-stub.mjs`). Covered: oracle error, no frames, no events file, compare exit 2, stale compare json, duplicate frame names (not ok, frames kept), resume and -RetryErrors, -Target qb64/qbasic capture path and port `--target`. Each of 9 rule removals turns at least one test red. About 20 s (one powershell start per capture), so it is `npm run test:runner`, not part of `check`. Report: `evidence/compare/runner-pester-tests.md`.
+
+### Runner wait-for-memory test (2026-11-27, issue #143)
+- New Pester test in 	ools/campaign/run-campaign.Tests.ps1 for the runner's wait path: Get-FreeMB is script-scoped in the runner, so the test mocks Get-CimInstance (500 MB for the first 2 reads, then 2000 MB) and Start-Sleep, runs with -MinFreeMB 1000, and asserts 3 memory reads, one Start-Sleep -Seconds 30, the waiting 30 s line, then the game ran (summary row ok, capture in calls.log) with no error row. With Wait-Memory removed from the runner the test fails (0 reads). Runner unchanged. Report: `evidence/compare/runner-memory-wait-test.md` (gitignored, main checkout).
+
