@@ -23,9 +23,11 @@ for (const dir of process.argv.slice(2)) {
         bump('names custom');
         if (m[2].length > 10) bump('names longer than 10 (cut)');
       } else if ((m = l.match(/^rounds\s+(\d+)$/))) rounds = Number(m[1]);
-      else if ((m = l.match(/^round seed\s+(-?\d+)$/))) {
+      else if ((m = l.match(/^round seed\s+(-?\d+(?:\.\d+)?)$/))) {
         const s = Number(m[1]);
         bump(s === 0 ? 'seeds 0' : s < 0 ? 'seeds negative' : s > 32767 ? 'seeds > 32767' : 'seeds 1..32767');
+        if (!Number.isInteger(s)) bump('seeds fractional (campaign 3)');
+        if (s > 2 ** 32) bump('seeds above 2^32 (campaign 3)');
       } else if ((m = l.match(/^throw\s+(\S+)\s+(\S+)$/))) {
         const a = Number(m[1]);
         const v = Number(m[2]);
@@ -34,6 +36,7 @@ for (const dir of process.argv.slice(2)) {
         for (const k of [0, 90, 180, 270, 360]) if (a === k) bump(`throws angle ${k}`);
         if (a > 90 && a < 180) bump('throws angle 90..180 (excl)');
         if (a > 180) bump('throws angle >180');
+        if (!Number.isInteger(v)) bump('throws velocity decimal (campaign 3)');
         if (v === 0) bump('throws velocity 0');
         if (v === 1) bump('throws velocity 1');
         if (v > 200) bump('throws velocity >200');
