@@ -436,3 +436,4 @@ r1-t3-dance-3R 806fa3c7bbf411f5
 r1-t3-dance-4L 4e5fe7a077a7c981
 r1-t3-dance-4R 806fa3c7bbf411f5
 r1-final 806fa3c7bbf411f5
+r1-gameover 806fa3c7bbf411f5 {"scores":[1,0],"names":["Player 1","Player 2"]}

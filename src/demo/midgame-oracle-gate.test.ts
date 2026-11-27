@@ -20,7 +20,7 @@ import { parseMoveFile, runMatch } from './match-frames.ts';
 import { frameHash } from './oracle-hashes.ts';
 
 describe('mid-game oracle gate (QB64 frames, attr space)', () => {
-  for (const match of ['b_sun', 'c_hit_round2', 'j_selfhit_2rounds', 'g_negwind_3rounds', 'h_p2_sun_lob', 'i_extremes', 'k_top_return', 'l_gravity5', 'm_gravity20', 'n_vel01_decimal']) {
+  for (const match of ['b_sun', 'c_hit_round2', 'j_selfhit_2rounds', 'g_negwind_3rounds', 'h_p2_sun_lob', 'i_extremes', 'k_top_return', 'l_gravity5', 'm_gravity20', 'n_vel01_decimal', 'o_names_rounds']) {
     it(`${match}: every frame and banana position equals the oracle`, () => {
       const want = readFileSync(`${process.cwd()}/src/demo/__fixtures__/oracle-${match}.hashes`, 'utf8')
         .split(/\r?\n/)
@@ -28,7 +28,7 @@ describe('mid-game oracle gate (QB64 frames, attr space)', () => {
         .map((l) => l.split(' '));
       const got: string[][] = [];
       runMatch(parseMoveFile(readFileSync(`${process.cwd()}/tools/oracle/matches/${match}.txt`, 'utf8')), (name, attrs, ev) => {
-        got.push([name, frameHash(attrs), ...(ev.banana ? [ev.banana.xHex, ev.banana.yHex] : [])]);
+        got.push([name, frameHash(attrs), ...(ev.banana ? [ev.banana.xHex, ev.banana.yHex] : []), ...(ev.final ? [JSON.stringify(ev.final)] : [])]);
       });
       const drift = want.findIndex((w, i) => (got[i] ?? []).join(' ') !== w.join(' '));
       expect(drift === -1 ? null : { oracle: want[drift]!.join(' '), port: (got[drift] ?? ['(none)']).join(' ') }).toBeNull();

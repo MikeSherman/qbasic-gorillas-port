@@ -27,6 +27,7 @@ Line numbers are 1-based lines of the ORIGINAL GORILLA.BAS before any oracle edi
 | `r<R>-t<T>-dance-<N><L/R>` | after 2285 and 2291 (4 loops x 2 poses) | PUT GorL/GorR PSET at the WINNER's GorillaX/Y |
 | `r<R>-t<T>-sun-reset` | after 1777 (`IF SunHit THEN DoSun SUNHAPPY`) | only if the sun was shocked |
 | `r<R>-final` | before 1785 `SLEEP 1` | board at the end of the round (after the dance) |
+| `r<R>-gameover` | after 1787 `NEXT i`, before 1791 `SCREEN 0` | only after the last of NumGames rounds. Same board as `r<R>-final`; its event carries `final: {scores: [s1, s2], names: [n1, n2]}` (the GAME OVER screen data) |
 
 ## Move file
 
@@ -37,6 +38,8 @@ match <name>
 round seed <int>        # one per round, in order
 throw <angle> <integer velocity>
 gravity <n>             # optional, > 0, GetInputs' gravity# (default 9.8); one per file
+name1 <text>            # optional, GetInputs' Player1$ (LEFT$ 10; absent or empty = "Player 1"); name2 likewise
+rounds <n>              # optional, NumGames (default = number of `round seed` lines; n must not exceed them)
 ```
 
 Angle is the player's entered angle (player 2 is mirrored by DoShot at 631-635, as in the port). Integers only for velocity (the original's `Velocity` is an INTEGER; the oracle uses velocity >= 2 only).
@@ -59,3 +62,4 @@ Throws are one global queue in play order; a `round` line starts a new round (th
 - `gx1/gx2/gx3` indices are the loop counter `i` (1..16, 1..32, 48..1); `dance-<N>` is the loop counter (1..4).
 - Scoring (j_selfhit_2rounds): after a self-hit the OPPONENT scores. DoShot's `PlayerNum = 3 - PlayerNum` (667) writes through to the caller's `Tosser` (by reference), so `UpdateScores(TotalWins(), Tosser, Hit)` (1781) credits the dancer. `r2-open` shows `0>Score<1` after a P1 self-hit.
 - Gravity and edge inputs (l_gravity5, m_gravity20, n_vel01_decimal): `gravity <n>` is set after GetInputs' default; velocity 0 and 1 and decimal angles (e.g. 33.333, 71.5; P2 mirrors to 180 - angle) are valid in a move file. The port matched the oracle on all three with no physics change.
+- Names, rounds and game over (o_names_rounds): 'Alexandria the Great' is cut to 'Alexandria'; with `rounds 2` the third `round seed` is never played and `r2-gameover` ends the run with scores [1,1]. Every capture made before this addition lacks the `r<R>-gameover` frame; re-capture it.
