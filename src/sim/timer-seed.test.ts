@@ -15,7 +15,12 @@ const bits = (x: number): string => {
 };
 
 describe('timerSeed vs real QB64 TIMER', () => {
-  it('fixture is non-empty (40 readings)', () => expect(rows.length).toBe(40));
+  it('fixture holds 80 readings on both sides of 2^14 s (two SINGLE exponents)', () => {
+    expect(rows.length).toBe(80);
+    const secs = rows.map(([ms]) => Number(ms) / 1000);
+    expect(secs.some((s) => s < 16384)).toBe(true);
+    expect(secs.some((s) => s >= 16384)).toBe(true);
+  });
   for (const [ms, hex] of rows) {
     it(`ms ${ms} -> ${hex}`, () => {
       const n = Number(ms);

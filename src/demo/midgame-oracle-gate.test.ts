@@ -6,7 +6,7 @@
  * each. Moves come from tools/oracle/matches/.
  *
  * a_crater, d_selfhit, e_offscreen, f_floor: crater, self-hit, off-screen shot, floor impact
- * (f_floor was captured with BanEvery 4, so the gate runs it with banEvery 4).
+ * (f_floor was captured with BanEvery 4; the gate reads ban-every from each fixture header).
  * b_sun: sun shock and reset, crater, gorilla explosion, dance.
  * c_hit_round2: hit in round 1, round 2 with carried RNG and turn order, second hit.
  * g_negwind_3rounds: wind 1 in round 2 needs the x87 cos (cosSin); Math.cos is 1 ULP off.
@@ -22,22 +22,30 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { parseMoveFile, runMatch, type FrameEvent } from './match-frames.ts';
-import { frameHash, parseHashes } from './oracle-hashes.ts';
+import { frameHash, hashesBanEvery, parseHashes } from './oracle-hashes.ts';
 
 describe('mid-game oracle gate (QB64 frames, attr space)', () => {
   for (const match of ['a_crater', 'b_sun', 'c_hit_round2', 'd_selfhit', 'e_offscreen', 'f_floor', 'j_selfhit_2rounds', 'g_negwind_3rounds', 'h_p2_sun_lob', 'i_extremes', 'k_top_return', 'l_gravity5', 'm_gravity20', 'n_vel01_decimal', 'o_names_rounds', 'p_x87_corners', 'q_decimal_velocity', 'r_frac_seed', 's_big_seed', 't_timer_seed']) {
     it(`${match}: every frame and banana position equals the oracle`, () => {
-      const want = parseHashes(readFileSync(`${process.cwd()}/src/demo/__fixtures__/oracle-${match}.hashes`, 'utf8'), match);
+      const text = readFileSync(`${process.cwd()}/src/demo/__fixtures__/oracle-${match}.hashes`, 'utf8');
+      const want = parseHashes(text, match);
       const got: string[][] = [];
       const sink = (name: string, attrs: Uint8Array, ev: FrameEvent): void => {
         got.push([name, frameHash(attrs), ...(ev.banana ? [ev.banana.xHex, ev.banana.yHex] : []), ...(ev.impact ? [ev.impact.xHex, ev.impact.yHex] : []), ...(ev.final ? [JSON.stringify(ev.final)] : [])]);
       };
-      runMatch(parseMoveFile(readFileSync(`${process.cwd()}/tools/oracle/matches/${match}.txt`, 'utf8')), sink, { banEvery: match === 'f_floor' ? 4 : 1 });
+      runMatch(parseMoveFile(readFileSync(`${process.cwd()}/tools/oracle/matches/${match}.txt`, 'utf8')), sink, { banEvery: hashesBanEvery(text, match) });
       const drift = want.findIndex((w, i) => (got[i] ?? []).join(' ') !== w.join(' '));
       expect(drift === -1 ? null : { oracle: want[drift]!.join(' '), port: (got[drift] ?? ['(none)']).join(' ') }).toBeNull();
       expect(got.length).toBe(want.length);
     });
   }
+});
+
+describe('hashesBanEvery (R4-6)', () => {
+  it('reads the header value and throws when it is missing', () => {
+    expect(hashesBanEvery('# x; captured 2026 qb64 V2.1 ban-every 4\nr1-open abc\n')).toBe(4);
+    expect(() => hashesBanEvery('# x\nr1-open abc\n', 'old')).toThrow(/ban-every/);
+  });
 });
 
 describe('parseHashes (L5)', () => {

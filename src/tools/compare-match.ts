@@ -91,7 +91,7 @@ export function listFrames(dir: string, prefix: string, match: string): string[]
 
 export interface FrameResult {
   frame: string;
-  status: 'ok' | 'diff' | 'missing-oracle' | 'missing-port' | 'bad-size';
+  status: 'ok' | 'diff' | 'missing-oracle' | 'missing-port' | 'bad-size' | 'blank';
   attrDiff: number;
   regions: Record<string, number>;
 }
@@ -131,8 +131,10 @@ export function compareFrameBuffers(
   const pal = buildGorillaPalette();
   const res = diffBuffers(oracle, port, W, H, pal, pal, regions);
   const png = res.attrDiff > 0 ? encodePng(renderDiffRgba(oracle, port, W, H, pal, res.bbox), W, H) : null;
+  // identical but one flat colour: a failed dump that failed the same way on both sides (R4-2). Real frames always hold buildings.
+  const blank = res.attrDiff === 0 && oracle.every((v) => v === oracle[0]);
   return {
-    result: { frame, status: res.attrDiff > 0 ? 'diff' : 'ok', attrDiff: res.attrDiff, regions: res.regions },
+    result: { frame, status: res.attrDiff > 0 ? 'diff' : blank ? 'blank' : 'ok', attrDiff: res.attrDiff, regions: res.regions },
     diffPng: png,
   };
 }
@@ -221,7 +223,11 @@ export function runMatch(evidenceDir: string, match: string): MatchReport {
   const pIdx = indexEvents(pEvents);
 
   const frames: FrameResult[] = [];
-  for (const { frame } of pairFrames(listFrames(oracleDir, 'oracle', match), listFrames(evidenceDir, 'scene', match))) {
+  // every frame an events file names must have a frame file on both sides (R4-2); a missing one reports missing-oracle/missing-port
+  const oFiles = listFrames(oracleDir, 'oracle', match);
+  const pFiles = listFrames(evidenceDir, 'scene', match);
+  const names = [...new Set([...oFiles, ...pFiles, ...oIdx.keys(), ...pIdx.keys()])].sort(compareFrameNames);
+  for (const frame of names) {
     const gor = normGorillas(oIdx.get(frame)?.['gorillas'] ?? pIdx.get(frame)?.['gorillas']);
     const { result, diffPng } = compareFrameBuffers(
       frame,
