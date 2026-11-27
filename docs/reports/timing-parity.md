@@ -63,6 +63,14 @@ MB = 0, tempo/dots/N0/P, bad input) and `src/render/live-timing.test.ts` (waits 
 pose/armsdown/ban-000, explosion steps, dance 0.4375 + 0.2197, SLEEP, and speed x4 changes only the
 times while the journal and frame list stay identical).
 
+## Ports research (`evidence/compare/ports-speed-research.md`, read after the merge)
+
+It reaches the same banana step (one DOS tick, 54.9 ms) and the same dance estimate (about 0.66 s per pose). Differences:
+- gorillapy and BrowserGORILLAS step the banana every 20 ms (the `Rest` argument, not the real wait). That is the sensible "fast" option; here it is `PLAYBACK_SPEED = 2.75` (54.9 / 20) in `src/sim/timing.ts`, which scales every wait, not only the banana's.
+- It counts 8 notes in `EFGEFDC` and about 0.5 s wall time per PLAY; the string has 7 notes, and with the default MN articulation the 7/8 sounding plus 1/8 gap sum to 0.4375 s, which is what `parsePlay` returns.
+- It notes that `MachSpeed = SPEEDCONST` is a modelling choice (CalcDelay is a per-machine loop count) and that real slow machines were compute-bound. Already listed below.
+- The intro dance (T160, line 1331) is not scheduled here; whether its PLAY blocks depends on whether MB/MF persists across PLAY calls. `parsePlay` treats each string on its own (no mode before the first MB/MF means foreground).
+
 ## Unverified
 
 - Real machine pace: CalcDelay on Mike's 1991 target is unknown, so MachSpeed = SPEEDCONST is an
