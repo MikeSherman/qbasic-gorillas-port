@@ -7,10 +7,12 @@
  *   <frame> <sha256 of the 640x350 attr bytes, first 16 hex> [<xHex> <yHex>]
  * xHex/yHex are the banana's QB64 DOUBLE bits for ban-* frames; flightend frames
  * carry the impact point's xHex/yHex the same way.
+ * The first line records when the oracle events file was written, the QB64 version and the ban-every the
+ * capture used (default 1), so a fixture can be traced to a capture (the drift gate skips # lines).
  */
 
 import { createHash } from 'node:crypto';
-import { readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 export const frameHash = (attrs: Uint8Array): string => createHash('sha256').update(attrs).digest('hex').slice(0, 16);
@@ -24,9 +26,11 @@ export function parseHashes(text: string, name = 'fixture'): string[][] {
 
 function main(): void {
   const ev = join(process.cwd(), 'evidence', 'oracle');
-  for (const match of process.argv.slice(2)) {
+  for (const arg of process.argv.slice(2)) {
+    const [match = '', banEvery = '1'] = arg.split(':');
     const events = (JSON.parse(readFileSync(join(ev, `oracle-${match}-events.json`), 'utf8')) as { events: { frame: string; banana?: { xHex: string; yHex: string }; impact?: { xHex: string; yHex: string }; final?: unknown }[] }).events;
-    const lines = [`# oracle frame hashes for ${match} (src/demo/oracle-hashes.ts)`];
+    const captured = statSync(join(ev, `oracle-${match}-events.json`)).mtime.toISOString();
+    const lines = [`# oracle frame hashes for ${match} (src/demo/oracle-hashes.ts); captured ${captured} qb64 V2.1 ban-every ${banEvery}`];
     for (const e of events) {
       const h = frameHash(new Uint8Array(readFileSync(join(ev, `oracle-${match}-${e.frame}.attr`))));
       lines.push([e.frame, h, ...(e.banana ? [e.banana.xHex, e.banana.yHex] : []), ...(e.impact ? [e.impact.xHex, e.impact.yHex] : []), ...(e.final ? [JSON.stringify(e.final)] : [])].join(' '));
