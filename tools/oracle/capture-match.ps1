@@ -1,9 +1,9 @@
-# Usage (from anywhere): powershell -File tools\oracle\capture-match.ps1 -Match A [-BanEvery 1] [-Rebuild] [-Qb64 <qb64.exe>] [-Source <original GORILLA.BAS>]
+# Usage (from anywhere): powershell -File tools\oracle\capture-match.ps1 -Match A [-BanEvery 1] [-Top] [-Rebuild] [-Qb64 <qb64.exe>] [-Source <original GORILLA.BAS>]
 # Runs the scripted-match oracle for tools\oracle\matches\<Match>.txt (or -MoveFile <path>) and writes, into evidence\oracle\:
 #   oracle-<match>-<frame>.attr/.png (frame names: FRAMES.md), oracle-<match>-events.json, oracle-<match>.pal
 # QB64 defaults to $env:QB64_EXE or <repo>\qb64\qb64.exe; the original .BAS to $env:GORILLA_BAS or evidence\oracle\GORILLA.BAS (see README.md).
 # (the opening-frame path stays in capture.ps1 / make-oracle.ps1)
-param([string]$Match = '', [string]$MoveFile = '', [int]$BanEvery = 1, [switch]$Rebuild, [string]$Qb64 = '', [string]$Source = '')
+param([string]$Match = '', [string]$MoveFile = '', [int]$BanEvery = 1, [switch]$Top, [switch]$Rebuild, [string]$Qb64 = '', [string]$Source = '')
 $ErrorActionPreference = 'Stop'
 $root = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
 $dir = Join-Path $root 'evidence\oracle'
@@ -38,7 +38,7 @@ try {
   Copy-Item $exe (Join-Path $work 'gorilla_match.exe')
   Copy-Item $MoveFile (Join-Path $work 'moves.txt')
   $sw = [System.Diagnostics.Stopwatch]::StartNew()
-  $p = Start-Process -FilePath (Join-Path $work 'gorilla_match.exe') -ArgumentList "moves.txt banevery=$BanEvery" -WorkingDirectory $work -PassThru
+  $p = Start-Process -FilePath (Join-Path $work 'gorilla_match.exe') -ArgumentList "moves.txt banevery=$BanEvery$(if ($Top) { ' top' })" -WorkingDirectory $work -PassThru
   if (-not $p.WaitForExit(900000)) { $p.Kill(); throw 'match oracle did not exit within 15 min' }
   $sw.Stop()
   $errf = Join-Path $work 'oracle-match-error.err'

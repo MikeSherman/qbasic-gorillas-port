@@ -1,0 +1,6 @@
+match offtop_probe
+# Mike's repro: seed 2024, round 2 style lob off the top. P1 83/95 and P1... plus the k_top_return lobs
+round seed 2024
+throw 83 95
+throw 70 60
+throw 66 62

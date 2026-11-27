@@ -16,7 +16,7 @@ function attrs(buf: DenseAttrBuffer): Uint8Array {
 function reference(file: string): { hashes: Map<string, string>; seeds: number[]; throws: { angle: number; velocity: number }[] } {
   const mf = parseMoveFile(readFileSync(`${process.cwd()}/${file}`, 'utf8'));
   const hashes = new Map<string, string>();
-  runMatch(mf, (name, a) => hashes.set(name, sha(a)));
+  runMatch(mf, (name, a) => hashes.set(name, sha(a)), { top: true }); // the live path also has the top-<S> frames
   return { hashes, seeds: mf.seeds, throws: mf.throws };
 }
 

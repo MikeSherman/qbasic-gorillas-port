@@ -280,6 +280,10 @@ export function plotShot(buf: DenseAttrBuffer, a: PlotShotArgs, hook?: FrameHook
       oldx = x;
       oldy = y;
       oldrot = rot;
+    } else if (onScreen) {
+      // y <= 0: the banana is above the screen. The original draws nothing, but the erase at the top of this
+      // iteration already ran, so the board is final for this step. FRAMES.md `top-<S>` (after 2041 END IF).
+      hook?.(`top-${pad(cint(t * 10), 3)}`);
     }
 
     t += 0.1;
