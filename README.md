@@ -25,7 +25,10 @@ Measured against the original compiled with QB64 V2.1 (the "oracle"), not by eye
   checked by a person or an automated browser run; only the frame data was.
 - Committed regression gates: `src/render/oracle-frame-gate.test.ts` (opening frames,
   seeds 2024 and 7, with and without HUD) and `src/demo/midgame-oracle-gate.test.ts`
-  (frame hashes of the mid-game matches).
+  (frame hashes of the mid-game matches, each fixture with a capture header).
+- Whole-game campaigns (320 + 120 + 46 random games, identical to the oracle; one campaign-2 game was flagged by an oracle name-wrap artifact, fixed and re-run clean): run arguments and
+  tables in `docs/campaigns/README.md`; the reports that back these numbers are copied to `docs/reports/`
+  (`evidence/` itself is gitignored). `timerSeed()` is tested against 40 committed QB64 TIMER readings.
 
 ### Not done
 
