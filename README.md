@@ -69,6 +69,7 @@ On Windows PowerShell, use `npm.cmd` instead of `npm` when passing flags after `
 | `npm run typecheck` | `tsc --noEmit` |
 | `npm run check` | typecheck + lint + test |
 | `npm run demo [-- seed angle velocity]` | headless ASCII picture of one throw (default seed 2024, 45 deg, v55) |
+| `npm run timing [-- <move-file>]` | wall time per throw of a scripted match under the original's Rest/PLAY pacing (headless) |
 | `npm run match` | full-match replay printed as text |
 | `npm run ai-match` | two AIs play a match, printed as text |
 | `npm run snapshot [-- seed]` | headless PNG and `.attr` of the opening scene into `evidence/` (default seed 2024) |
@@ -144,7 +145,8 @@ Campaign 3 (`-Edge -Frac`, i.e. `gen-matches --edge --frac`; `--frac` has its ow
   (`player.ts`), the `GetNum#` keystroke reducer (`get-num.ts`, source-checked only, not wired into the UI).
 - `src/render/`: EGA palette, scene rasteriser, gorilla sprite, sun, banana,
   explosion, 8x14 HUD font, the live match driver (`live-match.ts`), the React canvas
-  (`GorillaCanvas.tsx`) and the fixed-timestep loop.
+  (`GorillaCanvas.tsx`), which replays each throw on the original's Rest/PLAY wait schedule
+  (`src/sim/timing.ts`, report `docs/reports/timing-parity.md`).
 - `src/demo/`: command-line tools (`cli`, `match`, `ai-match`, `snapshot`,
   `match-frames`, `live-frames`).
 - `src/tools/`: `compare` and `compare-match` (oracle vs port).
