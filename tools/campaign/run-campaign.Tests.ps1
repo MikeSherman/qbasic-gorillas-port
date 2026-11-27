@@ -146,3 +146,28 @@ Describe 'run-campaign.ps1 -Target' {
     Test-Path (Join-Path $r 'evidence\dos\frames\oracle-cg001-r1-open.attr') | Should Be $false
   }
 }
+
+Describe 'run-campaign.ps1 wait-for-memory' {
+  # Get-FreeMB is defined inside the runner (script scope), so a Mock of it would never be reached. Mock what it calls:
+  # Get-CimInstance (FreePhysicalMemory is in KB) and Start-Sleep. Pester 3.4: Should Be syntax.
+  It 'below MinFreeMB it waits 30 s per step, retries, then plays the game and never stops the run' {
+    $r = New-FakeRoot 'memwait' @{}
+    $global:memReads = 0
+    # reads 1-2 (loop test + message) are 500 MB, from read 3 on 2000 MB: one 30 s wait, then continue
+    Mock Get-CimInstance { $global:memReads++; New-Object psobject -Property @{ FreePhysicalMemory = $(if ($global:memReads -le 2) { 500 * 1024 } else { 2000 * 1024 }) } }
+    Mock Start-Sleep { }
+    $oldPath = $env:PATH
+    $env:PATH = (Join-Path $r 'bin') + ';' + $oldPath
+    Push-Location $r
+    try { $out = (& (Join-Path $r 'tools\campaign\run-campaign.ps1') -Seed 1 -Count 1 -MinFreeMB 1000 *>&1 | Out-String) }
+    finally { Pop-Location; $env:PATH = $oldPath }
+    Assert-MockCalled Get-CimInstance -Exactly 3 -Scope It
+    Assert-MockCalled Start-Sleep -Exactly 1 -Scope It -ParameterFilter { $Seconds -eq 30 }
+    $out | Should Match 'free memory 500 MB < 1000 MB, waiting 30 s'
+    $row = @(Get-Rows $r)
+    $row.Count | Should Be 1
+    $row[0].status | Should Be 'ok'
+    @(Get-Rows $r | Where-Object { $_.status -match 'error' }).Count | Should Be 0
+    (Get-Calls $r) -contains 'capture oracle cg001 ban=2' | Should Be $true
+  }
+}
