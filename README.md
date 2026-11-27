@@ -167,6 +167,6 @@ Campaign 3 (`-Edge -Frac`, i.e. `gen-matches --edge --frac`; `--frac` has its ow
   and `RESUME.md` in that PR.
 - Portable: Node and npm only; the oracle scripts are Windows PowerShell.
 
-### DOS comparison (planned)
+### DOS comparison (probes done, frame oracle planned)
 
-DOSBox-X 2026.10.01 is installed outside the repo. The install's settings, the render-affecting ones and a pinned comparison profile are recorded in docs/dos/dosbox-x-settings.md (with docs/dos/dosbox-x.mike.conf and docs/dos/dosbox-x.pinned.conf). Nothing is run against real QBasic yet: QBASIC.EXE has not been supplied.
+DOSBox-X 2026.10.01 is installed outside the repo. The install's settings, the render-affecting ones and a pinned comparison profile are recorded in docs/dos/dosbox-x-settings.md (with docs/dos/dosbox-x.mike.conf and docs/dos/dosbox-x.pinned.conf). Real QBasic (QBASIC.EXE, supplied by the owner, gitignored, never committed) now runs under DOSBox-X: `tools/dos/` holds four probe programs (floats, RND, rounding, TIMER) that run in QBasic and QB64 and a TypeScript twin for the port, a runner (`powershell -File tools\dos\run-probes.ps1`) and a comparer. Findings (evidence/compare/qbasic-dos-probes.md, gitignored): RND is bit-identical in QBasic, QB64 and the port; real QBasic treats the literal `.1` in `t# = t# + .1` as SINGLE (the port and QB64 use the double 0.1; no probe coordinate changed pixel); INTEGER assignment overflow raises error 6 in QBasic but wraps in QB64. See `tools/dos/README.md`. A DOS frame oracle for the opening screen is not built yet.

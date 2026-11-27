@@ -84,3 +84,6 @@ committed. This run is a credit-soak prototype and research base for a later gui
 
 ### DOSBox-X record (2026-11-27, issue #105)
 - docs/dos/dosbox-x-settings.md holds the install settings and the pinned conf (docs/dos/dosbox-x.pinned.conf). Next DOS step, once Mike supplies QBASIC.EXE into evidence/dos/: retry the smoke run with commands in [autoexec] and a batch file that logs er, then run the float and RNG probes. Do not edit Mike's C:\Users\email\code\dosbox-x\dosbox-x.conf.
+
+### Real QBasic probes (2026-11-27, issue #108)
+- 	ools/dos/: un-probes.ps1 runs floats/rnd/round/timer probes in DOSBox-X QBasic, QB64 and the port twin, then compare-probes.mjs. Needs evidence/dos/QBASIC.EXE (or QBASIC_EXE), DOSBox-X (or DOSBOX_X), QB64. Results: RND identical in all three; QBasic's .1 literal is SINGLE (open: patch the QB64 oracle with .1! and recompare the 20 matches); INTEGER overflow assignment errors in QBasic only. Next step if wanted: DOS r1-open frame oracle for seeds 2024 and 7. Never commit QBASIC.EXE or GORILLA.BAS.
