@@ -1,4 +1,4 @@
-# DOS probes (real QBasic 1.1 under DOSBox-X)
+﻿# DOS probes (real QBasic 1.1 under DOSBox-X)
 
 Not in the repo (bring your own): `QBASIC.EXE` (`evidence\dos\QBASIC.EXE` or `QBASIC_EXE`), DOSBox-X (`DOSBOX_X`, default `C:\Users\email\code\dosbox-x\dosbox-x.exe`), QB64 (`QB64_EXE` or `qb64\qb64.exe`). QBASIC.EXE and the original GORILLA.BAS must never be committed.
 
@@ -54,3 +54,8 @@ Move files are the ones in `tools/oracle/matches` plus `banevery <k>` and `point
 | `probes/arcs.bas`, `paint.bas`, `playq.bas` | arc sweeps and game arcs; PAINT; PLAY queue size |
 
 `run-dos-oracle.ps1 -MoveFile <path>` runs one move file from anywhere under the name on its `match` line (used by `run-campaign.ps1 -Target qbasic`).
+
+**Text screens:** `make-text-oracle.ps1 [-Scenario 1|2]` patches a COPY of the original for real QBasic to capture the TEXT (SCREEN 0) screens and the typed-input screens: keys are stuffed into the BIOS keyboard buffer (0040:001E) before each real INPUT, LINE INPUT and GetNum, then B800:0000 (4000 bytes, char+attribute) or the four bit planes are dumped; SparklePause is cut to one pass that dumps its 5 phases. Run with `run-dos.ps1 -Bas evidence\dos\oracle\GORILLA_TEXT.BAS -CopyAll -Out <dir>` (about 4 s). Scenario 1 = intro, names, points, gravity, V/P, P1 and P2 angle/velocity mid-typing, GAME OVER, play again; scenario 2 = long name, 2 rounds, gravity 5, angle 400 rejected, 3.5.2a, backspace past empty, empty Enter. Text frames carry no cursor (hardware cursor). Fonts: the glyph pixels come from the DOSBox-X ROM font dump `evidence/dos/fonts/ibm-ega__8x14.bin` (B800 text mode hides the font plane). Findings: `docs/reports/ui-text-qbasic-capture.md`.
+
+`run-dos-oracle.ps1 -MoveFile <path>` runs one move file from anywhere under the name on its `match` line (used by `run-campaign.ps1 -Target qbasic`).
+
