@@ -1,4 +1,4 @@
-# dos frame hashes for f_floor (src/demo/oracle-hashes.ts --dos); captured 2026-11-27T13:13:17.656Z qbasic 1.1 (QBASIC.EXE sha1 92BE77D6, banner "MS-DOS QBasic 1987-1992", 1.1 not confirmed) dosbox-x 2026.10.01 conf docs/dos/dosbox-x.pinned.conf (machine=ega) ban-every 4
+# dos frame hashes for f_floor (src/demo/oracle-hashes.ts --dos); captured 2026-11-27T13:13:17.656Z qbasic 1.1 (QBASIC.EXE sha1 92BE77D6, banner "MS-DOS QBasic 1987-1992", 1.1 not confirmed) dosbox-x 2026.10.01 conf docs/dos/dosbox-x.pinned.conf (machine=ega) ban-every 1
 r1-open c7ef89aebf28e2f1
 r1-t1-pose 01248f157831b5aa
 r1-t1-armsdown c7fb1a5c35ed880e

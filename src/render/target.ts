@@ -15,11 +15,11 @@ export interface TargetRules {
   /** sloped LINE rasteriser */
   line: 'qb64-float32' | 'qbasic';
   /** CIRCLE rasteriser, arc ends included */
-  circle: 'qb64';
-  /** aspect handling (-1.57 true circle, default SCREEN 9 aspect) */
-  aspect: 'qb64';
-  /** gorilla sprite mask (built from circle arcs) */
-  gorillaMask: 'qb64';
+  circle: 'qb64' | 'qbasic';
+  /** aspect handling (default SCREEN 9 aspect, -1.57 as the explosion uses it); travels with the circle rule */
+  aspect: 'qb64' | 'qbasic';
+  /** gorilla sprite mask (built from circle arcs, so it follows the circle rule) */
+  gorillaMask: 'qb64' | 'qbasic';
 }
 
 const QB64_RULES: TargetRules = {
@@ -32,8 +32,8 @@ const QB64_RULES: TargetRules = {
 
 export const TARGET_RULES: Record<RenderTarget, TargetRules> = {
   qb64: QB64_RULES,
-  // PR A: real-QBasic font and LINE. shortcut: circle, aspect and gorilla mask stay qb64 until PR B (circles) and C (arcs).
-  qbasic: { ...QB64_RULES, glyphs: 'qbasic-ega8x14', line: 'qbasic' },
+  // PR A: real-QBasic font and LINE. PR B: CIRCLE with aspect (the QBasic rule includes arcs, so the gorilla mask and sun mouth follow it; PAINT is the same flood fill in both).
+  qbasic: { glyphs: 'qbasic-ega8x14', line: 'qbasic', circle: 'qbasic', aspect: 'qbasic', gorillaMask: 'qbasic' },
 };
 
 /** Rule for one primitive; throws for an unknown target so a bad value cannot silently fall back. */
