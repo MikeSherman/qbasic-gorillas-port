@@ -1,6 +1,6 @@
 # Sound parity: GORILLA.BAS PLAY tunes in the port
 
-Branch `feat/original-sound`. Nobody has listened to this: there is no browser or speaker in the build environment. What is proved is timing and pitch arithmetic, by tests.
+Branch `feat/original-sound`. Nobody has listened to this: there is no browser or speaker in the build environment. What is proved is timing and pitch arithmetic, by tests. (Update, #127: Mike has now listened. `sound-waveform-compare.md` compares recordings of real QBasic, QB64 and the port. It settles the octave and N0, and it fixes the click at the end of each note.)
 
 ## 1. Call sites in GORILLA.BAS (12 `PLAY`, 0 `SOUND`)
 
@@ -41,7 +41,7 @@ Lines 1289 to 1391 only run in the intro, which the main-branch live game does n
 - `N0` is a **rest** (QBasic rule). QB64's handler has no special case: `n = -33 + 0` (1245) would sound a 65 Hz blip. The intro tunes use `n0` between notes (1289 to 1319), where a rest is clearly what the author meant. Unverified against DOS.
 - `N1..84` follow QB64 (`n = number - 33`, 1245), as the one parser in `src/sim/play-music.ts` (PR #101) does. Unused by the game apart from N0.
 - Parser: since PR #101 the grammar lives in `src/sim/play-music.ts`, owned by the timing work; `parsePlay` maps its events to `{freq, fullSeconds, soundSeconds}` for `src/audio/`. The audio code has no parser of its own. History: PR #100 added pitch and note events to `parsePlay` in `timing.ts` before the timing chat's follow-up existed. PR #101 replaced that code with the timing chat's parser and kept the same event shape (`{freq, fullSeconds, soundSeconds}`). None of the #100 pitch code is left.
-- Octave table is QB64's (O2 A = 440 Hz). My memory is that QBasic help puts middle C at octave 3, which would make DOS QBasic sound one octave lower than QB64. I could not confirm this from a source here. If it is true, every tune would need `octave - 1`. This is the largest unverified item.
+- Octave table is QB64's (O2 A = 440 Hz). My memory is that QBasic help puts middle C at octave 3, which would make DOS QBasic sound one octave lower than QB64. I could not confirm this from a source here. If it is true, every tune would need `octave - 1`. This is the largest unverified item. **Settled (#127): real QBasic under DOSBox-X plays O0 E at 82 Hz, the same octave as QB64, so no shift is needed. N0 is a rest there.**
 
 ## 4. What plays where
 

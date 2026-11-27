@@ -32,7 +32,7 @@ Measured against the original compiled with QB64 V2.1 (the "oracle"), not by eye
 
 ### Not done
 
-- **Sound is built but unheard.** The game's 12 `PLAY` calls (no `SOUND`) play through Web Audio (`src/audio/`) at the times of the wait schedule; M mutes. No person has listened yet (no browser here), pitch/octave and N0 are unverified against DOS QBasic. See `docs/reports/sound-parity.md`.
+- **Sound is built but unheard.** The game's 12 `PLAY` calls (no `SOUND`) play through Web Audio (`src/audio/`) at the times of the wait schedule; M mutes. Mike has listened to the WAVs. Each note now ends after its last whole cycle, as QB64 does, so the notes no longer click at the end (issue #127). Recordings of real QBasic under DOSBox-X confirm the octave and that N0 is a rest. See `docs/reports/sound-parity.md` and `docs/reports/sound-waveform-compare.md`.
 - **Text-mode UI** (intro screen, SparklePause, name and points prompts, game-over
   screen): not on `main`. It lives on branch `feat/original-ui` (draft PR #69 on origin) and is
   deliberately never merged. See `evidence/compare/feature-gap-audit.md` for the full gap list.
