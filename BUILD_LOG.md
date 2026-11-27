@@ -309,3 +309,6 @@ The reference screenshots were the colour truth while the port was built by eye,
 
 ### Timing report: intro PLAY mode, oracle isolation (2026-11-27, issue #97)
 - `docs/reports/timing-parity.md` now decides the intro dance from source: QB64 keeps MB in a static and `Intro` plays `MBT160...` (1391) before `GorillaIntro`, so the intro tunes (1289-1341) are background and do not block (tested with one shared `PlayState`). The report also records why the oracle captures are unaffected (PLAY removed, CalcDelay skipped, Rest exits) and adds `FAST_PLAYBACK_SPEED` (20 ms banana step) as the named alternative. No behaviour change.
+
+### Intro PLAY blocking measured in QB64 (2026-11-27, issue #97)
+- A minimal QB64 probe (`evidence/oracle/play-block-probe.bas`, gitignored) ran the game's PLAY strings in order and logged TIMER around each. With line 1391's MB first, the intro-dance PLAYs take about 0 s (background, queued; a later foreground PLAY waited 15.5 s for the queue); without it they block for the tune length (0.3 s for 1331/1339, 2.5 to 3 s for 1289-1319). Recorded in `docs/reports/timing-parity.md`. QB64 only, not DOS. Docs only.
