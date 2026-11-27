@@ -306,3 +306,6 @@ The reference screenshots were the colour truth while the port was built by eye,
 
 ### PLAY grammar in one module (2026-11-27, issue #97 follow-up)
 - `src/sim/play-music.ts` (`parsePlayEvents`, `PlayState`) is now the one PLAY parser; `parsePlay` in `timing.ts` maps its events to the audio layer's `{freq, fullSeconds, soundSeconds}` and keeps its API. It follows QB64 `sub_play` more closely than the first version: T outside 32-255 becomes 120, note length 0 is the current L, V volume, O above 6 and N above 84 rejected, N uses number - 33, a per-event foreground flag for a mid-string MB. Frames, waits and the audio code are unchanged. Tests: `play-music.test.ts`.
+
+### Timing report: intro PLAY mode, oracle isolation (2026-11-27, issue #97)
+- `docs/reports/timing-parity.md` now decides the intro dance from source: QB64 keeps MB in a static and `Intro` plays `MBT160...` (1391) before `GorillaIntro`, so the intro tunes (1289-1341) are background and do not block (tested with one shared `PlayState`). The report also records why the oracle captures are unaffected (PLAY removed, CalcDelay skipped, Rest exits) and adds `FAST_PLAYBACK_SPEED` (20 ms banana step) as the named alternative. No behaviour change.

@@ -22,6 +22,8 @@ export const MACH_SPEED = SPEEDCONST;
 export const TICK_SECONDS = 65536 / 1193182;
 /** Playback speed multiplier for the live game: 1 = the original's pace, 2 = twice as fast. */
 export const PLAYBACK_SPEED = 1;
+/** The "fast" alternative from the ports survey: a 20 ms banana step (gorillapy, BrowserGORILLAS). Assign it to PLAYBACK_SPEED; it scales every wait. */
+export const FAST_PLAYBACK_SPEED = TICK_SECONDS / 0.02;
 
 /** SLEEP 1 after each finished round (source 1785), seconds. */
 export const ROUND_END_SLEEP = 1;
