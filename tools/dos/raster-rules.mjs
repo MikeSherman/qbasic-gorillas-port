@@ -4,8 +4,7 @@
 // Rules: 'qbasic' = endpoints sorted along the major axis, minor = floor((minor_delta * t + 3/4 * major) / major)
 //        'round'  = endpoints as given, minor = round half up of t * minor / major
 // Prints, per rule, how many of the 576 grid lines reproduce the image exactly.
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { readImage } from './fixture-io.mjs';
 
 const [dir] = process.argv.slice(2);
 if (!dir) throw new Error('usage: node tools/dos/raster-rules.mjs <dir>');
@@ -33,7 +32,7 @@ function lineRound(x0, y0, x1, y1) {
   return pts;
 }
 
-const img2 = readFileSync(join(dir, 'IMG2.BIN'));
+const img2 = readImage(dir, 'IMG2');
 function score(rule) {
   let ok = 0;
   const bad = [];
@@ -64,7 +63,7 @@ for (const [name, rule] of [['qbasic (sorted, floor(t*d/D + 3/4))', lineQBasic],
 
 // IMG1 replay: the sun's rays and the two 72-line fans, drawn in program order with the 'qbasic' rule, against the image.
 {
-  const img1 = readFileSync(join(dir, 'IMG1.BIN'));
+  const img1 = readImage(dir, 'IMG1');
   const buf = new Uint8Array(W * 350);
   const cint = (v) => { const f = Math.floor(v), d = v - f; return d < 0.5 ? f : d > 0.5 ? f + 1 : f % 2 === 0 ? f : f + 1; };
   const L = (a, b, c, d, col) => { for (const [x, y] of lineQBasic(a, b, c, d)) if (x >= 0 && x < W && y >= 0 && y < 350) buf[y * W + x] = col; };

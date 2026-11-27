@@ -93,3 +93,6 @@ committed. This run is a credit-soak prototype and research base for a later gui
 
 ### QBasic raster causes (2026-11-27)
 - evidence/compare/qbasic-raster-causes.md has the LINE/CIRCLE/font rules for a later port to real QBasic (decision is Mike's: QB64 or QBasic target). Rules are executable in tools/dos/raster-rules.mjs and circle-rules.mjs. Open: CIRCLE arc end points.
+
+### QBasic arc rule and fixtures (2026-11-27)
+- Port target 'qbasic' uses tools/dos/qbasic-circle.mjs, qbasic-line.mjs, paint-check.mjs (flood fill) and the fixtures in tools/dos/fixtures/qbasic-raster/ (all at 0 px). Report evidence/compare/qbasic-arc-rule.md.

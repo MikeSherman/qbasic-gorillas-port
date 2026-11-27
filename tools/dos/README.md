@@ -41,3 +41,14 @@ Move files are the ones in `tools/oracle/matches` plus `banevery <k>` and `point
 | `font-compare.mjs <qbasic IMG7> <qb64 IMG7> name=rom.bin...` | glyphs vs 8x14 ROM font dumps |
 
 `run-dos.ps1 -Machine <ega|vgaonly|svga_s3>` overrides the pinned machine. Findings: `evidence/compare/qbasic-raster-causes.md`.
+
+## QBasic rules and fixtures for the build (qbasic target)
+
+| file | does |
+|---|---|
+| `qbasic-circle.mjs` | reference CIRCLE model (GW-BASIC algorithm + QBasic's sine-based arc counts); self-check on a fixture folder |
+| `qbasic-line.mjs` | reference LINE model |
+| `paint-check.mjs` | PAINT as a plain 4-connected flood fill, checked on PNT1 |
+| `fixture-io.mjs` | reads `<NAME>.BIN` or `<NAME>.BIN.gz` |
+| `fixtures/qbasic-raster/` | 13 gzipped QBasic frames (IMG1..7, ARC1..5, PNT1) + manifest; see its README |
+| `probes/arcs.bas`, `paint.bas`, `playq.bas` | arc sweeps and game arcs; PAINT; PLAY queue size |
