@@ -25,6 +25,17 @@ export function cint(value: number): number {
 }
 
 /**
+ * `Velocity = GetNum#(...)` (source 627): a DOUBLE assigned to an INTEGER. QB64 does that with
+ * the x87 `fistp` (qbr_double_to_long, libqb.cpp), round-to-nearest-even, so it is cint().
+ * An INTEGER holds -32768..32767; anything else is runtime error 6 (Overflow).
+ */
+export function toIntegerVelocity(value: number): number {
+  const n = cint(value);
+  if (!(n >= -32768 && n <= 32767)) throw new RangeError(`velocity ${value} overflows an INTEGER`);
+  return n;
+}
+
+/**
  * Integer division: QBasic `\` truncates toward zero (like Math.trunc),
  * NOT floor division. e.g. -7 \ 2 = -3 (truncated), not -4 (floored).
  */

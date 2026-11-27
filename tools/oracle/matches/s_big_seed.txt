@@ -1,0 +1,4 @@
+match s_big_seed
+# seed above 2^32 with a fraction: RANDOMIZE mixes the double high word
+round seed 4294967296.5
+throw 45 50

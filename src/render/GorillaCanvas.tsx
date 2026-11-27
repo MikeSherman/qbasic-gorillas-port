@@ -108,7 +108,7 @@ export function GorillaCanvas({ seed }: Props) {
     if (busy || match.over) return;
     const id = run.current;
     setBusy(true);
-    await throwOnce(angle, Math.round(velocity));
+    await throwOnce(angle, velocity);
     if (id === run.current) setBusy(false);
   }, [busy, match, angle, velocity, throwOnce]);
 
@@ -143,7 +143,7 @@ export function GorillaCanvas({ seed }: Props) {
         </label>
         <label>
           velocity{' '}
-          <input type="number" value={velocity} min={0} max={200} step={1} onChange={(e) => setVelocity(Math.round(Number(e.target.value)))} style={{ width: 64 }} />
+          <input type="number" value={velocity} min={0} max={200} step={0.5} onChange={(e) => setVelocity(Number(e.target.value))} style={{ width: 64 }} />
         </label>
         <button onClick={fire} disabled={busy || match.over}>Fire</button>
         <button onClick={watchAI} disabled={busy || match.over}>Watch AI vs AI</button>
