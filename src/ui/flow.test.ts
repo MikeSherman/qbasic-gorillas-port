@@ -3,6 +3,7 @@ import { DenseAttrBuffer } from '../sim/collision.ts';
 import { LiveMatch } from '../render/live-match.ts';
 import { stampText } from '../render/hud.ts';
 import { aimingPlayer } from '../sim/player.ts';
+import { timerSeed } from '../sim/game.ts';
 import { Flow, drawGameOver, drawIntro } from './flow.ts';
 import { TextConsole } from './console.ts';
 import { qbVal } from './qb-val.ts';
@@ -204,6 +205,39 @@ describe('wired to the sim APIs (names, rounds, gravity, game-over data, timer s
     expect(f.text.lineAt(11).slice(49, 52)).toBe(` ${m.scores[1]} `);
     expect(f.text.lineAt(12).slice(49, 52)).toBe(` ${m.scores[2]} `);
   }, 120000);
+
+  it('typed decimal velocity is rounded half to even like QB64 (56.5 plays as 56, 55.5 as 56); an INTEGER overflow asks again', () => {
+    const play = (vel: string): string => {
+      const f = new Flow({ seed: () => 2024 });
+      type(f, 'x\n\n1\n\np');
+      type(f, `45\n${vel}\n`);
+      for (let t = 0; t < 600000 && (f.phase === 'fly' || f.phase === 'sleep'); t += 50) f.advance(50);
+      return JSON.stringify([...matchOf(f).buf.journal]);
+    };
+    expect(play('56.5')).toBe(play('56'));
+    expect(play('55.5')).toBe(play('56'));
+    expect(play('56.5')).not.toBe(play('57'));
+    const f = new Flow({ seed: () => 2024 });
+    type(f, 'x\n\n1\n\np');
+    type(f, '45\n99999\n');
+    expect(f.phase).toBe('aim'); // no throw, no crash
+    expect(matchOf(f).view().scores).toEqual({ 1: 0, 2: 0 });
+  });
+
+  it('the timer seed is a QB64 TIMER value: a 1/18.2 s tick stored as a SINGLE', () => {
+    vi.useFakeTimers();
+    try {
+      vi.setSystemTime(new Date(2026, 0, 1, 2, 57, 9, 66));
+      const f = new Flow();
+      type(f, 'x\n\n1\n\np');
+      const lm = new LiveMatch(0, { rounds: 1, roundSeed: () => timerSeed() });
+      expect(JSON.stringify(matchOf(f).view().cityscape)).toBe(JSON.stringify(lm.view().cityscape));
+      expect(Math.fround(timerSeed())).toBe(timerSeed());
+      expect(timerSeed()).toBe(10629.06640625); // the value the oracle's t_timer_seed match uses
+    } finally {
+      vi.useRealTimers();
+    }
+  });
 
   it('the real game seeds from the clock (timerSeed); an injected seed stays reproducible', () => {
     const level = (f: Flow): string => JSON.stringify(matchOf(f).view().cityscape);

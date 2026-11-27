@@ -512,7 +512,16 @@ export class Flow {
     else a.vel = r;
     if (!r.done) return;
     if (a.stage === 'angle') a.stage = 'velocity';
-    else this.startFly(toAngle(a.angle.value), toVelocity(a.vel.value));
+    else {
+      const v = toVelocity(a.vel.value);
+      if (v > 32767) {
+        // the original dies with runtime error 6 (Overflow: Velocity is an INTEGER); a page must not, so ask again
+        a.vel = getNumStart();
+        this.dirty = true;
+        return;
+      }
+      this.startFly(toAngle(a.angle.value), v);
+    }
   }
 
   private advanceAi(ms: number): void {
