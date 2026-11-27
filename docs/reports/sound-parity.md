@@ -67,4 +67,8 @@ Tests: `src/audio/audio.test.ts` (8: note frequencies, MN tail, MF block time, M
 - Nobody has listened. Octave (section 3), N0 as rest, triangle vs square timbre, loudness.
 - Browser autoplay unlock and the M key were not run in a browser.
 - Real DOS speaker timing (the original also waits on the PC speaker); QB64 `Sleep(remaining*950-250)` is approximated by exact tune length.
-- Intro tunes are rendered to WAV but not yet played in a screen (needs #69 rebase).
+- Queue backlog after the intro: on draft #69 the Intro (1391) and GorillaIntro tunes are background and queue about 12 s of audio. The scheduler queues later tunes behind it, as QB64 does. QB64 also makes the first foreground PLAY wait for that backlog (the timing chat measured 15.5 s, PR #104). The wait schedule does not model that, so on #69 the first dance pose would not wait for the backlog. This applies only when the view intro was watched.
+
+## 8. Draft PR #69 (feat/original-ui, never merged)
+
+Rebased on main f5c0b2f, head 7a3481c. `Flow` takes an optional `sound` sink and holds one `PlayState`, which it passes to `LiveMatch` as `playState`. It sounds the Intro tune (1391) when the intro screen is drawn, a pose tune on each of the four GorillaIntro pose steps (1289-1319) and the dance tune on each of the eight dance steps (1331, 1339). Each throw's calls go through `playTimes()`. `OriginalUi` passes the Web Audio player, unlocks it on the first key or pointer down, and M toggles mute when no text, angle or velocity is being typed. Tests: two in `src/ui/flow.test.ts` (call order and modes, frames the same with and without a sink). `npm run check` (383 tests), `build` and `ui-screens` pass.
