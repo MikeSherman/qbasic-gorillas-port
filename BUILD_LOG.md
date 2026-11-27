@@ -1,4 +1,4 @@
-# Build Log â€” gorillas-port
+﻿# Build Log â€” gorillas-port
 
 Chronological record of the unattended agentic build, for analysis later.
 This run is a **credit-soak prototype + research base** for a later guided v2.
@@ -315,3 +315,5 @@ The reference screenshots were the colour truth while the port was built by eye,
 
 ### Sound report after the #69 rebase (2026-11-27)
 - `docs/reports/sound-parity.md` gains section 8 (how draft #69 sounds the Intro, GorillaIntro and game tunes) and the intro queue-backlog limit (QB64 makes the first foreground PLAY wait for queued background tunes, PR #104; the wait schedule does not). Docs only.
+### DOSBox-X settings recorded (2026-11-27, issue #105)
+- Mike's DOSBox-X 2026.10.01 conf equals the shipped reference.conf except output=ttf. Copy, settings table and a pinned profile (machine=ega, output=surface, core=normal, fixed cycles, fpu on) are in docs/dos/. Headless smoke run: exit code 0, no window, but no output file was written, so the DOS version printed is unconfirmed; -version hung and was killed. Still needs QBASIC.EXE. Report: evidence/compare/dosbox-x-settings.md (gitignored).

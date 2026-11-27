@@ -81,3 +81,6 @@ committed. This run is a credit-soak prototype and research base for a later gui
 - Kiro Crew session ledger (phase, next, tried).
 - Artifacts (unpinned ones can be pruned; the user must star them): `gorilla-research-findings`,
   `kiro-orchestration-methodology`, `gorillas-port-workflow-skeleton`.
+
+### DOSBox-X record (2026-11-27, issue #105)
+- docs/dos/dosbox-x-settings.md holds the install settings and the pinned conf (docs/dos/dosbox-x.pinned.conf). Next DOS step, once Mike supplies QBASIC.EXE into evidence/dos/: retry the smoke run with commands in [autoexec] and a batch file that logs er, then run the float and RNG probes. Do not edit Mike's C:\Users\email\code\dosbox-x\dosbox-x.conf.
