@@ -44,17 +44,17 @@ describe('render target plumbing (PR A: qbasic font and LINE)', () => {
   it('masks are cached per target and never shared', () => {
     expect(gorillaMask('down', 'qbasic')).not.toEqual(gorillaMask('down', 'qb64')); // QBasic's arcs differ in 42 px
     expect(gorillaMask('down', 'qbasic')).toBe(gorillaMask('down', 'qbasic'));
-    expect(gorillaMask('down', 'qb64')).toBe(gorillaMask('down'));
+    expect(gorillaMask('down', 'qbasic')).toBe(gorillaMask('down')); // the default is qbasic (#125)
   });
 
-  it('the target is part of the replay key: GameConfig carries it, LiveMatch and the AI read it', () => {
-    expect(createGame({ seed: 1 }).config.target).toBe('qb64');
-    expect(createGame({ seed: 1, target: 'qbasic' }).config.target).toBe('qbasic');
-    const m = new LiveMatch(2024, { target: 'qbasic' });
-    expect(m.view().config.target).toBe('qbasic');
-    expect(new LiveMatch(2024).view().config.target).toBe('qb64');
+  it('the target is part of the replay key: GameConfig carries it (default qbasic), LiveMatch and the AI read it', () => {
+    expect(createGame({ seed: 1 }).config.target).toBe('qbasic');
+    expect(createGame({ seed: 1, target: 'qb64' }).config.target).toBe('qb64');
+    const m = new LiveMatch(2024, { target: 'qb64' });
+    expect(m.view().config.target).toBe('qb64');
+    expect(new LiveMatch(2024).view().config.target).toBe('qbasic');
     const move = aimingPlayer().decide(m.view());
-    expect(move).toEqual(aimingPlayer().decide(new LiveMatch(2024).view()));
+    expect(move).toEqual(aimingPlayer().decide(new LiveMatch(2024, { target: 'qb64' }).view()));
   });
 
   it('unknown targets are rejected, names keep qb64 unchanged', () => {
