@@ -79,6 +79,8 @@ export interface Playback {
 export interface LiveOptions {
   rounds?: number;
   roundSeed?: (round: number) => number;
+  /** GetInputs' gravity# (default 9.8); used by the campaign generator */
+  gravity?: number;
 }
 
 const NAMES = { player1Name: 'Player 1', player2Name: 'Player 2' };
@@ -94,10 +96,12 @@ export class LiveMatch {
   private j = 1; // J: carries across rounds
   private throwNo = 0;
   private readonly rounds: number;
+  private readonly gravity: number | undefined;
   private readonly roundSeed: (round: number) => number;
 
   constructor(seed: number, opts: LiveOptions = {}) {
     this.rounds = opts.rounds ?? 3;
+    this.gravity = opts.gravity;
     this.roundSeed = opts.roundSeed ?? ((r) => (r === 1 ? seed : nextRoundSeed(seed, r)));
     this.openRound();
   }
@@ -159,7 +163,7 @@ export class LiveMatch {
     const frames: PlaybackFrame[] = [];
     const out = doShot(
       buf,
-      { player, angle, velocity, wind: this.game.wind, gorillas: this.gorillas },
+      { player, angle, velocity, wind: this.game.wind, gorillas: this.gorillas, ...(this.gravity === undefined ? {} : { gravity: this.gravity }) },
       (kind) => frames.push({ name: kind, upto: buf.journal.length }),
     );
     const pb: Playback = {

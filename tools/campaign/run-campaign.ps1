@@ -15,7 +15,8 @@ param(
   [int]$First = 1,
   [int]$BanEvery = 2,
   [int]$MinFreeMB = 1024,
-  [switch]$RetryErrors
+  [switch]$RetryErrors,
+  [switch]$Edge   # campaign 2: gravity, names, rounds 1..8, extreme angles and velocities (gen-matches --edge)
 )
 $ErrorActionPreference = 'Stop'
 $root = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
@@ -43,7 +44,9 @@ function Remove-Frames($name) {
   Get-ChildItem (Join-Path $root 'evidence') -Filter "scene-$name-*" -ErrorAction SilentlyContinue | Remove-Item -Force
 }
 
-& npm.cmd run gen-matches -- --seed $Seed --count $Count --first $First --out $moves | Select-Object -Last 3 | Out-Host
+$genArgs = @('--seed', $Seed, '--count', $Count, '--first', $First, '--out', $moves)
+if ($Edge) { $genArgs += '--edge' }
+& npm.cmd run gen-matches -- @genArgs | Select-Object -Last 3 | Out-Host
 if ($LASTEXITCODE -ne 0) { throw 'gen-matches failed' }
 
 $files = @(Get-ChildItem $moves -Filter 'cg*.txt' | Sort-Object Name)
@@ -88,7 +91,8 @@ foreach ($f in $files) {
   } else {
     Copy-Item $json (Join-Path $camp "$name.compare.json") -Force   # frames and diff PNGs stay in evidence\
   }
-  Add-Content -Path $summary -Value $row -Encoding ASCII
+  $obj | Add-Member -NotePropertyName banEvery -NotePropertyValue $BanEvery
+  Add-Content -Path $summary -Value ($obj | ConvertTo-Json -Compress) -Encoding ASCII
   Write-Output ("  {0}: {1} frames, {2} at 0 px, first diverging: {3}" -f $obj.status, $obj.frames, $obj.zeroPx, $obj.firstDiverging)
 }
 & node $sum table $summary | Set-Content (Join-Path $camp 'summary.md') -Encoding ASCII
