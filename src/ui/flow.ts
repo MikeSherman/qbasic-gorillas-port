@@ -7,11 +7,11 @@
  */
 
 import { DenseAttrBuffer } from '../sim/collision.ts';
-import { cint } from '../sim/qb-math.ts';
+import { DEFAULT_CONFIG, finalScores, normalizeName, parseRounds, timerSeed } from '../sim/game.ts';
 import { putGorilla } from '../sim/play-shot.ts';
 import { aimingPlayer } from '../sim/player.ts';
 import { applyJournal, copyBuffer, LiveMatch, type Playback } from '../render/live-match.ts';
-import { centerCol, hudTexts, stampHud, stampText } from '../render/hud.ts';
+import { centerCol, hudTexts, P2_PROMPT_COL, stampHud, stampText } from '../render/hud.ts';
 import type { ArmPose } from '../render/gorilla-sprite.ts';
 import { TextConsole } from './console.ts';
 import { getNumKey, getNumStart, runGetNum, toAngle, toVelocity, type GetNumStep } from '../sim/get-num.ts';
@@ -49,7 +49,10 @@ export interface Frame {
 }
 
 export interface FlowOptions {
-  /** RANDOMIZE (TIMER) stand-in: a fresh seed per match */
+  /**
+   * Injectable seed for tests and tools: a reproducible match (round seeds derived by nextRoundSeed).
+   * Without it the real game seeds every round from the clock (timerSeed), like RANDOMIZE (TIMER).
+   */
   seed?: () => number;
 }
 
@@ -160,10 +163,10 @@ export class Flow {
   /** set whenever `frame()` would return something new */
   dirty = true;
   private readonly con = new TextConsole();
-  private readonly seed: () => number;
-  private names: [string, string] = ['Player 1', 'Player 2'];
-  private numGames = 3;
-  private gravity = 9.8;
+  private readonly seed: (() => number) | undefined;
+  private names: [string, string] = [DEFAULT_CONFIG.player1Name, DEFAULT_CONFIG.player2Name];
+  private numGames = DEFAULT_CONFIG.rounds;
+  private gravity = DEFAULT_CONFIG.gravity;
   private ai = false;
   private match: LiveMatch | null = null;
   // text phases
@@ -181,7 +184,7 @@ export class Flow {
   private sleepMs = 0;
 
   constructor(opts: FlowOptions = {}) {
-    this.seed = opts.seed ?? ((): number => Math.floor(Math.random() * 30000) + 1);
+    this.seed = opts.seed;
     this.enterIntro();
   }
 
@@ -344,17 +347,17 @@ export class Flow {
     const s = this.line;
     switch (this.phase) {
       case 'name1':
-        this.names[0] = s === '' ? 'Player 1' : s.slice(0, 10);
+        this.names[0] = normalizeName(s, DEFAULT_CONFIG.player1Name);
         this.beginLine('name2', 10, 15, "Name of Player 2 (Default = 'Player 2'): ");
         break;
       case 'name2':
-        this.names[1] = s === '' ? 'Player 2' : s.slice(0, 10);
+        this.names[1] = normalizeName(s, DEFAULT_CONFIG.player2Name);
         this.askPoints();
         break;
       case 'points': {
-        const n = cint(qbVal(s.slice(0, 2)));
-        if ((n > 0 && s.length < 3) || s.length === 0) {
-          this.numGames = n === 0 ? 3 : n;
+        const n = parseRounds(s); // GetInputs 1055-1067; undefined = the original asks again
+        if (n !== undefined) {
+          this.numGames = n;
           this.askGravity();
         } else this.askPoints();
         break;
@@ -362,7 +365,7 @@ export class Flow {
       case 'gravity': {
         const g = qbVal(s);
         if (g > 0 || s.length === 0) {
-          this.gravity = g === 0 ? 9.8 : g;
+          this.gravity = g === 0 ? DEFAULT_CONFIG.gravity : g;
           this.enterChoice();
         } else this.askGravity();
         break;
@@ -400,7 +403,8 @@ export class Flow {
   private enterGameOver(): void {
     const m = this.match!;
     this.phase = 'gameover';
-    drawGameOver(this.con, this.names, [m.scores[1], m.scores[2]]);
+    const fin = finalScores(m.view().config, m.scores);
+    drawGameOver(this.con, fin.names, fin.scores);
     this.sparkleA = 0;
     this.sparkleMs = 0;
     this.dirty = true;
@@ -456,15 +460,16 @@ export class Flow {
 
   private startAiMatch(): void {
     this.ai = true;
-    this.names = ['Player 1', 'Player 2'];
-    this.numGames = 3;
-    this.gravity = 9.8;
+    this.names = [DEFAULT_CONFIG.player1Name, DEFAULT_CONFIG.player2Name];
+    this.numGames = DEFAULT_CONFIG.rounds;
+    this.gravity = DEFAULT_CONFIG.gravity;
     this.startPlay();
   }
 
   private startPlay(): void {
-    const s = this.seed();
-    this.match = new LiveMatch(s, { rounds: this.numGames, names: this.names, gravity: this.gravity });
+    const game = { rounds: this.numGames, names: this.names, gravity: this.gravity };
+    // real game: RANDOMIZE (TIMER) every round; an injected seed gives a reproducible match
+    this.match = this.seed ? new LiveMatch(this.seed(), game) : new LiveMatch(0, { ...game, roundSeed: () => timerSeed() });
     this.enterAim();
   }
 
@@ -476,7 +481,7 @@ export class Flow {
   }
 
   private locateCol(): number {
-    return this.match!.current === 1 ? 1 : 66; // DoShot 595-611 (Mode 9)
+    return this.match!.current === 1 ? 1 : P2_PROMPT_COL; // DoShot 595-611 (Mode 9)
   }
 
   private aimFrame(): DenseAttrBuffer {

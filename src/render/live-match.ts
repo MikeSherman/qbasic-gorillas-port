@@ -14,7 +14,7 @@
  */
 
 import { DenseAttrBuffer } from '../sim/collision.ts';
-import { DEFAULT_CONFIG, nextRoundSeed, startRound, type GameState, type PlayerId } from '../sim/game.ts';
+import { DEFAULT_CONFIG, nextRoundSeed, startRound, type GameConfig, type GameState, type PlayerId } from '../sim/game.ts';
 import { doShot, type GorillaBox } from '../sim/play-shot.ts';
 import { toIntegerVelocity } from '../sim/qb-math.ts';
 import { newPlayState, PLAYBACK_SPEED, ROUND_END_SLEEP, WaitAccumulator, type TimedPlay } from '../sim/timing.ts';
@@ -135,16 +135,27 @@ export class LiveMatch {
   private readonly rounds: number;
   readonly target: RenderTarget;
   private readonly roundSeed: (round: number) => number;
-  private readonly gravity: number;
-  private readonly hudNames: { player1Name: string; player2Name: string };
+  /** names, rounds, gravity and the seed source as the GameConfig every round's state carries */
+  private readonly config: GameConfig;
 
   constructor(seed: number, opts: LiveOptions = {}) {
     this.rounds = opts.rounds ?? 3;
-    this.gravity = opts.gravity ?? 9.8;
     this.target = opts.target ?? DEFAULT_TARGET;
-    this.hudNames = { player1Name: opts.names?.[0] ?? 'Player 1', player2Name: opts.names?.[1] ?? 'Player 2' };
     this.roundSeed = opts.roundSeed ?? ((r) => (r === 1 ? seed : nextRoundSeed(seed, r)));
+    this.config = {
+      ...DEFAULT_CONFIG,
+      seed: this.roundSeed(1),
+      rounds: this.rounds,
+      player1Name: opts.names?.[0] ?? DEFAULT_CONFIG.player1Name,
+      player2Name: opts.names?.[1] ?? DEFAULT_CONFIG.player2Name,
+      gravity: opts.gravity ?? DEFAULT_CONFIG.gravity,
+      roundSeed: this.roundSeed,
+    };
     this.openRound();
+  }
+
+  private get hudNames(): { player1Name: string; player2Name: string } {
+    return { player1Name: this.config.player1Name, player2Name: this.config.player2Name };
   }
 
   /** Who throws next. */
@@ -164,12 +175,7 @@ export class LiveMatch {
   private openRound(): void {
     this.round++;
     this.throwNo = 0;
-    this.game = startRound(
-      { ...DEFAULT_CONFIG, seed: this.roundSeed(1), rounds: this.rounds, roundSeed: this.roundSeed, target: this.target },
-      this.rngState,
-      this.round,
-      this.scores,
-    );
+    this.game = startRound(this.config, this.rngState, this.round, this.scores);
     this.rngState = this.game.rngState;
     const c = this.game.cityscape;
     this.gorillas = [
@@ -206,7 +212,7 @@ export class LiveMatch {
     const pace = new WaitAccumulator(this.playState, this.target);
     const out = doShot(
       buf,
-      { player, angle, velocity, wind: this.game.wind, gorillas: this.gorillas, pace, gravity: this.gravity, target: this.target },
+      { player, angle, velocity, wind: this.game.wind, gorillas: this.gorillas, pace, gravity: this.config.gravity, target: this.target },
       (kind) => frames.push({ name: kind, upto: buf.journal.length, waitBefore: pace.take(), plays: pace.takePlays() }),
     );
     const tailPlays = pace.takePlays();

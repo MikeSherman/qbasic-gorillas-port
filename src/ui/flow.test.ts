@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { DenseAttrBuffer } from '../sim/collision.ts';
 import { LiveMatch } from '../render/live-match.ts';
 import { stampText } from '../render/hud.ts';
@@ -160,4 +160,72 @@ describe('AI vs AI (Tab at the intro)', () => {
     f.key('x');
     expect(f.phase).toBe('intro');
   }, 240000);
+});
+
+describe('wired to the sim APIs (names, rounds, gravity, game-over data, timer seed)', () => {
+  const matchOf = (f: Flow): LiveMatch => (f as unknown as { match: LiveMatch }).match;
+
+  it('names, rounds and gravity typed at the prompts land in the game config and the HUD', () => {
+    const f = new Flow({ seed: () => 2024 });
+    type(f, 'xAlexandria the Great\n\n2\n5\np');
+    const cfg = matchOf(f).view().config;
+    expect([cfg.player1Name, cfg.player2Name, cfg.rounds, cfg.gravity]).toEqual(['Alexandria', 'Player 2', 2, 5]);
+    const expected = new DenseAttrBuffer(640, 350);
+    stampText(expected, 1, 1, 'Alexandria'); // LOCATE 1, 1: PRINT Player1$
+    const got = f.frame().buf;
+    for (let y = 0; y < 14; y++) for (let x = 0; x < 8 * 10; x++) expect(got.attrAt(x, y), `${x},${y}`).toBe(expected.attrAt(x, y));
+  });
+
+  it('non-default gravity changes the flight and the AI sees it', () => {
+    const at = (gravity: number): { x: number; y: number } => {
+      const m = new LiveMatch(2024, { gravity });
+      const pb = m.throwShot(45, 50);
+      return pb.frames.length > 0 ? { x: m.view().config.gravity, y: pb.frames.length } : { x: 0, y: 0 };
+    };
+    expect(at(5).x).toBe(5);
+    expect(at(5).y).not.toBe(at(20).y); // different flight length
+  });
+
+  it('the typed number of rounds is played and GAME OVER shows the real names and scores', () => {
+    const f = new Flow({ seed: () => 2024 });
+    type(f, 'xAlexandria the Great\nZed\n2\n\np');
+    expect(matchOf(f).view().config.rounds).toBe(2);
+    for (let i = 0; i < 20 && f.phase === 'aim'; i++) {
+      type(f, '45\n0\n'); // velocity 0 drops the banana at the thrower: self-hit, the opponent scores
+      const busy = (): boolean => f.phase === 'fly' || f.phase === 'sleep';
+      for (let t = 0; t < 600000 && busy(); t += 50) f.advance(50);
+    }
+    expect(f.phase).toBe('gameover');
+    const m = matchOf(f);
+    expect(m.round).toBe(2); // exactly the typed number of rounds
+    expect(m.scores[1] + m.scores[2]).toBe(2);
+    expect(f.text.lineAt(11).slice(29, 41)).toBe('Alexandria  ');
+    expect(f.text.lineAt(12).slice(29, 33)).toBe('Zed ');
+    expect(f.text.lineAt(11).slice(49, 52)).toBe(` ${m.scores[1]} `);
+    expect(f.text.lineAt(12).slice(49, 52)).toBe(` ${m.scores[2]} `);
+  }, 120000);
+
+  it('the real game seeds from the clock (timerSeed); an injected seed stays reproducible', () => {
+    const level = (f: Flow): string => JSON.stringify(matchOf(f).view().cityscape);
+    const start = (opts?: ConstructorParameters<typeof Flow>[0]): Flow => {
+      const f = new Flow(opts);
+      type(f, 'x\n\n1\n\np');
+      return f;
+    };
+    vi.useFakeTimers();
+    try {
+      vi.setSystemTime(new Date(2026, 0, 1, 1, 2, 3, 500));
+      const a = level(start());
+      const a2 = level(start());
+      vi.setSystemTime(new Date(2026, 0, 1, 1, 2, 4, 500));
+      const b = level(start());
+      expect(a2).toBe(a); // same clock, same level
+      expect(b).not.toBe(a); // another second, another level
+      const s1 = level(start({ seed: () => 2024 }));
+      vi.setSystemTime(new Date(2026, 0, 1, 9, 9, 9));
+      expect(level(start({ seed: () => 2024 }))).toBe(s1);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
 });
