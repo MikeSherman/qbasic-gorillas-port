@@ -2,6 +2,7 @@
 // returns null where AudioContext is missing (Node, tests, snapshot and compare tools),
 // so headless runs are always silent. It never touches frames or the wait schedule.
 import { scheduleCall } from './scheduler.ts';
+import { DEFAULT_TARGET, type RenderTarget } from '../sim/target.ts';
 import type { PlayCall } from './types.ts';
 
 /** The slice of AudioContext used here, so tests can pass a fake. */
@@ -32,10 +33,9 @@ export interface AudioPlayer {
 
 export const MUTE_KEY = 'm';
 
-// QB64 GenerateWaveform ramps +1/-2/+1 per cycle: a triangle wave (audio.cpp:718-755).
-export const WAVE_TYPE = 'triangle';
-
-export function createPlayer(ctx: AudioCtxLike): AudioPlayer {
+// The wave shape comes from the render target, chosen once when the player is made:
+// 'qb64' = QB64 GenerateWaveform's triangle (audio.cpp:718-755), 'qbasic' = the PC speaker's square wave.
+export function createPlayer(ctx: AudioCtxLike, target: RenderTarget = DEFAULT_TARGET): AudioPlayer {
   let muted = false;
   let queueEnd = 0;
   return {
@@ -44,13 +44,13 @@ export function createPlayer(ctx: AudioCtxLike): AudioPlayer {
     },
     play(call, delay = 0) {
       // The queue advances while muted so un-muting mid-tune stays in step.
-      const r = scheduleCall(call, ctx.currentTime + delay, queueEnd);
+      const r = scheduleCall(call, ctx.currentTime + delay, queueEnd, target);
       queueEnd = r.queueEnd;
       if (!muted) {
         for (const t of r.tones) {
           const osc = ctx.createOscillator();
           const g = ctx.createGain();
-          osc.type = WAVE_TYPE;
+          osc.type = t.wave;
           osc.frequency.value = t.freq;
           g.gain.value = t.gain;
           osc.connect(g);
@@ -72,7 +72,7 @@ export function createPlayer(ctx: AudioCtxLike): AudioPlayer {
   };
 }
 
-export function createAudioPlayer(): AudioPlayer | null {
+export function createAudioPlayer(target: RenderTarget = DEFAULT_TARGET): AudioPlayer | null {
   const Ctor = (globalThis as { AudioContext?: new () => AudioCtxLike }).AudioContext;
-  return Ctor ? createPlayer(new Ctor()) : null;
+  return Ctor ? createPlayer(new Ctor(), target) : null;
 }
