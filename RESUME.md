@@ -115,3 +115,6 @@ committed. This run is a credit-soak prototype and research base for a later gui
 
 ### Default target qbasic (2026-11-27, issue #125)
 - The default render target is 'qbasic'. Anything compared with QB64 must pass 'qb64' (`--target qb64`, `target: 'qb64'`, `QB64_TARGET`). To switch the default back: `DEFAULT_TARGET` in `src/sim/target.ts` (one line; every gate is pinned, so tests stay green either way, except the target.test default assertions).
+
+### qbasic whole-game campaign (2026-11-27, issue #133)
+- `powershell -File tools\campaign\run-campaign.ps1 -Seed <S> -Count <N> -Target qbasic [-Edge] [-Frac]` (needs evidence\dos\QBASIC.EXE, evidence\oracle\GORILLA.BAS, DOSBox-X; never commit them). 159 games, 119,282 frames, all 0 px under qbasic; event bits differ (QBasic's SINGLE `.1` and `9.8`, x87 1-ULP), see `docs/reports/qbasic-whole-game-campaign.md`. Open: port the single constants (`t += fround(0.1)`, gravity `fround(9.8)`) for bit-exact events under qbasic, then re-run `analyze-events.mjs`; campaign not run at the 600-game scale.

@@ -2,6 +2,7 @@
 // Turn a DOS oracle run folder (F<nnnn>.P0..P3 BSAVE bit planes, EVENTS.TXT, ENDNOTE.TXT, optional PT<nnnn>.BIN) into
 //   <out>/oracle-<match>-<frame>.attr   640x350 attribute bytes, row-major (the format npm run compare / compare-match read)
 //   <out>/oracle-<match>-events.json    { match, events: [...], end, frames, dumpMode: "planes" }
+// The events file drops the internal file key so its events have the same fields as the QB64 oracle's (compare-match diffs every field).
 // Usage: node tools/dos/dos-frames-to-attr.mjs <runDir> <outDir>
 // BSAVE file = 7 byte header (0xFD, segment, offset, length) + 28000 bytes. SCREEN 9 is planar: 80 bytes per row per plane,
 // bit 7 = leftmost pixel, attribute = plane0 | plane1 << 1 | plane2 << 2 | plane3 << 3.
@@ -23,6 +24,18 @@ function plane(file, p) {
   const b = readFileSync(join(runDir, `${file}.P${p}`));
   if (b.length !== PLANE + 7 || b[0] !== 0xfd) throw new Error(`${file}.P${p}: not a ${PLANE}-byte BSAVE file (got ${b.length} bytes)`);
   return b.subarray(7);
+}
+
+// QBasic and QB64 print a DOUBLE differently in the last digit (QB64 falls back to 15 digits when the 16th is a 9, QBasic does not), so the decimal
+// x/y of EVENTS.TXT is not comparable. The xHex/yHex bytes are exact: rewrite x and y from them with the port's num16 rule (src/demo/match-frames.ts).
+const num16 = (v) => { const s = v.toExponential(15); return Number(s.charAt(s.indexOf('e') - 1) === '9' ? v.toExponential(14) : s); };
+const fromHex = (h) => Buffer.from(h, 'hex').readDoubleLE(0);
+function withHexDecimals(o) {
+  if (o && typeof o === 'object') {
+    for (const k of Object.keys(o)) o[k] = withHexDecimals(o[k]);
+    if (typeof o.xHex === 'string' && typeof o.yHex === 'string') { o.x = num16(fromHex(o.xHex)); o.y = num16(fromHex(o.yHex)); }
+  }
+  return o;
 }
 
 let pointChecks = 0;
@@ -48,5 +61,11 @@ for (const ev of events) {
   }
   writeFileSync(join(outDir, `oracle-${match}-${ev.frame}.attr`), attr);
 }
-writeFileSync(join(outDir, `oracle-${match}-events.json`), JSON.stringify({ match, events, end, frames: events.length, dumpMode: 'planes' }));
+writeFileSync(join(outDir, `oracle-${match}-events.json`), JSON.stringify({ match, events: events.map((e) => withHexDecimals(Object.fromEntries(Object.entries(e).filter(([k]) => k !== 'file')))), end, frames: events.length, dumpMode: 'planes' }));
 console.log(`${match}: ${events.length} frames, end '${end}', ${pointChecks} POINT check(s) -> ${outDir}`);
+
+
+
+
+
+

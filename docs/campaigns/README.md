@@ -41,3 +41,23 @@ Campaign 1 ran at the default ban-every 2 (`run-campaign.ps1` default; campaigns
   (fractional seeds, seeds above 2^32 and decimal velocities included).
 - The 80 QB64 TIMER readings (two runs, 14522 s and 16772 s, on both sides of 2^14 s) behind `timerSeed()` are committed: `src/sim/__fixtures__/qb64-timer.txt`
   (made by `tools/oracle/timer-readings.bas`, tested in `src/sim/timer-seed.test.ts`).
+
+## qbasic target campaign (issue #133)
+
+`powershell -File tools\campaign\run-campaign.ps1 -Seed <S> -Count <N> -BanEvery <K> -Target qbasic [-Edge] [-Frac]` plays the same generated games on real QBasic 1.1 under DOSBox-X (one emulator at a time, about 40 s per game) and compares them with the port at `--target qbasic`. Output: `evidence\campaign\qbasic-<S>\`. Per-game rows and tables of this campaign: `docs/campaigns/qbasic/seed<S>.summary.{jsonl,md}`; report `docs/reports/qbasic-whole-game-campaign.md`. Every game shows status `diverged` because of banana and impact bit differences (single `.1` and `9.8` in QBasic, x87 1-ULP); all frames are at 0 px.
+
+| seed | games | -BanEvery | flags | frames compared | frames at 0 px |
+|---|---|---|---|---|---|
+| 101 | 3 | 1 | | 2,826 | 2,826 |
+| 111 | 16 | 2 | | 9,704 | 9,704 |
+| 112 | 16 | 1 | -Edge | 12,932 | 12,932 |
+| 113 | 16 | 1 | -Edge -Frac | 15,792 | 15,792 |
+| 114 | 16 | 3 | | 8,287 | 8,287 |
+| 115 | 16 | 2 | -Edge -Frac | 8,930 | 8,930 |
+| 116 | 16 | 1 | -Edge | 14,653 | 14,653 |
+| 117 | 16 | 2 | | 8,435 | 8,435 |
+| 118 | 16 | 1 | -Edge -Frac | 13,884 | 13,884 |
+| 121 | 16 | 1 | -Edge -Frac | 13,671 | 13,671 |
+| 122 | 12 of 16 | 2 | -Edge | 10,168 | 10,168 |
+
+Total 159 games, 119,282 frames. The QB64 campaigns above are unchanged (`-Target qb64` is the default).
