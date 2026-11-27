@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { newPlayState, parsePlay, playWaitSeconds, restSeconds, TICK_SECONDS } from './timing.ts';
+import { FAST_PLAYBACK_SPEED, newPlayState, parsePlay, playWaitSeconds, restSeconds, TICK_SECONDS } from './timing.ts';
 
 describe('Rest (GORILLA.BAS 2079-2089)', () => {
   it('rounds up to whole 18.2 Hz ticks', () => {
@@ -40,6 +40,16 @@ describe('PLAY duration', () => {
     expect(parsePlay('L16N0').seconds).toBe(0.125); // N0 rest of current L
     expect(parsePlay('MLC').seconds).toBe(parsePlay('MSC').seconds);
     expect(parsePlay('T160O0L32EFGEFDC').seconds).toBeCloseTo(0.328125, 9); // intro dance, 1331
+  });
+  it('intro tunes run in the background: Intro PLAYs MB (1391) before GorillaIntro, and MB persists until MF', () => {
+    const st = newPlayState();
+    expect(parsePlay('MBT160O1L8CDEDCDL4ECC', st).background).toBe(true); // 1391, first PLAY of the program
+    for (const s of ['t120o1l16b9n0baan0bn0bn0baaan0b9n0baan0b', 'T160O0L32EFGEFDC']) {
+      const p = parsePlay(s, st); // 1289, 1331
+      expect(p.background).toBe(true);
+      expect(p.events.length).toBeGreaterThan(0);
+    }
+    expect(FAST_PLAYBACK_SPEED * 0.02).toBeCloseTo(TICK_SECONDS, 12); // 20 ms step
   });
   it('rejects bad input', () => {
     expect(() => parsePlay('C65')).toThrow(RangeError);
