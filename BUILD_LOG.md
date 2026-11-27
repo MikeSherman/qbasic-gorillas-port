@@ -380,3 +380,6 @@ The reference screenshots were the colour truth while the port was built by eye,
 
 ### Text screens and typed input captured from real QBasic (2026-11-27, issue #135)
 - New 	ools/dos/make-text-oracle.ps1: the original's SCREEN 0 screens cannot be read with POINT, so a patched copy stuffs keys into the BIOS keyboard buffer before each real INPUT/LINE INPUT/GetNum and dumps B800:0000 (and the bit planes for the SCREEN 9 prompts). One run takes about 4 s under DOSBox-X. Capture only; port code unchanged. Compare script and fixtures live on feat/original-ui (draft PR #69). Report: `docs/reports/ui-text-qbasic-capture.md`.
+
+### Intro tune timing re-measured (2026-11-27, R4)
+- Re-measured the intro tunes at lines 1319 and 1331 in real QBasic 5 times: the spread is at most 0.016 s, so their gaps (1.4 and 2.2 ticks) are real. New probes (`tools/dos/probes/plays.bas`, `playt.bas`, `playu.bas`, `playfg.bas`): 1319's extra 0.045 s comes from its mid-string `o1` (any mid-string O, once per statement), and 1331's 0.12 s shortfall comes from a full queue blocking short strings for fewer starts than notes. No queue model tried (capacity, weights, leave rules, hysteresis, tone+gap entries) fits the intro, playq and playu together within one tick, so `PlayQueue` is unchanged. Report: `evidence/compare/intro-tunes-timing.md` (gitignored, main checkout).

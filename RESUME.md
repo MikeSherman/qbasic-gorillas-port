@@ -111,7 +111,7 @@ committed. This run is a credit-soak prototype and research base for a later gui
 - qbasic rules now: font, LINE and CIRCLE/aspect/arcs are real; the whole qbasic target equals the 20 scripted DOS matches at 0 px (dos-ratchet.json all 0, CROP_BASELINE all 0). Remaining ideas, if wanted: make the qbasic target the default (Mike's decision), add `--target` to ai-match/campaign tools, tiled PAINT and negative angles are not implemented (the game never uses them).
 
 ### Render target PR D (2026-11-27, issue #123)
-- qbasic timing: `PlayQueue` in `src/sim/timing.ts` makes MB PLAY block when QBasic's 17+1 note queue is full (intro tunes 1.9-3.2 s). qb64 unchanged. Known gap: MF does not wait for queued background notes under qbasic (affects only the screen after the intro, on #69). Tests: `src/sim/play-queue.test.ts`.
+- qbasic timing: `PlayQueue` in `src/sim/timing.ts` makes MB PLAY block when QBasic's 17+1 note queue is full (intro tunes 1.9-3.2 s). qb64 unchanged. Known gap: MF does not wait for queued background notes under qbasic (affects only the screen after the intro, on #69). Tests: `src/sim/play-queue.test.ts`. Lines 1319/1331 stay 1.4/2.2 ticks off: re-measured and probed (R4, BUILD_LOG "Intro tune timing re-measured"); no tried model fits all QBasic queue data, so the model is unchanged.
 
 ### Default target qbasic (2026-11-27, issue #125)
 - The default render target is 'qbasic'. Anything compared with QB64 must pass 'qb64' (`--target qb64`, `target: 'qb64'`, `QB64_TARGET`). To switch the default back: `DEFAULT_TARGET` in `src/sim/target.ts` (one line; every gate is pinned, so tests stay green either way, except the target.test default assertions).
