@@ -248,12 +248,26 @@ describe('wired to the sim APIs (names, rounds, gravity, game-over data, timer s
     vi.useFakeTimers();
     try {
       vi.setSystemTime(new Date(2026, 0, 1, 2, 57, 9, 66));
-      const f = new Flow();
+      const f = new Flow({ target: 'qb64' });
       type(f, 'x\n\n1\n\np');
-      const lm = new LiveMatch(0, { rounds: 1, roundSeed: () => timerSeed() });
+      const lm = new LiveMatch(0, { rounds: 1, target: 'qb64', roundSeed: () => timerSeed(new Date(), 'qb64') });
       expect(JSON.stringify(matchOf(f).view().cityscape)).toBe(JSON.stringify(lm.view().cityscape));
-      expect(Math.fround(timerSeed())).toBe(timerSeed());
-      expect(timerSeed()).toBe(10629.06640625); // the value the oracle's t_timer_seed match uses
+      expect(Math.fround(timerSeed(new Date(), 'qb64'))).toBe(timerSeed(new Date(), 'qb64'));
+      expect(timerSeed(new Date(), 'qb64')).toBe(10629.06640625); // the value the oracle's t_timer_seed match uses
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('under qbasic the timer seed is the DOS time in hundredths (issue #139)', () => {
+    vi.useFakeTimers();
+    try {
+      vi.setSystemTime(new Date(2026, 0, 1, 2, 57, 9, 66));
+      const f = new Flow({ target: 'qbasic' });
+      type(f, 'x\n\n1\n\np');
+      const lm = new LiveMatch(0, { rounds: 1, target: 'qbasic', roundSeed: () => timerSeed(new Date(), 'qbasic') });
+      expect(JSON.stringify(matchOf(f).view().cityscape)).toBe(JSON.stringify(lm.view().cityscape));
+      expect(timerSeed(new Date(), 'qbasic')).toBe(Math.fround(10629.05));
     } finally {
       vi.useRealTimers();
     }

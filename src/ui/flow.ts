@@ -520,8 +520,10 @@ export class Flow {
 
   private startPlay(): void {
     const game = { rounds: this.numGames, names: this.names, gravity: this.gravity, playState: this.playState, target: this.target };
-    // real game: RANDOMIZE (TIMER) every round; an injected seed gives a reproducible match
-    this.match = this.seed ? new LiveMatch(this.seed(), game) : new LiveMatch(0, { ...game, roundSeed: () => timerSeed() });
+    // real game: RANDOMIZE (TIMER) every round, TIMER as the target reads it; an injected seed gives a reproducible match
+    this.match = this.seed
+      ? new LiveMatch(this.seed(), game)
+      : new LiveMatch(0, { ...game, roundSeed: () => timerSeed(new Date(), this.target) });
     this.enterAim();
   }
 
