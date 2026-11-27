@@ -96,7 +96,7 @@ const MASKS = new Map<RenderTarget, MaskSet>();
 function masksFor(target: RenderTarget): MaskSet {
   let m = MASKS.get(target);
   if (!m) {
-    if (rule(target, 'gorillaMask') !== 'qb64') throw new Error('gorilla mask rule not implemented for ' + target);
+    if (rule(target, 'gorillaMask') !== rule(target, 'circle')) throw new Error('gorilla mask rule must follow the circle rule for ' + target);
     m = { down: render(3, target), 'left-up': render(2, target), 'right-up': render(1, target) };
     MASKS.set(target, m);
   }
