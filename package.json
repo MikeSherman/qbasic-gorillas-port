@@ -18,6 +18,7 @@
     "compare": "tsx src/tools/compare.ts",
     "compare-match": "tsx src/tools/compare.ts --match",
     "match": "tsx src/demo/match.ts",
+    "timing": "tsx src/demo/timing-report.ts",
     "match-frames": "tsx src/demo/match-frames.ts",
     "gen-matches": "tsx src/tools/gen-matches.ts",
     "ai-match": "tsx src/demo/ai-match.ts",

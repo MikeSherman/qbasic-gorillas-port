@@ -13,7 +13,8 @@ committed. This run is a credit-soak prototype and research base for a later gui
 - Opening screen: 0 differing pixels on 6 seeds. Mid-game: 20 scripted matches (all move
   files committed) at 0 px with identical events, all 20 in the drift gate
   (`src/demo/midgame-oracle-gate.test.ts`, frame hashes plus banana and flight-end impact bits).
-  The live canvas plays through the verified `doShot` path.
+  The live canvas plays through the verified `doShot` path, paced on the original's Rest/PLAY
+  waits (`src/sim/timing.ts`, issue #97, `docs/reports/timing-parity.md`; one knob `PLAYBACK_SPEED`; `loop.ts` is gone). PR #69's live screens must use `frameTimes()` too.
 - Feature-gap items G1 to G9 are done (gravity, self-hit scoring, names, rounds, game over,
   top-return, x87 cos/sin ULP fix, P2 prompt column 66). Whole-game campaign (PR #80): 320 random
   games, all identical to the oracle after the G9 fix (report `docs/reports/whole-game-campaign.md`).
