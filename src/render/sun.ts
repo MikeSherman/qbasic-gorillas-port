@@ -24,7 +24,7 @@ export type SunMood = 'happy' | 'shock';
 
 /** QB64 qb32_line (solid): float32 slope accumulation, round half away from zero. */
 function line(buf: DenseAttrBuffer, x1: number, y1: number, x2: number, y2: number, attr: number, target: RenderTarget): void {
-  if (rule(target, 'line') !== 'qb64-float32') throw new Error('LINE rule not implemented for ' + target);
+  if (rule(target, 'line') === 'qbasic') return lineQBasic(buf, x1, y1, x2, y2, attr);
   const l = Math.abs(x1 - x2);
   const l2 = Math.abs(y1 - y2);
   if (l > l2) {
@@ -47,6 +47,23 @@ function line(buf: DenseAttrBuffer, x1: number, y1: number, x2: number, y2: numb
       y += mi;
       xf = Math.fround(xf + m);
     }
+  }
+}
+
+/**
+ * Real QBasic 1.1 LINE (proven on 576/576 grid lines and the sun-ray image, tools/dos/qbasic-line.mjs):
+ * endpoints ordered left to right (vertical: top to bottom), minor offset = floor(d * t / D + 3/4) in integers.
+ */
+function lineQBasic(buf: DenseAttrBuffer, ax: number, ay: number, bx: number, by: number, attr: number): void {
+  let [x0, y0, x1, y1] = [ax, ay, bx, by];
+  const dx = Math.abs(x1 - x0);
+  const dy = Math.abs(y1 - y0);
+  if (x0 > x1 || (x0 === x1 && y0 > y1)) [x0, y0, x1, y1] = [x1, y1, x0, y0];
+  const sy = y1 >= y0 ? 1 : -1;
+  if (dx >= dy) {
+    for (let t = 0; t <= dx; t++) buf.setAttr(x0 + t, y0 + sy * (dx === 0 ? 0 : Math.floor((dy * t * 4 + 3 * dx) / (dx * 4))), attr);
+  } else {
+    for (let t = 0; t <= dy; t++) buf.setAttr(x0 + Math.floor((dx * t * 4 + 3 * dy) / (dy * 4)), y0 + sy * t, attr);
   }
 }
 

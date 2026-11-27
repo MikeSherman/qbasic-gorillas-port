@@ -27,6 +27,9 @@ export const CROPS: Crop[] = [
   { name: 'score', match: 'open_2024', frame: 'r1-open', x: 270, y: 308, w: 100, h: 14 },
   { name: 'sun', match: 'open_2024', frame: 'r1-open', x: 298, y: 7, w: 45, h: 37 },
   { name: 'gorilla', match: 'open_2024', frame: 'r1-open', x: 156, y: 135, w: 30, h: 30 },
+  { name: 'score2', match: 'c_hit_round2', frame: 'r2-open', x: 270, y: 308, w: 100, h: 14 },
+  { name: 'sunshock', match: 'b_sun', frame: 'r1-t1-sun-shock', x: 298, y: 7, w: 45, h: 37 },
+  { name: 'sunreset', match: 'b_sun', frame: 'r1-t1-sun-reset', x: 298, y: 7, w: 45, h: 37 },
   { name: 'ring', match: 'a_crater', frame: 'r1-t1-exp-e10', x: 0, y: 0, w: 0, h: 0 },
 ];
 
@@ -59,6 +62,8 @@ export function decodeRle(text: string, n: number, name = 'crop'): Uint8Array {
 }
 
 export interface LoadedCrop {
+  match: string;
+  frame: string;
   x: number;
   y: number;
   w: number;
@@ -68,10 +73,10 @@ export interface LoadedCrop {
 
 export function loadCrop(name: string): LoadedCrop {
   const text = readFileSync(`${process.cwd()}/src/render/__fixtures__/dos-crop-${name}.rle`, 'utf8');
-  const m = /^# crop (\d+) (\d+) (\d+) (\d+) /m.exec(text);
+  const m = /^# crop (\d+) (\d+) (\d+) (\d+) frame ([^/\s]+)\/(\S+)/m.exec(text);
   if (!m) throw new Error(`dos-crop-${name}.rle: no "# crop x y w h" header`);
   const [x, y, w, h] = [Number(m[1]), Number(m[2]), Number(m[3]), Number(m[4])] as const;
-  return { x, y, w, h, px: decodeRle(text, w * h, name) };
+  return { match: m[5]!, frame: m[6]!, x, y, w, h, px: decodeRle(text, w * h, name) };
 }
 
 function main(): void {

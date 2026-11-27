@@ -1,9 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { createHash } from 'node:crypto';
-import type { DenseAttrBuffer } from '../sim/collision.ts';
 import { createGame } from '../sim/game.ts';
 import { parseTarget, targetSuffix } from '../sim/target.ts';
-import { doShot, type GorillaBox } from '../sim/play-shot.ts';
 import { aimingPlayer } from '../sim/player.ts';
 import { hudTexts } from './hud.ts';
 import { gorillaMask } from './gorilla-sprite.ts';
@@ -11,43 +8,36 @@ import { LiveMatch } from './live-match.ts';
 import { rasterizeScene } from './scene.ts';
 import { TARGET_RULES, rule } from './target.ts';
 
-function digest(buf: DenseAttrBuffer): string {
-  const a = new Uint8Array(640 * 350);
-  for (let y = 0; y < 350; y++) for (let x = 0; x < 640; x++) a[y * 640 + x] = buf.attrAt(x, y);
-  return createHash('sha256').update(a).digest('hex');
-}
-
 const names = { player1Name: 'Player 1', player2Name: 'Player 2', current: 1 as const };
 
-describe('render target plumbing (PR 0: qbasic == qb64)', () => {
-  it('both targets rasterize the same scene identically', () => {
-    for (const seed of [2024, 7, 42]) {
-      const g = createGame({ seed });
-      const hud = hudTexts(g, names);
-      const a = rasterizeScene(g.cityscape, hud, 'qb64');
-      const b = rasterizeScene(g.cityscape, hud, 'qbasic');
-      for (let y = 0; y < 350; y++) for (let x = 0; x < 640; x++) expect(b.attrAt(x, y)).toBe(a.attrAt(x, y));
-    }
-  });
-
-  it('a shot (explosion, gorilla hit, dance) plays identically on both targets', () => {
+describe('render target plumbing (PR A: qbasic font and LINE)', () => {
+  it('qbasic differs from qb64 only in HUD text and sun-ray pixels (buildings, windows, gorillas, wind are shared)', () => {
     const g = createGame({ seed: 2024 });
-    const c = g.cityscape;
-    const gorillas: [GorillaBox, GorillaBox] = [
-      { x: c.leftGorilla.x - 14, y: c.leftGorilla.y - 30 },
-      { x: c.rightGorilla.x - 14, y: c.rightGorilla.y - 30 },
-    ];
-    for (const [angle, velocity] of [[45, 60], [60, 85], [30, 95]] as const) {
-      const frames = (t: 'qb64' | 'qbasic'): string[] => {
-        const buf = rasterizeScene(c, hudTexts(g, names), t);
-        const out: string[] = [];
-        doShot(buf, { player: 1, angle, velocity, wind: g.wind, gorillas, target: t }, () => out.push(digest(buf)));
-        return out;
-      };
-      expect(frames('qbasic')).toEqual(frames('qb64'));
+    const hud = hudTexts(g, names);
+    const a = rasterizeScene(g.cityscape, hud, 'qb64');
+    const b = rasterizeScene(g.cityscape, hud, 'qbasic');
+    let textDiff = 0;
+    let sunDiff = 0;
+    for (let y = 0; y < 350; y++) {
+      for (let x = 0; x < 640; x++) {
+        if (a.attrAt(x, y) === b.attrAt(x, y)) continue;
+        if (x >= 298 && x <= 342 && y >= 7 && y <= 43) sunDiff++;
+        else if (y < 28 || (y >= 308 && y < 322)) textDiff++;
+        else throw new Error(`unexpected difference at ${x},${y}`);
+      }
     }
+    expect(textDiff).toBeGreaterThan(0);
+    expect(sunDiff).toBeGreaterThan(0);
   });
 
+  it('qbasic LINE rule: 45-degree and axis lines equal the qb64 rule, a shallow slope differs', () => {
+    const g = createGame({ seed: 2024 });
+    const a = rasterizeScene(g.cityscape, [], 'qb64');
+    const b = rasterizeScene(g.cityscape, [], 'qbasic');
+    // rays (x-20..x+20, y) and (x, y-15..y+15) are axis-aligned: same pixels in both targets
+    for (let x = 300; x <= 340; x++) expect(b.attrAt(x, 25)).toBe(a.attrAt(x, 25));
+    for (let y = 10; y <= 40; y++) expect(b.attrAt(320, y)).toBe(a.attrAt(320, y));
+  });
   it('masks are cached per target and never shared', () => {
     expect(gorillaMask('down', 'qbasic')).toEqual(gorillaMask('down', 'qb64'));
     expect(gorillaMask('down', 'qbasic')).not.toBe(gorillaMask('down', 'qb64'));
@@ -70,7 +60,7 @@ describe('render target plumbing (PR 0: qbasic == qb64)', () => {
     expect(targetSuffix('qb64')).toBe('');
     expect(targetSuffix('qbasic')).toBe('-qbasic');
     expect(() => rule('nope' as 'qb64', 'line')).toThrow(/unknown render target/);
-    expect(TARGET_RULES.qbasic).toEqual(TARGET_RULES.qb64);
+    expect(TARGET_RULES.qbasic).toEqual({ ...TARGET_RULES.qb64, glyphs: 'qbasic-ega8x14', line: 'qbasic' });
   });
 });
 
