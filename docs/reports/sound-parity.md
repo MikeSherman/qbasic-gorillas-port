@@ -2,7 +2,7 @@
 
 Branch `feat/original-sound`. Nobody has listened to this: there is no browser or speaker in the build environment. What is proved is timing and pitch arithmetic, by tests.
 
-## 1. Call sites in GORILLA.BAS (11 `PLAY`, 0 `SOUND`)
+## 1. Call sites in GORILLA.BAS (12 `PLAY`, 0 `SOUND`)
 
 `grep` of the source finds no `SOUND` or `BEEP`. Every sound is a `PLAY`.
 
