@@ -14,6 +14,7 @@ param(
   [int]$Timeout = 120,
   [string]$Fpu = 'true',
   [string]$Cycles = 'fixed 30000',
+  [string]$Machine = '',
   [string]$QBasic = '',
   [string]$DosBox = ''
 )
@@ -36,7 +37,8 @@ $text = (Get-Content $Bas -Raw) -replace "`r?`n", "`r`n"
 
 $pinned = Join-Path $root 'docs\dos\dosbox-x.pinned.conf'
 $conf = Join-Path $Work 'run.conf'
-$autoexec = @('', '[cpu]', "fpu=$Fpu", "cycles=$Cycles", '', '[autoexec]', '@echo off', "mount c `"$Work`"", 'c:', 'ver > VER.TXT', 'qbasic /run probe.bas', 'exit')
+$machineSection = if ($Machine) { @('', '[dosbox]', "machine=$Machine") } else { @() }
+$autoexec = $machineSection + @('', '[cpu]', "fpu=$Fpu", "cycles=$Cycles", '', '[autoexec]', '@echo off', "mount c `"$Work`"", 'c:', 'ver > VER.TXT', 'qbasic /run probe.bas', 'exit')
 # a later [cpu] section overrides the pinned fpu value
 Set-Content -Path $conf -Value ((Get-Content $pinned) + $autoexec) -Encoding ASCII
 

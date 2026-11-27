@@ -27,3 +27,17 @@ Results go to `evidence/dos/probes/` (gitignored). Findings: `evidence/compare/q
 | `matches/open_2024.txt`, `open_7.txt` | opening-screen-only runs (`pointcheck` also dumps r1-open with POINT) |
 
 Move files are the ones in `tools/oracle/matches` plus `banevery <k>` and `pointcheck` lines the runner adds. Findings: `evidence/compare/qbasic-dos-frames.md`.
+
+## Raster cause probes (LINE, CIRCLE, font, PLAY)
+
+| file | does |
+|---|---|
+| `probes/raster.bas` | six SCREEN 9 test images by POINT (IMG1..6): sun rays and line fans, short-line grid, circles r 1..30 and 0.5..10, explosion ring stack, aspect (incl. -1.57), gorilla and sun arcs |
+| `probes/font.bas` | CHR$(32..126) in SCREEN 9 to IMG7 |
+| `probes/play.bas` | TIMER around the game's PLAY strings (MB and MF) |
+| `raster-compare.mjs <a> <b> [--cells] [--circles]` | per-image and per-shape pixel differences |
+| `raster-rules.mjs <dir>` | LINE rules checked against IMG2/IMG1 (the QBasic rule reproduces both exactly) |
+| `circle-rules.mjs <dir>` | CIRCLE rules checked against IMG3/4/5/6 |
+| `font-compare.mjs <qbasic IMG7> <qb64 IMG7> name=rom.bin...` | glyphs vs 8x14 ROM font dumps |
+
+`run-dos.ps1 -Machine <ega|vgaonly|svga_s3>` overrides the pinned machine. Findings: `evidence/compare/qbasic-raster-causes.md`.
