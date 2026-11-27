@@ -10,10 +10,12 @@
  * Model: MachSpeed = SPEEDCONST (so Rest t waits t seconds before quantising).
  * The x1.3 at line 437 sits in the CGA branch, not SCREEN 9, so it is not applied.
  * PLAY without MB (foreground) blocks for the music's length even though we are
- * silent; PLAY with MB returns at once. No audio is produced here.
+ * silent; PLAY with MB returns at once (target 'qb64'; under 'qbasic' it blocks once
+ * QBasic's background queue is full, see PlayQueue). No audio is produced here.
  */
 
 import { createPlayState, parsePlayEvents, type PlayState as PlayMusicState } from './play-music.ts';
+import { DEFAULT_TARGET, type RenderTarget } from './target.ts';
 
 export const SPEEDCONST = 500;
 /** Assumed CalcDelay result. The one machine-dependent knob of the original. */
@@ -51,6 +53,8 @@ export interface PlayEvent {
   freq: number;
   fullSeconds: number;
   soundSeconds: number;
+  /** entries in QBasic's background queue (0 rest, 1 note, 2 note with its own length); read only by PlayQueue */
+  queueSlots: number;
 }
 
 /**
@@ -64,7 +68,7 @@ export const newPlayState = createPlayState;
 /** Duration of a PLAY string plus its note events (parsed by play-music.ts, QB64 sub_play). */
 export function parsePlay(music: string, state: PlayState = newPlayState()): PlayTiming {
   const raw = parsePlayEvents(music, state);
-  const events = raw.map((e) => ({ freq: e.frequency, fullSeconds: e.seconds, soundSeconds: e.soundSeconds }));
+  const events = raw.map((e) => ({ freq: e.frequency, fullSeconds: e.seconds, soundSeconds: e.soundSeconds, queueSlots: e.queueSlots }));
   return { seconds: events.reduce((s, e) => s + e.fullSeconds, 0), background: state.background, events };
 }
 
@@ -89,20 +93,93 @@ export interface TimedPlay {
 }
 
 /**
+ * Entries real QBasic's background-music queue holds besides the note that is sounding (target 'qbasic').
+ * Probe tools/dos/probes/playq.bas (evidence/compare/qbasic-arc-rule.md section 5): a background PLAY of up to
+ * 18 plain notes returns at once, each further note blocks for one note length. So 1 sounding + 17 waiting.
+ */
+export const QBASIC_PLAY_QUEUE = 17;
+
+/**
+ * Real QBasic's MB (background) PLAY queue on a monotonic clock (target 'qbasic' only).
+ * A note leaves the queue when it starts sounding. A background PLAY appends its events one by one;
+ * when the next event's slots would overflow the queue, the program waits until enough notes have started.
+ * Slots per event (PlayEvent.queueSlots): rest 0, note 1, note with its own length 2. The probe proves the
+ * capacity for plain notes; the 0 and 2 are fitted to the GorillaIntro timings (play.bas), see the test.
+ * Foreground (MF) PLAY is not changed: it waits its own length, as the qb64 schedule does.
+ * shortcut: MF does not wait for background notes still queued; real QBasic does (measured 1.648 s vs 0.328 s
+ * after the intro tunes). Upgrade together with the dance timing if that ever matters in game.
+ */
+export class PlayQueue {
+  /** seconds since the queue was created */
+  clock = 0;
+  /** when the last queued event ends */
+  private tail = 0;
+  /** start time and slots of every queued note not yet started */
+  private queued: { start: number; slots: number }[] = [];
+
+  advance(seconds: number): void {
+    this.clock += seconds;
+  }
+
+  private used(): number {
+    this.queued = this.queued.filter((q) => q.start > this.clock);
+    return this.queued.reduce((s, q) => s + q.slots, 0);
+  }
+
+  /** Queue a background PLAY; returns the seconds the program blocks (0 while the notes fit). */
+  playBackground(events: readonly PlayEvent[]): number {
+    const t0 = this.clock;
+    for (const e of events) {
+      while (e.queueSlots > 0 && this.used() + e.queueSlots > QBASIC_PLAY_QUEUE) this.clock = this.queued[0]!.start;
+      const start = Math.max(this.tail, this.clock);
+      this.tail = start + e.fullSeconds;
+      if (e.queueSlots > 0) this.queued.push({ start, slots: e.queueSlots });
+    }
+    return this.clock - t0;
+  }
+
+  /** A foreground PLAY: the notes follow the queue; the program wait is the caller's (own length). */
+  playForeground(events: readonly PlayEvent[]): void {
+    let start = Math.max(this.tail, this.clock);
+    for (const e of events) start += e.fullSeconds;
+    this.tail = start;
+  }
+}
+
+/**
  * A Pace that adds every wait to `total` (read and reset by the caller) and records each PLAY call.
  * Pass one PlayState per match to carry T/L/O/M between statements like the original; without it
- * every statement starts from the defaults.
+ * every statement starts from the defaults. Target 'qbasic' adds QBasic's background-queue blocking
+ * (PlayQueue); 'qb64' (default) keeps MB at 0 s, exactly as before.
  */
 export class WaitAccumulator implements Pace {
   total = 0;
   plays: TimedPlay[] = [];
-  constructor(private readonly state?: PlayState) {}
+  private readonly queue: PlayQueue | null;
+  constructor(
+    private readonly state?: PlayState,
+    target: RenderTarget = DEFAULT_TARGET,
+  ) {
+    this.queue = target === 'qbasic' ? new PlayQueue() : null;
+  }
+  private wait(seconds: number): void {
+    this.total += seconds;
+    this.queue?.advance(seconds);
+  }
   rest(t: number): void {
-    this.total += restSeconds(t);
+    this.wait(restSeconds(t));
   }
   play(music: string): void {
     const p = parsePlay(music, this.state);
     this.plays.push({ at: this.total, events: p.events, background: p.background });
+    if (this.queue) {
+      if (p.background) this.total += this.queue.playBackground(p.events);
+      else {
+        this.queue.playForeground(p.events);
+        this.wait(p.seconds);
+      }
+      return;
+    }
     if (!p.background) this.total += p.seconds;
   }
   take(): number {

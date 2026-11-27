@@ -200,7 +200,8 @@ export class LiveMatch {
     const buf = this.buf;
     buf.journal = []; // the previous playback keeps its own array
     const frames: PlaybackFrame[] = [];
-    const pace = new WaitAccumulator(this.playState);
+    // shortcut: a fresh queue per throw; in-game background tunes (4 and 7 notes) never fill QBasic's queue
+    const pace = new WaitAccumulator(this.playState, this.target);
     const out = doShot(
       buf,
       { player, angle, velocity, wind: this.game.wind, gorillas: this.gorillas, pace, target: this.target, ...(this.gravity === undefined ? {} : { gravity: this.gravity }) },
