@@ -5,7 +5,8 @@
  *
  * One line per oracle frame, in the oracle's event order:
  *   <frame> <sha256 of the 640x350 attr bytes, first 16 hex> [<xHex> <yHex>]
- * xHex/yHex are the banana's QB64 DOUBLE bits for ban-* frames.
+ * xHex/yHex are the banana's QB64 DOUBLE bits for ban-* frames; flightend frames
+ * carry the impact point's xHex/yHex the same way.
  */
 
 import { createHash } from 'node:crypto';
@@ -17,11 +18,11 @@ export const frameHash = (attrs: Uint8Array): string => createHash('sha256').upd
 function main(): void {
   const ev = join(process.cwd(), 'evidence', 'oracle');
   for (const match of process.argv.slice(2)) {
-    const events = (JSON.parse(readFileSync(join(ev, `oracle-${match}-events.json`), 'utf8')) as { events: { frame: string; banana?: { xHex: string; yHex: string }; final?: unknown }[] }).events;
+    const events = (JSON.parse(readFileSync(join(ev, `oracle-${match}-events.json`), 'utf8')) as { events: { frame: string; banana?: { xHex: string; yHex: string }; impact?: { xHex: string; yHex: string }; final?: unknown }[] }).events;
     const lines = [`# oracle frame hashes for ${match} (src/demo/oracle-hashes.ts)`];
     for (const e of events) {
       const h = frameHash(new Uint8Array(readFileSync(join(ev, `oracle-${match}-${e.frame}.attr`))));
-      lines.push([e.frame, h, ...(e.banana ? [e.banana.xHex, e.banana.yHex] : []), ...(e.final ? [JSON.stringify(e.final)] : [])].join(' '));
+      lines.push([e.frame, h, ...(e.banana ? [e.banana.xHex, e.banana.yHex] : []), ...(e.impact ? [e.impact.xHex, e.impact.yHex] : []), ...(e.final ? [JSON.stringify(e.final)] : [])].join(' '));
     }
     const out = join(process.cwd(), 'src', 'demo', '__fixtures__', `oracle-${match}.hashes`);
     writeFileSync(out, lines.join('\n') + '\n');

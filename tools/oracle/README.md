@@ -61,4 +61,4 @@ npm run match-frames -- tools/oracle/matches/a_crater.txt
 npm run compare-match -- a_crater
 ```
 
-State on 2026-11-26: 9 matches, 4960 frames, 0 px. Only the 7 move files in `tools\oracle\matches\` are committed (the 6 above plus `j_selfhit_2rounds`); `g_negwind_3rounds`, `h_p2_sun_lob` and `i_extremes` were written by the independent run and exist only in a removed local worktree.
+State on 2026-11-27: 15 matches (all 15 move files are committed in `tools\oracle\matches\`), 6356 frames, 0 px, events identical. All 15 are in the drift gate (`src/demo/midgame-oracle-gate.test.ts`, fixtures `src/demo/__fixtures__/oracle-<match>.hashes`, regenerate with `npx tsx src/demo/oracle-hashes.ts <match>...`). `f_floor` was captured with `-BanEvery 4` and the gate runs it with banEvery 4. The whole-game campaign (320 random games, `tools/campaign/`) also matched the oracle with 0 px and identical events. `verify.ps1` exits 1 if the 2024 repeat is not identical or seed 7 does not differ.
