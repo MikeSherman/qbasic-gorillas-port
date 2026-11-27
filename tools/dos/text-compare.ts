@@ -8,6 +8,7 @@
  * Writes <frame>.real.png, .port.png, .diff.png (red: only real, green: only port, yellow: both, different colour) and
  * prints one line per frame: differing pixels.
  */
+import { Buffer } from 'node:buffer';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { Flow, drawGameOver, drawPlayAgain, sparkleStep } from '../../src/ui/flow.ts';
@@ -145,4 +146,5 @@ for (const e of events) {
 }
 console.log(rows.join('\n'));
 console.log(`total differing pixels: ${total} in ${events.length} frames`);
+
 

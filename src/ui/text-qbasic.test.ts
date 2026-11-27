@@ -4,7 +4,9 @@
  * original GORILLA.BAS ran with stuffed keys. The qbasic target must show the same characters in the same colours
  * (the glyph pixels were compared to 0 px with tools/dos/text-compare.ts, see evidence/compare/ui-text-qbasic-compare.md).
  */
+import { Buffer } from 'node:buffer';
 import { readFileSync } from 'node:fs';
+import { URL } from 'node:url';
 import { gunzipSync } from 'node:zlib';
 import { describe, expect, it } from 'vitest';
 import { Flow, drawGameOver, drawPlayAgain, sparkleStep } from './flow.ts';
@@ -65,4 +67,5 @@ describe('text screens vs real QBasic text memory', () => {
     });
   }
 });
+
 
