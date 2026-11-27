@@ -1,0 +1,3 @@
+{"match":"cg101_001","status":"diverged","frames":1235,"zeroPx":1235,"diffFrames":0,"missingOracle":0,"missingPort":0,"firstDiverging":null,"eventMismatches":546,"firstEvent":"r1-t1-ban-001 banana","banEvery":1,"stress":true}
+{"match":"cg101_002","status":"diverged","frames":743,"zeroPx":743,"diffFrames":0,"missingOracle":0,"missingPort":0,"firstDiverging":null,"eventMismatches":234,"firstEvent":"r1-t1-ban-001 banana","banEvery":1,"stress":true}
+{"match":"cg101_003","status":"diverged","frames":848,"zeroPx":848,"diffFrames":0,"missingOracle":0,"missingPort":0,"firstDiverging":null,"eventMismatches":277,"firstEvent":"r1-t1-ban-003 banana","banEvery":1,"stress":true}

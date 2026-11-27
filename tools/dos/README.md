@@ -52,3 +52,5 @@ Move files are the ones in `tools/oracle/matches` plus `banevery <k>` and `point
 | `fixture-io.mjs` | reads `<NAME>.BIN` or `<NAME>.BIN.gz` |
 | `fixtures/qbasic-raster/` | 13 gzipped QBasic frames (IMG1..7, ARC1..5, PNT1) + manifest; see its README |
 | `probes/arcs.bas`, `paint.bas`, `playq.bas` | arc sweeps and game arcs; PAINT; PLAY queue size |
+
+`run-dos-oracle.ps1 -MoveFile <path>` runs one move file from anywhere under the name on its `match` line (used by `run-campaign.ps1 -Target qbasic`).
