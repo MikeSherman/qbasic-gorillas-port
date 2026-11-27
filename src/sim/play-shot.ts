@@ -23,6 +23,7 @@ import { BANANAS, putSprite } from '../render/banana.ts';
 import { circleQB, type Pen } from '../render/qb-circle.ts';
 import { drawSun } from '../render/sun.ts';
 import { gorillaMask, GORILLA_BOX, type ArmPose } from '../render/gorilla-sprite.ts';
+import type { Pace } from './timing.ts';
 
 export const SCR_W = 640;
 export const SCR_H = 350;
@@ -80,7 +81,8 @@ function drawBan(buf: DenseAttrBuffer, x: number, y: number, rot: number, draw: 
 }
 
 /** SUB DoExplosion: expand in ExplosionColor, contract in BACKATTR, 0.5 radius steps. */
-export function doExplosion(buf: DenseAttrBuffer, x: number, y: number, hook?: FrameHook): void {
+export function doExplosion(buf: DenseAttrBuffer, x: number, y: number, hook?: FrameHook, pace?: Pace): void {
+  pace?.play('MBO0L32EFGEFDC'); // 547, background
   const pen = penFor(buf);
   const radius = SCR_H / 50;
   const inc = 0.5;
@@ -91,11 +93,13 @@ export function doExplosion(buf: DenseAttrBuffer, x: number, y: number, hook?: F
   for (let c = radius; c >= 0; c -= inc) {
     circleQB(pen, x, y, c, BACKATTR);
     hook?.(`exp-c${pad(c * 2, 2)}`);
+    pace?.rest(0.005); // 567 (the FOR 1 TO 100 spin at 563 takes microseconds)
   }
 }
 
 /** FUNCTION ExplodeGorilla: returns the victim (1 left half, 2 right half of the screen). */
-export function explodeGorilla(buf: DenseAttrBuffer, x: number, gorillas: readonly [GorillaBox, GorillaBox], hook?: FrameHook): Player {
+export function explodeGorilla(buf: DenseAttrBuffer, x: number, gorillas: readonly [GorillaBox, GorillaBox], hook?: FrameHook, pace?: Pace): Player {
+  pace?.play('MBO0L16EFGEFDC'); // 963, background; this SUB has no Rest
   const victim: Player = x < SCR_W / 2 ? 1 : 2;
   const g = gorillas[victim - 1]!;
   const pen = penFor(buf);
@@ -128,12 +132,16 @@ export function explodeGorilla(buf: DenseAttrBuffer, x: number, gorillas: readon
 }
 
 /** SUB VictoryDance: four times GorL then GorR at the winner's box. */
-export function victoryDance(buf: DenseAttrBuffer, g: GorillaBox, hook?: FrameHook): void {
+export function victoryDance(buf: DenseAttrBuffer, g: GorillaBox, hook?: FrameHook, pace?: Pace): void {
   for (let i = 1; i <= 4; i++) {
     putGorilla(buf, g, 'left-up');
     hook?.(`dance-${i}L`);
+    pace?.play('MFO0L32EFGEFDC'); // 2287, foreground
+    pace?.rest(0.2); // 2289
     putGorilla(buf, g, 'right-up');
     hook?.(`dance-${i}R`);
+    pace?.play('MFO0L32EFGEFDC'); // 2293, foreground
+    pace?.rest(0.2); // 2295
   }
 }
 
@@ -167,6 +175,8 @@ export interface PlotShotArgs {
   wind: number;
   gravity?: number;
   gorillas: readonly [GorillaBox, GorillaBox];
+  /** receives the original's Rest/PLAY waits at their source points; never changes a frame */
+  pace?: Pace;
 }
 
 export interface PlotShotResult {
@@ -188,6 +198,8 @@ export function plotShot(buf: DenseAttrBuffer, a: PlotShotArgs, hook?: FrameHook
 
   putGorilla(buf, start, player === 1 ? 'left-up' : 'right-up');
   hook?.('pose');
+  a.pace?.play('MBo0L32A-L64CL16BL64A+'); // 1873, background
+  a.pace?.rest(0.1); // 1875
   putGorilla(buf, start, 'down');
   hook?.('armsdown');
 
@@ -221,6 +233,7 @@ export function plotShot(buf: DenseAttrBuffer, a: PlotShotArgs, hook?: FrameHook
   }
 
   while (!impact && onScreen) {
+    a.pace?.rest(0.02); // 1941, every iteration
     if (needErase) {
       needErase = false;
       drawBan(buf, oldx, oldy, oldrot, false);
@@ -272,10 +285,10 @@ export function plotShot(buf: DenseAttrBuffer, a: PlotShotArgs, hook?: FrameHook
 
   let playerHit: 0 | Player = 0;
   if (pointval !== OBJECTCOLOR && impact) {
-    doExplosion(buf, x + adjust, y + adjust, hook);
+    doExplosion(buf, x + adjust, y + adjust, hook, a.pace);
     hook?.('crater');
   } else if (pointval === OBJECTCOLOR) {
-    playerHit = explodeGorilla(buf, x, a.gorillas, hook);
+    playerHit = explodeGorilla(buf, x, a.gorillas, hook, a.pace);
   }
   return { playerHit, sunHit };
 }
@@ -305,7 +318,7 @@ export function doShot(
   if (r.playerHit !== 0) {
     // QBasic passes PlayerNum by reference: DoShot's flip (source 667) changes the caller's Tosser, so on a self-hit the opponent both dances and scores (UpdateScores 1781 sees the flipped Tosser). Oracle-proved: j_selfhit_2rounds r2-open prints 0>Score<1 after a P1 self-hit.
     winner = (3 - r.playerHit) as Player;
-    victoryDance(buf, a.gorillas[winner - 1]!, hook);
+    victoryDance(buf, a.gorillas[winner - 1]!, hook, a.pace);
   }
   if (r.sunHit) {
     drawSun(buf, SUN_X, SUN_Y, 'happy');

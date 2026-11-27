@@ -1,0 +1,75 @@
+# Timing parity: the live game paces itself like the original
+
+Branch `feat/original-timing`. Frames are untouched (the drift gate, `live-match.test.ts` and
+compare-match are unchanged and green); only when each frame is shown changed.
+
+## Model (`src/sim/timing.ts`)
+
+| Item | Source (GORILLA.BAS) | Value used |
+|---|---|---|
+| `SUB Rest (t#)` waits until `TIMER - s# > MachSpeed * t# / SPEEDCONST` | 2079-2089 | strict `>` |
+| `SPEEDCONST` | 123 | 500 |
+| `MachSpeed = CalcDelay` (loop count in 0.5 s, machine dependent) | 339, 485-501 | assumed = `SPEEDCONST`, so Rest t waits t s before quantising (`MACH_SPEED`) |
+| `MachSpeed * 1.3` | 437 | not applied: it sits in the CGA branch (mode 1), not SCREEN 9 |
+| DOS TIMER advances on the BIOS PIT tick | n/a | 65536 / 1193182 = 54.925 ms (`TICK_SECONDS`); Rest waits the smallest whole tick count above its limit |
+| PLAY without `MB` blocks for the music length; with `MB` it returns | QBasic | `parsePlay`, `playWaitSeconds` |
+| `SLEEP 1` after each finished round | 1785 | `ROUND_END_SLEEP = 1` s |
+
+One tunable: `PLAYBACK_SPEED` (default 1, `src/sim/timing.ts`) divides every wait at playback.
+
+Wait points (a `Pace` passed through `PlotShotArgs.pace`; with no `pace` the code is exactly as before):
+
+| Point | Source | Wait |
+|---|---|---|
+| gorilla throw pose, then `Rest .1` | 1873-1875 (PLAY is `MB`) | 2 ticks = 109.85 ms before `armsdown` |
+| every banana loop iteration `Rest .02` | 1941 | 1 tick = 54.93 ms before the next banana frame |
+| explosion contract step `Rest .005` (the `FOR 1 TO 100` spin at 563 is microseconds) | 559-567 | 1 tick per `exp-c*` step; expansion has none |
+| `PLAY "MBO0L32EFGEFDC"` in DoExplosion | 547 | background, 0 |
+| ExplodeGorilla `PLAY "MBO0L16EFGEFDC"` | 963 | background, 0; the SUB has no Rest |
+| VictoryDance, 8 times: `PLAY "MFO0L32EFGEFDC"` then `Rest .2` | 2283-2297 | 0.4375 s + 4 ticks (0.2197 s) = 0.6572 s per pose |
+
+PLAY parser: tempo (T, default 120), length (L, default 4, per-note digits), dots (1.5x, 1.75x),
+N (N0 is a rest of the current L), P, M modes (ML/MS/MN do not change total length; the last of
+MB/MF decides blocking), O, <, > ignored (pitch only). Bad input throws `RangeError`. No audio.
+
+## Wiring
+
+- `live-match.ts`: `Playback.frames[i].waitBefore` (seconds between the previous frame and frame i)
+  and `Playback.tailWait`; `frameTimes(pb, speed)` gives each frame's time. The tail of a round-ending
+  hit is the `SLEEP 1`.
+- `GorillaCanvas.tsx` replays on those times (requestAnimationFrame, a late display skips
+  intermediate frames, the end state is the same).
+- Retired: `src/render/loop.ts` and `loop.test.ts` (STEP_HZ = 50 fixed cadence, 20 ms per frame). Nothing else used them.
+- `npm run timing -- <move-file>` prints per-throw wall time without a browser.
+
+## Before and after (`npm run timing`, headless, from the schedule)
+
+Before = one frame per 1/50 s (the old canvas), after = this model.
+
+| Case | Before | After |
+|---|---|---|
+| one banana step | 20 ms | 54.9 ms |
+| miss with crater (a_crater throw 1, 89 frames) | 1.78 s | 4.01 s |
+| hit with explosion and dance (c_hit_round2 throw 1, 206 frames) | 4.12 s | 11.75 s (dance 8 x 0.657 = 5.26 s, SLEEP 1 s) |
+| c_hit_round2 whole match (2 throws) | 7.22 s | 26.25 s |
+
+(The old pace was the 50 Hz step, but a frame drawn per step that was also quantised to display
+refresh could look faster in a browser; the figures above are the nominal schedule.)
+
+## Tests
+
+`src/sim/timing.test.ts` (Rest ticks 54.9/109.9/219.7 ms, exact-multiple rounding, PLAY 0.4375 s,
+MB = 0, tempo/dots/N0/P, bad input) and `src/render/live-timing.test.ts` (waits on a real match:
+pose/armsdown/ban-000, explosion steps, dance 0.4375 + 0.2197, SLEEP, and speed x4 changes only the
+times while the journal and frame list stay identical).
+
+## Unverified
+
+- Real machine pace: CalcDelay on Mike's 1991 target is unknown, so MachSpeed = SPEEDCONST is an
+  assumption. On a fast machine the original waits much longer, on a slow one shorter.
+- Rest starts at a random phase of the 18.2 Hz tick, so a real wait is between n-1 and n ticks;
+  the model uses n.
+- SLEEP 1 is modelled as exactly 1 s. PLAY strings are measured by reading the QBasic manual
+  semantics, not against DOS or QB64 timing; QB64 may differ.
+- Intro dance and sparkle screens (lines 1281-1343) are not in the live game and are not scheduled.
+- No browser run (Docker closed): `GorillaCanvas.tsx` timing is checked by typecheck/build and the pure schedule only.

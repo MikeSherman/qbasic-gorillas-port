@@ -2,8 +2,7 @@ import { useEffect, useRef, useState, useCallback, useMemo } from 'react';
 import { DenseAttrBuffer } from '../sim/collision.ts';
 import { attrBufferToRGBA } from './scene.ts';
 import { buildGorillaPalette } from './ega-palette.ts';
-import { createAccumulator, stepsForElapsed } from './loop.ts';
-import { applyJournal, copyBuffer, LiveMatch, type Playback } from './live-match.ts';
+import { applyJournal, copyBuffer, frameTimes, LiveMatch, type Playback } from './live-match.ts';
 import { aimingPlayer } from '../sim/player.ts';
 import { clampGetNum, GETNUM_MAX } from '../sim/qb-math.ts';
 
@@ -27,7 +26,7 @@ interface Props {
 /**
  * Canvas renderer. Every throw is played through the faithful shot layer
  * (LiveMatch -> doShot, the same code `npm run match-frames` runs); the canvas
- * replays the recorded frames one per fixed-timestep tick, so the banana is drawn
+ * replays the recorded frames on the original's wait schedule, so the banana is drawn
  * and erased each step like the original, with no trail.
  */
 export function GorillaCanvas({ seed }: Props) {
@@ -56,32 +55,29 @@ export function GorillaCanvas({ seed }: Props) {
     if (!busy) paint(match.idleFrame(angle, velocity));
   }, [match, busy, angle, velocity, paint]);
 
-  /** Replay one throw's frames at STEP_HZ frames per second; resolves when the last frame is shown. */
+  /** Replay one throw on the original's Rest/PLAY schedule (src/sim/timing.ts); resolves after its trailing wait. */
   const play = useCallback(
     (pb: Playback) =>
       new Promise<void>((resolve) => {
         const id = run.current;
         const disp = copyBuffer(pb.start, new DenseAttrBuffer(640, 350));
-        let acc = createAccumulator();
+        const { at: due, end } = frameTimes(pb);
         let next = 0; // index of the next frame to show
-        let at = 0; // journal offset applied so far
-        let last = performance.now();
+        let applied = 0; // journal offset applied so far
+        const t0 = performance.now();
         const tick = (now: number) => {
           if (id !== run.current) return resolve();
-          const r = stepsForElapsed(acc, (now - last) / 1000);
-          acc = r.acc;
-          last = now;
-          if (r.steps > 0) {
-            const to = Math.min(pb.frames.length, next + r.steps);
-            if (to > next) {
-              const upto = pb.frames[to - 1]!.upto;
-              applyJournal(disp, pb.journal, at, upto);
-              at = upto;
-              next = to;
-              paint(disp);
-            }
+          const el = (now - t0) / 1000;
+          let to = next;
+          while (to < pb.frames.length && due[to]! <= el) to++;
+          if (to > next) {
+            const upto = pb.frames[to - 1]!.upto; // a late display skips frames, never changes the end state
+            applyJournal(disp, pb.journal, applied, upto);
+            applied = upto;
+            next = to;
+            paint(disp);
           }
-          if (next < pb.frames.length) requestAnimationFrame(tick);
+          if (next < pb.frames.length || el < end) requestAnimationFrame(tick);
           else resolve();
         };
         requestAnimationFrame(tick);
