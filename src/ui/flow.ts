@@ -11,7 +11,7 @@ import { DEFAULT_CONFIG, finalScores, normalizeName, parseRounds, timerSeed } fr
 import { putGorilla } from '../sim/play-shot.ts';
 import { aimingPlayer } from '../sim/player.ts';
 import { applyJournal, copyBuffer, frameTimes, LiveMatch, playTimes, type Playback } from '../render/live-match.ts';
-import { newPlayState, parsePlay } from '../sim/timing.ts';
+import { newPlayState, WaitAccumulator } from '../sim/timing.ts';
 import type { PlayCall } from '../audio/types.ts';
 import { centerCol, hudTexts, P2_PROMPT_COL, stampHud, stampText } from '../render/hud.ts';
 import type { ArmPose } from '../render/gorilla-sprite.ts';
@@ -183,6 +183,10 @@ export class Flow {
   dirty = true;
   private readonly target: RenderTarget;
   private readonly con: TextConsole;
+  /** the intro's PLAY schedule (target-dependent queue); the match has its own per throw */
+  private readonly pace: WaitAccumulator;
+  /** seconds the queue clock is ahead of the flow's clock (blocks already counted) */
+  private paceAhead = 0;
   private readonly seed: (() => number) | undefined;
   private readonly sound: FlowOptions['sound'];
   /** the program's one PLAY state (QB64 keeps it in statics, audio.cpp 898-905) */
@@ -209,15 +213,23 @@ export class Flow {
   constructor(opts: FlowOptions = {}) {
     this.target = opts.target ?? DEFAULT_TARGET;
     this.con = new TextConsole(this.target);
+    this.pace = new WaitAccumulator(this.playState, this.target);
     this.seed = opts.seed;
     this.sound = opts.sound;
     this.enterIntro();
   }
 
-  /** One PLAY statement: always parsed into the shared state (so T/L/O/M carry over like the original), sounded when a sink is set. */
-  private playTune(music: string): void {
-    const p = parsePlay(music, this.playState);
-    this.sound?.({ events: p.events, background: p.background }, 0);
+  /**
+   * One PLAY statement: always parsed into the shared state (so T/L/O/M carry over like the original), sounded when a sink is set.
+   * Returns the seconds the program blocks on it under the target's schedule (qb64: MB 0 s; qbasic: MB blocks once QBasic's queue is full).
+   */
+  private playTune(music: string): number {
+    this.pace.play(music);
+    const call = this.pace.takePlays()[0]!;
+    this.sound?.({ events: call.events, background: call.background }, 0);
+    const block = this.pace.take();
+    this.paceAhead += block; // the queue clock has already counted this block
+    return block;
   }
 
   /** True while the keyboard types text (F and Alt+Enter must then not be eaten as shortcuts: F is a letter). */
@@ -289,6 +301,10 @@ export class Flow {
   // ---- time -------------------------------------------------------------------------------
 
   advance(ms: number): void {
+    // real time drains the qbasic music queue; time it already counted while a PLAY blocked is not counted twice
+    const counted = Math.min(this.paceAhead, ms / 1000);
+    this.paceAhead -= counted;
+    this.pace.elapse(ms / 1000 - counted);
     switch (this.phase) {
       case 'intro':
       case 'gameover':
@@ -470,8 +486,9 @@ export class Flow {
     putGorilla(v.buf, OBJECTS.left, s.left, this.target);
     putGorilla(v.buf, OBJECTS.right, s.right, this.target);
     // PUT, PUT, PLAY, Rest (1285-1341); step 0 is the Rest 1 hold with no tune
-    if (v.step >= 1) this.playTune(VIEW_TUNES[v.step - 1] ?? VIEW_DANCE_TUNE);
-    v.left = s.ms;
+    // under qbasic the PLAY itself blocks once the music queue is full, before the Rest starts
+    const block = v.step >= 1 ? this.playTune(VIEW_TUNES[v.step - 1] ?? VIEW_DANCE_TUNE) : 0;
+    v.left = s.ms + block * 1000;
     this.dirty = true;
   }
 

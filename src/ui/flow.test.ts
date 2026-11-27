@@ -7,6 +7,7 @@ import { timerSeed } from '../sim/game.ts';
 import { Flow, drawGameOver, drawIntro } from './flow.ts';
 import { TextConsole } from './console.ts';
 import { qbVal } from './qb-val.ts';
+import { newPlayState, WaitAccumulator } from '../sim/timing.ts';
 
 /** column (1-based) where `text` starts on a console row, -1 if absent */
 function colOf(con: TextConsole, row: number, text: string): number {
@@ -339,5 +340,43 @@ describe('render target (qb64 | qbasic) in the UI', () => {
     const f = new Flow({ seed: () => 2024, target: 'qbasic' });
     expect(f.frame().buf.height).toBe(350);
     expect(new Flow({ seed: () => 2024 }).frame().buf.height).toBe(400);
+  });
+});
+
+describe('View Intro follows the target schedule', () => {
+  /** milliseconds from pressing V until the game screen, stepping 5 ms */
+  const viewMs = (target: 'qb64' | 'qbasic', keyGapMs: number): number => {
+    const f = new Flow({ seed: () => 2024, target });
+    type(f, 'x\n\n\n\n');
+    f.advance(keyGapMs); // time at the prompts drains QBasic's queue (1391 is still sounding without it)
+    f.key('v');
+    let t = 0;
+    while (f.phase === 'view' && t < 120000) {
+      f.advance(5);
+      t += 5;
+    }
+    expect(f.phase).toBe('aim');
+    return t;
+  };
+  it('qb64: only the Rests (1 + 4 x 0.3 + 8 x 0.1 = 3.0 s); qbasic adds the PLAY blocks QBasic measured (about 13 s)', () => {
+    const q = viewMs('qb64', 5000);
+    expect(Math.abs(q - 3000)).toBeLessThanOrEqual(10);
+    expect(viewMs('qb64', 0)).toBe(q);
+    const b = viewMs('qbasic', 5000);
+    // the same schedule straight from src/sim/timing.ts: 1391, the prompts, then PLAY + Rest per pose (1285-1341)
+    const pace = new WaitAccumulator(newPlayState(), 'qbasic');
+    pace.play('MBT160O1L8CDEDCDL4ECC');
+    pace.elapse(5);
+    let blocks = 0;
+    const tunes = ['t120o1l16b9n0baan0bn0bn0baaan0b9n0baan0b', 'o2l16e-9n0e-d-d-n0e-n0e-n0e-d-d-d-n0e-9n0e-d-d-n0e-', 'o2l16g-9n0g-een0g-n0g-n0g-eeen0g-9n0g-een0g-', 'o2l16b9n0baan0g-n0g-n0g-eeen0o1b9n0baan0b'];
+    const steps: [string, number][] = [...tunes.map((t): [string, number] => [t, 0.3]), ...Array<[string, number]>(8).fill(['T160O0L32EFGEFDC', 0.1])];
+    for (const [t, rest] of steps) {
+      pace.play(t);
+      blocks += pace.take();
+      pace.elapse(rest);
+    }
+    expect(blocks).toBeGreaterThan(10); // the intro is about 4x longer than under qb64
+    expect(Math.abs(b - q - blocks * 1000)).toBeLessThanOrEqual(15); // 5 ms steps
+
   });
 });
