@@ -23,8 +23,8 @@ export interface AudioCtxLike {
 export interface AudioPlayer {
   /** Resume the context; call from the first key press or click (autoplay policy). */
   unlock(): void;
-  /** Queue one PLAY call. Returns when an MF call returns (context seconds), else null. */
-  play(call: PlayCall): number | null;
+  /** Queue one PLAY call that starts delay seconds from now (default 0). Returns when an MF call returns (context seconds), else null. */
+  play(call: PlayCall, delay?: number): number | null;
   setMuted(m: boolean): void;
   toggleMuted(): boolean;
   isMuted(): boolean;
@@ -42,9 +42,9 @@ export function createPlayer(ctx: AudioCtxLike): AudioPlayer {
     unlock() {
       if (ctx.state === 'suspended') void ctx.resume();
     },
-    play(call) {
+    play(call, delay = 0) {
       // The queue advances while muted so un-muting mid-tune stays in step.
-      const r = scheduleCall(call, ctx.currentTime, queueEnd);
+      const r = scheduleCall(call, ctx.currentTime + delay, queueEnd);
       queueEnd = r.queueEnd;
       if (!muted) {
         for (const t of r.tones) {
