@@ -22,15 +22,12 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { parseMoveFile, runMatch, type FrameEvent } from './match-frames.ts';
-import { frameHash } from './oracle-hashes.ts';
+import { frameHash, parseHashes } from './oracle-hashes.ts';
 
 describe('mid-game oracle gate (QB64 frames, attr space)', () => {
   for (const match of ['a_crater', 'b_sun', 'c_hit_round2', 'd_selfhit', 'e_offscreen', 'f_floor', 'j_selfhit_2rounds', 'g_negwind_3rounds', 'h_p2_sun_lob', 'i_extremes', 'k_top_return', 'l_gravity5', 'm_gravity20', 'n_vel01_decimal', 'o_names_rounds', 'p_x87_corners', 'q_decimal_velocity', 'r_frac_seed', 's_big_seed', 't_timer_seed']) {
     it(`${match}: every frame and banana position equals the oracle`, () => {
-      const want = readFileSync(`${process.cwd()}/src/demo/__fixtures__/oracle-${match}.hashes`, 'utf8')
-        .split(/\r?\n/)
-        .filter((l) => l && !l.startsWith('#'))
-        .map((l) => l.split(' '));
+      const want = parseHashes(readFileSync(`${process.cwd()}/src/demo/__fixtures__/oracle-${match}.hashes`, 'utf8'), match);
       const got: string[][] = [];
       const sink = (name: string, attrs: Uint8Array, ev: FrameEvent): void => {
         got.push([name, frameHash(attrs), ...(ev.banana ? [ev.banana.xHex, ev.banana.yHex] : []), ...(ev.impact ? [ev.impact.xHex, ev.impact.yHex] : []), ...(ev.final ? [JSON.stringify(ev.final)] : [])]);
@@ -41,4 +38,13 @@ describe('mid-game oracle gate (QB64 frames, attr space)', () => {
       expect(got.length).toBe(want.length);
     });
   }
+});
+
+describe('parseHashes (L5)', () => {
+  it('rejects a fixture that has only comments', () => {
+    expect(() => parseHashes('# header\n\n# nothing else\n', 'empty')).toThrow(/no frame lines/);
+  });
+  it('keeps data lines and skips # lines', () => {
+    expect(parseHashes('# h\nr1-open abc\n')).toEqual([['r1-open', 'abc']]);
+  });
 });

@@ -151,6 +151,23 @@ export function indexEvents(json: unknown): Map<string, Ev> {
   return map;
 }
 
+/** Frame names that occur more than once in an events file (indexEvents would keep only the last). */
+export function duplicateFrames(json: unknown): string[] {
+  let arr: unknown = json;
+  if (arr && !Array.isArray(arr) && typeof arr === 'object') arr = (arr as Ev)['events'] ?? (arr as Ev)['frames'];
+  const seen = new Set<string>();
+  const dup = new Set<string>();
+  if (Array.isArray(arr)) {
+    for (const e of arr) {
+      const f = e && typeof e === 'object' ? (e as Ev)['frame'] : undefined;
+      if (typeof f !== 'string') continue;
+      if (seen.has(f)) dup.add(f);
+      seen.add(f);
+    }
+  }
+  return [...dup];
+}
+
 function same(a: unknown, b: unknown): boolean {
   return JSON.stringify(a) === JSON.stringify(b);
 }
@@ -160,6 +177,9 @@ export function diffEvents(oracle: unknown, port: unknown): EventMismatch[] {
   const o = indexEvents(oracle);
   const p = indexEvents(port);
   const out: EventMismatch[] = [];
+  for (const [side, json] of [['oracle', oracle], ['port', port]] as const) {
+    for (const frame of duplicateFrames(json)) out.push({ frame, field: '(duplicate)', oracle: side === 'oracle' ? 'duplicate' : 'ok', port: side === 'port' ? 'duplicate' : 'ok' });
+  }
   for (const frame of [...new Set([...o.keys(), ...p.keys()])].sort(compareFrameNames)) {
     const a = o.get(frame);
     const b = p.get(frame);
@@ -226,7 +246,8 @@ export function runMatch(evidenceDir: string, match: string): MatchReport {
     match,
     frames,
     firstDivergingFrame: bad[0]?.frame ?? null,
-    failures: bad.length + (events.checked ? events.mismatches.length : 1),
+    // zero frames is a failure: a capture that wrote nothing (or misnamed frames) must not read as "identical"
+    failures: bad.length + (events.checked ? events.mismatches.length : 1) + (frames.length === 0 ? 1 : 0),
     events,
   };
   writeFileSync(join(outDir, `match-${match}.json`), JSON.stringify(report, null, 2));

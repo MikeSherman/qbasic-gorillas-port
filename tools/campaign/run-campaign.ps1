@@ -66,6 +66,9 @@ foreach ($f in $files) {
   Write-Output ("[{0}] {1}" -f (Get-Date -Format 'HH:mm:ss'), $name)
   Wait-Memory
   $status = $null; $note = ''
+  # stale files of an earlier run of this name must not be read as this run's result (review-3 M2)
+  Remove-Frames $name
+  Remove-Item (Join-Path $root "evidence\compare\match-$name.json") -Force -ErrorAction SilentlyContinue
   try {
     & powershell -NoProfile -File (Join-Path $root 'tools\oracle\capture-match.ps1') -MoveFile $f.FullName -BanEvery $BanEvery 2>&1 | Out-Host
     if ($LASTEXITCODE -ne 0) { throw "capture-match exit $LASTEXITCODE" }
@@ -76,7 +79,8 @@ foreach ($f in $files) {
   }
   if (-not $status) {
     & npm.cmd run compare-match -- $name 2>&1 | Select-Object -Last 3 | Out-Host
-    # exit 1 = differences found, anything else with no json = tool failure
+    # exit 0 = identical, 1 = differences found, anything else = tool failure
+    if ($LASTEXITCODE -ne 0 -and $LASTEXITCODE -ne 1) { $status = 'compare-error'; $note = "compare-match exit $LASTEXITCODE" }
   }
   $json = Join-Path $root "evidence\compare\match-$name.json"
   if ($status) {
@@ -87,6 +91,7 @@ foreach ($f in $files) {
   if (-not (Test-Path $json)) { Add-Row @{ match = $name; status = 'compare-error'; note = 'no compare json' }; continue }
   $row = & node $sum row $json
   $obj = $row | ConvertFrom-Json
+  if ($obj.frames -eq 0) { Add-Row @{ match = $name; status = 'compare-error'; note = 'compare json has 0 frames' }; continue }
   if ($obj.status -eq 'ok') {
     Remove-Frames $name
     Remove-Item $json -Force

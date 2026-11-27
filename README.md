@@ -15,9 +15,9 @@ Measured against the original compiled with QB64 V2.1 (the "oracle"), not by eye
 
 - **Opening screen:** 0 differing pixels over the full 640x350 frame on 6 seeds
   (0, -5, 1, 31337, 123456, 2024), HUD on. See `evidence/compare/first-compare.md`.
-- **Mid-game:** 15 scripted matches (15 move files committed in `tools/oracle/matches/`), 6356 frames (banana flight, explosions, craters,
+- **Mid-game:** 20 scripted matches (20 move files committed in `tools/oracle/matches/`), 8785 frames (the lines of the 20 drift-gate fixtures) (banana flight, explosions, craters,
   gorilla explosion, victory dance, sun shock, round 2 and 3), 0 differing pixels in
-  every frame, and all 15 are in the drift gate (frame hashes plus banana and flight-end impact bits). Banana positions and impact points are bit-exact in every captured match (`g_negwind_3rounds`, `h_p2_sun_lob` and `i_extremes` joined the drift gate in PR #70, `k_top_return`, 437 frames with bananas leaving through the top and returning, in PR #72; gravity 5 and 20, velocity 0/1 and decimal angles in PR #74; names, rounds and the game-over event in PR #76).
+  every frame, and all 20 are in the drift gate (frame hashes plus banana and flight-end impact bits). Banana positions and impact points are bit-exact in every captured match (`g_negwind_3rounds`, `h_p2_sun_lob` and `i_extremes` joined the drift gate in PR #70, `k_top_return`, 437 frames with bananas leaving through the top and returning, in PR #72; gravity 5 and 20, velocity 0/1 and decimal angles in PR #74; names, rounds and the game-over event in PR #76).
   See `evidence/compare/midgame-compare.md`.
 - **Live game:** the canvas plays throws through the same verified `doShot` path
   (`src/sim/play-shot.ts`) that the mid-game comparison uses, so what you see in the
@@ -47,7 +47,7 @@ Needs Node and npm. No other tools are needed to play or run the tests.
 ```bash
 npm install
 npm run dev        # Vite dev server at http://127.0.0.1:5173 (play, or Watch AI vs AI)
-npm run check      # typecheck + lint + test (the green gate; 28 files, 238 tests)
+npm run check      # typecheck + lint + test (the green gate; 28 files, 250 tests)
 ```
 
 On Windows PowerShell, use `npm.cmd` instead of `npm` when passing flags after `--`
