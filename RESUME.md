@@ -12,13 +12,14 @@ committed. This run is a credit-soak prototype and research base for a later gui
 ## State (as of origin/main 7d0a40c, PR #65, 2026-11-26)
 - Opening screen: 0 differing pixels on 6 seeds. Mid-game: 4960 frames over 9 scripted
   matches at 0 px, plus `j_selfhit_2rounds` (296 frames, PR #65). The live canvas plays through the verified `doShot` path.
-  `npm run check`: 26 files, 215 tests green.
+  `npm run check`: 28 files, 234 tests green.
 - Not done: **sound** (deferred, do it last), the text-mode UI (local branch
   `feat/original-ui`, worktree `gorillas-port-ui`, not on origin, **must not be merged**),
   real QBasic under DOSBox, browser-level check of the live canvas, and the items in
   `evidence/compare/feature-gap-audit.md`.
 - Details and links: `README.md` (what works, scripts, oracle how-to), `BUILD_LOG.md`
   (dated entries with issue and PR links), `evidence/compare/*.md` (local reports).
+- Whole-game campaign (random full matches vs the oracle): `tools/campaign/run-campaign.ps1`, see README; the report is `evidence/compare/whole-game-campaign.md`.
 
 ## Rules (do not violate)
 - **Write access: this repo only**, `git@github.com:MikeSherman/gorillas-port-unattended-prototype.git`.
