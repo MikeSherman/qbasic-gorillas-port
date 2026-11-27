@@ -17,7 +17,7 @@ import { DenseAttrBuffer } from '../sim/collision.ts';
 import { DEFAULT_CONFIG, nextRoundSeed, startRound, type GameConfig, type GameState, type PlayerId } from '../sim/game.ts';
 import { doShot, type GorillaBox } from '../sim/play-shot.ts';
 import { toIntegerVelocity } from '../sim/qb-math.ts';
-import { newPlayState, PLAYBACK_SPEED, ROUND_END_SLEEP, WaitAccumulator, type TimedPlay } from '../sim/timing.ts';
+import { newPlayState, PLAYBACK_SPEED, ROUND_END_SLEEP, WaitAccumulator, type PlayState, type TimedPlay } from '../sim/timing.ts';
 import { INITIAL_STATE } from '../sim/rng.ts';
 import { centerCol, hudTexts, stampHud, stampText, type HudText } from './hud.ts';
 import { rasterizeScene } from './scene.ts';
@@ -118,6 +118,8 @@ export interface LiveOptions {
   gravity?: number;
   /** raster target, fixed for the whole match (buffer and sprites are built with it); default qb64 */
   target?: RenderTarget;
+  /** PLAY state shared with the screens before the match (Intro, GorillaIntro), so T/L/O/M carry over like the original */
+  playState?: PlayState;
 }
 
 export class LiveMatch {
@@ -126,7 +128,7 @@ export class LiveMatch {
   over = false;
   buf: JournalBuffer = new JournalBuffer(640, 350);
   /** PLAY mode (T, L, O, M) kept across throws like the original's PLAY state */
-  private readonly playState = newPlayState();
+  private readonly playState: PlayState;
   private game!: GameState;
   private gorillas!: [GorillaBox, GorillaBox];
   private rngState = INITIAL_STATE;
@@ -139,6 +141,7 @@ export class LiveMatch {
   private readonly config: GameConfig;
 
   constructor(seed: number, opts: LiveOptions = {}) {
+    this.playState = opts.playState ?? newPlayState();
     this.rounds = opts.rounds ?? 3;
     this.target = opts.target ?? DEFAULT_TARGET;
     this.roundSeed = opts.roundSeed ?? ((r) => (r === 1 ? seed : nextRoundSeed(seed, r)));

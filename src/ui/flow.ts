@@ -10,7 +10,9 @@ import { DenseAttrBuffer } from '../sim/collision.ts';
 import { DEFAULT_CONFIG, finalScores, normalizeName, parseRounds, timerSeed } from '../sim/game.ts';
 import { putGorilla } from '../sim/play-shot.ts';
 import { aimingPlayer } from '../sim/player.ts';
-import { applyJournal, copyBuffer, frameTimes, LiveMatch, type Playback } from '../render/live-match.ts';
+import { applyJournal, copyBuffer, frameTimes, LiveMatch, playTimes, type Playback } from '../render/live-match.ts';
+import { newPlayState, parsePlay } from '../sim/timing.ts';
+import type { PlayCall } from '../audio/types.ts';
 import { centerCol, hudTexts, P2_PROMPT_COL, stampHud, stampText } from '../render/hud.ts';
 import type { ArmPose } from '../render/gorilla-sprite.ts';
 import { TextConsole } from './console.ts';
@@ -52,7 +54,20 @@ export interface FlowOptions {
    * Without it the real game seeds every round from the clock (timerSeed), like RANDOMIZE (TIMER).
    */
   seed?: () => number;
+  /** Receives every PLAY statement the flow reaches, `delay` seconds from now. Unset in tests and tools, so they stay silent. */
+  sound?: (call: PlayCall, delay: number) => void;
 }
+
+/** GorillaIntro's four pose tunes (1289, 1299, 1309, 1319) and its dance tune (1331, 1339). */
+const VIEW_TUNES = [
+  't120o1l16b9n0baan0bn0bn0baaan0b9n0baan0b',
+  'o2l16e-9n0e-d-d-n0e-n0e-n0e-d-d-d-n0e-9n0e-d-d-n0e-',
+  'o2l16g-9n0g-een0g-n0g-n0g-eeen0g-9n0g-een0g-',
+  'o2l16b9n0baan0g-n0g-n0g-eeen0o1b9n0baan0b',
+];
+const VIEW_DANCE_TUNE = 'T160O0L32EFGEFDC';
+/** Intro, before SparklePause (1391). */
+const INTRO_TUNE = 'MBT160O1L8CDEDCDL4ECC';
 
 const SPARKLE = '*    '.repeat(17); // a$ in SparklePause (2187)
 /** Longest typed angle/velocity we echo; the original is unbounded (it would wrap past column 80). */
@@ -162,6 +177,9 @@ export class Flow {
   dirty = true;
   private readonly con = new TextConsole();
   private readonly seed: (() => number) | undefined;
+  private readonly sound: FlowOptions['sound'];
+  /** the program's one PLAY state (QB64 keeps it in statics, audio.cpp 898-905) */
+  private readonly playState = newPlayState();
   private names: [string, string] = [DEFAULT_CONFIG.player1Name, DEFAULT_CONFIG.player2Name];
   private numGames = DEFAULT_CONFIG.rounds;
   private gravity = DEFAULT_CONFIG.gravity;
@@ -183,7 +201,14 @@ export class Flow {
 
   constructor(opts: FlowOptions = {}) {
     this.seed = opts.seed;
+    this.sound = opts.sound;
     this.enterIntro();
+  }
+
+  /** One PLAY statement: always parsed into the shared state (so T/L/O/M carry over like the original), sounded when a sink is set. */
+  private playTune(music: string): void {
+    const p = parsePlay(music, this.playState);
+    this.sound?.({ events: p.events, background: p.background }, 0);
   }
 
   /** True while the keyboard types text (F and Alt+Enter must then not be eaten as shortcuts: F is a letter). */
@@ -302,6 +327,7 @@ export class Flow {
     this.match = null;
     this.phase = 'intro';
     drawIntro(this.con);
+    this.playTune(INTRO_TUNE); // 1391, then SparklePause
     this.sparkleA = 0;
     this.sparkleMs = 0;
     this.dirty = true;
@@ -434,6 +460,8 @@ export class Flow {
     const s = VIEW_STEPS[v.step]!;
     putGorilla(v.buf, OBJECTS.left, s.left);
     putGorilla(v.buf, OBJECTS.right, s.right);
+    // PUT, PUT, PLAY, Rest (1285-1341); step 0 is the Rest 1 hold with no tune
+    if (v.step >= 1) this.playTune(VIEW_TUNES[v.step - 1] ?? VIEW_DANCE_TUNE);
     v.left = s.ms;
     this.dirty = true;
   }
@@ -465,7 +493,7 @@ export class Flow {
   }
 
   private startPlay(): void {
-    const game = { rounds: this.numGames, names: this.names, gravity: this.gravity };
+    const game = { rounds: this.numGames, names: this.names, gravity: this.gravity, playState: this.playState };
     // real game: RANDOMIZE (TIMER) every round; an injected seed gives a reproducible match
     this.match = this.seed ? new LiveMatch(this.seed(), game) : new LiveMatch(0, { ...game, roundSeed: () => timerSeed() });
     this.enterAim();
@@ -548,6 +576,7 @@ export class Flow {
     const pb = this.match!.throwShot(angle, velocity);
     // the original's Rest/PLAY schedule (src/sim/timing.ts); a hit's SLEEP 1 is the sleep phase below
     const times = frameTimes(pb);
+    if (this.sound) for (const p of playTimes(pb)) this.sound(p.call, p.start); // throw, explosions, dance at their wait times
     const starts = times.at.map((s) => s * 1000);
     const total = pb.hit ? (starts[starts.length - 1] ?? 0) : times.end * 1000;
     this.fly = { pb, disp: copyBuffer(pb.start, new DenseAttrBuffer(640, 350)), starts, total, elapsed: 0, shown: -1, at: 0 };

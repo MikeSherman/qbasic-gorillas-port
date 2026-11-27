@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import { Flow } from './flow.ts';
 import { buildDefaultPalette, buildGamePalette } from './palettes.ts';
 import { attrBufferToRGBA } from '../render/scene.ts';
+import { createAudioPlayer, MUTE_KEY } from '../audio/player.ts';
 
 const TEXT_PALETTE = buildDefaultPalette();
 const GAME_PALETTE = buildGamePalette();
@@ -12,13 +13,16 @@ const MAX_DT_MS = 100;
  * The whole page: one canvas that shows the game as the original does, nothing else.
  * Keys: everything is typed into the canvas. F or Alt+Enter toggles full screen (F only where
  * the game is not taking text), double-click toggles it too. Tab at the intro starts AI vs AI.
+ * Sound: every PLAY goes to the Web Audio player (src/audio); it unlocks on the first key or click,
+ * and M mutes when the game is not taking text or an angle/velocity.
  */
 export function OriginalUi() {
   const boxRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
-    const flow = new Flow();
+    const audio = createAudioPlayer(); // null without Web Audio
+    const flow = new Flow(audio ? { sound: (call, delay) => audio.play(call, delay) } : {});
     const canvas = canvasRef.current!;
     const ctx = canvas.getContext('2d')!;
     let last = performance.now();
@@ -52,6 +56,12 @@ export function OriginalUi() {
 
     const onKey = (e: KeyboardEvent): void => {
       if (e.ctrlKey || e.metaKey) return; // leave browser shortcuts alone
+      audio?.unlock(); // browsers start audio only after a gesture
+      if (e.key.toLowerCase() === MUTE_KEY && !flow.acceptsText && flow.phase !== 'aim') {
+        e.preventDefault();
+        audio?.toggleMuted();
+        return;
+      }
       if (e.key === 'Enter' && e.altKey) {
         e.preventDefault();
         toggleFullscreen();
@@ -67,7 +77,10 @@ export function OriginalUi() {
     window.addEventListener('keydown', onKey);
     const box = boxRef.current!;
     box.addEventListener('dblclick', toggleFullscreen);
+    const unlock = (): void => audio?.unlock();
+    box.addEventListener('pointerdown', unlock);
     return () => {
+      box.removeEventListener('pointerdown', unlock);
       cancelAnimationFrame(raf);
       window.removeEventListener('keydown', onKey);
       box.removeEventListener('dblclick', toggleFullscreen);

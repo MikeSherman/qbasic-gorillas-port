@@ -282,3 +282,34 @@ describe('wired to the sim APIs (names, rounds, gravity, game-over data, timer s
     }
   });
 });
+
+describe('sound sink (PLAY 1391, 1289-1339, then the game tunes)', () => {
+  it('Intro, GorillaIntro and a throw reach the sink in source order; state carries T160 into the game', () => {
+    const calls: { n: number; bg: boolean; delay: number }[] = [];
+    const f = new Flow({ seed: () => 2024, sound: (c, delay) => calls.push({ n: c.events.length, bg: c.background, delay }) });
+    expect(calls).toEqual([{ n: 9, bg: true, delay: 0 }]); // MBT160O1L8CDEDCDL4ECC
+    type(f, 'x\n\n\n\n'); // default names, points and gravity
+    f.key('v');
+    runUntil(f, 'aim');
+    // 4 pose tunes then 8 dance tunes, all background: MB from 1391 persists (audio.cpp:904 static mb)
+    expect(calls.slice(1).map((c) => c.bg)).toEqual(Array(12).fill(true));
+    expect(calls[5]!.n).toBe(7);
+    type(f, '45\n55\n');
+    const thr = calls[13]!;
+    expect(thr).toMatchObject({ n: 4, bg: true, delay: 0 }); // throw sound, 1873
+  }, 60000);
+
+  it('without a sink the flow is unchanged (same frames)', () => {
+    const run = (sound?: () => void): string => {
+      const f = new Flow({ seed: () => 7, ...(sound ? { sound } : {}) });
+      type(f, 'x\n\n\n\np');
+      type(f, '45\n55\n');
+      runUntil(f, 'aim');
+      const b = f.frame().buf;
+      let s = '';
+      for (let y = 0; y < b.height; y++) for (let x = 0; x < b.width; x++) s += b.attrAt(x, y).toString(16);
+      return s;
+    };
+    expect(run(() => {})).toBe(run());
+  }, 60000);
+});
