@@ -146,7 +146,7 @@ Campaign 3 (`-Edge -Frac`, i.e. `gen-matches --edge --frac`; `--frac` has its ow
 - `src/render/`: EGA palette, scene rasteriser, gorilla sprite, sun, banana,
   explosion, 8x14 HUD font, the live match driver (`live-match.ts`), the React canvas
   (`GorillaCanvas.tsx`), which replays each throw on the original's Rest/PLAY wait schedule
-  (`src/sim/timing.ts`, report `docs/reports/timing-parity.md`).
+  (`src/sim/timing.ts`, PLAY grammar in `src/sim/play-music.ts`, report `docs/reports/timing-parity.md`).
 - `src/demo/`: command-line tools (`cli`, `match`, `ai-match`, `snapshot`,
   `match-frames`, `live-frames`).
 - `src/tools/`: `compare` and `compare-match` (oracle vs port).
