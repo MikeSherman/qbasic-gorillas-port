@@ -35,7 +35,8 @@ Lines 1289 to 1391 only run in the intro, which the main-branch live game does n
 ## 3. Differences from QB64 that I chose, and why
 
 - `N0` is a **rest** (QBasic rule). QB64's handler has no special case: `n = -33 + 0` (1245) would sound a 65 Hz blip. The intro tunes use `n0` between notes (1289 to 1319), where a rest is clearly what the author meant. Unverified against DOS.
-- `N1..84` use QBasic numbering (N1 = C0). Unused by the game.
+- `N1..84` follow QB64 (`n = number - 33`, 1245), as the one parser in `src/sim/play-music.ts` (PR #101) does. Unused by the game apart from N0.
+- Parser: since PR #101 the grammar lives in `src/sim/play-music.ts`, owned by the timing work; `parsePlay` maps its events to `{freq, fullSeconds, soundSeconds}` for `src/audio/`. The audio code has no parser of its own.
 - Octave table is QB64's (O2 A = 440 Hz). My memory is that QBasic help puts middle C at octave 3, which would make DOS QBasic sound one octave lower than QB64. I could not confirm this from a source here. If it is true, every tune would need `octave - 1`. This is the largest unverified item.
 
 ## 4. What plays where
