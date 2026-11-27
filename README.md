@@ -47,7 +47,7 @@ Needs Node and npm. No other tools are needed to play or run the tests.
 ```bash
 npm install
 npm run dev        # Vite dev server at http://127.0.0.1:5173 (play, or Watch AI vs AI)
-npm run check      # typecheck + lint + test (the green gate; 26 files, 215 tests)
+npm run check      # typecheck + lint + test (the green gate; 28 files, 234 tests)
 ```
 
 On Windows PowerShell, use `npm.cmd` instead of `npm` when passing flags after `--`
@@ -72,6 +72,7 @@ On Windows PowerShell, use `npm.cmd` instead of `npm` when passing flags after `
 | `npm run match-frames -- <move-file> [--ban-every k] [--out dir]` | plays a move file (see `tools/oracle/FRAMES.md`) and writes every named frame as `evidence/scene-<match>-<frame>.attr` plus events JSON |
 | `npm run compare -- <seed> [--nohud]` | pixel diff of one oracle opening frame against the port's, with per-region counts |
 | `npm run compare-match -- <match>` | pairs the oracle and port frames of a match, prints a per-frame table and an events diff; exit 1 on any difference |
+| `npm run gen-matches -- --seed S --count N --out dir` | writes random whole-game move files for the campaign (see below) |
 
 `npx tsx src/demo/live-frames.ts [seed] [out dir]` renders PNGs of the live canvas
 path headlessly (no npm script).
@@ -103,6 +104,23 @@ npm run compare-match -- a_crater                                  # per-frame t
 Use the same `--ban-every k` on both sides (`capture-match.ps1 -BanEvery k`). Run
 `match-frames` before `compare-match`, or every frame shows `missing-port`.
 
+### Whole-game campaign (random full matches, oracle vs port)
+
+```
+powershell -File tools\campaign\run-campaign.ps1 -Seed 1 -Count 60 [-BanEvery 2] [-MinFreeMB 1024] [-RetryErrors]
+```
+
+`npm run gen-matches -- --seed S --count N --out dir` writes N whole-game move files
+(2 to 4 rounds, seeds positive, negative, 0 and large, throws chosen by trial through
+`doShot` to cover misses, building hits, sun shots, off-screen, self-hits and gorilla
+hits). The runner plays each one at a time through `capture-match.ps1 -MoveFile`,
+`match-frames` and `compare-match`, appends a row to `evidence\campaign\<seed>\summary.jsonl`
+and writes `summary.md`. Re-running skips finished matches (resumable); it waits while
+free memory is under `-MinFreeMB`; frame files are deleted after the compare unless the
+match diverged. `node tools/campaign/analyze.mjs evidence/campaign/<seed>...` classifies
+event mismatches (ULP size, wind, player, round). Two runners with different `-Seed`
+values can run side by side when memory allows. Needs the same QB64 and `GORILLA.BAS` as above.
+
 ## Project layout
 
 - `src/sim/`: pure, deterministic simulation (no DOM). QBasic RNG with the QB64
@@ -116,6 +134,7 @@ Use the same `--ban-every k` on both sides (`capture-match.ps1 -BanEvery k`). Ru
 - `src/demo/`: command-line tools (`cli`, `match`, `ai-match`, `snapshot`,
   `match-frames`, `live-frames`).
 - `src/tools/`: `compare` and `compare-match` (oracle vs port).
+- `src/tools/gen-matches.ts`: random whole-game move-file generator for the campaign.
 - `tools/oracle/`: PowerShell and node scripts that build and run the QB64 oracle,
   the frame-name contract `FRAMES.md`, and the match move files.
 - `evidence/` (gitignored): oracle captures, port snapshots, and `evidence/compare/*.md`

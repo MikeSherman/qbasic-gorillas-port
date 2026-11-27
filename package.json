@@ -19,6 +19,7 @@
     "compare-match": "tsx src/tools/compare.ts --match",
     "match": "tsx src/demo/match.ts",
     "match-frames": "tsx src/demo/match-frames.ts",
+    "gen-matches": "tsx src/tools/gen-matches.ts",
     "ai-match": "tsx src/demo/ai-match.ts",
     "check": "npm run typecheck && npm run lint && npm run test"
   },

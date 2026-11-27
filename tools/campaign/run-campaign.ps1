@@ -1,0 +1,95 @@
+# Whole-game campaign: random full matches, QB64 oracle vs port, frame by frame.
+#
+#   powershell -File tools\campaign\run-campaign.ps1 -Seed 1 -Count 20 [-First 1] [-BanEvery 2] [-MinFreeMB 1024] [-RetryErrors]
+#
+# For each generated match (npm run gen-matches): tools\oracle\capture-match.ps1 -MoveFile, then npm run match-frames,
+# then npm run compare-match. One match at a time (never two QB64 runs at once).
+# Output: evidence\campaign\<seed>\moves\*.txt, summary.jsonl (one row per finished match), summary.md.
+# Resumable: a match with a row in summary.jsonl is skipped (rows with an error status are retried only with -RetryErrors).
+# Frame files of a match are deleted after the compare unless it diverged (or errored), to keep disk use down.
+# When free memory is below -MinFreeMB the runner waits (30 s steps) and continues; it never stops for memory.
+# Needs: qb64\qb64.exe (or QB64_EXE) and evidence\oracle\GORILLA.BAS (see tools\oracle\README.md). Windows PowerShell 5.1.
+param(
+  [int]$Seed = 1,
+  [int]$Count = 20,
+  [int]$First = 1,
+  [int]$BanEvery = 2,
+  [int]$MinFreeMB = 1024,
+  [switch]$RetryErrors
+)
+$ErrorActionPreference = 'Stop'
+$root = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
+Set-Location $root
+$camp = Join-Path $root "evidence\campaign\$Seed"
+$moves = Join-Path $camp 'moves'
+$summary = Join-Path $camp 'summary.jsonl'
+$orc = Join-Path $root 'evidence\oracle'
+New-Item -ItemType Directory -Force $moves, $orc | Out-Null
+if (-not (Test-Path $summary)) { New-Item -ItemType File $summary | Out-Null }
+$sum = Join-Path $PSScriptRoot 'summarize.mjs'
+
+function Get-FreeMB { [int]((Get-CimInstance Win32_OperatingSystem).FreePhysicalMemory / 1024) }
+function Wait-Memory {
+  while ((Get-FreeMB) -lt $MinFreeMB) {
+    Write-Output ("  free memory {0} MB < {1} MB, waiting 30 s" -f (Get-FreeMB), $MinFreeMB)
+    Start-Sleep -Seconds 30
+  }
+}
+function Get-Rows { @(Get-Content $summary | Where-Object { $_ } | ForEach-Object { $_ | ConvertFrom-Json }) }
+function Add-Row($obj) { Add-Content -Path $summary -Value ($obj | ConvertTo-Json -Compress) -Encoding ASCII }
+function Remove-Frames($name) {
+  Get-ChildItem $orc -Filter "oracle-$name-*" -ErrorAction SilentlyContinue | Remove-Item -Force
+  Remove-Item (Join-Path $orc "oracle-$name.pal") -Force -ErrorAction SilentlyContinue
+  Get-ChildItem (Join-Path $root 'evidence') -Filter "scene-$name-*" -ErrorAction SilentlyContinue | Remove-Item -Force
+}
+
+& npm.cmd run gen-matches -- --seed $Seed --count $Count --first $First --out $moves | Select-Object -Last 3 | Out-Host
+if ($LASTEXITCODE -ne 0) { throw 'gen-matches failed' }
+
+$files = @(Get-ChildItem $moves -Filter 'cg*.txt' | Sort-Object Name)
+$todo = 0
+foreach ($f in $files) {
+  $name = $f.BaseName
+  $done = Get-Rows | Where-Object { $_.match -eq $name }
+  if ($done -and -not ($RetryErrors -and $done.status -like '*error')) { continue }
+  if ($done) {
+    # drop the old error row before retrying
+    $keep = Get-Content $summary | Where-Object { $_ -and ($_ | ConvertFrom-Json).match -ne $name }
+    Set-Content $summary -Value $keep -Encoding ASCII
+  }
+  $todo++
+  Write-Output ("[{0}] {1}" -f (Get-Date -Format 'HH:mm:ss'), $name)
+  Wait-Memory
+  $status = $null; $note = ''
+  try {
+    & powershell -NoProfile -File (Join-Path $root 'tools\oracle\capture-match.ps1') -MoveFile $f.FullName -BanEvery $BanEvery 2>&1 | Out-Host
+    if ($LASTEXITCODE -ne 0) { throw "capture-match exit $LASTEXITCODE" }
+  } catch { $status = 'oracle-error'; $note = "$_" -replace '[\r\n]+', ' ' }
+  if (-not $status) {
+    & npm.cmd run match-frames -- $f.FullName --ban-every $BanEvery 2>&1 | Select-Object -Last 2 | Out-Host
+    if ($LASTEXITCODE -ne 0) { $status = 'port-error'; $note = "match-frames exit $LASTEXITCODE" }
+  }
+  if (-not $status) {
+    & npm.cmd run compare-match -- $name 2>&1 | Select-Object -Last 3 | Out-Host
+    # exit 1 = differences found, anything else with no json = tool failure
+  }
+  $json = Join-Path $root "evidence\compare\match-$name.json"
+  if ($status) {
+    Add-Row @{ match = $name; status = $status; note = $note }
+    Write-Output "  $status : $note"
+    continue   # frames kept for inspection
+  }
+  if (-not (Test-Path $json)) { Add-Row @{ match = $name; status = 'compare-error'; note = 'no compare json' }; continue }
+  $row = & node $sum row $json
+  $obj = $row | ConvertFrom-Json
+  if ($obj.status -eq 'ok') {
+    Remove-Frames $name
+    Remove-Item $json -Force
+  } else {
+    Copy-Item $json (Join-Path $camp "$name.compare.json") -Force   # frames and diff PNGs stay in evidence\
+  }
+  Add-Content -Path $summary -Value $row -Encoding ASCII
+  Write-Output ("  {0}: {1} frames, {2} at 0 px, first diverging: {3}" -f $obj.status, $obj.frames, $obj.zeroPx, $obj.firstDiverging)
+}
+& node $sum table $summary | Set-Content (Join-Path $camp 'summary.md') -Encoding ASCII
+Write-Output ("campaign seed {0}: {1} match(es) run this time; table: {2}" -f $Seed, $todo, (Join-Path $camp 'summary.md'))

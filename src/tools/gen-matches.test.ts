@@ -1,0 +1,27 @@
+import { describe, expect, it } from 'vitest';
+import { parseMoveFile, runMatch } from '../demo/match-frames.ts';
+import { generateMatch, matchName } from './gen-matches.ts';
+
+describe('gen-matches', () => {
+  it('is deterministic and names files by campaign seed and index', () => {
+    const a = generateMatch(5, 2);
+    expect(a.name).toBe(matchName(5, 2));
+    expect(generateMatch(5, 2).text).toBe(a.text);
+    expect(generateMatch(5, 3).text).not.toBe(a.text);
+    expect(matchName(-5, 1)).toBe('cgn5_001');
+  });
+
+  it('writes a whole game: every round ends, integer velocity >= 2, replays through match-frames', () => {
+    const m = generateMatch(7, 1);
+    expect(m.complete).toBe(true);
+    const mf = parseMoveFile(m.text);
+    expect(mf.seeds).toHaveLength(m.rounds);
+    expect(mf.throws).toHaveLength(m.throws);
+    for (const t of mf.throws) expect(t.velocity).toBeGreaterThanOrEqual(2);
+    let finals = 0;
+    runMatch(mf, (name) => {
+      if (/^r\d+-final$/.test(name)) finals++;
+    }, { banEvery: 50 });
+    expect(finals).toBe(m.rounds);
+  });
+});
