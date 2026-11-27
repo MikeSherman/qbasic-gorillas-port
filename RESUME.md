@@ -122,3 +122,5 @@ committed. This run is a credit-soak prototype and research base for a later gui
 
 - Text-screen capture (issue #135): `tools/dos/make-text-oracle.ps1` (-Scenario 1|2) + `run-dos.ps1 -CopyAll` dump real QBasic's text memory and angle/velocity prompts; the compare tool and fixtures are on draft PR #69 (`tools/dos/text-compare.ts`, `src/ui/text-qbasic.test.ts`). Result: 0 differing pixels on all 55 frames (`docs/reports/ui-text-qbasic-capture.md`).
 - TIMER seed under qb64 (issue #145): run on real QB64 across midnight and noon (`tools/oracle/timer-edges.bas`, `run-edge.ps1`, per-process TZ); `timerSeed` already matches (86400 at 23:59:59.973, exactly 43200 at noon). Test `src/sim/timer-seed-qb64-edges.test.ts`. Report `evidence/compare/qb64-timer-edges-run.md`.
+
+- qbasic banana bits (issue #147): `play-shot.ts` evaluates the banana as real QBasic does under the qbasic target (SINGLE .1 and default 9.8, 64-bit intermediates); 42 of 5,426 stored real-QBasic positions still differ by 1 ULP in y (likely x87 FSIN/FCOS, needs a DOSBox-X probe). `trajectory.ts`/`game.ts` (AI aimer, reducer) still use double 0.1 and 9.8. The 159-game campaign events are not stored.

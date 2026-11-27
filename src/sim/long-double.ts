@@ -88,7 +88,7 @@ export const LDBL = 64;
  * shortcut: |x| below about 2^-200 returns the first Taylor terms only; angles here are 0..360 degrees.
  */
 const TRIG_F = 300n;
-export function cosSin(x: number): { cos: number; sin: number } {
+export function cosSinBin(x: number): { cos: Bin; sin: Bin } {
   const a = fromDouble(x);
   const sh = BigInt(a.e) + TRIG_F;
   const fx = sh >= 0n ? a.m << sh : a.m >> -sh; // x * 2^F
@@ -108,5 +108,20 @@ export function cosSin(x: number): { cos: number; sin: number } {
     s /= BigInt((2 * k + 2) * (2 * k + 3));
   }
   const e = -Number(TRIG_F);
-  return { cos: toDouble(round({ m: cos, e }, LDBL)), sin: toDouble(round({ m: sin, e }, LDBL)) };
+  return { cos: round({ m: cos, e }, LDBL), sin: round({ m: sin, e }, LDBL) };
+}
+
+export function cosSin(x: number): { cos: number; sin: number } {
+  const r = cosSinBin(x);
+  return { cos: toDouble(r.cos), sin: toDouble(r.sin) };
+}
+
+/** a / b for a double and an integer, rounded to its (sticky bit keeps it exact). */
+export function divDoubleInt(a: number, b: number, bits: number): Bin {
+  const x = fromDouble(a);
+  const n = x.m << 300n;
+  const d = BigInt(b);
+  const q = n / d;
+  const r = n % d;
+  return round({ m: q * 2n + (r !== 0n ? (n < 0n ? -1n : 1n) : 0n), e: x.e - 301 }, bits);
 }
