@@ -39,5 +39,5 @@ Campaign 1 ran at the default ban-every 2 (`run-campaign.ps1` default; campaigns
   which regenerate the same games. To get the rows back, re-run the commands; each game takes about 20 s.
 - `node tools\campaign\coverage.mjs <moves dir>` tallies edge coverage of the regenerated move files
   (fractional seeds, seeds above 2^32 and decimal velocities included).
-- The 40 QB64 TIMER readings behind `timerSeed()` are committed: `src/sim/__fixtures__/qb64-timer.txt`
+- The 80 QB64 TIMER readings (two runs, 14522 s and 16772 s, on both sides of 2^14 s) behind `timerSeed()` are committed: `src/sim/__fixtures__/qb64-timer.txt`
   (made by `tools/oracle/timer-readings.bas`, tested in `src/sim/timer-seed.test.ts`).

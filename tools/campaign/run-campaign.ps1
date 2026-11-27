@@ -65,10 +65,11 @@ foreach ($f in $files) {
   $todo++
   Write-Output ("[{0}] {1}" -f (Get-Date -Format 'HH:mm:ss'), $name)
   Wait-Memory
-  $status = $null; $note = ''
+  $status = $null; $note = ''; $stress = $false
   # stale files of an earlier run of this name must not be read as this run's result (review-3 M2)
   Remove-Frames $name
   Remove-Item (Join-Path $root "evidence\compare\match-$name.json") -Force -ErrorAction SilentlyContinue
+  Get-ChildItem (Join-Path $root 'evidence\compare') -Filter "match-$name-*.png" -ErrorAction SilentlyContinue | Remove-Item -Force   # R4-5: old diff images
   try {
     # 'Stop' turns the first stderr line of a native child into a terminating error whose text is useless as a note
     # (seen: "node:fs:562"), so read stderr as plain text and judge by exit code.
@@ -79,8 +80,11 @@ foreach ($f in $files) {
     if ($capExit -ne 0) { throw ("capture-match exit {0}: {1}" -f $capExit, (($cap | Where-Object { $_.Trim() } | Select-Object -Last 3) -join ' | ')) }
   } catch { $status = 'oracle-error'; $note = "$_" -replace '[\r\n]+', ' ' } finally { $ErrorActionPreference = 'Stop' }
   if (-not $status) {
-    & npm.cmd run match-frames -- $f.FullName --ban-every $BanEvery 2>&1 | Select-Object -Last 2 | Out-Host
-    if ($LASTEXITCODE -ne 0) { $status = 'port-error'; $note = "match-frames exit $LASTEXITCODE" }
+    $mf = @(& npm.cmd run match-frames -- $f.FullName --ban-every $BanEvery 2>&1 | ForEach-Object { "$_" })
+    $mfExit = $LASTEXITCODE
+    $mf | Select-Object -Last 2 | Out-Host
+    $stress = [bool]($mf -match 'match-frames: stress')   # R4-8: recorded per game
+    if ($mfExit -ne 0) { $status = 'port-error'; $note = "match-frames exit $mfExit" }
   }
   if (-not $status) {
     & npm.cmd run compare-match -- $name 2>&1 | Select-Object -Last 3 | Out-Host
@@ -104,6 +108,7 @@ foreach ($f in $files) {
     Copy-Item $json (Join-Path $camp "$name.compare.json") -Force   # frames and diff PNGs stay in evidence\
   }
   $obj | Add-Member -NotePropertyName banEvery -NotePropertyValue $BanEvery
+  $obj | Add-Member -NotePropertyName stress -NotePropertyValue $stress
   Add-Content -Path $summary -Value ($obj | ConvertTo-Json -Compress) -Encoding ASCII
   Write-Output ("  {0}: {1} frames, {2} at 0 px, first diverging: {3}" -f $obj.status, $obj.frames, $obj.zeroPx, $obj.firstDiverging)
 }

@@ -31,7 +31,8 @@ if (mode === 'row') {
   }
   const ok = rows.filter((r) => r.status === 'ok').length;
   const sum = (k) => rows.reduce((a, r) => a + (r[k] ?? 0), 0);
-  out.push('', `${rows.length} matches, ${ok} identical, ${rows.length - ok} not. Frames compared: ${sum('frames')}, at 0 px: ${sum('zeroPx')}.`);
+  const stress = rows.filter((r) => r.stress).length;
+  out.push('', `${rows.length} matches, ${ok} identical, ${rows.length - ok} not (stress games, outside the original's input range: ${stress}). Frames compared: ${sum('frames')}, at 0 px: ${sum('zeroPx')}.`);
   console.log(out.join('\n'));
 } else {
   console.error('usage: summarize.mjs row <match-json> [status] | table <summary.jsonl>');

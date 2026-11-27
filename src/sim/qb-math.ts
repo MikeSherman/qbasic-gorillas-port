@@ -38,6 +38,7 @@ export function toIntegerVelocity(value: number): number {
 }
 
 /** GetNum# (source ~1135) rejects values above 360 and has no minus key: clamp typed angle/velocity to 0..360 (NaN -> 0). */
+// Clamp for the canvas inputs only: the original GetNum# rejects (clears) a value above 360, it does not clamp. Not parity.
 export const GETNUM_MAX = 360;
 export function clampGetNum(value: number): number {
   return Number.isNaN(value) ? 0 : Math.min(GETNUM_MAX, Math.max(0, value));

@@ -18,24 +18,24 @@ committed. This run is a credit-soak prototype and research base for a later gui
   top-return, x87 cos/sin ULP fix, P2 prompt column 66). Whole-game campaign (PR #80): 320 random
   games, all identical to the oracle after the G9 fix (report `docs/reports/whole-game-campaign.md`).
 - Campaigns (run arguments and tables in `docs/campaigns/README.md`): campaign 1 = 320 games (seeds 1 to 4, ban-every 2),
-  campaign 2 (`-Edge`) = 120 games, 119 identical plus 1 oracle frame-name wrap artifact (fixed in the oracle, re-run clean),
+  campaign 2 (`-Edge`) = 120 games (121 runs, cg13_002 was re-run), 119 identical plus 1 oracle frame-name wrap artifact (fixed in the oracle, re-run clean),
   campaign 3 (`-Edge -Frac`) = 46 games, all identical. The `summary.jsonl` files of campaigns 2 and 3 were lost; re-run to regenerate.
   Reports: `docs/reports/whole-game-campaign-2.md`, `docs/reports/campaign-3-leftovers.md`.
-- Review: `docs/reports/round-review-3.md` (independent review of PRs #82 to #90) and its fixes (PRs #91, #92 and the docs PR after them).
+- Review: `docs/reports/round-review-3.md` (independent review of PRs #82 to #90) and its fixes (PRs #91, #92, #93, #94, #95; summary in `docs/reports/review-3-fixes.md`). `docs/reports/round-review-4.md` (review of #91 to #95) is fixed by the review-4 PR: `compare-match` now fails a frame that an events file names but that has no `.attr` on a side (missing-oracle/missing-port) and a frame that is one flat colour on both sides (`blank`).
   Low findings L1 (stress labelling), L2, L3 (canvas clamp to 0..360), L6 (verify.ps1 = oracle determinism check), L7 (campaign 1 = ban-every 2) are fixed in the review-3 low PR (`docs/reports/review-3-low-fixes.md`).
 - Merged PR trail: #54 compare hardening, #57 play-shot, #58 oracle match capture, #59 bit-exact banana, #61 live canvas via doShot,
   #70 x87 cos/sin, #74 gravity and decimal angles, #76 names/rounds/game over, #80 campaign runner, #82 gate all matches,
-  #84 campaign 2, #86 fractional seeds and TIMER seed, #88 `--frac`, #91 compare/campaign gates, #92 TIMER fixture and records, #93 docs, #94 runner smoke (run-campaign.ps1 run end to end, coverage.mjs test; `docs/reports/runner-smoke.md`).
-- `npm run check`: 30 files, 294 tests green. `gen-matches --edge --frac` covers fractional seeds and decimal velocities (46 games, all identical). Move files accept fractional seeds and decimal velocities (rounded half to even).
+  #84 campaign 2, #86 fractional seeds and TIMER seed, #88 `--frac`, #91 compare/campaign gates, #92 TIMER fixture and records, #93 docs, #94 runner smoke (run-campaign.ps1 run end to end, coverage.mjs test; `docs/reports/runner-smoke.md`), #95 review-3 low findings, then the review-4 fixes PR (BUILD_LOG "Review-4 fixes").
+- `npm run check`: 30 files, 338 tests green. `gen-matches --edge --frac` covers fractional seeds and decimal velocities (46 games, all identical). Move files accept fractional seeds and decimal velocities (rounded half to even).
 - Not done: **sound** (deferred, do it last), the original-style canvas UI (branch
   `feat/original-ui`, **draft PR #69 on origin, unmerged; it may need a rebase after any merge to
-  main** (another session does that), **never merge it or mark it ready**; Mike reviews it), real QBasic under DOSBox, browser-level check
+  main** (another session does that; it is finished when `gh pr view 69 --json mergeable` is no longer CONFLICTING, so do not start a second rebase before then), **never merge it or mark it ready**; Mike reviews it), real QBasic under DOSBox, browser-level check
   of the live canvas (no browser run was done; headless PNGs only), and the open items in
-  `evidence/compare/feature-gap-audit.md`.
+  `docs/reports/feature-gap-audit.md`.
 - Details and links: `README.md` (what works, scripts, oracle how-to), `BUILD_LOG.md`
   (dated entries with issue and PR links), `docs/reports/*.md` (committed copies of the reports a resumer needs; the
   rest of `evidence/compare/*.md` is gitignored and exists only on Mike's host).
-- Whole-game campaign (random full matches vs the oracle): `tools/campaign/run-campaign.ps1`, see README; the report is `evidence/compare/whole-game-campaign.md`.
+- Whole-game campaign (random full matches vs the oracle): `tools/campaign/run-campaign.ps1`, see README; the report is `docs/reports/whole-game-campaign.md`.
 
 ## Rules (do not violate)
 - **Write access: this repo only**, `git@github.com:MikeSherman/gorillas-port-unattended-prototype.git`.
