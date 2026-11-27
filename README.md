@@ -68,7 +68,7 @@ writes a PNG per screen. Code: `src/ui/` (`flow.ts` is the whole program flow, h
 The setup prompts feed the sim's own APIs: names (`normalizeName`, LEFT$ 10), points (`parseRounds`)
 and gravity go into the match's `GameConfig` (HUD, shot physics and the AI use it), GAME OVER shows
 `finalScores`, and the real game seeds every round from the clock (`timerSeed`, like
-`RANDOMIZE (TIMER)`); `new Flow({ seed })` keeps a match reproducible for tests and tools.
+`RANDOMIZE (TIMER)`, in QB64's TIMER form: a 1/18.2 s tick as a SINGLE); typed velocities are CINT-rounded (half to even) and an INTEGER overflow asks again; `new Flow({ seed })` keeps a match reproducible for tests and tools.
 
 ### npm scripts
 
