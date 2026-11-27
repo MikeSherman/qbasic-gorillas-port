@@ -15,6 +15,13 @@ import { join } from 'node:path';
 
 export const frameHash = (attrs: Uint8Array): string => createHash('sha256').update(attrs).digest('hex').slice(0, 16);
 
+/** Data lines of a .hashes fixture (comments and blanks dropped). Throws when none are left: an emptied fixture must not pass the drift gate. */
+export function parseHashes(text: string, name = 'fixture'): string[][] {
+  const rows = text.split(/\r?\n/).filter((l) => l && !l.startsWith('#')).map((l) => l.split(' '));
+  if (rows.length === 0) throw new Error(`${name}: no frame lines`);
+  return rows;
+}
+
 function main(): void {
   const ev = join(process.cwd(), 'evidence', 'oracle');
   for (const match of process.argv.slice(2)) {

@@ -3,7 +3,7 @@ import { describe, it, expect } from 'vitest';
 import { mkdtempSync, mkdirSync, writeFileSync, existsSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { compareFrameNames, diffEvents, formatTable, pairFrames, runMatch, W, H } from './compare-match.ts';
+import { compareFrameNames, diffEvents, duplicateFrames, formatTable, pairFrames, runMatch, W, H } from './compare-match.ts';
 
 describe('frame order', () => {
   it('sorts by round, throw, hook order, then index', () => {
@@ -76,5 +76,26 @@ describe('runMatch', () => {
     expect(existsSync(join(ev, 'compare', 'match-m1-r1-open.png'))).toBe(false);
     expect(JSON.parse(readFileSync(join(ev, 'compare', 'match-m1.json'), 'utf8')).firstDivergingFrame).toBe('r1-t1-pose');
     expect(formatTable(r)).toContain('first diverging frame: r1-t1-pose');
+  });
+});
+
+describe('review-3 guards (M1, L8)', () => {
+  it('M1: a match with no frames on either side fails even when both events files are empty', () => {
+    const ev = mkdtempSync(join(tmpdir(), 'cmp0-'));
+    mkdirSync(join(ev, 'oracle'));
+    writeFileSync(join(ev, 'oracle', 'oracle-zz-events.json'), JSON.stringify({ events: [] }));
+    writeFileSync(join(ev, 'scene-zz-events.json'), JSON.stringify({ events: [] }));
+    const r = runMatch(ev, 'zz');
+    expect(r.frames).toEqual([]);
+    expect(r.failures).toBeGreaterThan(0);
+  });
+
+  it('L8: a duplicate frame name in an events file is a mismatch, not silently the last entry', () => {
+    const dup = [{ frame: 'r1-open', wind: 1 }, { frame: 'r1-open', wind: 1 }];
+    expect(duplicateFrames(dup)).toEqual(['r1-open']);
+    expect(duplicateFrames({ events: [{ frame: 'a' }, { frame: 'b' }] })).toEqual([]);
+    const m = diffEvents(dup, [{ frame: 'r1-open', wind: 1 }]);
+    expect(m).toEqual([{ frame: 'r1-open', field: '(duplicate)', oracle: 'duplicate', port: 'ok' }]);
+    expect(diffEvents([{ frame: 'r1-open', wind: 1 }], dup)[0]).toMatchObject({ field: '(duplicate)', port: 'duplicate' });
   });
 });
