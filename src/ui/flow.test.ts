@@ -123,6 +123,8 @@ describe('in-canvas play to GAME OVER and back', () => {
     expect(f.phase).toBe('again');
     expect(colOf(f.text, 11, 'Would you like to play again?')).toBe(24);
     expect(f.text.colorAt(11, 24)).toBe(5);
+    for (const k of ['Y', 'N', 'q', 'Enter']) f.key(k); // the original's INKEY$ = "y" / "n" ignores upper case and everything else
+    expect(f.phase).toBe('again');
     f.key('y');
     expect(f.phase).toBe('name1');
     f.key('Enter');

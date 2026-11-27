@@ -306,8 +306,8 @@ export class Flow {
         else this.enterPlayAgain();
         return true;
       case 'again':
-        if (key.toLowerCase() === 'y') this.startInputs();
-        else if (key.toLowerCase() === 'n') this.enterIntro(); // the original ENDs here
+        if (key === 'y') this.startInputs(); // INKEY$ = "y" / "n": lower case only (GORILLA.BAS 253-255)
+        else if (key === 'n') this.enterIntro(); // the original ENDs here
         return true;
       default:
         return true; // view / fly / sleep ignore keys (the buffer is flushed by GetNum#)
