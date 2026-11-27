@@ -115,7 +115,7 @@ export const FONT_8X14: readonly (readonly number[])[] = [
   [0x00, 0x76, 0xdc, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00], // 126 ~
 ];
 
-/** Row bytes for a character code; anything outside 32..126 renders as a space. */
-export function glyphRows(code: number): readonly number[] {
-  return FONT_8X14[code >= FIRST_CHAR && code <= LAST_CHAR ? code - FIRST_CHAR : 0]!;
+/** Row bytes for a character code (QB64 table by default; pass the QBasic table for the qbasic target); anything outside 32..126 renders as a space. */
+export function glyphRows(code: number, table: readonly (readonly number[])[] = FONT_8X14): readonly number[] {
+  return table[code >= FIRST_CHAR && code <= LAST_CHAR ? code - FIRST_CHAR : 0]!;
 }

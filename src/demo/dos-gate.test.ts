@@ -13,7 +13,7 @@ import { rasterizeScene } from '../render/scene.ts';
 import { parseMoveFile, runMatch } from './match-frames.ts';
 import { hashesBanEvery } from './oracle-hashes.ts';
 import { DOS_MATCHES, RATCHET_PATH, kindOf, residualAll, type KindCount } from './dos-ratchet.ts';
-import { loadCrop, SCREEN_W } from './dos-crops.ts';
+import { loadCrop, SCREEN_W, type LoadedCrop } from './dos-crops.ts';
 
 describe('kindOf', () => {
   it('maps frame names to kinds', () => {
@@ -49,8 +49,7 @@ describe('qbasic ratchet (frame hashes vs real QBasic, per frame kind)', () => {
 });
 
 /** Differing pixels of the port frame inside a crop's box. */
-function cropDiff(name: string, frame: Uint8Array): number {
-  const c = loadCrop(name);
+function cropDiff(c: LoadedCrop, frame: Uint8Array): number {
   let d = 0;
   for (let j = 0; j < c.h; j++) for (let i = 0; i < c.w; i++) if (frame[(c.y + j) * SCREEN_W + c.x + i] !== c.px[j * c.w + i]) d++;
   return d;
@@ -62,24 +61,31 @@ function flat(buf: { attrAt(x: number, y: number): number }): Uint8Array {
   return a;
 }
 
-// Differing pixels per crop at the time PR 0 landed (qbasic target == qb64 rules). Lower them as A/B/C land.
-const CROP_BASELINE: Record<string, number> = { hud: 94, score: 102, sun: 56, gorilla: 42, ring: 8 };
+// Differing pixels per crop (qbasic target vs the real-QBasic crop). PR 0: hud 94, score 102, sun 56, gorilla 42, ring 8.
+// PR A (font + LINE): hud, score, score2 are 0; sun is the body circle only (rays are exact); circles and arcs come in PR B and C.
+// Lower these as B and C land.
+const CROP_BASELINE: Record<string, number> = { hud: 0, score: 0, score2: 0, sun: 16, sunshock: 16, sunreset: 16, gorilla: 42, ring: 8 };
 
 describe('qbasic ratchet (RLE crops of the DOS frames, pixels)', () => {
-  const game = createGame({ seed: 2024, target: 'qbasic' });
-  const open = flat(rasterizeScene(game.cityscape, hudTexts(game, { player1Name: 'Player 1', player2Name: 'Player 2', current: 1 }), 'qbasic'));
-  let ring: Uint8Array | undefined;
-  const ringFrame = (): Uint8Array => {
-    if (ring) return ring;
-    const text = readFileSync(`${process.cwd()}/src/demo/__fixtures__/dos-a_crater.hashes`, 'utf8');
-    runMatch(parseMoveFile(readFileSync(`${process.cwd()}/tools/oracle/matches/a_crater.txt`, 'utf8')), (name, attrs) => {
-      if (name === 'r1-t1-exp-e10') ring = attrs;
-    }, { banEvery: hashesBanEvery(text), target: 'qbasic' });
-    return ring!;
+  const portFrames = new Map<string, Uint8Array>();
+  const portFrame = (match: string, frame: string): Uint8Array => {
+    const key = `${match}/${frame}`;
+    if (portFrames.has(key)) return portFrames.get(key)!;
+    if (match === 'open_2024') {
+      const game = createGame({ seed: 2024, target: 'qbasic' });
+      portFrames.set(key, flat(rasterizeScene(game.cityscape, hudTexts(game, { player1Name: 'Player 1', player2Name: 'Player 2', current: 1 }), 'qbasic')));
+    } else {
+      const text = readFileSync(`${process.cwd()}/src/demo/__fixtures__/dos-${match}.hashes`, 'utf8');
+      runMatch(parseMoveFile(readFileSync(`${process.cwd()}/tools/oracle/matches/${match}.txt`, 'utf8')), (name, attrs) => {
+        portFrames.set(`${match}/${name}`, attrs);
+      }, { banEvery: hashesBanEvery(text), target: 'qbasic' });
+    }
+    return portFrames.get(key)!;
   };
-  for (const name of ['hud', 'score', 'sun', 'gorilla', 'ring']) {
+  for (const name of Object.keys(CROP_BASELINE)) {
     it(`${name}: not worse than baseline`, () => {
-      const d = cropDiff(name, name === 'ring' ? ringFrame() : open);
+      const c = loadCrop(name);
+      const d = cropDiff(c, portFrame(c.match, c.frame));
       expect(d, `${name}: ${d} px differ`).toBeLessThanOrEqual(CROP_BASELINE[name]!);
     });
   }

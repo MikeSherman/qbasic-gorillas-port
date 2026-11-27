@@ -15,7 +15,8 @@
 import type { GameState, PlayerId } from '../sim/game.ts';
 import type { DenseAttrBuffer } from '../sim/collision.ts';
 import { cint } from '../sim/qb-math.ts';
-import { glyphRows, GLYPH_W, GLYPH_H } from './font8x14.ts';
+import { glyphRows, FONT_8X14, GLYPH_W, GLYPH_H } from './font8x14.ts';
+import { FONT_QBASIC_8X14 } from './font8x14-qbasic.ts';
 import { DEFAULT_TARGET, type RenderTarget } from '../sim/target.ts';
 import { rule } from './target.ts';
 
@@ -108,9 +109,9 @@ export function stampText(
   bg = TEXT_BG_ATTR,
   target: RenderTarget = DEFAULT_TARGET,
 ): void {
-  if (rule(target, 'glyphs') !== 'qb64-vga8x16-rows1-14') throw new Error('glyph table not implemented for ' + target);
+  const table = rule(target, 'glyphs') === 'qbasic-ega8x14' ? FONT_QBASIC_8X14 : FONT_8X14;
   for (let i = 0; i < text.length; i++) {
-    const rows = glyphRows(text.charCodeAt(i));
+    const rows = glyphRows(text.charCodeAt(i), table);
     const x0 = (col - 1 + i) * GLYPH_W;
     const y0 = (row - 1) * GLYPH_H;
     for (let r = 0; r < GLYPH_H; r++) {
