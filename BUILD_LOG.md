@@ -1,4 +1,4 @@
-﻿# Build Log â€” gorillas-port
+# Build Log â€” gorillas-port
 
 Chronological record of the unattended agentic build, for analysis later.
 This run is a **credit-soak prototype + research base** for a later guided v2.
@@ -395,3 +395,6 @@ The reference screenshots were the colour truth while the port was built by eye,
 
 ### QB64 TIMER at midnight and noon run on real QB64 (2026-11-27)
 - `tools/oracle/timer-edges.bas` and `run-edge.ps1` launch a real QB64 exe with a per-process `TZ` (the CRT honours it, system clock untouched) so the local clock is 23:59:50 / 11:59:50 at launch, and log every distinct TIMER value for 30 s plus the RND values after `RANDOMIZE TIMER`. QB64 reads 86400 at 23:59:59.973, then 0, and exactly 43200 at 11:59:59.973. The plan review's launch-second worry does not apply: libqb.cpp waits for a second tick before reading `localtime()`, so TIMER follows the wall clock to one tick. The port's qb64 `timerSeed` matched all 2,190 values and their RND values, so only a comment changed in `game.ts`. Test `src/sim/timer-seed-qb64-edges.test.ts`, fixture `src/sim/__fixtures__/qb64-timer-edges.txt`. Report: `evidence/compare/qb64-timer-edges-run.md` (gitignored, main checkout).
+### qbasic banana bits (2026-11-27, issue #147)
+- Under `--target qbasic` the banana now follows real QBasic's arithmetic: `t = t + fround(0.1)` and a default gravity of `fround(9.8)` (SINGLE literals; a typed gravity stays double), `Angle# / 180 * pi#` and `COS/SIN(Angle#) * Velocity` at 64 bits, and x#/y# fully at 64 bits (`bananaAtQbasic`). xHex/yHex mismatches against the stored real-QBasic events of the 20 scripted matches (5,426 positions): 5,320 before, 3,869 with SINGLE only, 42 now (all 1 ULP in y, late cancelling steps; likely the x87 FSIN/FCOS). The 159-game campaign events are not on disk, so only the 20 matches were compared. Pinned by `src/sim/qbasic-banana.test.ts` and `src/sim/__fixtures__/qbasic-banana.hex` (real-QBasic hex lines). qb64 untouched, qbasic frames still 0 px. Tools: `tools/campaign/banana-hex.{mjs,ps1}`, `banana-fixture.mjs`. Report: `evidence/compare/qbasic-banana-precision.md` (gitignored, main checkout).
+
