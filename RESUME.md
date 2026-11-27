@@ -17,7 +17,7 @@ committed. This run is a credit-soak prototype and research base for a later gui
 - Feature-gap items G1 to G9 are done (gravity, self-hit scoring, names, rounds, game over,
   top-return, x87 cos/sin ULP fix, P2 prompt column 66). Whole-game campaign (PR #80): 320 random
   games, all identical to the oracle after the G9 fix (report `evidence/compare/whole-game-campaign.md`).
-- `npm run check`: 28 files, 245 tests green. Move files accept fractional seeds and decimal velocities (rounded half to even).
+- `npm run check`: 28 files, 246 tests green. `gen-matches --edge --frac` covers fractional seeds and decimal velocities (46 games, all identical). Move files accept fractional seeds and decimal velocities (rounded half to even).
 - Not done: **sound** (deferred, do it last), the original-style canvas UI (branch
   `feat/original-ui`, **draft PR #69 on origin**, rebased onto main after this PR, **never
   merge it or mark it ready**; Mike reviews it), real QBasic under DOSBox, browser-level check
