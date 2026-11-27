@@ -43,7 +43,16 @@ export interface Move {
 
 export interface GameConfig {
   seed: number;
+  /** NumGames: rounds to play (GetInputs 'Play to how many total points', default 3) */
   rounds: number;
+  /** Player1$ / Player2$, at most 10 characters (see normalizeName) */
+  player1Name: string;
+  player2Name: string;
+  /**
+   * Seed for round r > 1, standing in for the original's per-round RANDOMIZE (TIMER) (1741).
+   * Injectable: a real game passes `() => timerSeed()`; the default is the reproducible nextRoundSeed.
+   */
+  roundSeed?: (round: number) => number;
   gravity: number;
   width: number;
   height: number;
@@ -52,6 +61,8 @@ export interface GameConfig {
 
 export const DEFAULT_CONFIG: Omit<GameConfig, 'seed'> = {
   rounds: 3,
+  player1Name: 'Player 1',
+  player2Name: 'Player 2',
   gravity: DEFAULT_GRAVITY,
   width: 640,
   height: 350,
@@ -97,18 +108,35 @@ export function createGame(
   partial: { seed: number } & Partial<GameConfig>,
   rngState: number = INITIAL_STATE,
 ): GameState {
-  const config: GameConfig = { ...DEFAULT_CONFIG, ...partial };
+  return startRound({ ...DEFAULT_CONFIG, ...partial }, rngState, 1, { 1: 0, 2: 0 });
+}
+
+/**
+ * The head of PlayGame's round loop (1735-1745): RANDOMIZE, MakeCityScape, PlaceGorillas, with the
+ * generator state carried in and J carried over: the round opens with the opponent of the last
+ * thrower (Player 1 in a new game). Used by createGame, finishThrow and match-frames.
+ *
+ * @param lastThrower who threw last in the previous round (omit for round 1)
+ */
+export function startRound(
+  config: GameConfig,
+  rngState: number,
+  round: number,
+  scores: { 1: number; 2: number },
+  lastThrower?: PlayerId,
+): GameState {
+  const seed = round === 1 ? config.seed : (config.roundSeed ?? ((r) => nextRoundSeed(config.seed, r)))(round);
   const rng = QBasicRng.fromState(rngState);
-  rng.randomize(config.seed);
+  rng.randomize(seed);
   const cityscape = generateCityscape(rng);
   return {
     config,
     cityscape,
     wind: cityscape.wind,
     rngState: rng.getSeed(),
-    current: 1, // Player 1 throws first [VS]
-    scores: { 1: 0, 2: 0 },
-    round: 1,
+    current: lastThrower === undefined ? 1 : otherPlayer(lastThrower), // Player 1 throws first [VS]
+    scores: { ...scores },
+    round,
     over: false,
   };
 }
@@ -237,9 +265,8 @@ function finishThrow(
       over = true;
     } else {
       round += 1;
-      const next = createGame({ ...state.config, seed: nextRoundSeed(state.config.seed, round) }, state.rngState);
       return {
-        state: { ...next, scores, round, over: false },
+        state: startRound(state.config, state.rngState, round, scores, state.current),
         outcome,
         path,
       };
@@ -255,12 +282,47 @@ function finishThrow(
 }
 
 /**
- * Deterministic per-round seed derivation. The original re-seeds from TIMER
- * each round; for our deterministic port we derive each round's seed from the
- * base seed + round number so a whole match is reproducible from one seed.
+ * Deterministic per-round seed derivation, the default for GameConfig.roundSeed (reproducible
+ * matches, tests, demos). The original re-seeds from TIMER each round; a real game injects `timerSeed`.
  */
 export function nextRoundSeed(baseSeed: number, round: number): number {
   return (baseSeed * 31 + round * 2654435761) >>> 0;
 }
 
 export { OBJECTCOLOR, BACKATTR };
+
+/** GetInputs 1027-1049: an empty name becomes the default, otherwise the first 10 characters. */
+export function normalizeName(raw: string, fallback: string): string {
+  return raw === '' ? fallback : raw.slice(0, 10);
+}
+
+/**
+ * GetInputs 1055-1067: NumGames = VAL(LEFT$(game$, 2)), asked again until
+ * `NumGames > 0 AND LEN(game$) < 3 OR LEN(game$) = 0`; 0 (empty input) becomes 3.
+ * Returns undefined where the original would ask again.
+ */
+export function parseRounds(raw: string): number | undefined {
+  const n = Number.parseFloat(raw.slice(0, 2));
+  const val = Number.isNaN(n) ? 0 : n;
+  if (!((val > 0 && raw.length < 3) || raw.length === 0)) return undefined;
+  return val === 0 ? 3 : Math.round(val);
+}
+
+/** True once NumGames rounds have been played (the loop at 1735 has ended). */
+export const isGameOver = (state: GameState): boolean => state.over;
+
+/** The data of the GAME OVER screen (1791-1817): both names with their scores. */
+export function finalScores(
+  config: Pick<GameConfig, 'player1Name' | 'player2Name'>,
+  scores: { 1: number; 2: number },
+): { names: [string, string]; scores: [number, number] } {
+  return { names: [config.player1Name, config.player2Name], scores: [scores[1], scores[2]] };
+}
+
+/**
+ * A TIMER-like seed for RANDOMIZE (TIMER): seconds since local midnight, millisecond resolution.
+ * Pass it as GameConfig.roundSeed for a real (unreproducible) game.
+ */
+export function timerSeed(now: Date = new Date()): number {
+  return now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds() + now.getMilliseconds() / 1000;
+}

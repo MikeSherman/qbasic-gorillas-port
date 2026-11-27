@@ -25,7 +25,7 @@ describe('live path == match-frames', () => {
   for (const file of ['tools/oracle/matches/b_sun.txt', 'tools/oracle/matches/c_hit_round2.txt']) {
     it(`every frame of ${file} is the same attribute buffer`, () => {
       const ref = reference(file);
-      const live = new LiveMatch(ref.seeds[0]!, { roundSeed: (r) => ref.seeds[r - 1]! });
+      const live = new LiveMatch(ref.seeds[0]!, { rounds: ref.seeds.length, roundSeed: (r) => ref.seeds[r - 1]! });
       const seen = new Set<string>();
       let round = 1;
       expect(sha(attrs(live.buf))).toBe(ref.hashes.get('r1-open'));
@@ -42,6 +42,11 @@ describe('live path == match-frames', () => {
           seen.add(name);
         }
         if (pb.hit) {
+          if (live.over) {
+            // GAME OVER: the board is the final board of the last round (match-frames' r<R>-gameover)
+            expect(sha(attrs(disp)), 'gameover').toBe(ref.hashes.get(`r${pb.round}-gameover`));
+            seen.add(`r${pb.round}-gameover`);
+          }
           round++;
           if (ref.hashes.has(`r${round}-open`)) expect(sha(attrs(live.buf))).toBe(ref.hashes.get(`r${round}-open`));
         }

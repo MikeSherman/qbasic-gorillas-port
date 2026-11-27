@@ -1,0 +1,11 @@
+match o_names_rounds
+# names (LEFT$ 10: 'Alexandria the Great' -> 'Alexandria'), rounds 2 of 3 seeds (the third round is never played), GAME OVER data after round 2. Seeds 2024, 7 (99 unused).
+name1 Alexandria the Great
+name2 Zed
+rounds 2
+round seed 2024
+throw 45 53
+round seed 7
+throw 60 78
+round seed 99
+throw 45 50
