@@ -9,13 +9,19 @@ A JS/TS/React port of IBM QBasic **GORILLA.BAS** (1991), compared pixel by pixel
 the original compiled by QB64. Clean-room reimplementation; the original `.BAS` is never
 committed. This run is a credit-soak prototype and research base for a later guided v2.
 
-## State (as of origin/main 7d0a40c, PR #65, 2026-11-26)
-- Opening screen: 0 differing pixels on 6 seeds. Mid-game: 4960 frames over 9 scripted
-  matches at 0 px, plus `j_selfhit_2rounds` (296 frames, PR #65). The live canvas plays through the verified `doShot` path.
-  `npm run check`: 28 files, 234 tests green.
-- Not done: **sound** (deferred, do it last), the text-mode UI (local branch
-  `feat/original-ui`, worktree `gorillas-port-ui`, not on origin, **must not be merged**),
-  real QBasic under DOSBox, browser-level check of the live canvas, and the items in
+## State (as of origin/main 7d4e7b3 plus the docs-gates PR, PRs through #80, 2026-11-27)
+- Opening screen: 0 differing pixels on 6 seeds. Mid-game: 15 scripted matches (all move
+  files committed), 6356 frames at 0 px with identical events, all 15 in the drift gate
+  (`src/demo/midgame-oracle-gate.test.ts`, frame hashes plus banana and flight-end impact bits).
+  The live canvas plays through the verified `doShot` path.
+- Feature-gap items G1 to G9 are done (gravity, self-hit scoring, names, rounds, game over,
+  top-return, x87 cos/sin ULP fix, P2 prompt column 66). Whole-game campaign (PR #80): 320 random
+  games, all identical to the oracle after the G9 fix (report `evidence/compare/whole-game-campaign.md`).
+- `npm run check`: 28 files, 238 tests green.
+- Not done: **sound** (deferred, do it last), the original-style canvas UI (branch
+  `feat/original-ui`, **draft PR #69 on origin**, rebased onto main after this PR, **never
+  merge it or mark it ready**; Mike reviews it), real QBasic under DOSBox, browser-level check
+  of the live canvas (no browser run was done; headless PNGs only), and the open items in
   `evidence/compare/feature-gap-audit.md`.
 - Details and links: `README.md` (what works, scripts, oracle how-to), `BUILD_LOG.md`
   (dated entries with issue and PR links), `evidence/compare/*.md` (local reports).
@@ -37,10 +43,11 @@ committed. This run is a credit-soak prototype and research base for a later gui
   `evidence/`.** All are gitignored. The original lives at
   `evidence\oracle\GORILLA.BAS` (local copy) and in the Kiro uploads folder.
 - **Sound is deferred** until after every visual item. Stop for review at the sound stage.
-- **Do not merge `feat/original-ui`.**
+- **Do not merge `feat/original-ui`** (draft PR #69). The only allowed push there is a rebase with
+  `git push --force-with-lease=feat/original-ui:<old sha> origin feat/original-ui`.
 - **Tests green:** `npm run check` before merging. No CI is configured, so the local run is the gate.
 - Commits are unsigned for this repo (local `commit.gpgsign=false`). Do not re-enable.
-- No force-push, no history rewrite of pushed commits.
+- No force-push, no history rewrite of pushed commits (sole exception: rebasing `feat/original-ui`, above).
 - Unattended runs must never block on a modal dialog: the QB64 oracle uses an `ON ERROR`
   handler that writes a file and exits nonzero, with a kill timeout.
 

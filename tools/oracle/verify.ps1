@@ -11,7 +11,8 @@ $a2 = Hsh "$o\oracle-2024.png"; $b2 = Hsh "$o\oracle-2024.attr"; $j2 = Hsh "$o\o
 "identical: " + (($a1 -eq $a2) -and ($b1 -eq $b2) -and ($j1 -eq $j2))
 & powershell -NoProfile -File (Join-Path $PSScriptRoot 'capture.ps1') -Seed 7 | Out-Null
 "7 png/attr: " + (Hsh "$o\oracle-7.png") + " " + (Hsh "$o\oracle-7.attr")
-"differs from 2024: " + ((Hsh "$o\oracle-7.attr") -ne $b1)
+$differs = ((Hsh "$o\oracle-7.attr") -ne $b1)
+"differs from 2024: " + $differs
 Add-Type -AssemblyName System.Drawing
 $im = [System.Drawing.Image]::FromFile("$o\oracle-2024.png"); "size: " + $im.Width + "x" + $im.Height; $im.Dispose()
 $att = [IO.File]::ReadAllBytes("$o\oracle-2024.attr")
@@ -21,3 +22,5 @@ $pal = [IO.File]::ReadAllBytes("$o\oracle-2024.pal")
 "palette (attr: R,G,B): " + ((0..15 | ForEach-Object { "$_" + ':' + $pal[3 * $_] + ',' + $pal[3 * $_ + 1] + ',' + $pal[3 * $_ + 2] }) -join ' ')
 "json7: " + (Get-Content "$o\oracle-7.json")
 
+$same = (($a1 -eq $a2) -and ($b1 -eq $b2) -and ($j1 -eq $j2))
+if (-not $same -or -not $differs) { Write-Error "verify FAILED: repeat identical=$same, seed 7 differs=$differs"; exit 1 }

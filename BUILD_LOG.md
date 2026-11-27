@@ -264,3 +264,6 @@ The reference screenshots were the colour truth while the port was built by eye,
 - Campaign on the code before the G9 fix (base 2fc626d): 320 games, 194357 frames. 203 identical, 117 with event mismatches (banana x/y or impact off by 1 to ~1000 ULP), and 1 game (cg2_019) with pixel differences (6 explosion frames, 2 px each). It showed the ULP drift was not limited to negative wind or round 2.
 - Same 320 games after the G9 x87 cos/sin fix (origin/main fdff7ca): 320 of 320 identical, 0 differing pixels, 0 event mismatches (about 194000 frames).
 - One oracle run hung once with no output (cg1_045, 15 min timeout) and passed on retry; not reproducible by hand. Runner records it as `oracle-error` and `-RetryErrors` reruns it.
+
+### Docs and gates fix (2026-11-27): from the independent overnight review
+- Drift gate now covers all 15 matches (added `a_crater`, `d_selfhit`, `e_offscreen`, `f_floor`; the last with banEvery 4 as captured) and hashes the flight-end impact x/y bits as well as the banana's; all fixtures regenerated from fresh oracle captures (existing frame hashes unchanged, only impact columns added). `tools/oracle/verify.ps1` exits 1 when the 2024 repeat differs or seed 7 does not. README, RESUME and `tools/oracle/README.md` state refreshed (15 matches, 6356 frames, 238 tests, PR #69 is a draft on origin). `npm run check`: 28 files, 238 tests.
