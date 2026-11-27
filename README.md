@@ -32,8 +32,7 @@ Measured against the original compiled with QB64 V2.1 (the "oracle"), not by eye
 
 ### Not done
 
-- **Sound.** Deferred on purpose (explosion `PLAY`, victory tune). It is the only
-  unported subsystem in the simulation and renderer.
+- **Sound is built but unheard.** The game's 11 `PLAY` calls (no `SOUND`) play through Web Audio (`src/audio/`) at the times of the wait schedule; M mutes. No person has listened yet (no browser here), pitch/octave and N0 are unverified against DOS QBasic. See `docs/reports/sound-parity.md`.
 - **Text-mode UI** (intro screen, SparklePause, name and points prompts, game-over
   screen): not on `main`. It lives on branch `feat/original-ui` (draft PR #69 on origin) and is
   deliberately never merged. See `evidence/compare/feature-gap-audit.md` for the full gap list.
@@ -70,6 +69,7 @@ On Windows PowerShell, use `npm.cmd` instead of `npm` when passing flags after `
 | `npm run check` | typecheck + lint + test |
 | `npm run demo [-- seed angle velocity]` | headless ASCII picture of one throw (default seed 2024, 45 deg, v55) |
 | `npm run timing [-- <move-file>]` | wall time per throw of a scripted match under the original's Rest/PLAY pacing (headless) |
+| `npm run sound-wavs` | renders the original's tunes to `evidence/compare/audio/*.wav` (QB64 triangle wave) so they can be listened to |
 | `npm run match` | full-match replay printed as text |
 | `npm run ai-match` | two AIs play a match, printed as text |
 | `npm run snapshot [-- seed]` | headless PNG and `.attr` of the opening scene into `evidence/` (default seed 2024) |

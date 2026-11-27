@@ -17,7 +17,7 @@ import { DenseAttrBuffer } from '../sim/collision.ts';
 import { DEFAULT_CONFIG, nextRoundSeed, startRound, type GameState, type PlayerId } from '../sim/game.ts';
 import { doShot, type GorillaBox } from '../sim/play-shot.ts';
 import { toIntegerVelocity } from '../sim/qb-math.ts';
-import { PLAYBACK_SPEED, ROUND_END_SLEEP, WaitAccumulator } from '../sim/timing.ts';
+import { newPlayState, PLAYBACK_SPEED, ROUND_END_SLEEP, WaitAccumulator, type TimedPlay } from '../sim/timing.ts';
 import { INITIAL_STATE } from '../sim/rng.ts';
 import { centerCol, hudTexts, stampHud, stampText, type HudText } from './hud.ts';
 import { rasterizeScene } from './scene.ts';
@@ -30,6 +30,18 @@ export function frameTimes(pb: Playback, speed = PLAYBACK_SPEED): { at: number[]
   let t = 0;
   const at = pb.frames.map((f) => (t += f.waitBefore / speed));
   return { at, end: t + pb.tailWait / speed };
+}
+
+/** When each PLAY statement of a throw starts, in seconds from the start of the throw. Pure; does not touch frames or waits. */
+export function playTimes(pb: Playback, speed = PLAYBACK_SPEED): { start: number; call: TimedPlay }[] {
+  const out: { start: number; call: TimedPlay }[] = [];
+  let bucket = 0;
+  for (const f of pb.frames) {
+    for (const call of f.plays) out.push({ start: bucket + call.at / speed, call });
+    bucket += f.waitBefore / speed;
+  }
+  for (const call of pb.tailPlays) out.push({ start: bucket + call.at / speed, call });
+  return out;
 }
 
 /** A DenseAttrBuffer that logs every write as (index, old, new). */
@@ -75,6 +87,8 @@ export interface PlaybackFrame {
   upto: number;
   /** seconds the original waits (Rest/PLAY, src/sim/timing.ts) between the previous frame and this one */
   waitBefore: number;
+  /** PLAY statements that started inside this frame's wait; `at` counts from the end of the previous frame's wait */
+  plays: readonly TimedPlay[];
 }
 
 export interface Playback {
@@ -87,6 +101,8 @@ export interface Playback {
   frames: readonly PlaybackFrame[];
   /** seconds to hold the last frame (the original's trailing Rest or SLEEP 1 at round end, source 1785) */
   tailWait: number;
+  /** PLAY statements that started inside the tail wait (offsets from the end of the last frame's wait) */
+  tailPlays: readonly TimedPlay[];
   hit: boolean;
   /** the player who scored (0 on a miss) */
   winner: 0 | PlayerId;
@@ -106,6 +122,8 @@ export class LiveMatch {
   round = 0;
   over = false;
   buf: JournalBuffer = new JournalBuffer(640, 350);
+  /** PLAY mode (T, L, O, M) kept across throws like the original's PLAY state */
+  private readonly playState = newPlayState();
   private game!: GameState;
   private gorillas!: [GorillaBox, GorillaBox];
   private rngState = INITIAL_STATE;
@@ -177,12 +195,13 @@ export class LiveMatch {
     const buf = this.buf;
     buf.journal = []; // the previous playback keeps its own array
     const frames: PlaybackFrame[] = [];
-    const pace = new WaitAccumulator();
+    const pace = new WaitAccumulator(this.playState);
     const out = doShot(
       buf,
       { player, angle, velocity, wind: this.game.wind, gorillas: this.gorillas, pace, ...(this.gravity === undefined ? {} : { gravity: this.gravity }) },
-      (kind) => frames.push({ name: kind, upto: buf.journal.length, waitBefore: pace.take() }),
+      (kind) => frames.push({ name: kind, upto: buf.journal.length, waitBefore: pace.take(), plays: pace.takePlays() }),
     );
+    const tailPlays = pace.takePlays();
     const tailWait = pace.take();
     const pb: Playback = {
       round: this.round,
@@ -192,11 +211,13 @@ export class LiveMatch {
       journal: buf.journal,
       frames,
       tailWait,
+      tailPlays,
       hit: out.hit,
       winner: out.winner,
     };
     if (out.hit) {
-      frames.push({ name: 'final', upto: buf.journal.length, waitBefore: tailWait });
+      frames.push({ name: 'final', upto: buf.journal.length, waitBefore: tailWait, plays: tailPlays });
+      pb.tailPlays = [];
       pb.tailWait = ROUND_END_SLEEP; // SLEEP 1 after every finished round, source 1785
       this.scores[out.winner as PlayerId]++;
       if (this.round >= this.rounds) this.over = true;

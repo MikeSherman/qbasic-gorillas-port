@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { parsePlay, playWaitSeconds, restSeconds, TICK_SECONDS } from './timing.ts';
+import { newPlayState, parsePlay, playWaitSeconds, restSeconds, TICK_SECONDS } from './timing.ts';
 
 describe('Rest (GORILLA.BAS 2079-2089)', () => {
   it('rounds up to whole 18.2 Hz ticks', () => {
@@ -16,7 +16,15 @@ describe('Rest (GORILLA.BAS 2079-2089)', () => {
 
 describe('PLAY duration', () => {
   it('dance string MF O0 L32 EFGEFDC is 7 x 62.5 ms and blocks (2287)', () => {
-    expect(parsePlay('MFO0L32EFGEFDC')).toEqual({ seconds: 0.4375, background: false });
+    const p = parsePlay('MFO0L32EFGEFDC');
+    expect(p).toMatchObject({ seconds: 0.4375, background: false });
+    expect(p.events).toHaveLength(7);
+    expect(p.events[0]!.freq).toBeCloseTo(82.407, 2); // E, O0 (audio.cpp:1343)
+    expect(p.events[0]!.soundSeconds).toBeCloseTo(0.0546875, 9); // MN: 7/8 of 62.5 ms
+    // state carries over like QB64's statics: T160 from an earlier call shortens the next tune
+    const st = newPlayState();
+    parsePlay('T160', st);
+    expect(parsePlay('MFO0L32EFGEFDC', st).seconds).toBeCloseTo(0.328125, 9);
     expect(playWaitSeconds('MFO0L32EFGEFDC')).toBe(0.4375);
   });
   it('MB strings do not block (547, 963, 1873)', () => {

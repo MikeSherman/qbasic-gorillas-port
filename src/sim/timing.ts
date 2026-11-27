@@ -38,17 +38,41 @@ export interface PlayTiming {
   seconds: number;
   /** MB was the last mode set: the statement returns at once */
   background: boolean;
+  /** every note and rest in order, for the audio layer (src/audio); never read by the wait schedule */
+  events: PlayEvent[];
 }
 
-const DOTS = (n: number): number => 2 - 2 ** -n; // 1, 1.5, 1.75, ...
+/** One note or rest: freq 0 is a rest; sounds for fullSeconds * (1 - pause), then is silent. */
+export interface PlayEvent {
+  freq: number;
+  fullSeconds: number;
+  soundSeconds: number;
+}
 
-/** Duration of a PLAY string. Notes, N, P, L, T, dots and M modes follow QBasic; O, <, > and X are ignored (pitch only). */
-export function parsePlay(music: string): PlayTiming {
+/**
+ * PLAY mode that survives between statements (QB64 audio.cpp sub_play keeps t, l, o, pause, mb in statics, 898-905;
+ * QBasic does the same). parsePlay without a state starts from the defaults every call, which is what the wait
+ * schedule uses; the audio layer passes one state for the whole run.
+ */
+export interface PlayState {
+  tempo: number;
+  len: number;
+  octave: number;
+  /** silent fraction of each note: ML 0, MN 1/8, MS 1/4 (audio.cpp:1195-1203) */
+  pause: number;
+  background: boolean;
+}
+
+export const newPlayState = (): PlayState => ({ tempo: 120, len: 4, octave: 4, pause: 1 / 8, background: false });
+
+const DOTS = (n: number): number => 2 - 2 ** -n; // 1, 1.5, 1.75, ...
+const SEMITONE: Record<string, number> = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
+
+/** Duration of a PLAY string plus its note events. Notes, N, P, L, T, O, <, >, dots and M modes follow QBasic; X is not supported. */
+export function parsePlay(music: string, state: PlayState = newPlayState()): PlayTiming {
   const s = music.toUpperCase().replace(/\s+/g, '');
-  let tempo = 120;
-  let len = 4;
   let seconds = 0;
-  let background = false;
+  const events: PlayEvent[] = [];
   let i = 0;
   const num = (): number | undefined => {
     const m = /^\d+/.exec(s.slice(i));
@@ -64,42 +88,58 @@ export function parsePlay(music: string): PlayTiming {
     }
     return DOTS(d);
   };
-  const dur = (l: number, d: number): number => ((240 / tempo) / l) * d;
+  const dur = (l: number, d: number): number => ((240 / state.tempo) / l) * d;
+  const push = (freq: number, full: number): void => {
+    events.push({ freq, fullSeconds: full, soundSeconds: freq === 0 ? 0 : full * (1 - state.pause) });
+    seconds += full;
+  };
   while (i < s.length) {
     const c = s[i++]!;
     if (c >= 'A' && c <= 'G') {
-      if (s[i] === '#' || s[i] === '+' || s[i] === '-') i++;
-      const l = num() ?? len;
+      let semi = SEMITONE[c]!;
+      if (s[i] === '#' || s[i] === '+') { semi++; i++; } else if (s[i] === '-') { semi--; i++; }
+      const l = num() ?? state.len;
       if (l < 1 || l > 64) throw new RangeError(`PLAY: note length ${l}`);
-      seconds += dur(l, dots());
+      // audio.cpp:1341-1343: n = semitone + (o - 2) * 12 - 9, f = 440 * 2^(n/12)
+      push(440 * 2 ** ((semi + (state.octave - 2) * 12 - 9) / 12), dur(l, dots()));
     } else if (c === 'N') {
       const n = num();
       if (n === undefined || n > 84) throw new RangeError('PLAY: N');
-      seconds += dur(len, dots()); // N0 is a rest of the current L
+      // shortcut: N0 is a rest as in QBasic (QB64 would sound ~65 Hz, audio.cpp:1245); N1..84 use QBasic numbering (N1 = C0), unused by the source.
+      push(n === 0 ? 0 : 440 * 2 ** ((n - 34) / 12), dur(state.len, dots()));
     } else if (c === 'P') {
       const l = num();
       if (l === undefined || l < 1 || l > 64) throw new RangeError('PLAY: P');
-      seconds += dur(l, dots());
+      push(0, dur(l, dots()));
     } else if (c === 'L') {
       const l = num();
       if (l === undefined || l < 1 || l > 64) throw new RangeError('PLAY: L');
-      len = l;
+      state.len = l;
     } else if (c === 'T') {
       const t = num();
       if (t === undefined || t < 32 || t > 255) throw new RangeError('PLAY: T');
-      tempo = t;
+      state.tempo = t;
     } else if (c === 'M') {
       const m = s[i++];
-      if (m === 'B') background = true;
-      else if (m === 'F') background = false;
-      else if (m !== 'N' && m !== 'L' && m !== 'S') throw new RangeError('PLAY: M');
+      if (m === 'B') state.background = true;
+      else if (m === 'F') state.background = false;
+      else if (m === 'N') state.pause = 1 / 8;
+      else if (m === 'L') state.pause = 0;
+      else if (m === 'S') state.pause = 1 / 4;
+      else throw new RangeError('PLAY: M');
     } else if (c === 'O') {
-      if (num() === undefined) throw new RangeError('PLAY: O');
-    } else if (c !== '<' && c !== '>') {
+      const o = num();
+      if (o === undefined) throw new RangeError('PLAY: O');
+      state.octave = o;
+    } else if (c === '<') {
+      state.octave = Math.max(0, state.octave - 1);
+    } else if (c === '>') {
+      state.octave = Math.min(6, state.octave + 1);
+    } else {
       throw new RangeError(`PLAY: ${c}`);
     }
   }
-  return { seconds, background };
+  return { seconds, background: state.background, events };
 }
 
 /** Seconds a PLAY statement blocks the program: its length when foreground, else 0. */
@@ -114,18 +154,40 @@ export interface Pace {
   play(music: string): void;
 }
 
-/** A Pace that adds every wait to `total` (read and reset by the caller). */
+/** One PLAY statement as the audio layer needs it, with when it started inside the current wait bucket. */
+export interface TimedPlay {
+  /** seconds after the bucket started (the previous take()) */
+  at: number;
+  events: PlayEvent[];
+  background: boolean;
+}
+
+/**
+ * A Pace that adds every wait to `total` (read and reset by the caller) and records each PLAY call.
+ * Pass one PlayState per match to carry T/L/O/M between statements like the original; without it
+ * every statement starts from the defaults.
+ */
 export class WaitAccumulator implements Pace {
   total = 0;
+  plays: TimedPlay[] = [];
+  constructor(private readonly state?: PlayState) {}
   rest(t: number): void {
     this.total += restSeconds(t);
   }
   play(music: string): void {
-    this.total += playWaitSeconds(music);
+    const p = parsePlay(music, this.state);
+    this.plays.push({ at: this.total, events: p.events, background: p.background });
+    if (!p.background) this.total += p.seconds;
   }
   take(): number {
     const t = this.total;
     this.total = 0;
     return t;
+  }
+  /** The PLAY calls since the last takePlays(); offsets are relative to the same bucket start as take(). */
+  takePlays(): TimedPlay[] {
+    const p = this.plays;
+    this.plays = [];
+    return p;
   }
 }

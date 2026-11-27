@@ -1,0 +1,33 @@
+// Pure scheduler: turns the PLAY note events of one PLAY call into timed tones.
+// Semantics follow QB64 internal/c/parts/audio/out/audio.cpp (sub_play, SendWaveformToQueue):
+//  - every PLAY call appends its samples to ONE raw queue, after anything still queued
+//    (SendWaveformToQueue pushes sample frames at the queue end, lines 788-817);
+//  - MB (background) returns at once (line 1520); MF (foreground) blocks until the
+//    whole queue has drained (lines 811-816, 1524);
+//  - a note of full length L with MN/ML/MS pause p sounds for L*(1-p) then is silent
+//    for L*p (lines 1344-1350); the wave amplitude is v/100, default v=50 (lines 905, 1344).
+// No Web Audio here, so it is testable in Node and has no effect on frames or waits.
+import type { PlayCall, Tone } from './types.ts';
+
+export const NOTE_GAIN = 0.5; // QB64 default V50 => amplitude 0.5 (audio.cpp:905,1344)
+export const SILENT_AT_HZ = 20000; // GenerateWaveform makes silence at >= 20000 Hz (audio.cpp:698)
+
+export interface ScheduleResult {
+  tones: Tone[];
+  /** Time the queue is empty again; the next PLAY call starts no earlier than this. */
+  queueEnd: number;
+  /** For MF: when the call returns to the program. Null for MB (returns at once). */
+  blockUntil: number | null;
+}
+
+export function scheduleCall(call: PlayCall, now: number, queueEnd: number): ScheduleResult {
+  let t = Math.max(now, queueEnd);
+  const tones: Tone[] = [];
+  for (const e of call.events) {
+    if (e.freq > 0 && e.freq < SILENT_AT_HZ && e.soundSeconds > 0) {
+      tones.push({ freq: e.freq, start: t, stop: t + e.soundSeconds, gain: NOTE_GAIN });
+    }
+    t += e.fullSeconds;
+  }
+  return { tones, queueEnd: t, blockUntil: call.background ? null : t };
+}

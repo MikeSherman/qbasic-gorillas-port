@@ -2,7 +2,8 @@ import { useEffect, useRef, useState, useCallback, useMemo } from 'react';
 import { DenseAttrBuffer } from '../sim/collision.ts';
 import { attrBufferToRGBA } from './scene.ts';
 import { buildGorillaPalette } from './ega-palette.ts';
-import { applyJournal, copyBuffer, frameTimes, LiveMatch, type Playback } from './live-match.ts';
+import { applyJournal, copyBuffer, frameTimes, LiveMatch, playTimes, type Playback } from './live-match.ts';
+import { createAudioPlayer, MUTE_KEY } from '../audio/player.ts';
 import { aimingPlayer } from '../sim/player.ts';
 import { clampGetNum, GETNUM_MAX } from '../sim/qb-math.ts';
 
@@ -38,6 +39,25 @@ export function GorillaCanvas({ seed }: Props) {
   const [status, setStatus] = useState('ready');
   const [busy, setBusy] = useState(false);
   const run = useRef(0); // bumped on seed change so a stale animation stops
+  const audio = useMemo(() => createAudioPlayer(), []); // null without Web Audio, so tools and tests stay silent
+  const [muted, setMuted] = useState(false);
+
+  // Browsers only start audio after a gesture: unlock on the first key or click; M toggles mute.
+  useEffect(() => {
+    if (!audio) return;
+    const onKey = (e: { key: string; target: unknown }) => {
+      audio.unlock();
+      const typing = (e.target as { tagName?: string } | null)?.tagName === 'INPUT';
+      if (e.key.toLowerCase() === MUTE_KEY && !typing) setMuted(audio.toggleMuted());
+    };
+    const unlock = () => audio.unlock();
+    window.addEventListener('keydown', onKey);
+    window.addEventListener('pointerdown', unlock);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      window.removeEventListener('pointerdown', unlock);
+    };
+  }, [audio]);
 
   const paint = useCallback((buf: DenseAttrBuffer) => {
     const ctx = canvasRef.current?.getContext('2d');
@@ -62,6 +82,8 @@ export function GorillaCanvas({ seed }: Props) {
         const id = run.current;
         const disp = copyBuffer(pb.start, new DenseAttrBuffer(640, 350));
         const { at: due, end } = frameTimes(pb);
+        audio?.unlock();
+        for (const p of playTimes(pb)) audio?.play(p.call, p.start); // sound at the same times as the waits; never alters a frame
         let next = 0; // index of the next frame to show
         let applied = 0; // journal offset applied so far
         const t0 = performance.now();
@@ -82,7 +104,7 @@ export function GorillaCanvas({ seed }: Props) {
         };
         requestAnimationFrame(tick);
       }),
-    [paint],
+    [paint, audio],
   );
 
   const throwOnce = useCallback(
@@ -144,7 +166,7 @@ export function GorillaCanvas({ seed }: Props) {
         </label>
         <button onClick={fire} disabled={busy || match.over}>Fire</button>
         <button onClick={watchAI} disabled={busy || match.over}>Watch AI vs AI</button>
-        <span>seed {seed} | round {match.round} | wind {match.wind} | {status}</span>
+        <span>seed {seed} | round {match.round} | wind {match.wind} | {status}{audio ? ` | sound ${muted ? 'off' : 'on'} (M)` : ''}</span>
       </div>
     </div>
   );
