@@ -38,7 +38,7 @@ const DOS_HEADER = 'qbasic 1.1 (QBASIC.EXE sha1 92BE77D6, banner "MS-DOS QBasic 
  * `--dos <match>...`: the same fixture from the real-QBasic frames in evidence/dos/frames
  * (tools/dos/run-dos-oracle.ps1) as src/demo/__fixtures__/dos-<match>.hashes. Only <frame> <hash>:
  * QBasic's single `.1` shifts the banana's last bits, so the hex columns do not exist for DOS.
- * ban-every comes from the match's qb64 fixture (both captures use the same value).
+ * ban-every is the step gap between the first two ban frames of the DOS capture.
  * The hashes depend on the DOS capture being repeatable (checked by the QBasic probe chat).
  */
 function mainDos(matches: string[]): void {
@@ -47,7 +47,9 @@ function mainDos(matches: string[]): void {
   for (const match of matches) {
     const evPath = join(dir, `oracle-${match}-events.json`);
     const events = (JSON.parse(readFileSync(evPath, 'utf8')) as { events: { frame: string }[] }).events;
-    const banEvery = hashesBanEvery(readFileSync(join(fx, `oracle-${match}.hashes`), 'utf8'), match);
+    // read from the DOS frames themselves: the DOS capture of a match may use another BanEvery than its qb64 one (f_floor: 1 vs 4)
+    const steps = events.flatMap((e) => (/^r\d+-t\d+-ban-(\d+)$/.exec(e.frame) ? [Number(/-(\d+)$/.exec(e.frame)![1])] : []));
+    const banEvery = steps.length > 1 && steps[1]! > steps[0]! ? steps[1]! - steps[0]! : 1;
     const captured = statSync(evPath).mtime.toISOString();
     const lines = [`# dos frame hashes for ${match} (src/demo/oracle-hashes.ts --dos); captured ${captured} ${DOS_HEADER} ban-every ${banEvery}`];
     for (const e of events) lines.push(`${e.frame} ${frameHash(new Uint8Array(readFileSync(join(dir, `oracle-${match}-${e.frame}.attr`))))}`);

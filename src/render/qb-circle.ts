@@ -17,6 +17,7 @@
 
 import { DEFAULT_TARGET, type RenderTarget } from '../sim/target.ts';
 import { rule } from './target.ts';
+import { circleQBasic } from './qbasic-circle.ts';
 
 export type Pen = (x: number, y: number, col: number) => void;
 
@@ -59,7 +60,10 @@ function bresenham(pen: Pen, x0: number, y0: number, x1: number, y1: number, col
 /** Port of QB64 sub_circle (libqb.cpp:9931). Returns without drawing on an illegal arc (QB error 5). */
 export function circleQB(pen: Pen, x: number, y: number, rIn: number, col: number, opts: CircleOptions = {}): void {
   const target = opts.target ?? DEFAULT_TARGET;
-  if (rule(target, 'circle') !== 'qb64' || rule(target, 'aspect') !== 'qb64') throw new Error('circle rule not implemented for ' + target);
+  if (rule(target, 'circle') === 'qbasic') {
+    circleQBasic(pen, x, y, rIn, col, opts); // the aspect rule travels with it (rule 'aspect' = 'qbasic')
+    return;
+  }
   let start = opts.start ?? 0;
   let end = opts.end ?? PI2;
   let lineToStart = false;
@@ -163,5 +167,7 @@ export function circleQB(pen: Pen, x: number, y: number, rIn: number, col: numbe
 
 /** Integer-centre CIRCLE with the SCREEN 9 default aspect and positive start/end (sun, gorilla sprites). */
 export function circle(pen: Pen, cx: number, cy: number, r: number, col: number, startIn = 0, endIn = PI2, target: RenderTarget = DEFAULT_TARGET): void {
-  circleQB(pen, cx, cy, r, col, { start: startIn, end: endIn, target });
+  // a plain full circle passes no angles: QBasic's count defaults (0, 65535) differ from an explicit 0..2*pi only in intent, not pixels
+  const full = startIn === 0 && endIn === PI2;
+  circleQB(pen, cx, cy, r, col, { ...(full ? {} : { start: startIn, end: endIn }), target });
 }

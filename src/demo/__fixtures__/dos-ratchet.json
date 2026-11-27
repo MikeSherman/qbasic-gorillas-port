@@ -1,70 +1,70 @@
 {
  "armsdown": {
   "frames": 106,
-  "differing": 106
+  "differing": 0
  },
  "ban": {
-  "frames": 5322,
-  "differing": 5322
+  "frames": 5320,
+  "differing": 0
  },
  "crater": {
   "frames": 54,
-  "differing": 54
+  "differing": 0
  },
  "dance": {
   "frames": 200,
-  "differing": 200
+  "differing": 0
  },
  "exp-c": {
   "frames": 810,
-  "differing": 810
+  "differing": 0
  },
  "exp-e": {
   "frames": 810,
-  "differing": 810
+  "differing": 0
  },
  "final": {
   "frames": 25,
-  "differing": 25
+  "differing": 0
  },
  "flightend": {
   "frames": 106,
-  "differing": 106
+  "differing": 0
  },
  "gameover": {
   "frames": 12,
-  "differing": 12
+  "differing": 0
  },
  "gx-end": {
   "frames": 25,
-  "differing": 25
+  "differing": 0
  },
  "gx1": {
   "frames": 400,
-  "differing": 400
+  "differing": 0
  },
  "gx2": {
   "frames": 800,
-  "differing": 800
+  "differing": 0
  },
  "gx3": {
   "frames": 1200,
-  "differing": 1200
+  "differing": 0
  },
  "open": {
   "frames": 33,
-  "differing": 33
+  "differing": 0
  },
  "pose": {
   "frames": 106,
-  "differing": 106
+  "differing": 0
  },
  "sun-reset": {
   "frames": 6,
-  "differing": 6
+  "differing": 0
  },
  "sun-shock": {
   "frames": 6,
-  "differing": 6
+  "differing": 0
  }
 }

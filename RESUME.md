@@ -105,3 +105,6 @@ committed. This run is a credit-soak prototype and research base for a later gui
 ### Render target PR A (2026-11-27, issue #119)
 - qbasic target rules: glyphs `qbasic-ega8x14` and line `qbasic` are real; circle, aspect, gorillaMask are still qb64 (PR B circles/aspect/PAINT, PR C arcs and sprite masks; rules in tools/dos/fixtures/qbasic-raster and evidence/compare/qbasic-arc-rule.md). Next: PR B.
 - The crop baselines in `src/demo/dos-gate.test.ts` (`CROP_BASELINE`) and `dos-ratchet.json` must be lowered when B and C land. Regenerate the QBasic font with `node tools/font/gen-font-qbasic.mjs`.
+
+### Render target PR B (2026-11-27, issue #121)
+- qbasic rules now: font, LINE and CIRCLE/aspect/arcs are real; the whole qbasic target equals the 20 scripted DOS matches at 0 px (dos-ratchet.json all 0, CROP_BASELINE all 0). Remaining ideas, if wanted: make the qbasic target the default (Mike's decision), add `--target` to ai-match/campaign tools, tiled PAINT and negative angles are not implemented (the game never uses them).
