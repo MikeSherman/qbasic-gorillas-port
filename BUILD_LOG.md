@@ -312,3 +312,6 @@ The reference screenshots were the colour truth while the port was built by eye,
 
 ### Intro PLAY blocking measured in QB64 (2026-11-27, issue #97)
 - A minimal QB64 probe (`evidence/oracle/play-block-probe.bas`, gitignored) ran the game's PLAY strings in order and logged TIMER around each. With line 1391's MB first, the intro-dance PLAYs take about 0 s (background, queued; a later foreground PLAY waited 15.5 s for the queue); without it they block for the tune length (0.3 s for 1331/1339, 2.5 to 3 s for 1289-1319). Recorded in `docs/reports/timing-parity.md`. QB64 only, not DOS. Docs only.
+
+### Sound report after the #69 rebase (2026-11-27)
+- `docs/reports/sound-parity.md` gains section 8 (how draft #69 sounds the Intro, GorillaIntro and game tunes) and the intro queue-backlog limit (QB64 makes the first foreground PLAY wait for queued background tunes, PR #104; the wait schedule does not). Docs only.
