@@ -89,6 +89,38 @@ The intro PLAY strings (1289-1341) carry no MB/MF, so it depends on whether the 
 - So under QB64 semantics the intro tunes at 1289, 1299, 1309, 1319, 1331 and 1339 are background and do not block: the intro waits are only the `Rest` values (1 s, 0.3 s x4, 0.1 s x8 rounded to ticks). `timing.test.ts` pins this with one shared `PlayState`.
 - Unverified: real DOS QBasic's behaviour (the manual wording for MB/MF persistence was not read), and the intro is not in the live game scheduler (PR #69's UI holds its own nominal intro constants).
 
+### Measured in QB64 (not DOS)
+
+Mike expects the intro dance to wait for its tunes, so the source reading was tested by running QB64 (`qb64/qb64.exe`, compiled headless, run with a timeout, on this Windows host with a working audio device). Program: `evidence/oracle/play-block-probe.bas` plus `run-play-probe.ps1` (gitignored with the other oracle files; reproduced here in short). It issues the game's PLAY strings in game order with no `Rest`, and logs `TIMER(.001)` right before and after each call:
+
+```basic
+ON ERROR GOTO CatchAll            ' writes err/line/msg to the log, SYSTEM 3
+SUB Timed (label$, music$)
+  a = TIMER(.001): PLAY music$: b = TIMER(.001)
+  PRINT #lf, label$; " | PLAY "; music$; " | gap="; b - a
+END SUB
+' mode A: Timed "line 1391 Intro", "MBT160O1L8CDEDCDL4ECC"   (the game's order: Intro first)
+' mode B: no MB beforehand (fresh state)       mode C: an explicit "MF" first
+' then 1289, 1299, 1309, 1319, then 4 x (1331, 1339), then controls "MFO0L32EFGEFDC" and "MBO0L32EFGEFDC"
+```
+
+| Call | A: MB at 1391 first (as the game runs) | B: fresh state | C: explicit MF first |
+|---|---|---|---|
+| 1289 (about 30 notes) | 0.005 s | 2.54 s | 2.53 s |
+| 1299 | 0 | 2.97 s | 2.95 s |
+| 1309 | 0 | 2.95 s | 2.92 s |
+| 1319 | 0 | 2.90 s | 2.93 s |
+| 1331 / 1339 (7 notes, T160, 8 calls) | 0 to 0.005 s | 0.27 to 0.44 s each | 0.27 to 0.45 s each |
+| control `MF...` (VictoryDance string) | 15.5 s (it waits for everything queued) | 0.30 s | 0.30 s |
+| control `MB...` (DoExplosion string) | 0 | 0 | 0 |
+
+Conclusions (QB64 only):
+- With the game's real order (mode A) none of the intro-dance PLAYs block: the MB from line 1391 persists, exactly as the source reading says. The tunes are queued and play one after another while the dance `Rest`s run, so the sound lags the pictures; the first foreground PLAY after them (the control) waited 15.5 s for the queue to drain.
+- Without a prior MB (B, C) they block for the tune length: 1331/1339 about 0.3 s (the computed 0.328 s at T160; QB64 returned about 8% early, not explained), 1289-1319 about 2.5 to 3 s each.
+- So whether the intro dance "waits for its tunes" depends only on the MB at line 1391. Mike's expectation fits the foreground case. If real DOS QBasic does not carry MB across statements (or its 32-note background buffer makes a long MB PLAY wait), the original would block; this measurement cannot show that.
+- Tempo persisted too: the MF control ran at T160 (0.30 s, not the 0.4375 s of T120), as `PlayState` models.
+- Decision: the live game is unaffected (it has no intro, and its strings carry explicit MB/MF). For PR #69's intro the faithful QB64 reading is background (A); to make the dance wait for its tunes, play them with a foreground state. Not verified on DOS.
+
 ## Oracle captures are unaffected
 
 `tools/oracle/make-match-oracle.ps1` patches the oracle copy: every `PLAY` is removed (line 53), `MachSpeed = CalcDelay` becomes `MachSpeed = 1` so CalcDelay is not run (line 46, which also avoids the saturating SINGLE counter), `SUB Rest` exits at its first statement (line 56), and `SLEEP 1` becomes the final-frame hook (line 81). The port side feeds `doShot` no `pace` in `match-frames`, `compare-match` and the campaign, so the waits are never produced there. The timing work only adds an optional `pace` argument used by `LiveMatch`; the drift gate and the oracle frame tests are unchanged and green.
