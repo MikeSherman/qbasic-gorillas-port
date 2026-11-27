@@ -36,7 +36,7 @@ Measured against the original compiled with QB64 V2.1 (the "oracle"), not by eye
 - **Text-mode UI** (intro screen, SparklePause, name and points prompts, game-over
   screen): not on `main`. It lives on branch `feat/original-ui` (draft PR #69 on origin) and is
   deliberately never merged. See `evidence/compare/feature-gap-audit.md` for the full gap list.
-- **Real QBasic under DOSBox** has never been compared. Only QB64 is the oracle.
+- **Real QBasic is a second target, not yet matched.** The port has a render target setting (`qb64` default, `qbasic`; see "Render target" below). Real QBasic 1.1 under DOSBox-X was compared on all 20 scripted matches and differs from QB64 and the port in the HUD font, sloped LINE, CIRCLE/PAINT and arcs. Until PRs A-C land, `qbasic` draws exactly what `qb64` draws, so it still differs from the DOS frames; the gap is tracked by a ratchet (`src/demo/dos-gate.test.ts`).
 - The original calls `RANDOMIZE (TIMER)` every round, so its round seeds cannot be
   reproduced. The port derives them (`nextRoundSeed`); the oracle matches use explicit
   per-round seeds. Other gaps are listed in `evidence/compare/feature-gap-audit.md` (one of its findings, the scoring rule, was disproved by the oracle in PR #65; the port was right).
@@ -72,14 +72,22 @@ On Windows PowerShell, use `npm.cmd` instead of `npm` when passing flags after `
 | `npm run sound-wavs` | renders the original's tunes to `evidence/compare/audio/*.wav` (QB64 triangle wave) so they can be listened to |
 | `npm run match` | full-match replay printed as text |
 | `npm run ai-match` | two AIs play a match, printed as text |
-| `npm run snapshot [-- seed]` | headless PNG and `.attr` of the opening scene into `evidence/` (default seed 2024) |
-| `npm run match-frames -- <move-file> [--ban-every k] [--out dir] [--strict]` | plays a move file (see `tools/oracle/FRAMES.md`; labels stress values the original cannot produce, `--strict` rejects them) and writes every named frame as `evidence/scene-<match>-<frame>.attr` plus events JSON |
-| `npm run compare -- <seed> [--nohud]` | pixel diff of one oracle opening frame against the port's, with per-region counts |
-| `npm run compare-match -- <match>` | pairs the oracle and port frames of a match, prints a per-frame table and an events diff; exit 1 on any difference |
+| `npm run snapshot [-- seed] [--target qb64|qbasic]` | headless PNG and `.attr` of the opening scene into `evidence/` (default seed 2024); qbasic writes `scene-qbasic-<seed>.*` |
+| `npm run match-frames -- <move-file> [--ban-every k] [--out dir] [--target qb64|qbasic] [--strict]` | plays a move file (see `tools/oracle/FRAMES.md`; labels stress values the original cannot produce, `--strict` rejects them) and writes every named frame as `evidence/scene-<match>-<frame>.attr` plus events JSON |
+| `npm run compare -- <seed> [--nohud] [--target qb64|qbasic]` | pixel diff of one oracle opening frame against the port's, with per-region counts |
+| `npm run compare-match -- <match> [--target qb64|qbasic] [--oracle-dir dir]` | pairs the oracle and port frames of a match, prints a per-frame table and an events diff; exit 1 on any difference |
 | `npm run gen-matches -- --seed S --count N --out dir` | writes random whole-game move files for the campaign (see below) |
 
 `npx tsx src/demo/live-frames.ts [seed] [out dir]` renders PNGs of the live canvas
 path headlessly (no npm script).
+
+## Render target (qb64 | qbasic)
+
+The port reproduces one of two originals, chosen by a setting: `qb64` (default; every committed oracle gate is against it) or `qbasic` (real QBasic 1.1). It is `GameConfig.target` (`src/sim/target.ts`) and a plain parameter through the renderer, the shot layer (`doShot`, `LiveOptions.target`) and `aimingPlayer`; there is no global. It changes gameplay as well as pixels, because collision reads drawn pixels and the AI searches through the raster, so it belongs in any replay or campaign key. The per-target rules live in `src/render/target.ts`. In this version `qbasic` names the same rules as `qb64`.
+
+CLI: `--target qbasic` on `snapshot`, `match-frames`, `compare` and `compare-match`. qb64 file names are unchanged; qbasic ones carry the target (`scene-qbasic-<match>-<frame>.attr`, `match-qbasic-<match>.json`). Real QBasic frames pair with `npm run compare-match -- <match> --target qbasic --oracle-dir evidence/dos/frames`. The campaign runner is qb64 only.
+
+Committed DOS fixtures: `src/demo/__fixtures__/dos-<match>.hashes` (frame and sha256 prefix, made by `npx tsx src/demo/oracle-hashes.ts --dos <match>...` from `evidence/dos/frames`; the header names QBasic, DOSBox-X 2026.10.01 and the pinned conf) and small crops `src/render/__fixtures__/dos-crop-*.rle` (`src/demo/dos-crops.ts`). `src/demo/dos-gate.test.ts` records the residual per frame kind and per crop as a ratchet: it fails only when something gets worse. When a change improves a number, lower it (`npx tsx src/demo/dos-ratchet.ts` rewrites `dos-ratchet.json`; crop numbers are in the test). The hashes assume the DOS capture is repeatable; that check was still running when this was written.
 
 ## Comparing against the QB64 oracle
 

@@ -31,7 +31,33 @@ export function hashesBanEvery(text: string, name = 'fixture'): number {
   return Number(m[1]);
 }
 
+/** Pinned capture environment named in every DOS fixture header (docs/dos/dosbox-x.pinned.conf). */
+const DOS_HEADER = 'qbasic 1.1 (QBASIC.EXE sha1 92BE77D6, banner "MS-DOS QBasic 1987-1992", 1.1 not confirmed) dosbox-x 2026.10.01 conf docs/dos/dosbox-x.pinned.conf (machine=ega)';
+
+/**
+ * `--dos <match>...`: the same fixture from the real-QBasic frames in evidence/dos/frames
+ * (tools/dos/run-dos-oracle.ps1) as src/demo/__fixtures__/dos-<match>.hashes. Only <frame> <hash>:
+ * QBasic's single `.1` shifts the banana's last bits, so the hex columns do not exist for DOS.
+ * ban-every comes from the match's qb64 fixture (both captures use the same value).
+ * The hashes depend on the DOS capture being repeatable (checked by the QBasic probe chat).
+ */
+function mainDos(matches: string[]): void {
+  const dir = join(process.cwd(), 'evidence', 'dos', 'frames');
+  const fx = join(process.cwd(), 'src', 'demo', '__fixtures__');
+  for (const match of matches) {
+    const evPath = join(dir, `oracle-${match}-events.json`);
+    const events = (JSON.parse(readFileSync(evPath, 'utf8')) as { events: { frame: string }[] }).events;
+    const banEvery = hashesBanEvery(readFileSync(join(fx, `oracle-${match}.hashes`), 'utf8'), match);
+    const captured = statSync(evPath).mtime.toISOString();
+    const lines = [`# dos frame hashes for ${match} (src/demo/oracle-hashes.ts --dos); captured ${captured} ${DOS_HEADER} ban-every ${banEvery}`];
+    for (const e of events) lines.push(`${e.frame} ${frameHash(new Uint8Array(readFileSync(join(dir, `oracle-${match}-${e.frame}.attr`))))}`);
+    writeFileSync(join(fx, `dos-${match}.hashes`), lines.join('\n') + '\n');
+    console.log(`${match}: ${events.length} frames -> dos-${match}.hashes`);
+  }
+}
+
 function main(): void {
+  if (process.argv[2] === '--dos') return mainDos(process.argv.slice(3));
   const ev = join(process.cwd(), 'evidence', 'oracle');
   for (const arg of process.argv.slice(2)) {
     const [match = '', banEvery = '1'] = arg.split(':');

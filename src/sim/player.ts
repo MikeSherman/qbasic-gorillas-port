@@ -70,7 +70,7 @@ export function aimingPlayer(_seed = 1, velocities = [60, 72, 85, 95]): Player {
         { x: c.leftGorilla.x - 14, y: c.leftGorilla.y - 30 },
         { x: c.rightGorilla.x - 14, y: c.rightGorilla.y - 30 },
       ];
-      const buf = copyBuffer(rasterizeScene(view.cityscape), new JournalBuffer(640, 350));
+      const buf = copyBuffer(rasterizeScene(view.cityscape, [], view.config.target), new JournalBuffer(640, 350));
       buf.journal = [];
 
       let bestMove: Move = { angleDeg: 45, velocity: velocities[1]! };
@@ -82,7 +82,7 @@ export function aimingPlayer(_seed = 1, velocities = [60, 72, 85, 95]): Player {
         for (let aDeg = 20; aDeg <= 88; aDeg++) {
           let ix = Infinity;
           let iy = Infinity;
-          const out = doShot(buf, { player: me, angle: aDeg, velocity, wind: view.wind, gorillas }, (kind, data) => {
+          const out = doShot(buf, { player: me, angle: aDeg, velocity, wind: view.wind, gorillas, target: view.config.target }, (kind, data) => {
             if (kind === 'flightend') {
               const p = (data as { impact: { x: number; y: number } }).impact;
               ix = p.x;

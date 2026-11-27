@@ -11,6 +11,7 @@ import { join } from 'node:path';
 import { buildGorillaPalette } from '../render/ega-palette.ts';
 import { defaultRegions, diffBuffers, renderDiffRgba, type Region } from './pixel-diff.ts';
 import { encodePng } from './png.ts';
+import { DEFAULT_TARGET, targetSuffix, type RenderTarget } from '../sim/target.ts';
 
 export const W = 640;
 export const H = 350;
@@ -213,29 +214,38 @@ function readJson(path: string): unknown {
 }
 
 /** Reads evidence/, writes evidence/compare/match-<match>.json and match-<match>-<frame>.png per nonzero frame. */
-export function runMatch(evidenceDir: string, match: string): MatchReport {
-  const oracleDir = join(evidenceDir, 'oracle');
+export interface MatchOptions {
+  /** where the reference frames live (default evidence/oracle; evidence/dos/frames pairs the real-QBasic capture) */
+  oracleDir?: string;
+  /** which port target's frames to read: scene-<match>-* for qb64, scene-qbasic-<match>-* otherwise */
+  target?: RenderTarget;
+}
+
+export function runMatch(evidenceDir: string, match: string, opts: MatchOptions = {}): MatchReport {
+  const oracleDir = opts.oracleDir ?? join(evidenceDir, 'oracle');
+  const scene = `scene${targetSuffix(opts.target ?? DEFAULT_TARGET)}`;
+  const tsuf = targetSuffix(opts.target ?? DEFAULT_TARGET);
   const outDir = join(evidenceDir, 'compare');
   mkdirSync(outDir, { recursive: true });
   const oEvents = readJson(join(oracleDir, `oracle-${match}-events.json`));
-  const pEvents = readJson(join(evidenceDir, `scene-${match}-events.json`));
+  const pEvents = readJson(join(evidenceDir, `${scene}-${match}-events.json`));
   const oIdx = indexEvents(oEvents);
   const pIdx = indexEvents(pEvents);
 
   const frames: FrameResult[] = [];
   // every frame an events file names must have a frame file on both sides (R4-2); a missing one reports missing-oracle/missing-port
   const oFiles = listFrames(oracleDir, 'oracle', match);
-  const pFiles = listFrames(evidenceDir, 'scene', match);
+  const pFiles = listFrames(evidenceDir, scene, match);
   const names = [...new Set([...oFiles, ...pFiles, ...oIdx.keys(), ...pIdx.keys()])].sort(compareFrameNames);
   for (const frame of names) {
     const gor = normGorillas(oIdx.get(frame)?.['gorillas'] ?? pIdx.get(frame)?.['gorillas']);
     const { result, diffPng } = compareFrameBuffers(
       frame,
       readAttr(join(oracleDir, `oracle-${match}-${frame}.attr`)),
-      readAttr(join(evidenceDir, `scene-${match}-${frame}.attr`)),
+      readAttr(join(evidenceDir, `${scene}-${match}-${frame}.attr`)),
       defaultRegions(gor, H),
     );
-    if (diffPng) writeFileSync(join(outDir, `match-${match}-${frame}.png`), diffPng);
+    if (diffPng) writeFileSync(join(outDir, `match${tsuf}-${match}-${frame}.png`), diffPng);
     frames.push(result);
   }
 
@@ -256,7 +266,7 @@ export function runMatch(evidenceDir: string, match: string): MatchReport {
     failures: bad.length + (events.checked ? events.mismatches.length : 1) + (frames.length === 0 ? 1 : 0),
     events,
   };
-  writeFileSync(join(outDir, `match-${match}.json`), JSON.stringify(report, null, 2));
+  writeFileSync(join(outDir, `match${tsuf}-${match}.json`), JSON.stringify(report, null, 2));
   return report;
 }
 

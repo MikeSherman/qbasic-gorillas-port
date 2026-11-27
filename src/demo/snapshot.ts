@@ -14,6 +14,7 @@
  *
  *   npm run snapshot                 # seed 2024 -> evidence/scene-2024.png
  *   npm run snapshot -- 777          # seed 777
+ *   npm run snapshot -- 777 --target qbasic   # writes scene-qbasic-777.*
  */
 
 import { writeFileSync, mkdirSync } from 'node:fs';
@@ -22,17 +23,30 @@ import { createGame } from '../sim/game.ts';
 import { hudTexts } from '../render/hud.ts';
 import { rasterizeScene, attrBufferToRGBA } from '../render/scene.ts';
 import { encodePng } from '../tools/png.ts';
+import { DEFAULT_TARGET, parseTarget, targetSuffix, type RenderTarget } from '../sim/target.ts';
 
-const seed = process.argv[2] === undefined ? 2024 : Number(process.argv[2]);
+const argv = process.argv.slice(2);
+const tIdx = argv.indexOf('--target');
+let target: RenderTarget = DEFAULT_TARGET;
+if (tIdx >= 0) {
+  try {
+    target = parseTarget(argv[tIdx + 1] ?? '');
+  } catch (e) {
+    console.error(`snapshot: ${(e as Error).message}`);
+    process.exit(2);
+  }
+}
+const seedArg = argv.find((a, i) => !a.startsWith('--') && argv[i - 1] !== '--target');
+const seed = seedArg === undefined ? 2024 : Number(seedArg);
 if (Number.isNaN(seed)) {
-  console.error(`snapshot: seed must be a number, got "${process.argv[2]}"`);
+  console.error(`snapshot: seed must be a number, got "${seedArg}"`);
   process.exit(2);
 }
-const game = createGame({ seed });
+const game = createGame({ seed, target });
 const scene = game.cityscape;
 // The HUD the original prints at the start of a round: both names and the 0>Score<0 line.
 const hud = hudTexts(game, { player1Name: 'Player 1', player2Name: 'Player 2', current: 1 });
-const buf = rasterizeScene(scene, hud);
+const buf = rasterizeScene(scene, hud, target);
 const rgba = attrBufferToRGBA(buf);
 const png = encodePng(rgba, buf.width, buf.height);
 
@@ -43,7 +57,7 @@ for (let y = 0; y < buf.height; y++) {
 
 const dir = join(process.cwd(), 'evidence');
 mkdirSync(dir, { recursive: true });
-const path = join(dir, `scene-${seed}.png`);
+const path = join(dir, `scene${targetSuffix(target)}-${seed}.png`);
 writeFileSync(path, png);
-writeFileSync(join(dir, `scene-${seed}.attr`), attrs);
+writeFileSync(join(dir, `scene${targetSuffix(target)}-${seed}.attr`), attrs);
 console.log(`wrote ${path} (${buf.width}x${buf.height}, seed ${seed}, slope ${scene.slope}, ${scene.buildings.length} buildings) + .attr`);

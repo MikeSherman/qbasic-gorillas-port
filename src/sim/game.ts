@@ -25,6 +25,7 @@
 
 import { QBasicRng, INITIAL_STATE } from './rng.ts';
 import { cint } from './qb-math.ts';
+import { DEFAULT_TARGET, type RenderTarget } from './target.ts';
 import { generateCityscape, type Cityscape } from './cityscape.ts';
 import { shotPositionAt, FIXED_DT, DEFAULT_GRAVITY } from './trajectory.ts';
 import {
@@ -55,6 +56,8 @@ export interface GameConfig {
    */
   roundSeed?: (round: number) => number;
   gravity: number;
+  /** raster target: changes gameplay (collision reads drawn pixels), so it is part of every replay/campaign key */
+  target: RenderTarget;
   width: number;
   height: number;
   sunHeight: number;
@@ -65,6 +68,7 @@ export const DEFAULT_CONFIG: Omit<GameConfig, 'seed'> = {
   player1Name: 'Player 1',
   player2Name: 'Player 2',
   gravity: DEFAULT_GRAVITY,
+  target: DEFAULT_TARGET,
   width: 640,
   height: 350,
   sunHeight: 39,

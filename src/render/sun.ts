@@ -13,7 +13,9 @@
  */
 
 import type { DenseAttrBuffer } from '../sim/collision.ts';
+import { DEFAULT_TARGET, type RenderTarget } from '../sim/target.ts';
 import { circle } from './qb-circle.ts';
+import { rule } from './target.ts';
 
 export const SUN_ATTR = 3; // SUNATTR
 export const SUN_RADIUS = 12;
@@ -21,7 +23,8 @@ export const SUN_RADIUS = 12;
 export type SunMood = 'happy' | 'shock';
 
 /** QB64 qb32_line (solid): float32 slope accumulation, round half away from zero. */
-function line(buf: DenseAttrBuffer, x1: number, y1: number, x2: number, y2: number, attr: number): void {
+function line(buf: DenseAttrBuffer, x1: number, y1: number, x2: number, y2: number, attr: number, target: RenderTarget): void {
+  if (rule(target, 'line') !== 'qb64-float32') throw new Error('LINE rule not implemented for ' + target);
   const l = Math.abs(x1 - x2);
   const l2 = Math.abs(y1 - y2);
   if (l > l2) {
@@ -68,33 +71,33 @@ function paint(buf: DenseAttrBuffer, x: number, y: number, fill: number, border:
 }
 
 /** Draw the sun centred at (x, y); the original uses x = ScrWidth \ 2, y = 25. */
-export function drawSun(buf: DenseAttrBuffer, x: number, y: number, mood: SunMood = 'happy'): void {
+export function drawSun(buf: DenseAttrBuffer, x: number, y: number, mood: SunMood = 'happy', target: RenderTarget = DEFAULT_TARGET): void {
   const pen = (px: number, py: number, col: number): void => buf.setAttr(px, py, col);
   const S = SUN_ATTR;
 
   buf.fillRect(x - 22, y - 18, 45, 37, 0); // LINE ..., BACKATTR, BF (inclusive)
 
-  circle(pen, x, y, SUN_RADIUS, S);
+  circle(pen, x, y, SUN_RADIUS, S, undefined, undefined, target);
   paint(buf, x, y, S, S);
 
-  line(buf, x - 20, y, x + 20, y, S);
-  line(buf, x, y - 15, x, y + 15, S);
-  line(buf, x - 15, y - 10, x + 15, y + 10, S);
-  line(buf, x - 15, y + 10, x + 15, y - 10, S);
-  line(buf, x - 8, y - 13, x + 8, y + 13, S);
-  line(buf, x - 8, y + 13, x + 8, y - 13, S);
-  line(buf, x - 18, y - 5, x + 18, y + 5, S);
-  line(buf, x - 18, y + 5, x + 18, y - 5, S);
+  line(buf, x - 20, y, x + 20, y, S, target);
+  line(buf, x, y - 15, x, y + 15, S, target);
+  line(buf, x - 15, y - 10, x + 15, y + 10, S, target);
+  line(buf, x - 15, y + 10, x + 15, y - 10, S, target);
+  line(buf, x - 8, y - 13, x + 8, y + 13, S, target);
+  line(buf, x - 8, y + 13, x + 8, y - 13, S, target);
+  line(buf, x - 18, y - 5, x + 18, y + 5, S, target);
+  line(buf, x - 18, y + 5, x + 18, y - 5, S, target);
 
   if (mood === 'shock') {
-    circle(pen, x, y + 5, 3, 0);
+    circle(pen, x, y + 5, 3, 0, undefined, undefined, target);
     paint(buf, x, y + 5, 0, 0);
   } else {
-    circle(pen, x, y, 8, 0, (210 * Math.PI) / 180, (330 * Math.PI) / 180);
+    circle(pen, x, y, 8, 0, (210 * Math.PI) / 180, (330 * Math.PI) / 180, target);
   }
 
-  circle(pen, x - 3, y - 2, 1, 0);
-  circle(pen, x + 3, y - 2, 1, 0);
+  circle(pen, x - 3, y - 2, 1, 0, undefined, undefined, target);
+  circle(pen, x + 3, y - 2, 1, 0, undefined, undefined, target);
   buf.setAttr(x - 3, y - 2, 0);
   buf.setAttr(x + 3, y - 2, 0);
 }

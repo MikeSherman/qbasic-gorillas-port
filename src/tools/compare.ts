@@ -21,6 +21,7 @@ import { formatTable, runMatch } from './compare-match.ts';
 import { gatherProvenance, parseSeed } from './compare-lib.ts';
 import { createGame } from '../sim/game.ts';
 import { rasterizeScene } from '../render/scene.ts';
+import { DEFAULT_TARGET, parseTarget, targetSuffix, type RenderTarget } from '../sim/target.ts';
 
 const W = 640;
 const H = 350;
@@ -31,31 +32,44 @@ function fail(msg: string): never {
 }
 
 const args = process.argv.slice(2);
+let target: RenderTarget = DEFAULT_TARGET;
+const targetIdx = args.indexOf('--target');
+if (targetIdx >= 0) {
+  try {
+    target = parseTarget(args[targetIdx + 1] ?? '');
+  } catch (e) {
+    fail((e as Error).message);
+  }
+}
+const tsuf = targetSuffix(target);
 if (args[0] === '--match') {
-  // npm run compare-match -- <match>: batch mode, see compare-match.ts
+  // npm run compare-match -- <match> [--target qb64|qbasic] [--oracle-dir <dir>]: batch mode, see compare-match.ts
   const match = args[1];
-  if (!match) fail('usage: npm run compare-match -- <match>');
-  const report = runMatch(join(process.cwd(), 'evidence'), match);
+  if (!match || match.startsWith('--')) fail('usage: npm run compare-match -- <match> [--target qb64|qbasic] [--oracle-dir <dir>]');
+  const dirIdx = args.indexOf('--oracle-dir');
+  const oracleDir = dirIdx >= 0 ? args[dirIdx + 1] : undefined;
+  if (dirIdx >= 0 && !oracleDir) fail('--oracle-dir needs a directory');
+  const report = runMatch(join(process.cwd(), 'evidence'), match, { target, ...(oracleDir ? { oracleDir } : {}) });
   console.log(formatTable(report));
-  console.log(`wrote evidence/compare/match-${match}.json`);
+  console.log(`wrote evidence/compare/match${targetSuffix(target)}-${match}.json`);
   process.exit(report.failures > 0 ? 1 : 0);
 }
 const noHud = args.includes('--nohud');
-const seedArg = args.find((a) => !a.startsWith('--'));
+const seedArg = args.find((a, i) => !a.startsWith('--') && args[i - 1] !== '--target');
 const seed = parseSeed(seedArg);
 if (seed === null) fail(`invalid seed '${seedArg}' (expected an integer, e.g. 0, 7, 2024)`);
 // --nohud: oracle-<seed>-nohud.* (capture.ps1 -NoHud) against a port frame rasterised in-process without HUD.
 const tag = noHud ? '-nohud' : '';
 const ev = join(process.cwd(), 'evidence');
 const oracleAttrPath = join(ev, 'oracle', `oracle-${seed}${tag}.attr`);
-const portAttrPath = noHud ? null : join(ev, `scene-${seed}.attr`);
+const portAttrPath = noHud ? null : join(ev, `scene${tsuf}-${seed}.attr`);
 if (!existsSync(oracleAttrPath)) fail(`missing ${oracleAttrPath} (run: tools\\oracle\\capture.ps1 -Seed ${seed}${noHud ? ' -NoHud' : ''})`);
-if (portAttrPath !== null && !existsSync(portAttrPath)) fail(`missing ${portAttrPath} (run: npm run snapshot -- ${seed})`);
+if (portAttrPath !== null && !existsSync(portAttrPath)) fail(`missing ${portAttrPath} (run: npm run snapshot -- ${seed}${tsuf ? ` --target ${target}` : ''})`);
 
 const oracle = new Uint8Array(readFileSync(oracleAttrPath));
 let port: Uint8Array;
 if (portAttrPath === null) {
-  const b = rasterizeScene(createGame({ seed }).cityscape);
+  const b = rasterizeScene(createGame({ seed, target }).cityscape, [], target);
   port = new Uint8Array(W * H);
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) port[y * W + x] = b.attrAt(x, y);
 } else {
@@ -90,11 +104,11 @@ const res = diffBuffers(oracle, port, W, H, palOracle, palPort, defaultRegions(g
 const outDir = join(ev, 'compare');
 mkdirSync(outDir, { recursive: true });
 const rgba = renderDiffRgba(oracle, port, W, H, palOracle, res.bbox);
-writeFileSync(join(outDir, `diff-${seed}${tag}.png`), encodePng(rgba, W, H));
+writeFileSync(join(outDir, `diff${tsuf}-${seed}${tag}.png`), encodePng(rgba, W, H));
 const confusionTop = topConfusions(res.confusion, 15);
 writeFileSync(
-  join(outDir, `diff-${seed}${tag}.json`),
-  JSON.stringify({ seed, palette: palNote, provenance: prov, gorillas, ...res, confusionTop }, null, 2),
+  join(outDir, `diff${tsuf}-${seed}${tag}.json`),
+  JSON.stringify({ seed, target, palette: palNote, provenance: prov, gorillas, ...res, confusionTop }, null, 2),
 );
 
 const pct = (n: number) => ((100 * n) / res.totalPixels).toFixed(2);
@@ -109,4 +123,4 @@ console.log('per-region differing pixels (first match wins):');
 for (const [name, n] of Object.entries(res.regions)) console.log(`  ${name.padEnd(9)} ${n}`);
 console.log('top confusions (oracle attr drawn as port attr):');
 for (const c of confusionTop) console.log(`  oracle ${String(c.oracle).padStart(2)} -> port ${String(c.port).padStart(2)}: ${c.count}`);
-console.log(`wrote ${join(outDir, `diff-${seed}${tag}.png`)} and diff-${seed}${tag}.json`);
+console.log(`wrote ${join(outDir, `diff${tsuf}-${seed}${tag}.png`)} and diff${tsuf}-${seed}${tag}.json`);
