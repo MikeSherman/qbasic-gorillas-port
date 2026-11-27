@@ -79,7 +79,19 @@ It reaches the same banana step (one DOS tick, 54.9 ms) and the same dance estim
 - gorillapy and BrowserGORILLAS step the banana every 20 ms (the `Rest` argument, not the real wait). That is the sensible "fast" option; here it is `PLAYBACK_SPEED = 2.75` (54.9 / 20) in `src/sim/timing.ts`, which scales every wait, not only the banana's.
 - It counts 8 notes in `EFGEFDC` and about 0.5 s wall time per PLAY; the string has 7 notes, and with the default MN articulation the 7/8 sounding plus 1/8 gap sum to 0.4375 s, which is what `parsePlay` returns.
 - It notes that `MachSpeed = SPEEDCONST` is a modelling choice (CalcDelay is a per-machine loop count) and that real slow machines were compute-bound. Already listed below.
-- The intro dance (T160, line 1331) is not scheduled here; whether its PLAY blocks depends on whether MB/MF persists across PLAY calls. `parsePlay` treats each string on its own (no mode before the first MB/MF means foreground).
+- The 20 ms alternative is the named constant `FAST_PLAYBACK_SPEED` (= `TICK_SECONDS / 0.02`, tested); set `PLAYBACK_SPEED` to it.
+
+## Intro dance: blocking or not (decided from the source)
+
+The intro PLAY strings (1289-1341) carry no MB/MF, so it depends on whether the mode carries over:
+- QB64 `sub_play` (`qb64/internal/c/parts/audio/out/audio.cpp`, line 898 `static double mb = 0;`) keeps `mb` in a static. It is set by `MB` (line ~1195) and cleared only by `MF`; it is not reset at the start of a statement. So the mode of the last PLAY that named one persists into the next statement. Tempo, octave, L and articulation persist the same way.
+- Execution order in GORILLA.BAS: `Intro` runs first (call at 229) and its only PLAY is line 1391 `PLAY "MBT160O1L8CDEDCDL4ECC"` (MB), then `GorillaIntro` (235) runs 1289-1341. No PLAY with MF runs in between (the only MF strings are the VictoryDance at 2287/2293, in the game).
+- So under QB64 semantics the intro tunes at 1289, 1299, 1309, 1319, 1331 and 1339 are background and do not block: the intro waits are only the `Rest` values (1 s, 0.3 s x4, 0.1 s x8 rounded to ticks). `timing.test.ts` pins this with one shared `PlayState`.
+- Unverified: real DOS QBasic's behaviour (the manual wording for MB/MF persistence was not read), and the intro is not in the live game scheduler (PR #69's UI holds its own nominal intro constants).
+
+## Oracle captures are unaffected
+
+`tools/oracle/make-match-oracle.ps1` patches the oracle copy: every `PLAY` is removed (line 53), `MachSpeed = CalcDelay` becomes `MachSpeed = 1` so CalcDelay is not run (line 46, which also avoids the saturating SINGLE counter), `SUB Rest` exits at its first statement (line 56), and `SLEEP 1` becomes the final-frame hook (line 81). The port side feeds `doShot` no `pace` in `match-frames`, `compare-match` and the campaign, so the waits are never produced there. The timing work only adds an optional `pace` argument used by `LiveMatch`; the drift gate and the oracle frame tests are unchanged and green.
 
 ## Unverified
 
@@ -89,5 +101,5 @@ It reaches the same banana step (one DOS tick, 54.9 ms) and the same dance estim
   the model uses n.
 - SLEEP 1 is modelled as exactly 1 s. PLAY strings are measured by reading the QBasic manual
   semantics, not against DOS or QB64 timing; QB64 may differ.
-- Intro dance and sparkle screens (lines 1281-1343) are not in the live game and are not scheduled.
+- Intro dance and sparkle screens (lines 1281-1343) are not in the live game and are not scheduled (see the intro section above).
 - No browser run (Docker closed): `GorillaCanvas.tsx` timing is checked by typecheck/build and the pure schedule only.
