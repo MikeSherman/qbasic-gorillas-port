@@ -1,5 +1,5 @@
 # Run one QBasic program under DOSBox-X with the pinned conf, judge success by marker file (not exit code).
-# Usage: powershell -File tools\dos\run-dos.ps1 -Bas tools\dos\probes\hello.bas [-Work <dir>] [-Out <dir>: copies each result as <name>.qbasic.txt] [-Moves <file>: copied to MOVES.TXT] [-CopyAll: copy every result file to -Out unchanged] [-Timeout 120] [-Fpu true|false] [-Cycles "fixed 30000"|max]
+# Usage: powershell -File tools\dos\run-dos.ps1 -Bas tools\dos\probes\hello.bas [-Work <dir>] [-Out <dir>: copies each result as <name>.qbasic.txt] [-Moves <file>: copied to MOVES.TXT] [-CopyAll: copy every result file to -Out unchanged] [-Timeout 120] [-Fpu true|false] [-Cycles "fixed 30000"|max] [-Pre "<DOS command run before qbasic, e.g. TIME 23:59:59>"]
 # Needs QBASIC.EXE (gitignored; never commit): $env:QBASIC_EXE or <repo>\evidence\dos\QBASIC.EXE.
 # DOSBox-X: $env:DOSBOX_X or C:\Users\email\code\dosbox-x\dosbox-x.exe. Mike's dosbox-x.conf is never touched.
 # The work folder is mounted as C:; the .bas is copied in as PROBE.BAS together with QBASIC.EXE; DOS runs
@@ -15,6 +15,7 @@ param(
   [string]$Fpu = 'true',
   [string]$Cycles = 'fixed 30000',
   [string]$Machine = '',
+  [string]$Pre = '',
   [string]$QBasic = '',
   [string]$DosBox = ''
 )
@@ -38,7 +39,7 @@ $text = (Get-Content $Bas -Raw) -replace "`r?`n", "`r`n"
 $pinned = Join-Path $root 'docs\dos\dosbox-x.pinned.conf'
 $conf = Join-Path $Work 'run.conf'
 $machineSection = if ($Machine) { @('', '[dosbox]', "machine=$Machine") } else { @() }
-$autoexec = $machineSection + @('', '[cpu]', "fpu=$Fpu", "cycles=$Cycles", '', '[autoexec]', '@echo off', "mount c `"$Work`"", 'c:', 'ver > VER.TXT', 'qbasic /run probe.bas', 'exit')
+$autoexec = $machineSection + @('', '[cpu]', "fpu=$Fpu", "cycles=$Cycles", '', '[autoexec]', '@echo off', "mount c `"$Work`"", 'c:', 'ver > VER.TXT') + $(if ($Pre) { @($Pre) } else { @() }) + @('qbasic /run probe.bas', 'exit')
 # a later [cpu] section overrides the pinned fpu value
 Set-Content -Path $conf -Value ((Get-Content $pinned) + $autoexec) -Encoding ASCII
 

@@ -233,8 +233,8 @@ describe('GetInputs rules (G3), round start (G6) and game over data (G5)', () =>
     const { finalScores, timerSeed, isGameOver } = await import('./game.ts');
     expect(finalScores({ player1Name: 'A', player2Name: 'B' }, { 1: 2, 2: 1 })).toEqual({ names: ['A', 'B'], scores: [2, 1] });
     // 3723.5 s = 67767.7 ticks of 1/18.2 s -> 67768 ticks, stored as a SINGLE (a real QB64 TIMER is such a value)
-    expect(timerSeed(new Date(2026, 0, 1, 1, 2, 3, 500))).toBe(Math.fround(67768 / 18.2));
-    expect(timerSeed(new Date(2026, 0, 1, 0, 0, 0, 0))).toBe(0);
+    expect(timerSeed(new Date(2026, 0, 1, 1, 2, 3, 500), 'qb64')).toBe(Math.fround(67768 / 18.2));
+    expect(timerSeed(new Date(2026, 0, 1, 0, 0, 0, 0), 'qb64')).toBe(0);
     expect(isGameOver(createGame({ seed: 1 }))).toBe(false);
   });
 });
