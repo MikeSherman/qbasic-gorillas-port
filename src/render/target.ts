@@ -11,9 +11,9 @@ import type { RenderTarget } from '../sim/target.ts';
 
 export interface TargetRules {
   /** HUD glyph table */
-  glyphs: 'qb64-vga8x16-rows1-14';
+  glyphs: 'qb64-vga8x16-rows1-14' | 'qbasic-ega8x14';
   /** sloped LINE rasteriser */
-  line: 'qb64-float32';
+  line: 'qb64-float32' | 'qbasic';
   /** CIRCLE rasteriser, arc ends included */
   circle: 'qb64';
   /** aspect handling (-1.57 true circle, default SCREEN 9 aspect) */
@@ -32,8 +32,8 @@ const QB64_RULES: TargetRules = {
 
 export const TARGET_RULES: Record<RenderTarget, TargetRules> = {
   qb64: QB64_RULES,
-  // shortcut: same rules as qb64 until PR A (font, LINE), B (circles), C (arcs) land.
-  qbasic: { ...QB64_RULES },
+  // PR A: real-QBasic font and LINE. shortcut: circle, aspect and gorilla mask stay qb64 until PR B (circles) and C (arcs).
+  qbasic: { ...QB64_RULES, glyphs: 'qbasic-ega8x14', line: 'qbasic' },
 };
 
 /** Rule for one primitive; throws for an unknown target so a bad value cannot silently fall back. */

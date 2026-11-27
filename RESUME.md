@@ -101,3 +101,7 @@ committed. This run is a credit-soak prototype and research base for a later gui
 - The port has a render target setting: `qb64` (default) or `qbasic` (`GameConfig.target`, `src/sim/target.ts`; per-target rules in `src/render/target.ts`; a parameter, never a global). In PR 0 qbasic == qb64. PRs A (font + LINE), B (circles), C (arcs) replace the qbasic rules; the same chat owns src/render and src/sim for them.
 - Hard rule: the qb64 fixtures (`src/demo/__fixtures__/oracle-*.hashes`, `src/render/__fixtures__/oracle-frame-*.rle`) must stay byte-identical.
 - QBasic gate: `src/demo/dos-gate.test.ts` ratchets against `dos-<match>.hashes` and `dos-crop-*.rle` (fails only on worse). After an improvement lower the numbers: `npx tsx src/demo/dos-ratchet.ts` (frame kinds) and `CROP_BASELINE` in the test. Regenerate DOS fixtures with `npx tsx src/demo/oracle-hashes.ts --dos <match>...` and `npx tsx src/demo/dos-crops.ts` (needs evidence/dos/frames; do not run DOSBox-X while another chat uses it).
+
+### Render target PR A (2026-11-27, issue #119)
+- qbasic target rules: glyphs `qbasic-ega8x14` and line `qbasic` are real; circle, aspect, gorillaMask are still qb64 (PR B circles/aspect/PAINT, PR C arcs and sprite masks; rules in tools/dos/fixtures/qbasic-raster and evidence/compare/qbasic-arc-rule.md). Next: PR B.
+- The crop baselines in `src/demo/dos-gate.test.ts` (`CROP_BASELINE`) and `dos-ratchet.json` must be lowered when B and C land. Regenerate the QBasic font with `node tools/font/gen-font-qbasic.mjs`.
