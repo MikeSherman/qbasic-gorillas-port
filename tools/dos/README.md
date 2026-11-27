@@ -14,3 +14,16 @@ Not in the repo (bring your own): `QBASIC.EXE` (`evidence\dos\QBASIC.EXE` or `QB
 
 The probes write `<NAME>.TXT` lines of hex (MKD$/MKS$) and a `DONE.TXT` marker; an `ON ERROR` handler writes `ERROR.TXT` instead. Keep BASIC loops small: A 655k-iteration PEEK loop did not finish in 150 s at the pinned cycles.
 Results go to `evidence/dos/probes/` (gitignored). Findings: `evidence/compare/qbasic-dos-probes.md`.
+
+## DOS frame oracle (real QBasic frames)
+
+| file | does |
+|---|---|
+| `make-dos-oracle.ps1` | patches a COPY of the original GORILLA.BAS for real QBasic (same edits and hooks as `tools/oracle/make-match-oracle.ps1`; moves read from MOVES.TXT; frames dumped as 4 BSAVE'd bit planes through OUT &H3CE/&H3CF, proven equal to POINT on r1-open) |
+| `run-dos-oracle.ps1 -Match a_crater,...` | patch, run under DOSBox-X (one at a time), convert; a match takes 6 to 130 s |
+| `dos-frames-to-attr.mjs` | planes to `oracle-<match>-<frame>.attr` and events.json (`evidence/dos/frames`) |
+| `compare-frames.mjs` | QBasic / QB64 / port per frame, residual pixels by frame kind, banana x#/y# and footprint check (`BANANA=1`) |
+| `side-by-side.mjs` | PNG of QBasic / QB64 / port, optionally a zoomed crop |
+| `matches/open_2024.txt`, `open_7.txt` | opening-screen-only runs (`pointcheck` also dumps r1-open with POINT) |
+
+Move files are the ones in `tools/oracle/matches` plus `banevery <k>` and `pointcheck` lines the runner adds. Findings: `evidence/compare/qbasic-dos-frames.md`.

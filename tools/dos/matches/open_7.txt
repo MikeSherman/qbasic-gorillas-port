@@ -1,0 +1,3 @@
+match open_7
+# Opening screen only (seed 7).
+round seed 7
