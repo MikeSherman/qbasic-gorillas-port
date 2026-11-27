@@ -22,11 +22,11 @@ committed. This run is a credit-soak prototype and research base for a later gui
   campaign 3 (`-Edge -Frac`) = 46 games, all identical. The `summary.jsonl` files of campaigns 2 and 3 were lost; re-run to regenerate.
   Reports: `docs/reports/whole-game-campaign-2.md`, `docs/reports/campaign-3-leftovers.md`.
 - Review: `docs/reports/round-review-3.md` (independent review of PRs #82 to #90) and its fixes (PRs #91, #92 and the docs PR after them).
-  Known and left alone: L1 (generator velocity range above GetNum's 360), L2, L3 (live canvas input range, UI branch), L6, L7.
+  Low findings L1 (stress labelling), L2, L3 (canvas clamp to 0..360), L6 (verify.ps1 = oracle determinism check), L7 (campaign 1 = ban-every 2) are fixed in the review-3 low PR (`docs/reports/review-3-low-fixes.md`).
 - Merged PR trail: #54 compare hardening, #57 play-shot, #58 oracle match capture, #59 bit-exact banana, #61 live canvas via doShot,
   #70 x87 cos/sin, #74 gravity and decimal angles, #76 names/rounds/game over, #80 campaign runner, #82 gate all matches,
   #84 campaign 2, #86 fractional seeds and TIMER seed, #88 `--frac`, #91 compare/campaign gates, #92 TIMER fixture and records, #93 docs, #94 runner smoke (run-campaign.ps1 run end to end, coverage.mjs test; `docs/reports/runner-smoke.md`).
-- `npm run check`: 30 files, 292 tests green. `gen-matches --edge --frac` covers fractional seeds and decimal velocities (46 games, all identical). Move files accept fractional seeds and decimal velocities (rounded half to even).
+- `npm run check`: 30 files, 294 tests green. `gen-matches --edge --frac` covers fractional seeds and decimal velocities (46 games, all identical). Move files accept fractional seeds and decimal velocities (rounded half to even).
 - Not done: **sound** (deferred, do it last), the original-style canvas UI (branch
   `feat/original-ui`, **draft PR #69 on origin, unmerged; it may need a rebase after any merge to
   main** (another session does that), **never merge it or mark it ready**; Mike reviews it), real QBasic under DOSBox, browser-level check

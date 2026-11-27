@@ -23,7 +23,9 @@ Output goes to `evidence\campaign\<S>\` (gitignored): `moves\`, `summary.jsonl`,
 | 3 | 33 | 12 | 3 | -Edge -Frac | 11,998 | 12 identical |
 | 3 | 34 | 10 | 1 | -Edge -Frac | 9,245 | 10 identical |
 
-Campaign 1 ran at the default ban-every 2, so odd banana steps were not compared in those 320 games
+Stress values: the original cannot produce velocity above 360 (GetNum# rejects it, and has no minus key) or a round seed outside 0..86400 (it only calls RANDOMIZE (TIMER)). The oracle harness bypasses GetNum, so move files may contain them as physics stress; they are not real play. `parseMoveFile` reports them in `stress`, `match-frames` prints "stress, outside the original's input range: ..." and `--strict` rejects them, and `coverage.mjs` tallies them as `STRESS ...`. Campaign 1 (negative and above-86400 seeds), campaign 2 (velocities up to 1000) and campaign 3 (large and negative seeds) include them.
+
+Campaign 1 ran at the default ban-every 2 (`run-campaign.ps1` default; campaigns 2 and 3 used 1 on 60 + 34 games), so odd banana steps were not compared in those 320 games
 (the flight-end impact bits and the later frames still were).
 
 ## What is committed here

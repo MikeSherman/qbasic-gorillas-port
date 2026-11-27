@@ -28,7 +28,7 @@ Gate: `r_frac_seed` (43200.57), `s_big_seed` (4294967296.5), `t_timer_seed` (106
 
 ## 2. Decimal velocity
 
-Source: `Velocity = GetNum#(...)` (line 627), a DOUBLE assigned to an INTEGER. QB64 converts with `qbr_double_to_long` = x87 `fistp` (round to nearest, ties to even; libqb.cpp ~line 105). Port: `toIntegerVelocity` (`src/sim/qb-math.ts`, `cint` plus INTEGER overflow check -32768..32767, runtime error 6 in the original), used by `parseMoveFile` and `LiveMatch.throwShot`. The canvas velocity box now passes the typed value (step 0.5) instead of JS `Math.round`.
+Source: `Velocity = GetNum#(...)` (line 627), a DOUBLE assigned to an INTEGER. QB64 converts with `qbr_double_to_long` = x87 `fistp` (round to nearest, ties to even; libqb.cpp ~line 105). Port: `toIntegerVelocity` (`src/sim/qb-math.ts`, `cint` plus INTEGER overflow check -32768..32767, a guard only: not tested against the oracle, and GetNum# caps input at 360 so the original cannot reach it), used by `parseMoveFile` and `LiveMatch.throwShot`. The canvas velocity box now passes the typed value (step 0.5) instead of JS `Math.round`.
 
 Oracle: match `q_decimal_velocity` (8 rounds, 15 throws: 55.5, 56.5, 0.5, 1.5, 2.5, 3.5, 199.5, 100.49, 100.51, 54.5, 53.5, 20.5, 21.5, 99.5, 98.5): 1277 frames, 0 px, events identical. Negative control: with `Math.round` instead of `cint` the first divergence is `r1-t2-ban-001` and compare reports 265 event mismatches, so the match does discriminate half-even from half-up. In the gate.
 

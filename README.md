@@ -26,7 +26,7 @@ Measured against the original compiled with QB64 V2.1 (the "oracle"), not by eye
 - Committed regression gates: `src/render/oracle-frame-gate.test.ts` (opening frames,
   seeds 2024 and 7, with and without HUD) and `src/demo/midgame-oracle-gate.test.ts`
   (frame hashes of the mid-game matches, each fixture with a capture header).
-- Whole-game campaigns (320 + 120 + 46 random games, identical to the oracle; one campaign-2 game was flagged by an oracle name-wrap artifact, fixed and re-run clean): run arguments and
+- Whole-game campaigns (320 + 120 + 46 random games, identical to the oracle; campaign 1's 320 games ran at ban-every 2, so odd banana steps were not compared there; some games use stress values outside the original's input range (velocity > 360, seeds outside 0..86400), see `docs/campaigns/README.md`; one campaign-2 game was flagged by an oracle name-wrap artifact, fixed and re-run clean): run arguments and
   tables in `docs/campaigns/README.md`; the reports that back these numbers are copied to `docs/reports/`
   (`evidence/` itself is gitignored). `timerSeed()` is tested against 40 committed QB64 TIMER readings.
 
@@ -72,7 +72,7 @@ On Windows PowerShell, use `npm.cmd` instead of `npm` when passing flags after `
 | `npm run match` | full-match replay printed as text |
 | `npm run ai-match` | two AIs play a match, printed as text |
 | `npm run snapshot [-- seed]` | headless PNG and `.attr` of the opening scene into `evidence/` (default seed 2024) |
-| `npm run match-frames -- <move-file> [--ban-every k] [--out dir]` | plays a move file (see `tools/oracle/FRAMES.md`) and writes every named frame as `evidence/scene-<match>-<frame>.attr` plus events JSON |
+| `npm run match-frames -- <move-file> [--ban-every k] [--out dir] [--strict]` | plays a move file (see `tools/oracle/FRAMES.md`; labels stress values the original cannot produce, `--strict` rejects them) and writes every named frame as `evidence/scene-<match>-<frame>.attr` plus events JSON |
 | `npm run compare -- <seed> [--nohud]` | pixel diff of one oracle opening frame against the port's, with per-region counts |
 | `npm run compare-match -- <match>` | pairs the oracle and port frames of a match, prints a per-frame table and an events diff; exit 1 on any difference |
 | `npm run gen-matches -- --seed S --count N --out dir` | writes random whole-game move files for the campaign (see below) |
