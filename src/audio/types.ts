@@ -18,6 +18,8 @@ export interface PlayCall {
 }
 
 export interface Tone {
+  /** Wave shape: QB64 plays a triangle, real QBasic's PC speaker a square wave. */
+  wave: 'triangle' | 'square';
   freq: number;
   start: number;
   stop: number;

@@ -3,6 +3,7 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { scheduleCall } from '../audio/scheduler.ts';
 import { encodeWav, renderPcm } from '../audio/wav.ts';
+import { RENDER_TARGETS } from '../sim/target.ts';
 import { newPlayState, parsePlay, restSeconds } from '../sim/timing.ts';
 
 // GORILLA.BAS line numbers; tunes in play order share one PlayState like the running game.
@@ -26,20 +27,20 @@ const TUNES: Record<string, { line: number; plays: string[]; gap?: number }> = {
 
 const dir = `${process.cwd()}/evidence/compare/audio`;
 mkdirSync(dir, { recursive: true });
-for (const [name, tune] of Object.entries(TUNES)) {
+for (const target of RENDER_TARGETS) for (const [name, tune] of Object.entries(TUNES)) {
   const st = newPlayState();
   let now = 0;
   let qe = 0;
   const tones = [];
   for (const music of tune.plays) {
     const p = parsePlay(music, st);
-    const r = scheduleCall({ events: p.events, background: p.background }, now, qe);
+    const r = scheduleCall({ events: p.events, background: p.background }, now, qe, target);
     tones.push(...r.tones);
     qe = r.queueEnd;
     now = r.blockUntil ?? now; // MF blocks; MB returns at once
     if (tune.gap) now += restSeconds(tune.gap);
   }
   const wav = encodeWav(renderPcm(tones, 22050), 22050);
-  writeFileSync(`${dir}/${name}.wav`, wav);
-  console.log(`${name}.wav  line ${tune.line}  ${qe.toFixed(3)} s  ${tones.length} notes`);
+  writeFileSync(`${dir}/${name}-${target}.wav`, wav);
+  console.log(`${name}-${target}.wav  line ${tune.line}  ${qe.toFixed(3)} s  ${tones.length} notes`);
 }

@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { describe, it, expect } from 'vitest';
 import { scheduleCall } from './scheduler.ts';
 import { createPlayer, createAudioPlayer, type AudioCtxLike } from './player.ts';
@@ -14,10 +15,12 @@ const danceNotes: NoteEvent[] = [-29, -28, -26, -29, -28, -31, -33].map((n) => (
   freq: f(n), fullSeconds: SLOT, soundSeconds: SLOT * (1 - 1 / 8),
 }));
 const dance: PlayCall = { events: danceNotes, background: false };
+// The tests below pin the QB64 (triangle) behaviour; the qbasic square wave has its own describe at the end.
+const sched = (c: PlayCall, n: number, q: number) => scheduleCall(c, n, q, 'qb64');
 
 describe('scheduleCall', () => {
   it('lays notes back to back with a silent tail (MN)', () => {
-    const r = scheduleCall(dance, 10, 0);
+    const r = sched(dance, 10, 0);
     expect(r.tones).toHaveLength(7);
     expect(r.tones[0]).toMatchObject({ freq: f(-29), start: 10, gain: 0.5 });
     expect(r.tones[0]!.freq).toBeCloseTo(82.407, 2);
@@ -28,20 +31,20 @@ describe('scheduleCall', () => {
   });
 
   it('MF blocks until the queue drains, MB returns at once', () => {
-    const fg = scheduleCall(dance, 0, 0);
+    const fg = sched(dance, 0, 0);
     expect(fg.blockUntil).toBeCloseTo(0.4375, 10);
-    expect(scheduleCall({ ...dance, background: true }, 0, 0).blockUntil).toBeNull();
+    expect(sched({ ...dance, background: true }, 0, 0).blockUntil).toBeNull();
   });
 
   it('a later call queues after unfinished background audio', () => {
-    const mb = scheduleCall({ ...dance, background: true }, 0, 0);
-    const next = scheduleCall(dance, 0.1, mb.queueEnd);
+    const mb = sched({ ...dance, background: true }, 0, 0);
+    const next = sched(dance, 0.1, mb.queueEnd);
     expect(next.tones[0]!.start).toBeCloseTo(0.4375, 10);
     expect(next.blockUntil).toBeCloseTo(0.875, 10);
   });
 
   it('rests and >= 20000 Hz make no tone but still take time', () => {
-    const r = scheduleCall({ background: false, events: [
+    const r = sched({ background: false, events: [
       { freq: 0, fullSeconds: 0.5, soundSeconds: 0.5 },
       { freq: 20000, fullSeconds: 0.25, soundSeconds: 0.25 },
       { freq: 440, fullSeconds: 0.25, soundSeconds: 0.25 },
@@ -77,7 +80,7 @@ function fakeCtx(time = 0) {
 describe('player', () => {
   it('starts triangle oscillators at the scheduled times and unlocks once suspended', () => {
     const { ctx, log, resumed } = fakeCtx(2);
-    const p = createPlayer(ctx);
+    const p = createPlayer(ctx, 'qb64');
     p.unlock();
     expect(resumed()).toBe(1);
     expect(p.play(dance)).toBeCloseTo(2.4375, 10);
@@ -89,8 +92,8 @@ describe('player', () => {
   it('mute makes no oscillators but keeps the same block time', () => {
     const on = fakeCtx(0);
     const off = fakeCtx(0);
-    const a = createPlayer(on.ctx);
-    const b = createPlayer(off.ctx);
+    const a = createPlayer(on.ctx, 'qb64');
+    const b = createPlayer(off.ctx, 'qb64');
     b.setMuted(true);
     expect(b.toggleMuted()).toBe(false);
     b.toggleMuted();
@@ -106,7 +109,7 @@ describe('player', () => {
 
 describe('wav', () => {
   it('renders the dance to a valid RIFF of the right length', () => {
-    const r = scheduleCall(dance, 0, 0);
+    const r = sched(dance, 0, 0);
     const pcm = renderPcm(r.tones, 8000);
     const wav = encodeWav(pcm, 8000);
     expect(String.fromCharCode(...wav.slice(0, 4))).toBe('RIFF');
@@ -126,7 +129,7 @@ describe('note ends (no click)', () => {
   it('every game note ends on a whole cycle and its last sample is near 0', () => {
     for (const m of tunes) {
       const p = parsePlay(m, newPlayState());
-      const r = scheduleCall({ events: p.events, background: p.background }, 0, 0);
+      const r = sched({ events: p.events, background: p.background }, 0, 0);
       const rate = 22050;
       const pcm = renderPcm(r.tones, rate);
       for (const t of r.tones) {
@@ -143,7 +146,7 @@ describe('note ends (no click)', () => {
   it('timing is unchanged: slots, queue end and MF block time come from the full note lengths', () => {
     for (const m of tunes) {
       const p = parsePlay(m, newPlayState());
-      const r = scheduleCall({ events: p.events, background: p.background }, 0, 0);
+      const r = sched({ events: p.events, background: p.background }, 0, 0);
       const full = p.events.reduce((s, e) => s + e.fullSeconds, 0);
       expect(r.queueEnd).toBeCloseTo(full, 12);
       if (!p.background) expect(r.blockUntil).toBeCloseTo(full, 12);
@@ -154,5 +157,69 @@ describe('note ends (no click)', () => {
         expect(t.stop).toBeGreaterThan(t.start + sounding[i]!.soundSeconds - 1 / t.freq - 1e-12);
       });
     }
+  });
+});
+
+describe('wave shape follows the render target', () => {
+  const tunes = ['MBO0L32EFGEFDC', 'MBO0L16EFGEFDC', 'MBo0L32A-L64CL16BL64A+', 'MFO0L32EFGEFDC',
+    't120o1l16b9n0baan0bn0bn0baaan0b9n0baan0b', 'T160O0L32EFGEFDC', 'MBT160O1L8CDEDCDL4ECC'];
+  const run = (m: string, target: 'qb64' | 'qbasic') => {
+    const p = parsePlay(m, newPlayState());
+    return scheduleCall({ events: p.events, background: p.background }, 0, 0, target);
+  };
+
+  it('qb64 output is byte-identical to before the target existed', () => {
+    // sha256 of the 22050 Hz PCM of all seven tunes, rendered by origin/main 53774ac (the PR #128 triangle)
+    const h = createHash('sha256');
+    for (const m of tunes) h.update(new Uint8Array(renderPcm(run(m, 'qb64').tones, 22050).buffer));
+    expect(h.digest('hex')).toBe('daea68030c93be02b40ae05b5da975833462a3aa2e1279320e20f4541dc6e8e2');
+  });
+
+  it('the default target is qbasic: square', () => {
+    expect(scheduleCall(dance, 0, 0).tones[0]!.wave).toBe('square');
+  });
+
+  it('timing is the same under both targets', () => {
+    for (const m of tunes) {
+      const a = run(m, 'qb64');
+      const b = run(m, 'qbasic');
+      expect(b.queueEnd).toBe(a.queueEnd);
+      expect(b.blockUntil).toBe(a.blockUntil);
+      expect(b.tones.map((t) => [t.freq, t.start, t.stop])).toEqual(a.tones.map((t) => [t.freq, t.start, t.stop]));
+    }
+  });
+
+  it('qbasic renders a two-level square wave of about the triangle loudness', () => {
+    const tri = renderPcm(run('MFO0L32EFGEFDC', 'qb64').tones, 22050);
+    const sq = renderPcm(run('MFO0L32EFGEFDC', 'qbasic').tones, 22050);
+    expect(new Set([...sq].filter((v) => v !== 0)).size).toBe(2); // +g and -g only
+    const rms = (p: Int16Array) => Math.sqrt([...p].reduce((s, v) => s + v * v, 0) / p.length);
+    expect(rms(sq) / rms(tri)).toBeGreaterThan(0.9);
+    expect(rms(sq) / rms(tri)).toBeLessThan(1.1);
+    expect(Math.max(...sq)).toBeLessThan(Math.max(...tri)); // not louder at the peak either
+  });
+
+  it('every qbasic note ends on a whole cycle, switching off from one edge-sized level (no click)', () => {
+    const rate = 22050;
+    for (const m of tunes) {
+      const r = run(m, 'qbasic');
+      const pcm = renderPcm(r.tones, rate);
+      for (const t of r.tones) {
+        const cycles = (t.stop - t.start) * t.freq;
+        expect(Math.abs(cycles - Math.round(cycles))).toBeLessThan(1e-6);
+        const last = pcm[Math.floor(t.start * rate) + Math.floor((t.stop - t.start) * rate) - 1]!;
+        // the last sample is the falling half (-g) or, for a note under one cycle, a plain +/-g: never more than one level
+        expect(Math.abs(last)).toBeLessThanOrEqual(Math.trunc(t.gain * 32767));
+      }
+    }
+  });
+
+  it('the player gives Web Audio oscillators the target wave', () => {
+    const q = fakeCtx(0);
+    createPlayer(q.ctx, 'qbasic').play(dance);
+    expect(q.log[0]).toMatchObject({ type: 'square' });
+    const t = fakeCtx(0);
+    createPlayer(t.ctx, 'qb64').play(dance);
+    expect(t.log[0]).toMatchObject({ type: 'triangle' });
   });
 });

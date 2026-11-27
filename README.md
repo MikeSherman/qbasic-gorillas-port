@@ -32,7 +32,7 @@ Measured against the original compiled with QB64 V2.1 (the "oracle"), not by eye
 
 ### Not done
 
-- **Sound is built but unheard.** The game's 12 `PLAY` calls (no `SOUND`) play through Web Audio (`src/audio/`) at the times of the wait schedule; M mutes. Mike has listened to the WAVs. Each note now ends after its last whole cycle, as QB64 does, so the notes no longer click at the end (issue #127). Recordings of real QBasic under DOSBox-X confirm the octave and that N0 is a rest. See `docs/reports/sound-parity.md` and `docs/reports/sound-waveform-compare.md`.
+- **Sound is built but unheard.** The game's 12 `PLAY` calls (no `SOUND`) play through Web Audio (`src/audio/`) at the times of the wait schedule; M mutes. Mike has listened to the WAVs. Each note now ends after its last whole cycle, as QB64 does, so the notes no longer click at the end (issue #127). Recordings of real QBasic under DOSBox-X confirm the octave and that N0 is a rest. The wave shape follows the render target (issue #129): `qbasic` (default) plays the PC speaker's square wave, as in real QBasic and a YouTube recording of the original; `qb64` keeps QB64's triangle. Timing and note lengths are the same in both. See `docs/reports/sound-parity.md` and `docs/reports/sound-waveform-compare.md`.
 - **Text-mode UI** (intro screen, SparklePause, name and points prompts, game-over
   screen): not on `main`. It lives on branch `feat/original-ui` (draft PR #69 on origin) and is
   deliberately never merged. See `evidence/compare/feature-gap-audit.md` for the full gap list.
@@ -69,7 +69,7 @@ On Windows PowerShell, use `npm.cmd` instead of `npm` when passing flags after `
 | `npm run check` | typecheck + lint + test |
 | `npm run demo [-- seed angle velocity]` | headless ASCII picture of one throw (default seed 2024, 45 deg, v55) |
 | `npm run timing [-- <move-file>]` | wall time per throw of a scripted match under the original's Rest/PLAY pacing (headless) |
-| `npm run sound-wavs` | renders the original's tunes to `evidence/compare/audio/*.wav` (QB64 triangle wave) so they can be listened to |
+| `npm run sound-wavs` | renders the original's tunes to `evidence/compare/audio/*.wav` (`<tune>-qbasic.wav` square wave and `<tune>-qb64.wav` QB64 triangle) so they can be listened to |
 | `npm run match` | full-match replay printed as text |
 | `npm run ai-match` | two AIs play a match, printed as text |
 | `npm run snapshot [-- seed] [--target qb64|qbasic]` | headless PNG and `.attr` of the opening scene into `evidence/` (default seed 2024); qbasic writes `scene-qbasic-<seed>.*` |
