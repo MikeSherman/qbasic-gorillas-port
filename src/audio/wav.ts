@@ -9,6 +9,15 @@ export function renderPcm(tones: Tone[], sampleRate = 44100): Int16Array {
   for (const t of tones) {
     const first = Math.floor(t.start * sampleRate);
     const n = Math.floor((t.stop - t.start) * sampleRate);
+    if (t.wave === 'square') {
+      // PC speaker: +gain for the first half of each cycle, -gain for the second. A whole number of cycles
+      // ends after the falling half, so the switch-off is one edge of the tone's own size or smaller.
+      for (let i = 0; i < n; i++) {
+        const v = ((i * t.freq) / sampleRate) % 1 < 0.5 ? 1 : -1;
+        pcm[first + i] = Math.max(-32767, Math.min(32767, (pcm[first + i] ?? 0) + Math.trunc(v * t.gain * 32767)));
+      }
+      continue;
+    }
     const step = (4 * t.freq) / sampleRate;
     let v = 0;
     let up = true;
