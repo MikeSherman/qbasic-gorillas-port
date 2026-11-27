@@ -33,9 +33,9 @@ function loadRle(name: string): Uint8Array {
 }
 
 function diffCount(want: Uint8Array, seed: number, withHud: boolean): number {
-  const game = createGame({ seed });
+  const game = createGame({ seed, target: 'qb64' });
   const hud = withHud ? hudTexts(game, { player1Name: 'Player 1', player2Name: 'Player 2', current: 1 }) : [];
-  const buf = rasterizeScene(game.cityscape, hud);
+  const buf = rasterizeScene(game.cityscape, hud, 'qb64');
   let d = 0;
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (buf.attrAt(x, y) !== want[y * W + x]) d++;
   return d;

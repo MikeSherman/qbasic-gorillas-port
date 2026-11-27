@@ -7,7 +7,7 @@ $left = Join-Path $root "evidence\oracle\oracle-$Seed.png"
 $right = Join-Path $root "evidence\scene-$Seed.png"
 if (-not (Test-Path $right)) {
   Push-Location $root
-  try { & npm run snapshot -- $Seed | Out-Host } finally { Pop-Location }
+  try { & npm run snapshot -- $Seed --target qb64 | Out-Host } finally { Pop-Location }  # QB64 oracle side by side: pin qb64 (#125)
 }
 Add-Type -AssemblyName System.Drawing
 $out = Join-Path $root "evidence\compare\side-by-side-$Seed.png"

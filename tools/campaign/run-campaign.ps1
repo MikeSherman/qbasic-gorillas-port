@@ -80,14 +80,15 @@ foreach ($f in $files) {
     if ($capExit -ne 0) { throw ("capture-match exit {0}: {1}" -f $capExit, (($cap | Where-Object { $_.Trim() } | Select-Object -Last 3) -join ' | ')) }
   } catch { $status = 'oracle-error'; $note = "$_" -replace '[\r\n]+', ' ' } finally { $ErrorActionPreference = 'Stop' }
   if (-not $status) {
-    $mf = @(& npm.cmd run match-frames -- $f.FullName --ban-every $BanEvery 2>&1 | ForEach-Object { "$_" })
+    # QB64 campaign: the port side is pinned to the qb64 target (the default is qbasic since #125)
+    $mf = @(& npm.cmd run match-frames -- $f.FullName --ban-every $BanEvery --target qb64 2>&1 | ForEach-Object { "$_" })
     $mfExit = $LASTEXITCODE
     $mf | Select-Object -Last 2 | Out-Host
     $stress = [bool]($mf -match 'match-frames: stress')   # R4-8: recorded per game
     if ($mfExit -ne 0) { $status = 'port-error'; $note = "match-frames exit $mfExit" }
   }
   if (-not $status) {
-    & npm.cmd run compare-match -- $name 2>&1 | Select-Object -Last 3 | Out-Host
+    & npm.cmd run compare-match -- $name --target qb64 2>&1 | Select-Object -Last 3 | Out-Host
     # exit 0 = identical, 1 = differences found, anything else = tool failure
     if ($LASTEXITCODE -ne 0 -and $LASTEXITCODE -ne 1) { $status = 'compare-error'; $note = "compare-match exit $LASTEXITCODE" }
   }

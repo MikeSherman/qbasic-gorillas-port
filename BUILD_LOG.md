@@ -351,3 +351,8 @@ The reference screenshots were the colour truth while the port was built by eye,
 - GorillaIntro waits (QBasic measured / port qbasic): 1289 1.922/1.875, 1299 3.238/3.194, 1309 2.973/2.944, 1319 3.020/2.944, 1331 1.098/1.222, 1339 1.203/1.222. Five within one 55 ms tick, 1319 1.4 ticks short, 1331 2.3 ticks long (unexplained; L32 notes at T160 are shorter than a tick). qb64 waits are all 0 as before.
 - Not modelled: an MF PLAY under qbasic still waits only its own length; real QBasic waits for the queued background notes too (measured 1.648 s after the intro tunes vs 0.328 s). It does not affect the game: in-game MB tunes never fill the queue and the dance MF stays 0.4375 s on both targets (test).
 - Audio: no scheduler change. Notes are appended to the end of the sound queue in both targets, so the tones are identical (test); only the program's waits differ.
+
+### Default render target is qbasic (2026-11-27, issue #125)
+- `DEFAULT_TARGET` is now 'qbasic' (GameConfig, LiveMatch/live game, every CLI). Mike's rule: the default moves once qbasic matches real QBasic at 0 px (PR #122; independent three-way compare confirmed). `QB64_TARGET` names the QB64 oracle target.
+- QB64 gates pin 'qb64' explicitly: midgame-oracle-gate (20 .hashes), oracle-frame-gate (4 .rle), gorilla-sprite, sun and hud parity tests, compare-match tests, gen-matches (campaign games), run-campaign.ps1 (match-frames and compare-match `--target qb64`), sidebyside.ps1 (snapshot `--target qb64`). verify.ps1 only runs the QB64 capture, no port step. The 24 qb64 fixtures are sha256-identical; the qbasic DOS gate passes.
+- `compare` and `compare-match` pick the reference from the target: QB64 captures for qb64, `evidence/dos/frames` for qbasic.

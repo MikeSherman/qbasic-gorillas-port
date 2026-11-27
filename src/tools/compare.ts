@@ -1,5 +1,7 @@
 /**
- * `npm run compare -- <seed>`: oracle (QB64) vs port pixel diff for one seed.
+ * `npm run compare -- <seed> [--target qbasic|qb64]`: reference vs port pixel diff for one seed.
+ * Default target qbasic (#125): reference = the real-QBasic opening frame evidence/dos/frames/oracle-open_<seed>-r1-open.attr
+ * (seeds 2024 and 7), port = scene-qbasic-<seed>.attr. `--target qb64` reads the QB64 captures below and scene-<seed>.attr.
  *
  * Inputs (all under evidence/, gitignored):
  *   oracle/oracle-<seed>.attr  640x350 attribute bytes from the QB64 oracle
@@ -49,7 +51,10 @@ if (args[0] === '--match') {
   const dirIdx = args.indexOf('--oracle-dir');
   const oracleDir = dirIdx >= 0 ? args[dirIdx + 1] : undefined;
   if (dirIdx >= 0 && !oracleDir) fail('--oracle-dir needs a directory');
-  const report = runMatch(join(process.cwd(), 'evidence'), match, { target, ...(oracleDir ? { oracleDir } : {}) });
+  // the default reference follows the target: QB64 captures (evidence/oracle) for qb64, real QBasic (evidence/dos/frames) for qbasic
+  const evDir = join(process.cwd(), 'evidence');
+  const ref = oracleDir ?? (target === 'qbasic' ? join(evDir, 'dos', 'frames') : undefined);
+  const report = runMatch(evDir, match, { target, ...(ref ? { oracleDir: ref } : {}) });
   console.log(formatTable(report));
   console.log(`wrote evidence/compare/match${targetSuffix(target)}-${match}.json`);
   process.exit(report.failures > 0 ? 1 : 0);
@@ -61,7 +66,11 @@ if (seed === null) fail(`invalid seed '${seedArg}' (expected an integer, e.g. 0,
 // --nohud: oracle-<seed>-nohud.* (capture.ps1 -NoHud) against a port frame rasterised in-process without HUD.
 const tag = noHud ? '-nohud' : '';
 const ev = join(process.cwd(), 'evidence');
-const oracleAttrPath = join(ev, 'oracle', `oracle-${seed}${tag}.attr`);
+// the reference follows the target: QB64 captures for qb64, the real-QBasic opening frame (evidence/dos/frames, open_<seed>) for qbasic
+if (target === 'qbasic' && noHud) fail('--nohud has no real-QBasic capture; use --target qb64');
+const oracleAttrPath =
+  target === 'qbasic' ? join(ev, 'dos', 'frames', `oracle-open_${seed}-r1-open.attr`) : join(ev, 'oracle', `oracle-${seed}${tag}.attr`);
+if (target === 'qbasic' && !existsSync(oracleAttrPath)) fail(`missing ${oracleAttrPath} (real-QBasic opening frames exist for seeds 2024 and 7; use --target qb64 for QB64 captures)`);
 const portAttrPath = noHud ? null : join(ev, `scene${tsuf}-${seed}.attr`);
 if (!existsSync(oracleAttrPath)) fail(`missing ${oracleAttrPath} (run: tools\\oracle\\capture.ps1 -Seed ${seed}${noHud ? ' -NoHud' : ''})`);
 if (portAttrPath !== null && !existsSync(portAttrPath)) fail(`missing ${portAttrPath} (run: npm run snapshot -- ${seed}${tsuf ? ` --target ${target}` : ''})`);

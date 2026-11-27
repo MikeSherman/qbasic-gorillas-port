@@ -33,7 +33,7 @@ describe('mid-game oracle gate (QB64 frames, attr space)', () => {
       const sink = (name: string, attrs: Uint8Array, ev: FrameEvent): void => {
         got.push([name, frameHash(attrs), ...(ev.banana ? [ev.banana.xHex, ev.banana.yHex] : []), ...(ev.impact ? [ev.impact.xHex, ev.impact.yHex] : []), ...(ev.final ? [JSON.stringify(ev.final)] : [])]);
       };
-      runMatch(parseMoveFile(readFileSync(`${process.cwd()}/tools/oracle/matches/${match}.txt`, 'utf8')), sink, { banEvery: hashesBanEvery(text, match) });
+      runMatch(parseMoveFile(readFileSync(`${process.cwd()}/tools/oracle/matches/${match}.txt`, 'utf8')), sink, { banEvery: hashesBanEvery(text, match), target: 'qb64' });
       const drift = want.findIndex((w, i) => (got[i] ?? []).join(' ') !== w.join(' '));
       expect(drift === -1 ? null : { oracle: want[drift]!.join(' '), port: (got[drift] ?? ['(none)']).join(' ') }).toBeNull();
       expect(got.length).toBe(want.length);
