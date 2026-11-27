@@ -7,7 +7,7 @@
 #   RANDOMIZE (TIMER)     -> RANDOMIZE <seed of this round> (explicit per-round seeds)
 #   every PLAY            -> removed;  Rest -> EXIT SUB;  CalcDelay -> skipped;  SLEEP 1 -> final-frame hook
 #   hooks (see FRAMES.md) -> ZmDump writes oracle-<match>-<frame>.attr and one events.json entry
-# Command line of the exe:  <movefile> [banevery=K] [nocheck]
+# Command line of the exe:  <movefile> [banevery=K] [top] [nocheck]
 param([string]$Source = '', [string]$OutDir = '')
 $ErrorActionPreference = 'Stop'
 $root = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
@@ -36,7 +36,7 @@ Expect 1205 'Char$ = INKEY$'
 Expect 1207 'LOOP'
 
 After 207 'DIM SHARED MachSpeed*' @(
-  'DIM SHARED ZmMatch AS STRING, ZmRound, ZmThrow, ZmPlayer, ZmNRounds, ZmNThrow, ZmNext, ZmBanEvery, ZmEv, ZmNEv, ZmMode, ZmPalDone',
+  'DIM SHARED ZmMatch AS STRING, ZmRound, ZmThrow, ZmPlayer, ZmNRounds, ZmNThrow, ZmNext, ZmBanEvery, ZmTop, ZmEv, ZmNEv, ZmMode, ZmPalDone',
   'DIM SHARED ZmSeed#(1 TO 20), ZmAng#(1 TO 400), ZmVel(1 TO 400), ZmGrav#, ZmRounds',
   'DIM SHARED ZmName1 AS STRING, ZmName2 AS STRING, ZmP1 AS STRING, ZmP2 AS STRING, ZmS1, ZmS2')
 Replace 211 'DEF FnRan*' "  ' DEF FnRan replaced by FUNCTION appended at end (QB64 lacks DEF FN)"
@@ -84,6 +84,7 @@ After 1867 'END IF' '  ZmDump "pose", -1, 0, 0, 0'
 After 1881 'PUT (StartX, StartY), GorD&, PSET' '  ZmDump "armsdown", -1, 0, 0, 0'
 Replace 1999 'IF NOT SunHit THEN DoSun SUNSHOCK' @('        IF NOT SunHit THEN', '          DoSun SUNSHOCK', '          ZmDump "sun-shock", -1, 0, 0, 0', '        END IF')
 After 2025 'CALL DrawBan(x#, y#, rot, TRUE)' '      IF (CINT(t# * 10) MOD ZmBanEvery) = 0 THEN ZmDump "ban-" + ZmPad$(CINT(t# * 10), 3), CINT(t# * 10), x#, y#, rot'
+After 2041 'END IF' '  IF ZmTop AND OnScreen AND y# <= 0 THEN IF (CINT(t# * 10) MOD ZmBanEvery) = 0 THEN ZmDump "top-" + ZmPad$(CINT(t# * 10), 3), CINT(t# * 10), x#, y#, 0'
 After 2051 'LOOP' '  ZmDump "flightend", -1, x#, y#, 0'
 After 2057 'CALL DoExplosion*' '    ZmDump "crater", -1, 0, 0, 0'
 After 2285 'PUT (GorillaX(Player), GorillaY(Player)), GorL&, PSET' '    ZmDump "dance-" + LTRIM$(STR$(CINT(i#))) + "L", -1, 0, 0, 0'
@@ -130,11 +131,12 @@ FUNCTION ZmHex$ (v#)
 END FUNCTION
 
 SUB ZmLoad (arg$)
-  a$ = LTRIM$(RTRIM$(arg$)): ZmBanEvery = 1
+  a$ = LTRIM$(RTRIM$(arg$)): ZmBanEvery = 1: ZmTop = 0
   sp = INSTR(a$, " ")
   IF sp THEN
     o$ = MID$(a$, sp + 1): a$ = LEFT$(a$, sp - 1)
     kp = INSTR(o$, "banevery="): IF kp THEN ZmBanEvery = VAL(MID$(o$, kp + 9))
+    IF INSTR(o$, "top") THEN ZmTop = -1  ' also dump top-<S> frames (banana above the screen)
     IF INSTR(o$, "nocheck") THEN ZmMode = 1  ' probing only: trust the memimage path, skip the POINT self-check
   END IF
   IF ZmBanEvery < 1 THEN ZmBanEvery = 1

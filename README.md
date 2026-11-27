@@ -73,7 +73,7 @@ On Windows PowerShell, use `npm.cmd` instead of `npm` when passing flags after `
 | `npm run match` | full-match replay printed as text |
 | `npm run ai-match` | two AIs play a match, printed as text |
 | `npm run snapshot [-- seed] [--target qb64|qbasic]` | headless PNG and `.attr` of the opening scene into `evidence/` (default seed 2024); qbasic writes `scene-qbasic-<seed>.*` |
-| `npm run match-frames -- <move-file> [--ban-every k] [--out dir] [--target qb64|qbasic] [--strict]` | plays a move file (see `tools/oracle/FRAMES.md`; labels stress values the original cannot produce, `--strict` rejects them) and writes every named frame as `evidence/scene-<match>-<frame>.attr` plus events JSON |
+| `npm run match-frames -- <move-file> [--ban-every k] [--out dir] [--target qb64|qbasic] [--strict] [--top]` | plays a move file (see `tools/oracle/FRAMES.md`; labels stress values the original cannot produce, `--strict` rejects them) and writes every named frame (`--top` adds the `top-<S>` frames while the banana is above the screen) as `evidence/scene-<match>-<frame>.attr` plus events JSON |
 | `npm run compare -- <seed> [--nohud] [--target qb64|qbasic]` | pixel diff of one oracle opening frame against the port's, with per-region counts |
 | `npm run compare-match -- <match> [--target qb64|qbasic] [--oracle-dir dir]` | pairs the oracle and port frames of a match, prints a per-frame table and an events diff; exit 1 on any difference |
 | `npm run gen-matches -- --seed S --count N --out dir` | writes random whole-game move files for the campaign (see below) |

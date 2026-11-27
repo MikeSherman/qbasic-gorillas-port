@@ -1,5 +1,5 @@
 /**
- * `npm run match-frames -- <move-file> [--ban-every k] [--out dir] [--target qb64|qbasic] [--strict]`
+ * `npm run match-frames -- <move-file> [--ban-every k] [--out dir] [--target qb64|qbasic] [--strict] [--top]`
  *
  * Plays a scripted match through the mutable shot layer (src/sim/play-shot.ts)
  * and writes the attribute frames the oracle writes, under the shared names of
@@ -129,6 +129,8 @@ function snapshot(buf: DenseAttrBuffer): Uint8Array {
 export interface RunOptions {
   /** capture banana steps whose number (CINT(t * 10)) is a multiple of k, like the oracle's BanEvery */
   banEvery?: number;
+  /** also emit the 	op-<S> frames (banana above the screen); the oracle only has them when captured with the 	op option */
+  top?: boolean;
   /** raster target (default qb64) */
   target?: RenderTarget;
 }
@@ -186,6 +188,9 @@ export function runMatch(mf: MoveFile, sink: FrameSink, opts: RunOptions = {}): 
         return ev;
       };
       const hook: FrameHook = (kind, data) => {
+        // `top-<S>` frames (banana above the screen) exist for the live display; the oracle captures omit them unless
+        // made with the `top` option, so the frame list stays the one the committed hashes pin.
+        if (kind.startsWith('top-') && (!opts.top || Number(kind.slice(4)) % k !== 0)) return;
         let d = data;
         if (kind.startsWith('ban-')) {
           const step = (data as { step: number }).step;
@@ -257,7 +262,7 @@ function main(): void {
       writeFileSync(join(dir, `${prefix}${name}.attr`), attrs);
       events.push(ev);
     },
-    { banEvery, target },
+    { banEvery, target, top: process.argv.includes('--top') },
   );
   writeFileSync(join(dir, `${prefix}events.json`), JSON.stringify(events, null, 1));
   console.log(`match-frames: ${match}: ${events.length} frames, ${mf.seeds.length} round(s), score ${scores[1]}>Score<${scores[2]} -> ${dir}`);
