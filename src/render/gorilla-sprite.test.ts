@@ -12,16 +12,16 @@ function loadFixture(): number[] {
 describe('gorilla sprite (QB64 oracle parity)', () => {
   it('arms-down mask matches the oracle fixture with 0 differing pixels', () => {
     const want = loadFixture();
-    const got = gorillaMask('down');
+    const got = gorillaMask('down', 'qb64');
     expect(want).toHaveLength(GORILLA_BOX * GORILLA_BOX);
     const diff = want.filter((v, i) => v !== got[i]).length;
     expect(diff).toBe(0);
   });
 
   it('raised-arm poses differ from arms-down and mirror each other', () => {
-    const d = gorillaMask('down');
-    const l = gorillaMask('left-up');
-    const r = gorillaMask('right-up');
+    const d = gorillaMask('down', 'qb64');
+    const l = gorillaMask('left-up', 'qb64');
+    const r = gorillaMask('right-up', 'qb64');
     expect([...l]).not.toEqual([...d]);
     expect([...r]).not.toEqual([...d]);
     expect([...l]).not.toEqual([...r]);
@@ -31,8 +31,8 @@ describe('gorilla sprite (QB64 oracle parity)', () => {
 describe('drawGorilla', () => {
   it('stamps the 30x30 box at (cx-14, feetY-30) and nothing outside it', () => {
     const buf = new DenseAttrBuffer(100, 100);
-    drawGorilla(buf, 50, 60, 'down');
-    const mask = gorillaMask('down');
+    drawGorilla(buf, 50, 60, 'down', 'qb64');
+    const mask = gorillaMask('down', 'qb64');
     for (let y = 0; y < 100; y++)
       for (let x = 0; x < 100; x++) {
         const bx = x - 36;

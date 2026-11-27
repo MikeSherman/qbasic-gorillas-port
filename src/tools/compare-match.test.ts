@@ -63,7 +63,7 @@ describe('runMatch', () => {
     writeFileSync(join(ev, 'oracle', 'oracle-m1-events.json'), JSON.stringify([{ frame: 'r1-open', wind: 1 }]));
     writeFileSync(join(ev, 'scene-m1-events.json'), JSON.stringify([{ frame: 'r1-open', wind: 2 }]));
 
-    const r = runMatch(ev, 'm1');
+    const r = runMatch(ev, 'm1', { target: 'qb64' });
     expect(r.frames.map((f) => [f.frame, f.status, f.attrDiff])).toEqual([
       ['r1-open', 'ok', 0],
       ['r1-t1-pose', 'diff', 3],
@@ -86,7 +86,7 @@ describe('review-3 guards (M1, L8)', () => {
     mkdirSync(join(ev, 'oracle'));
     writeFileSync(join(ev, 'oracle', 'oracle-zz-events.json'), JSON.stringify({ events: [] }));
     writeFileSync(join(ev, 'scene-zz-events.json'), JSON.stringify({ events: [] }));
-    const r = runMatch(ev, 'zz');
+    const r = runMatch(ev, 'zz', { target: 'qb64' });
     expect(r.frames).toEqual([]);
     expect(r.failures).toBeGreaterThan(0);
   });
@@ -120,19 +120,19 @@ describe('review-4 guards (R4-2)', () => {
   };
 
   it('control: frames present on both sides and listed in events pass', () => {
-    const r = runMatch(setup('ok', ['r1-open'], ['r1-open'], ['r1-open']), 'ok');
+    const r = runMatch(setup('ok', ['r1-open'], ['r1-open'], ['r1-open']), 'ok', { target: 'qb64' });
     expect(r.failures).toBe(0);
   });
 
   it('B: an all-zero frame that is identical on both sides is a failure (status blank)', () => {
-    const r = runMatch(setup('bb', ['r1-open'], ['r1-open'], ['r1-open'], 0), 'bb');
+    const r = runMatch(setup('bb', ['r1-open'], ['r1-open'], ['r1-open'], 0), 'bb', { target: 'qb64' });
     expect(r.frames.map((f) => f.status)).toEqual(['blank']);
     expect(r.failures).toBeGreaterThan(0);
     expect(r.firstDivergingFrame).toBe('r1-open');
   });
 
   it('C: an events entry with no .attr on either side is a failure', () => {
-    const r = runMatch(setup('cc', ['r1-open'], ['r1-open'], ['r1-open', 'r1-t1-pose']), 'cc');
+    const r = runMatch(setup('cc', ['r1-open'], ['r1-open'], ['r1-open', 'r1-t1-pose']), 'cc', { target: 'qb64' });
     expect(r.frames.map((f) => [f.frame, f.status])).toEqual([['r1-open', 'ok'], ['r1-t1-pose', 'missing-oracle']]);
     expect(r.failures).toBeGreaterThan(0);
   });

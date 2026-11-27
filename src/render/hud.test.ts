@@ -4,7 +4,7 @@ import { DenseAttrBuffer } from '../sim/collision.ts';
 import { hudTexts, cellToPixel, TEXT_COLS, centerCol, stampText, stampHud } from './hud.ts';
 
 describe('hudTexts', () => {
-  const state = createGame({ seed: 2024 });
+  const state = createGame({ seed: 2024, target: 'qb64' });
 
   it('places player names in the top corners (row 1)', () => {
     const t = hudTexts(state, { player1Name: 'Guardian', player2Name: 'Misterioso', current: 1 });
@@ -74,7 +74,7 @@ describe('bitmap HUD (stampText / stampHud / centerCol)', () => {
 
   it('stampText prints opaque 8x14 cells at ((row-1)*14, (col-1)*8)', () => {
     const buf = new DenseAttrBuffer(640, 350, 5); // building-coloured backdrop
-    stampText(buf, 2, 3, 'P');
+    stampText(buf, 2, 3, 'P', undefined, undefined, 'qb64');
     // cell origin x=16, y=14; row 1 of 'P' (0xfc) = six foreground pixels then two background
     expect(buf.attrAt(16, 15)).toBe(15);
     expect(buf.attrAt(21, 15)).toBe(15);
@@ -88,10 +88,10 @@ describe('bitmap HUD (stampText / stampHud / centerCol)', () => {
   });
 
   it('stampHud draws names at the top corners and the centred score on row 23', () => {
-    const state = createGame({ seed: 2024 });
+    const state = createGame({ seed: 2024, target: 'qb64' });
     const texts = hudTexts(state, { player1Name: 'Player 1', player2Name: 'Player 2', current: 1 });
     const buf = new DenseAttrBuffer(640, 350, 5);
-    stampHud(buf, texts);
+    stampHud(buf, texts, 'qb64');
     expect(buf.attrAt(0, 0)).toBe(0); // cell (1,1) is opaque
     expect(buf.attrAt((71 - 1) * 8, 0)).toBe(0); // Player 2 starts at column 80 - 1 - 8 = 71
     expect(buf.attrAt((35 - 1) * 8, 22 * 14)).toBe(0); // score starts at column 35 on row 23
