@@ -1,11 +1,11 @@
-# Build Log â€” gorillas-port
+# Build Log Ã¢â‚¬â€ gorillas-port
 
 Chronological record of the unattended agentic build, for analysis later.
 This run is a **credit-soak prototype + research base** for a later guided v2.
 
 - Repo: https://github.com/MikeSherman/gorillas-port-unattended-prototype
 - Local: `C:\Users\email\code\gorillas-port`
-- Branch model: feature branch â†’ PR (linked to a tracking issue) â†’ merge to `main`
+- Branch model: feature branch Ã¢â€ â€™ PR (linked to a tracking issue) Ã¢â€ â€™ merge to `main`
 - Commits: **unsigned** for this repo only (local `commit.gpgsign=false`)
 - Convention: TDD, `main` stays green (typecheck + vitest).
 
@@ -21,7 +21,7 @@ npm run check       # typecheck + lint + test (the green gate)
 ```
 
 The demo generates a seeded skyline, fires one shot, prints the banana arc as
-ASCII, and shows the outcome. Same seed + move always draws the same picture â€”
+ASCII, and shows the outcome. Same seed + move always draws the same picture Ã¢â‚¬â€
 that determinism is the whole point. (The React canvas renderer is S3.)
 
 ---
@@ -30,13 +30,13 @@ that determinism is the whole point. (The React canvas renderer is S3.)
 
 | Decision | Choice |
 | --- | --- |
-| Target mode | EGA `SCREEN 9`, 640Ã—350, 64-colour 6-bit RGB palette |
+| Target mode | EGA `SCREEN 9`, 640Ãƒâ€”350, 64-colour 6-bit RGB palette |
 | Fidelity tier | Tier 1 (port-internal determinism) + QB64 as visual oracle |
-| Speed model | Fixed `Î”t = 0.1` pure sim + named display cadence constant |
+| Speed model | Fixed `ÃŽâ€t = 0.1` pure sim + named display cadence constant |
 | Aspect ratio | Square buffer for v1.0 (optional 4:3 display stretch later) |
 | Licensing | Clean-room reimplementation; original `.BAS` never committed |
 
-**QB64 oracle scope (clarified):** QB64 is **review-only** for this run â€” a runnable
+**QB64 oracle scope (clarified):** QB64 is **review-only** for this run Ã¢â‚¬â€ a runnable
 original for human comparison. An **agent-controlled, seed-locked QB64 oracle** (edit the
 original to a fixed seed for deterministic side-by-side pixel diffing) is a
 **future-version item, explicitly out of scope now**. See `gorilla-research-findings` artifact.
@@ -47,36 +47,36 @@ against it pixel by pixel (see "Oracle parity" below). QB64 stays the oracle; re
 
 ## Timeline
 
-### 2026-10-30 â€” S1 scaffold
+### 2026-10-30 Ã¢â‚¬â€ S1 scaffold
 - Vite + React + TS + Vitest, strict tsconfig, flat ESLint.
 - Deterministic sim core foundation committed on `main`:
-  - `src/sim/qb-math.ts` â€” `cint` (banker's rounding), `idiv` (truncating).
-  - `src/sim/rng.ts` â€” QuickBASIC LCG `(214013*seed + 2531011) mod 2^24`, `FnRan`.
-  - `src/sim/trajectory.ts` â€” verbatim `PlotShot` physics, fixed `dt=0.1`.
+  - `src/sim/qb-math.ts` Ã¢â‚¬â€ `cint` (banker's rounding), `idiv` (truncating).
+  - `src/sim/rng.ts` Ã¢â‚¬â€ QuickBASIC LCG `(214013*seed + 2531011) mod 2^24`, `FnRan`.
+  - `src/sim/trajectory.ts` Ã¢â‚¬â€ verbatim `PlotShot` physics, fixed `dt=0.1`.
 - Root commit `2645f46`. 24 tests green.
 
-### 2026-10-30 â€” S2.1 skyline + gorilla generator
-- `src/sim/cityscape.ts` â€” pure seed-deterministic `MakeCityScape` port: buildings,
-  lit-window grid, two gorillas. RNG draw order matches the original (slope â†’
-  per-building width/height/windows) so **same seed â†’ same scene**.
+### 2026-10-30 Ã¢â‚¬â€ S2.1 skyline + gorilla generator
+- `src/sim/cityscape.ts` Ã¢â‚¬â€ pure seed-deterministic `MakeCityScape` port: buildings,
+  lit-window grid, two gorillas. RNG draw order matches the original (slope Ã¢â€ â€™
+  per-building width/height/windows) so **same seed Ã¢â€ â€™ same scene**.
 - Issue: https://github.com/MikeSherman/gorillas-port-unattended-prototype/issues/1
 - PR: https://github.com/MikeSherman/gorillas-port-unattended-prototype/pull/2 (merged `f06eaa7`)
 - 33 tests green overall (9 new). Typecheck clean.
 
 ---
 
-### 2026-10-30 â€” S2.2 pixel-buffer collision
-- `src/sim/collision.ts` â€” `AttrBuffer`/`DenseAttrBuffer` + `classifyPoint` reproducing
+### 2026-10-30 Ã¢â‚¬â€ S2.2 pixel-buffer collision
+- `src/sim/collision.ts` Ã¢â‚¬â€ `AttrBuffer`/`DenseAttrBuffer` + `classifyPoint` reproducing
   the `POINT` colour-read model (0 sky/miss, 1 gorilla-hit, 3 sun passthrough above
   SunHt else impact, else building impact). Out-of-bounds = sky; integer-truncated reads.
 - Issue: https://github.com/MikeSherman/gorillas-port-unattended-prototype/issues/5
 - PR: https://github.com/MikeSherman/gorillas-port-unattended-prototype/pull/6 (merged `901b03e`)
 - 44 tests green overall (11 new).
 
-### 2026-10-30 â€” S2.3 game state + reducer (step(move) turn API)
-- `src/sim/game.ts` â€” pure deterministic turn engine tying rngâ†’cityscape, trajectory,
-  collision behind `step(state, move, buffer) â†’ {state, outcome, path}`. P1 throws first,
-  P2 angle mirror (180âˆ’angle), accumulating scores over N rounds, self-hit scores the
+### 2026-10-30 Ã¢â‚¬â€ S2.3 game state + reducer (step(move) turn API)
+- `src/sim/game.ts` Ã¢â‚¬â€ pure deterministic turn engine tying rngÃ¢â€ â€™cityscape, trajectory,
+  collision behind `step(state, move, buffer) Ã¢â€ â€™ {state, outcome, path}`. P1 throws first,
+  P2 angle mirror (180Ã¢Ë†â€™angle), accumulating scores over N rounds, self-hit scores the
   opponent, velocity<2 self-hit, angle>360 invalid. `Player = (view)=>Move` seam for the
   future agent-vs-agent extension; whole match replays from (seed, moves[]).
 - Issue/PR: see below.
@@ -89,14 +89,14 @@ against it pixel by pixel (see "Oracle parity" below). QB64 stays the oracle; re
 - **Kiro CLI harness:** `kiro-cli-chat 2.31.1`.
 - **Kiro Crew version:** no readable version/VERSION file under `~/.kiro/crew`; the
   `kirocrew` CLI is not on PATH in this shell, so an exact Crew release number could not
-  be read here. (Known from prior research this session: current line is **0.9.x** â€” the
+  be read here. (Known from prior research this session: current line is **0.9.x** Ã¢â‚¬â€ the
   0.9.0 "Crewmate Profiles, Dynamic Dashboards, Remote Crews" changelog was fetched
   2026-10-29. Treat 0.9.x as the working assumption, not a file-read fact.)
 - **Model under "Auto":** `agent_model_state.json` shows `kirocrew` = `{model_managed: true}`
-  â€” i.e. Auto is **server-managed**; the concrete model chosen per turn is **not exposed**
+  Ã¢â‚¬â€ i.e. Auto is **server-managed**; the concrete model chosen per turn is **not exposed**
   in a readable local file, so it cannot be pinned from here (consistent with the known
   limitation that Auto hides the routed model). Sibling agents in that file use
-  `claude-sonnet-4.6` (`kirocrew-heartbeat`, `kirocrew-lite`) â€” but that is **their** pin,
+  `claude-sonnet-4.6` (`kirocrew-heartbeat`, `kirocrew-lite`) Ã¢â‚¬â€ but that is **their** pin,
   not proof of what served this session's turns. The earlier read-only orchestration
   sub-agent reported **3.02 credits** for its run; per-turn model identity remains
   unavailable under Auto.
@@ -105,18 +105,18 @@ against it pixel by pixel (see "Oracle parity" below). QB64 stays the oracle; re
 
 - (Outdated, written 2026-10-30.) S4 and the comparison harness are done, see "Oracle parity". Next: sound, then the text-mode UI (branch `feat/original-ui`, not merged).
 
-### 2026-10-30 â€” S3 React canvas renderer
+### 2026-10-30 Ã¢â‚¬â€ S3 React canvas renderer
 
-- `src/render/ega-palette.ts` â€” EGA 64-colour 6-bit RGB decode + GORILLA.BAS
+- `src/render/ega-palette.ts` Ã¢â‚¬â€ EGA 64-colour 6-bit RGB decode + GORILLA.BAS
   `SetScreen` remap. Issue #13 / PR #14 (merged `ba4d640`).
-- `src/render/scene.ts` â€” scene rasterizer stamping cityscape/gorillas/sun into an
+- `src/render/scene.ts` Ã¢â‚¬â€ scene rasterizer stamping cityscape/gorillas/sun into an
   `AttrBuffer` (collision-consistent: gorilla silhouette = OBJECTCOLOR) + `attrBufferToRGBA`.
   Same PR #14. Also fixed ESLint to ignore the gitignored `qb64/` oracle.
-- `src/render/loop.ts` â€” fixed-timestep accumulator with `STEP_HZ` named cadence constant
+- `src/render/loop.ts` Ã¢â‚¬â€ fixed-timestep accumulator with `STEP_HZ` named cadence constant
   (replaces the original `Rest/SPEEDCONST` hardware pacing). Caught + fixed a float-drift
   step-count bug. Issue #15 / PR #16 (merged `4e1f7e8`).
 - `src/render/GorillaCanvas.tsx` + `src/App.tsx` + `src/main.tsx` + `index.html` +
-  `vite.config.ts` â€” React canvas renders the EGA scene as ImageData and animates a throw
+  `vite.config.ts` Ã¢â‚¬â€ React canvas renders the EGA scene as ImageData and animates a throw
   along the sim path. `npm run dev` serves it (127.0.0.1); `npm run build` bundles clean.
   Same PR #16.
 - **86 tests green**, `npm run check` + `npm run build` both clean.
@@ -128,14 +128,14 @@ against it pixel by pixel (see "Oracle parity" below). QB64 stays the oracle; re
   `.bas` needs a trailing newline + `SYSTEM` terminator; programs open a graphics window so
   observe via screenshot, not stdout).
 
-## Reference ground truth (added 2026-10-30 â€” should have anchored S3 from the start)
+## Reference ground truth (added 2026-10-30 Ã¢â‚¬â€ should have anchored S3 from the start)
 
 Three real QBasic-Gorillas screenshots saved under `evidence/reference/` (gitignored):
 `ref1-closeup-gorilla-sun.png`, `ref2-full-game-hud.png`, `ref3-lowres-scene.png`. These are
 the authoritative visual target. Key facts they establish (cross-checked vs GORILLA.BAS):
 
 - **Gorilla is TAN/peach** (`PALETTE OBJECTCOLOR, 46` -> rgb(255,170,85)), with raised bent
-  arms as the standing pose. (Fixed a palette bit-order bug that had rendered it magenta â€”
+  arms as the standing pose. (Fixed a palette bit-order bug that had rendered it magenta Ã¢â‚¬â€
   EGA 6-bit order is R G B r g b with primary bits 2/1/0, secondary 5/4/3.)
 - **Sky is mid-blue** (`PALETTE 0,1` -> rgb(0,0,170)), not near-black.
 - **Buildings** come in three hues: teal/cyan, grey, dark-red. Windows are **bright yellow
@@ -157,7 +157,7 @@ the authoritative visual target. Key facts they establish (cross-checked vs GORI
   now tan (gorilla), master 1 mid-blue (sky). 14 palette tests updated to the verified values.
 
 
-## QB64 live oracle â€” working procedure (review-only, gitignored under evidence/oracle/)
+## QB64 live oracle Ã¢â‚¬â€ working procedure (review-only, gitignored under evidence/oracle/)
 
 Confirmed end-to-end 2026-10-30. Produces a clean seed-locked render of the REAL GORILLA.BAS.
 
@@ -188,18 +188,18 @@ Confirmed end-to-end 2026-10-30. Produces a clean seed-locked render of the REAL
   Tier-2 byte-identical would require replicating QB64's exact RNG seeding (deferred).
 
 
-## Fidelity + gameplay complete (2026-10-30) â€” paused at the SOUND boundary for review
+## Fidelity + gameplay complete (2026-10-30) Ã¢â‚¬â€ paused at the SOUND boundary for review
 
 All visual/gameplay fidelity done *by eye against reference screenshots*; SOUND is the only remaining piece (deferred per user).
 (2026-11-26 note: "done" here meant visually close. Pixel parity was only proven later, see "Oracle parity".)
 
-- Palette bit-order fix (gorilla tan, blue sky) â€” PR #27
-- Per-building colour grey/red/teal + bright-yellow lit windows â€” PR #30
-- Sun with rays + smiling face (DoSun port) â€” PR #32
-- Both-arms-raised standing gorilla pose â€” PR #34
-- HUD overlay (names, Angle/Velocity, n>Score<m) â€” PR #36
-- Explosion frames + destructible crater carve (DoExplosion port) â€” PR #38
-- Live animated match in canvas (banana flight, explosion on hit, Watch AI vs AI) â€” PR #40
+- Palette bit-order fix (gorilla tan, blue sky) Ã¢â‚¬â€ PR #27
+- Per-building colour grey/red/teal + bright-yellow lit windows Ã¢â‚¬â€ PR #30
+- Sun with rays + smiling face (DoSun port) Ã¢â‚¬â€ PR #32
+- Both-arms-raised standing gorilla pose Ã¢â‚¬â€ PR #34
+- HUD overlay (names, Angle/Velocity, n>Score<m) Ã¢â‚¬â€ PR #36
+- Explosion frames + destructible crater carve (DoExplosion port) Ã¢â‚¬â€ PR #38
+- Live animated match in canvas (banana flight, explosion on hit, Watch AI vs AI) Ã¢â‚¬â€ PR #40
 
 Scene now closely matches the reference screenshots (evidence/reference/). Runnable:
 `npm run dev` (play / Watch AI vs AI), `npm run snapshot -- <seed>`, `npm run demo`,
@@ -300,3 +300,5 @@ The reference screenshots were the colour truth while the port was built by eye,
 
 ### Timing research note (2026-11-27, issue #97)
 - `docs/reports/timing-parity.md` now compares the model with the ports survey (`ports-speed-research.md`): same 54.9 ms banana step and about 0.66 s dance pose; the 20 ms step of gorillapy/BrowserGORILLAS is the faster option (`PLAYBACK_SPEED`). Docs only.
+### Original sound (2026-11-27): PLAY tunes through Web Audio
+- All 11 `PLAY` calls of GORILLA.BAS (547, 963, 1289, 1299, 1309, 1319, 1331, 1339, 1391, 1873, 2287, 2293; 2287 and 2293 are the dance) are sounded; there is no `SOUND` call. `src/audio/`: pure scheduler (QB64 queue semantics: MB returns at once, MF blocks until the queue drains, MN/ML/MS silent tail, amplitude 0.5), Web Audio player (triangle wave as QB64's `GenerateWaveform` makes, not square; M mutes; unlock on first key/click; absent in Node), WAV writer (`npm run sound-wavs`). `parsePlay` (timing.ts) gained note events and an optional `PlayState`; `WaitAccumulator` records PLAY calls with their offsets and `playTimes()` places them on the throw timeline, so sound uses the same waits and never changes a frame. Tests: `audio.test.ts`, `live-sound.test.ts`, `timing.test.ts`. Finding: QB64 keeps T/L/O/M in statics, so after the intro's `T160` (1331, 1391) every game tune runs at 160 (dance 0.328 s, not 0.4375 s); the live game has no intro yet so it still plays at T120. Unverified: nobody has listened; octave table and N0 (rest) against DOS QBasic. Report: `docs/reports/sound-parity.md`.

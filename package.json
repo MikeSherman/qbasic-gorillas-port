@@ -15,6 +15,7 @@
     "typecheck": "tsc --noEmit",
     "demo": "tsx src/demo/cli.ts",
     "snapshot": "tsx src/demo/snapshot.ts",
+    "sound-wavs": "tsx src/demo/sound-wavs.ts",
     "compare": "tsx src/tools/compare.ts",
     "compare-match": "tsx src/tools/compare.ts --match",
     "match": "tsx src/demo/match.ts",
