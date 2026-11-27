@@ -107,7 +107,10 @@ FUNCTION FnRan (x)
 END FUNCTION
 
 FUNCTION ZmPad$ (n, w)
-  ZmPad$ = RIGHT$(STRING$(w, "0") + LTRIM$(STR$(n)), w)
+  ' pad to at least w digits, never cut: step 1000 is ban-1000 (RIGHT$ used to wrap it to ban-000)
+  s$ = LTRIM$(STR$(n))
+  IF LEN(s$) < w THEN s$ = STRING$(w - LEN(s$), "0") + s$
+  ZmPad$ = s$
 END FUNCTION
 
 FUNCTION ZmNum$ (v#)

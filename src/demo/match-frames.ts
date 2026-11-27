@@ -22,6 +22,7 @@ import { basename, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { DEFAULT_CONFIG, finalScores, normalizeName, startRound, type GameConfig } from '../sim/game.ts';
 import { INITIAL_STATE } from '../sim/rng.ts';
+import { toIntegerVelocity } from '../sim/qb-math.ts';
 import { doShot, type FrameHook, type GorillaBox } from '../sim/play-shot.ts';
 import { centerCol, hudTexts, stampText } from '../render/hud.ts';
 import { rasterizeScene } from '../render/scene.ts';
@@ -59,11 +60,15 @@ export function parseMoveFile(text: string): MoveFile {
     } else if ((m = line.match(/^gravity\s+(\d+(?:\.\d+)?)$/i))) {
       if (!(Number(m[1]) > 0)) bad('gravity must be > 0 (GetInputs asks again otherwise)');
       out.gravity = Number(m[1]);
-    } else if ((m = line.match(/^round(?:\s+seed)?\s+(-?\d+)$/i))) out.seeds.push(Number(m[1]));
-    else if ((m = line.match(/^throw\s+(-?\d+(?:\.\d+)?)\s+(\S+)$/i))) {
+    } else if ((m = line.match(/^round(?:\s+seed)?\s+(-?\d+(?:\.\d+)?)$/i))) out.seeds.push(Number(m[1]));
+    else if ((m = line.match(/^throw\s+(-?\d+(?:\.\d+)?)\s+(\d+(?:\.\d+)?)$/i))) {
       const angle = Number(m[1]);
-      const velocity = Number(m[2]);
-      if (!Number.isInteger(velocity)) bad('velocity must be an integer (the original Velocity is an INTEGER)');
+      let velocity: number;
+      try {
+        velocity = toIntegerVelocity(Number(m[2])); // GetNum# is a DOUBLE, Velocity an INTEGER
+      } catch (e) {
+        return bad((e as Error).message);
+      }
       if (!(angle >= 0 && angle <= 360)) bad('angle must be 0..360');
       out.throws.push({ angle, velocity });
     } else bad('unrecognised line');

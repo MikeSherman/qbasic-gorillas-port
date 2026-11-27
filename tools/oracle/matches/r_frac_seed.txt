@@ -1,0 +1,4 @@
+match r_frac_seed
+# fractional RANDOMIZE seed (a TIMER-like value); one throw is enough, the level in r1-open is the proof
+round seed 43200.57
+throw 45 50

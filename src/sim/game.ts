@@ -24,6 +24,7 @@
  */
 
 import { QBasicRng, INITIAL_STATE } from './rng.ts';
+import { cint } from './qb-math.ts';
 import { generateCityscape, type Cityscape } from './cityscape.ts';
 import { shotPositionAt, FIXED_DT, DEFAULT_GRAVITY } from './trajectory.ts';
 import {
@@ -320,9 +321,12 @@ export function finalScores(
 }
 
 /**
- * A TIMER-like seed for RANDOMIZE (TIMER): seconds since local midnight, millisecond resolution.
- * Pass it as GameConfig.roundSeed for a real (unreproducible) game.
+ * What `RANDOMIZE (TIMER)` seeds with, as QB64 computes TIMER (libqb.cpp func_timer, no accuracy argument):
+ * seconds since local midnight rounded to a tick of 1/18.2 s (round half even, as fistp does), stored as a
+ * SINGLE. Checked against 40 readings of a real QB64 TIMER. RANDOMIZE mixes the double's high word, so a
+ * plain milliseconds value would give another level. Pass it as GameConfig.roundSeed for a real game.
  */
 export function timerSeed(now: Date = new Date()): number {
-  return now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds() + now.getMilliseconds() / 1000;
+  const ms = ((now.getHours() * 60 + now.getMinutes()) * 60 + now.getSeconds()) * 1000 + now.getMilliseconds();
+  return Math.fround(cint(((ms % 86400000) / 1000) * 18.2) / 18.2);
 }

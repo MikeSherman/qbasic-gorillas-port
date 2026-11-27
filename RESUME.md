@@ -9,15 +9,15 @@ A JS/TS/React port of IBM QBasic **GORILLA.BAS** (1991), compared pixel by pixel
 the original compiled by QB64. Clean-room reimplementation; the original `.BAS` is never
 committed. This run is a credit-soak prototype and research base for a later guided v2.
 
-## State (as of origin/main 7d4e7b3 plus the docs-gates PR, PRs through #80, 2026-11-27)
-- Opening screen: 0 differing pixels on 6 seeds. Mid-game: 15 scripted matches (all move
-  files committed), 6356 frames at 0 px with identical events, all 15 in the drift gate
+## State (as of origin/main d378d6d plus the campaign-3 leftovers PRs, 2026-11-27)
+- Opening screen: 0 differing pixels on 6 seeds. Mid-game: 21 scripted matches (all move
+  files committed) at 0 px with identical events, all 21 in the drift gate
   (`src/demo/midgame-oracle-gate.test.ts`, frame hashes plus banana and flight-end impact bits).
   The live canvas plays through the verified `doShot` path.
 - Feature-gap items G1 to G9 are done (gravity, self-hit scoring, names, rounds, game over,
   top-return, x87 cos/sin ULP fix, P2 prompt column 66). Whole-game campaign (PR #80): 320 random
   games, all identical to the oracle after the G9 fix (report `evidence/compare/whole-game-campaign.md`).
-- `npm run check`: 28 files, 238 tests green.
+- `npm run check`: 28 files, 245 tests green. Move files accept fractional seeds and decimal velocities (rounded half to even).
 - Not done: **sound** (deferred, do it last), the original-style canvas UI (branch
   `feat/original-ui`, **draft PR #69 on origin**, rebased onto main after this PR, **never
   merge it or mark it ready**; Mike reviews it), real QBasic under DOSBox, browser-level check
