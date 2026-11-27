@@ -3,7 +3,7 @@
  * lines 227-271): Intro -> GetInputs -> GorillaIntro -> PlayGame -> GAME OVER -> "play again?".
  *
  * The DOM only feeds it keys (`key`) and time (`advance`) and paints `frame()`. Text screens are
- * SCREEN 0 (80x25, 8x16 font, 640x400); the game is SCREEN 9 (640x350, 8x14 font).
+ * SCREEN 0 (80x25; qbasic target: EGA 8x14 font, 640x350; qb64: 8x16 font, 640x400); the game is SCREEN 9 (640x350, 8x14 font).
  */
 
 import { DenseAttrBuffer } from '../sim/collision.ts';
@@ -58,10 +58,17 @@ export interface FlowOptions {
   /** Receives every PLAY statement the flow reaches, `delay` seconds from now. Unset in tests and tools, so they stay silent. */
   sound?: (call: PlayCall, delay: number) => void;
   /**
-   * Render target (default qb64). 'qbasic' draws the game with QBasic's font and LINE and the text screens
+   * Render target (default qbasic). 'qbasic' draws the game with QBasic's font and LINE and the text screens
    * with the EGA 8x14 font (80x25 in 640x350, as QBasic's own SCREEN 0 on EGA); qb64 keeps the 8x16 font (640x400).
    */
   target?: RenderTarget;
+  /** Pins every round's seed (tools: a scripted match). Without it the clock seeds each round. */
+  roundSeed?: (round: number) => number;
+  /**
+   * Called with every board frame of a round, named as tools/oracle/FRAMES.md names them: `open` (the board
+   * before the Angle prompt) and each throw's frames as they appear. Used by `npm run ui-frames`.
+   */
+  onFrame?: (frame: { round: number; throwNo: number; name: string }, buf: DenseAttrBuffer) => void;
 }
 
 /** GorillaIntro's four pose tunes (1289, 1299, 1309, 1319) and its dance tune (1331, 1339). */
@@ -189,6 +196,8 @@ export class Flow {
   private paceAhead = 0;
   private readonly seed: (() => number) | undefined;
   private readonly sound: FlowOptions['sound'];
+  private readonly roundSeed: FlowOptions['roundSeed'];
+  private readonly onFrame: FlowOptions['onFrame'];
   /** the program's one PLAY state (QB64 keeps it in statics, audio.cpp 898-905) */
   private readonly playState = newPlayState();
   private names: [string, string] = [DEFAULT_CONFIG.player1Name, DEFAULT_CONFIG.player2Name];
@@ -216,6 +225,8 @@ export class Flow {
     this.pace = new WaitAccumulator(this.playState, this.target);
     this.seed = opts.seed;
     this.sound = opts.sound;
+    this.roundSeed = opts.roundSeed;
+    this.onFrame = opts.onFrame;
     this.enterIntro();
   }
 
@@ -235,6 +246,11 @@ export class Flow {
   /** True while the keyboard types text (F and Alt+Enter must then not be eaten as shortcuts: F is a letter). */
   get acceptsText(): boolean {
     return this.phase === 'name1' || this.phase === 'name2' || this.phase === 'points' || this.phase === 'gravity';
+  }
+
+  /** True once the last round's hit has been played (tools use it to name the GAME OVER board). */
+  get matchOver(): boolean {
+    return this.match?.over ?? false;
   }
 
   get screen(): ScreenKind {
@@ -521,14 +537,17 @@ export class Flow {
   private startPlay(): void {
     const game = { rounds: this.numGames, names: this.names, gravity: this.gravity, playState: this.playState, target: this.target };
     // real game: RANDOMIZE (TIMER) every round, TIMER as the target reads it; an injected seed gives a reproducible match
-    this.match = this.seed
+    this.match = this.roundSeed
+      ? new LiveMatch(0, { ...game, roundSeed: this.roundSeed })
+      : this.seed
       ? new LiveMatch(this.seed(), game)
       : new LiveMatch(0, { ...game, roundSeed: () => timerSeed(new Date(), this.target) });
-    this.enterAim();
+    this.enterAim(true);
   }
 
-  private enterAim(): void {
+  private enterAim(open = false): void {
     this.phase = 'aim';
+    if (open) this.onFrame?.({ round: this.match!.round, throwNo: 0, name: 'open' }, this.aimFrame(false));
     this.aim = { stage: 'angle', angle: getNumStart(), vel: getNumStart() };
     this.aiState = this.ai ? { stage: 'think', ms: 0, angle: 0, velocity: 0 } : null;
     this.dirty = true;
@@ -538,12 +557,13 @@ export class Flow {
     return this.match!.current === 1 ? 1 : P2_PROMPT_COL; // DoShot 595-611 (Mode 9)
   }
 
-  private aimFrame(): DenseAttrBuffer {
+  private aimFrame(prompt = true): DenseAttrBuffer {
     const m = this.match!;
     const b = copyBuffer(m.buf, new DenseAttrBuffer(640, 350));
     // PlayGame prints the names and the score line at the top of every turn (1755-1763)
     const hud = hudTexts(m.view(), { player1Name: this.names[0], player2Name: this.names[1], current: m.current });
     stampHud(b, hud.filter((t) => t.row === 1 || t.row === 23), this.target);
+    if (!prompt) return b;
     const lc = this.locateCol();
     const a = this.aim;
     const t = this.target;
@@ -623,6 +643,7 @@ export class Flow {
       const upto = f.pb.frames[f.shown]!.upto;
       applyJournal(f.disp, f.pb.journal, f.at, upto);
       f.at = upto;
+      this.onFrame?.({ round: f.pb.round, throwNo: f.pb.throwNo, name: f.pb.frames[f.shown]!.name }, f.disp);
       this.dirty = true;
     }
     if (f.shown === n - 1 && f.elapsed >= f.total) {
@@ -635,6 +656,6 @@ export class Flow {
 
   private afterRound(): void {
     if (this.match!.over) this.enterGameOver();
-    else this.enterAim();
+    else this.enterAim(true);
   }
 }

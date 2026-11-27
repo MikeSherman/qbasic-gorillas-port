@@ -95,7 +95,7 @@ export function OriginalUi() {
   return (
     <div
       ref={boxRef}
-      style={{ position: 'fixed', inset: 0, background: '#000', display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}
+      style={{ position: 'fixed', inset: 0, background: '#000', display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden', cursor: 'none', userSelect: 'none' }}
     >
       <canvas
         ref={canvasRef}
