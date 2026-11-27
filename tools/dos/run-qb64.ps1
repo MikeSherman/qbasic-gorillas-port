@@ -30,5 +30,6 @@ try {
   if (Test-Path (Join-Path $scratch 'ERROR.TXT')) { throw ("runtime error: " + (Get-Content (Join-Path $scratch 'ERROR.TXT') -Raw)) }
   if (-not (Test-Path (Join-Path $scratch 'DONE.TXT'))) { throw "$name.exe ended without DONE.TXT" }
   Get-ChildItem $scratch -Filter '*.TXT' | Where-Object { $_.Name -ne 'DONE.TXT' } | ForEach-Object { Copy-Item $_.FullName (Join-Path $Out ($_.BaseName + '.qb64.txt')) -Force }
+  Get-ChildItem $scratch -Filter '*.BIN' | ForEach-Object { Copy-Item $_.FullName (Join-Path $Out $_.Name) -Force }
   Write-Output "qb64: $name ok"
 } finally { Remove-Item -Recurse -Force $scratch -ErrorAction SilentlyContinue }

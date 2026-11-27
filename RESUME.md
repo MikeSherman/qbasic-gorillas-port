@@ -90,3 +90,6 @@ committed. This run is a credit-soak prototype and research base for a later gui
 
 ### DOS frame oracle (2026-11-27, issue #111)
 - `powershell -File tools\dos\run-dos-oracle.ps1 -Match <names> -Base <evidence dir>` (env QBASIC_EXE, GORILLA_BAS, optional DOSBOX_X) writes real-QBasic frames to evidence/dos/frames; compare with `node tools/dos/compare-frames.mjs <evidence> <port scene dir> <matches>` (port scenes from `npm run match-frames -- <moves> --out <dir>`). Open: the port follows QB64 where real QBasic differs (CIRCLE, sun, gorilla arcs, HUD glyph edges); a decision on following QBasic is Mike's. Never commit QBASIC.EXE or GORILLA.BAS.
+
+### QBasic raster causes (2026-11-27)
+- evidence/compare/qbasic-raster-causes.md has the LINE/CIRCLE/font rules for a later port to real QBasic (decision is Mike's: QB64 or QBasic target). Rules are executable in tools/dos/raster-rules.mjs and circle-rules.mjs. Open: CIRCLE arc end points.
