@@ -25,8 +25,8 @@ committed. This run is a credit-soak prototype and research base for a later gui
   Known and left alone: L1 (generator velocity range above GetNum's 360), L2, L3 (live canvas input range, UI branch), L6, L7.
 - Merged PR trail: #54 compare hardening, #57 play-shot, #58 oracle match capture, #59 bit-exact banana, #61 live canvas via doShot,
   #70 x87 cos/sin, #74 gravity and decimal angles, #76 names/rounds/game over, #80 campaign runner, #82 gate all matches,
-  #84 campaign 2, #86 fractional seeds and TIMER seed, #88 `--frac`, #91 compare/campaign gates, #92 TIMER fixture and records.
-- `npm run check`: 29 files, 291 tests green. `gen-matches --edge --frac` covers fractional seeds and decimal velocities (46 games, all identical). Move files accept fractional seeds and decimal velocities (rounded half to even).
+  #84 campaign 2, #86 fractional seeds and TIMER seed, #88 `--frac`, #91 compare/campaign gates, #92 TIMER fixture and records, #93 docs, #94 runner smoke (run-campaign.ps1 run end to end, coverage.mjs test; `docs/reports/runner-smoke.md`).
+- `npm run check`: 30 files, 292 tests green. `gen-matches --edge --frac` covers fractional seeds and decimal velocities (46 games, all identical). Move files accept fractional seeds and decimal velocities (rounded half to even).
 - Not done: **sound** (deferred, do it last), the original-style canvas UI (branch
   `feat/original-ui`, **draft PR #69 on origin, unmerged; it may need a rebase after any merge to
   main** (another session does that), **never merge it or mark it ready**; Mike reviews it), real QBasic under DOSBox, browser-level check

@@ -70,9 +70,14 @@ foreach ($f in $files) {
   Remove-Frames $name
   Remove-Item (Join-Path $root "evidence\compare\match-$name.json") -Force -ErrorAction SilentlyContinue
   try {
-    & powershell -NoProfile -File (Join-Path $root 'tools\oracle\capture-match.ps1') -MoveFile $f.FullName -BanEvery $BanEvery 2>&1 | Out-Host
-    if ($LASTEXITCODE -ne 0) { throw "capture-match exit $LASTEXITCODE" }
-  } catch { $status = 'oracle-error'; $note = "$_" -replace '[\r\n]+', ' ' }
+    # 'Stop' turns the first stderr line of a native child into a terminating error whose text is useless as a note
+    # (seen: "node:fs:562"), so read stderr as plain text and judge by exit code.
+    $ErrorActionPreference = 'Continue'
+    $cap = @(& powershell -NoProfile -File (Join-Path $root 'tools\oracle\capture-match.ps1') -MoveFile $f.FullName -BanEvery $BanEvery 2>&1 | ForEach-Object { "$_" })
+    $capExit = $LASTEXITCODE
+    $cap | Select-Object -Last 8 | Out-Host
+    if ($capExit -ne 0) { throw ("capture-match exit {0}: {1}" -f $capExit, (($cap | Where-Object { $_.Trim() } | Select-Object -Last 3) -join ' | ')) }
+  } catch { $status = 'oracle-error'; $note = "$_" -replace '[\r\n]+', ' ' } finally { $ErrorActionPreference = 'Stop' }
   if (-not $status) {
     & npm.cmd run match-frames -- $f.FullName --ban-every $BanEvery 2>&1 | Select-Object -Last 2 | Out-Host
     if ($LASTEXITCODE -ne 0) { $status = 'port-error'; $note = "match-frames exit $LASTEXITCODE" }
