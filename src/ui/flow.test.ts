@@ -325,7 +325,7 @@ describe('render target (qb64 | qbasic) in the UI', () => {
     }
     expect(a.render().height).toBe(400);
     expect(b.render().height).toBe(350);
-    expect(new TextConsole().render().height).toBe(400);
+    expect(new TextConsole().render().height).toBe(350); // default target is qbasic (#125)
     // the 'P' of the qbasic screen is QBasic's glyph, not QB64's
     const rows = (con: TextConsole, h: number): string => {
       const buf = con.render();
@@ -339,7 +339,8 @@ describe('render target (qb64 | qbasic) in the UI', () => {
   it('a Flow with target qbasic opens on a 640x350 text screen and plays the game with that target', () => {
     const f = new Flow({ seed: () => 2024, target: 'qbasic' });
     expect(f.frame().buf.height).toBe(350);
-    expect(new Flow({ seed: () => 2024 }).frame().buf.height).toBe(400);
+    expect(new Flow({ seed: () => 2024 }).frame().buf.height).toBe(350); // default qbasic
+    expect(new Flow({ seed: () => 2024, target: 'qb64' }).frame().buf.height).toBe(400);
   });
 });
 

@@ -24,7 +24,7 @@ export function OriginalUi() {
 
   useEffect(() => {
     const audio = createAudioPlayer(); // null without Web Audio
-    // ?target=qbasic selects real QBasic's look (EGA 8x14 text screens, QBasic font and LINE); default qb64
+    // default qbasic (real QBasic's look: EGA 8x14 text screens, QBasic font, LINE, CIRCLE, PLAY queue); ?target=qb64 selects QB64
     const t = new URLSearchParams(window.location.search).get('target');
     const target = t === null ? DEFAULT_TARGET : parseTarget(t);
     const flow = new Flow({ target, ...(audio ? { sound: (call: PlayCall, delay: number) => audio.play(call, delay) } : {}) });
