@@ -51,6 +51,11 @@ export interface PlayEvent {
   volume: number;
   /** the program waits for this event (see header); false for MB (background) */
   foreground: boolean;
+  /**
+   * Entries this event takes in real QBasic's background-music queue (target 'qbasic' only, src/sim/timing.ts):
+   * a rest 0, a note 1, a note with its own length (`B9`, `E-9`) 2. Fitted to the QBasic probe timings, see timing.ts.
+   */
+  queueSlots: number;
 }
 
 const SEMITONE: Record<string, number> = { A: 9, B: 11, C: 0, D: 2, E: 4, F: 5, G: 7 };
@@ -83,7 +88,7 @@ export function parsePlayEvents(music: string, state: PlayState = createPlayStat
     return f;
   };
   const unit = (denominator: number): number => (60 / st.tempo) * (4 / denominator);
-  const push = (kind: 'note' | 'rest', frequency: number, seconds: number): void => {
+  const push = (kind: 'note' | 'rest', frequency: number, seconds: number, ownLength = false): void => {
     events.push({
       kind,
       frequency,
@@ -91,6 +96,7 @@ export function parsePlayEvents(music: string, state: PlayState = createPlayStat
       soundSeconds: kind === 'note' ? seconds * (1 - st.pause) : 0,
       volume: st.volume / 100,
       foreground: true,
+      queueSlots: kind === 'rest' ? 0 : ownLength ? 2 : 1,
     });
   };
 
@@ -110,7 +116,7 @@ export function parsePlayEvents(music: string, state: PlayState = createPlayStat
       const l = num();
       if (l !== undefined && l > 64) bad('note length');
       const len = unit(l ? l : st.length) * dots();
-      push('note', 440 * 2 ** (n / 12), len);
+      push('note', 440 * 2 ** (n / 12), len, l !== undefined);
     } else if (c === 'N') {
       const k = need();
       if (k > 84) bad('N');
