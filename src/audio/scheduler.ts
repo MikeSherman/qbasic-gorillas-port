@@ -7,9 +7,12 @@
 //  - a note of full length L with MN/ML/MS pause p sounds for L*(1-p) then is silent
 //    for L*p (lines 1344-1350); the wave amplitude is v/100, default v=50 (lines 905, 1344).
 // No Web Audio here, so it is testable in Node and has no effect on frames or waits.
+import { DEFAULT_TARGET, type RenderTarget } from '../sim/target.ts';
 import type { PlayCall, Tone } from './types.ts';
 
 export const NOTE_GAIN = 0.5; // QB64 default V50 => amplitude 0.5 (audio.cpp:905,1344)
+/** qbasic target: a +/-1 square wave has sqrt(3) x the RMS of a +/-1 triangle, so scale it down to the same loudness. */
+export const SQUARE_GAIN = NOTE_GAIN / Math.sqrt(3);
 export const SILENT_AT_HZ = 20000; // GenerateWaveform makes silence at >= 20000 Hz (audio.cpp:698)
 
 /**
@@ -33,12 +36,14 @@ export interface ScheduleResult {
   blockUntil: number | null;
 }
 
-export function scheduleCall(call: PlayCall, now: number, queueEnd: number): ScheduleResult {
+/** target picks the wave: 'qb64' triangle (QB64 GenerateWaveform), 'qbasic' square (the PC speaker). Timing is the same. */
+export function scheduleCall(call: PlayCall, now: number, queueEnd: number, target: RenderTarget = DEFAULT_TARGET): ScheduleResult {
+  const square = target === 'qbasic';
   let t = Math.max(now, queueEnd);
   const tones: Tone[] = [];
   for (const e of call.events) {
     if (e.freq > 0 && e.freq < SILENT_AT_HZ && e.soundSeconds > 0) {
-      tones.push({ freq: e.freq, start: t, stop: t + wholeCycleSeconds(e.freq, e.soundSeconds), gain: NOTE_GAIN });
+      tones.push({ wave: square ? 'square' : 'triangle', freq: e.freq, start: t, stop: t + wholeCycleSeconds(e.freq, e.soundSeconds), gain: square ? SQUARE_GAIN : NOTE_GAIN });
     }
     t += e.fullSeconds;
   }

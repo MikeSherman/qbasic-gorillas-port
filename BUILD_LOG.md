@@ -363,6 +363,12 @@ The reference screenshots were the colour truth while the port was built by eye,
 - Fix: `wholeCycleSeconds` in `src/audio/scheduler.ts` stops each tone after its last whole cycle, for both the Web Audio player and the WAVs. Port note lengths now equal QB64's to 0.1 ms, and end jumps are 1-2 sample steps. Slots, queue end and MF block times are unchanged (tests in `src/audio/audio.test.ts`). WAVs were re-rendered (`npm run sound-wavs`).
 - Also found: real QBasic plays at the same octave as QB64, and `N0` is a rest there (QB64 sounds 65 Hz). Report: `docs/reports/sound-waveform-compare.md`, with plots and recordings in `evidence/compare/sound-waveform/`.
 
+### Sound: square wave for the qbasic target (2026-11-27, issue #129)
+- A YouTube recording of the original (emulator capture, odd harmonics only) showed a square wave; the port played QB64's triangle. Mike's decision: the render target decides the wave too. `qbasic` (default) = square, `qb64` = triangle.
+- `scheduleCall(call, now, queueEnd, target = DEFAULT_TARGET)` puts `wave` on each `Tone`; the square uses `SQUARE_GAIN = NOTE_GAIN / sqrt(3)` (same RMS as the triangle, lower peak). `createPlayer(ctx, target)` / `createAudioPlayer(target)` set `osc.type`; `renderPcm` renders the square (+g first half cycle, -g second). Notes still end on whole cycles (#128), so a square switches off after its falling half. Timing is identical in both targets (test).
+- Tests (`src/audio/audio.test.ts`): qb64 PCM of all 7 tunes hashes to the value rendered by 53774ac (byte-identical); default is square; two-level square at about the triangle's RMS; whole-cycle ends; player oscillator types; timing equal across targets. `npm run check` green (397 tests, all 0 px gates).
+- `npm run sound-wavs` now writes `<tune>-qbasic.wav` and `<tune>-qb64.wav`. Report: `docs/reports/sound-square-wave.md`. Draft PR #69 needs this change (it creates its player with the default, which is now qbasic).
+
 ### Banana off the top stays drawn (2026-11-27, issue #131)
 - Bug (Mike, dev game, seed 2024, round 2, 83/95): after the banana left through the top, the last banana stayed at the top edge until it came back. The original erases it on the first y <= 0 step (source 1947 NeedErase) and draws nothing until it returns.
 - Cause: the erase was in the journal but no frame hook followed it (hooks fire only on plot steps), so the live display showed the previous frame, banana included, for the whole off-top time. The oracle captures also record only plot steps, so the 0 px tests could not see it.
