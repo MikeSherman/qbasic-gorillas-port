@@ -20,6 +20,9 @@ import { glyphRows, GLYPH_W, GLYPH_H } from './font8x14.ts';
 export const TEXT_COLS = 80;
 export const TEXT_ROWS = 25;
 
+/** DoShot 601-603: `LocateCol = 66` for Player 2 in SCREEN 9 (Player 1 uses column 1). */
+export const P2_PROMPT_COL = 66;
+
 export type HudAlign = 'left' | 'right' | 'center';
 
 export interface HudText {
@@ -50,7 +53,7 @@ export function hudTexts(state: GameState, input: HudInput): HudText[] {
 
   // Angle / Velocity under the ACTIVE player [VS] (left prompts for P1, right for P2)
   const activeLeft = input.current === 1;
-  const promptCol = activeLeft ? 1 : TEXT_COLS - 13;
+  const promptCol = activeLeft ? 1 : P2_PROMPT_COL;
   if (input.angle !== undefined) {
     out.push({ row: 2, col: promptCol, text: `Angle: ${input.angle}`, align: 'left' });
   }

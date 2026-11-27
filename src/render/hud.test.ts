@@ -35,7 +35,8 @@ describe('hudTexts', () => {
   it('puts Angle/Velocity on the RIGHT when P2 is active', () => {
     const t = hudTexts(state, { player1Name: 'A', player2Name: 'B', current: 2, angle: 60, velocity: 70 });
     const ang = t.find((e) => e.text.startsWith('Angle:'))!;
-    expect(ang.col).toBeGreaterThan(TEXT_COLS / 2);
+    expect(ang.col).toBe(66); // source line 603; values land at 66 + 7 (Angle) and 66 + 10 (Velocity)
+    expect(t.find((e) => e.text === 'Velocity: 70')!.col).toBe(66);
   });
 
   it('omits Angle/Velocity when not provided', () => {
