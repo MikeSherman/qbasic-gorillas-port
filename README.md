@@ -50,7 +50,7 @@ Needs Node and npm. No other tools are needed to play or run the tests.
 ```bash
 npm install
 npm run dev        # Vite dev server at http://127.0.0.1:5173 (play, or Watch AI vs AI)
-npm run check      # typecheck + lint + test (the green gate; 29 files, 291 tests)
+npm run check      # typecheck + lint + test (the green gate; 30 files, 292 tests)
 ```
 
 On Windows PowerShell, use `npm.cmd` instead of `npm` when passing flags after `--`
@@ -123,6 +123,10 @@ free memory is under `-MinFreeMB`; frame files are deleted after the compare unl
 match diverged. `node tools/campaign/analyze.mjs evidence/campaign/<seed>...` classifies
 event mismatches (ULP size, wind, player, round). Two runners with different `-Seed`
 values can run side by side when memory allows. Needs the same QB64 and `GORILLA.BAS` as above.
+A match that fails is recorded in `summary.jsonl` with a status other than `ok`: `oracle-error` (capture exit
+code not 0, note carries the oracle's error text), `port-error` (`match-frames`), `compare-error` (`compare-match`
+exit code not 0 or 1, no compare json, or 0 frames) or `diverged`. Each path was forced once on 2026-11-27
+(`docs/reports/runner-smoke.md`). `-RetryErrors` re-runs the `*-error` rows.
 
 Campaign 2 (`-Edge`, i.e. `gen-matches --edge`): gravity, names, 1 to 8 rounds, velocity 0/1/>200,
 angles 0/90/180/270/360 and decimals; `node tools/campaign/coverage.mjs <moves dir>...` tallies
