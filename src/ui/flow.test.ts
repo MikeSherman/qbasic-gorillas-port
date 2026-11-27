@@ -224,6 +224,25 @@ describe('wired to the sim APIs (names, rounds, gravity, game-over data, timer s
     expect(matchOf(f).view().scores).toEqual({ 1: 0, 2: 0 });
   });
 
+  it('GetNum# range: an angle or velocity above 360 is cleared and asked again (GORILLA.BAS 1133-1137), 360 is accepted', () => {
+    const play = (keys: string): string => {
+      const f = new Flow({ seed: () => 2024 });
+      type(f, 'x\n\n1\n\np');
+      type(f, keys);
+      for (let t = 0; t < 600000 && (f.phase === 'fly' || f.phase === 'sleep'); t += 50) f.advance(50);
+      return JSON.stringify([...matchOf(f).buf.journal]);
+    };
+    expect(play('361\n45\n56\n')).toBe(play('45\n56\n'));
+    expect(play('45\n361\n56\n')).toBe(play('45\n56\n'));
+    expect(play('999\n45\n1000\n56\n')).toBe(play('45\n56\n'));
+    const f = new Flow({ seed: () => 2024 });
+    type(f, 'x\n\n1\n\np');
+    type(f, '361\n');
+    expect(f.phase).toBe('aim'); // still waiting for an angle
+    expect(matchOf(f).view().scores).toEqual({ 1: 0, 2: 0 });
+    expect(play('360\n56\n')).not.toBe(play('45\n56\n')); // 360 itself is a valid angle
+  }, 120000);
+
   it('the timer seed is a QB64 TIMER value: a 1/18.2 s tick stored as a SINGLE', () => {
     vi.useFakeTimers();
     try {
