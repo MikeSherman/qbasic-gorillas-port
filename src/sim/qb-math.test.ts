@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { cint, idiv } from './qb-math.ts';
+import { cint, clampGetNum, idiv } from './qb-math.ts';
 
 describe('cint (QBasic CINT / banker\'s rounding, round-half-to-even)', () => {
   it('rounds non-half values normally', () => {
@@ -46,5 +46,16 @@ describe('idiv (QBasic \\ integer division, truncates toward zero)', () => {
   it('exact division', () => {
     expect(idiv(8, 2)).toBe(4);
     expect(idiv(0, 5)).toBe(0);
+  });
+});
+
+describe('clampGetNum (live canvas input, GetNum# range 0..360)', () => {
+  it('keeps in-range values and clamps the rest, so a typed 1e9 never reaches toIntegerVelocity', () => {
+    expect(clampGetNum(55.5)).toBe(55.5);
+    expect(clampGetNum(360)).toBe(360);
+    expect(clampGetNum(361)).toBe(360);
+    expect(clampGetNum(1e9)).toBe(360);
+    expect(clampGetNum(-5)).toBe(0);
+    expect(clampGetNum(Number.NaN)).toBe(0);
   });
 });

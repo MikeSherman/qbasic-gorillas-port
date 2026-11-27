@@ -28,6 +28,7 @@ for (const dir of process.argv.slice(2)) {
         bump(s === 0 ? 'seeds 0' : s < 0 ? 'seeds negative' : s > 32767 ? 'seeds > 32767' : 'seeds 1..32767');
         if (!Number.isInteger(s)) bump('seeds fractional (campaign 3)');
         if (s > 2 ** 32) bump('seeds above 2^32 (campaign 3)');
+        if (s < 0 || s >= 86400) bump('STRESS seeds outside TIMER range 0..86400 (outside the original)');
       } else if ((m = l.match(/^throw\s+(\S+)\s+(\S+)$/))) {
         const a = Number(m[1]);
         const v = Number(m[2]);
@@ -40,6 +41,7 @@ for (const dir of process.argv.slice(2)) {
         if (v === 0) bump('throws velocity 0');
         if (v === 1) bump('throws velocity 1');
         if (v > 200) bump('throws velocity >200');
+        if (v > 360) bump('STRESS throws velocity >360 (outside the original: GetNum# rejects > 360)');
       }
     }
     bump(`games rounds=${rounds || 'default'}`);

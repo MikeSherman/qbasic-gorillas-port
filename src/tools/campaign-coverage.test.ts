@@ -34,6 +34,7 @@ describe('coverage.mjs tallies', () => {
       'other.txt': ['match other', 'round seed 1.5'], // not cg*: ignored
     });
     expect(r['games']).toBe(2);
+    expect(r['STRESS seeds outside TIMER range 0..86400 (outside the original)']).toBe(2); // 5e9 and -7
     expect(r['seeds fractional (campaign 3)']).toBe(1);
     expect(r['seeds above 2^32 (campaign 3)']).toBe(1);
     expect(r['seeds > 32767']).toBe(2); // 48889.998 and 5e9

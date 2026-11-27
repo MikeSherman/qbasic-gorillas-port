@@ -39,6 +39,15 @@ describe('parseMoveFile', () => {
   });
 });
 
+describe('parseMoveFile stress labelling', () => {
+  it('flags velocity > 360 and round seeds outside the TIMER range, but still parses them', () => {
+    const mf = parseMoveFile('round seed 43200.5\nround seed -7\nround seed 86400\nthrow 45 360\nthrow 45 500');
+    expect(mf.stress).toHaveLength(3);
+    expect(mf.stress.join('|')).toMatch(/round seed -7.*\|round seed 86400.*\|velocity 500/);
+    expect(parseMoveFile('round seed 0\nthrow 45 360').stress).toEqual([]);
+  });
+});
+
 describe('runMatch', () => {
   const { frames, events, scores } = play(5);
   it('r1-open equals today\'s opening frame for seed 2024 (0 differing pixels)', () => {

@@ -23,4 +23,4 @@ $pal = [IO.File]::ReadAllBytes("$o\oracle-2024.pal")
 "json7: " + (Get-Content "$o\oracle-7.json")
 
 $same = (($a1 -eq $a2) -and ($b1 -eq $b2) -and ($j1 -eq $j2))
-if (-not $same -or -not $differs) { Write-Error "verify FAILED: repeat identical=$same, seed 7 differs=$differs"; exit 1 }
+if (-not $same -or -not $differs) { Write-Host "verify FAILED: repeat identical=$same, seed 7 differs=$differs"; exit 1 }

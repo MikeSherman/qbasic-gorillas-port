@@ -5,6 +5,7 @@ import { buildGorillaPalette } from './ega-palette.ts';
 import { createAccumulator, stepsForElapsed } from './loop.ts';
 import { applyJournal, copyBuffer, LiveMatch, type Playback } from './live-match.ts';
 import { aimingPlayer } from '../sim/player.ts';
+import { clampGetNum, GETNUM_MAX } from '../sim/qb-math.ts';
 
 const PALETTE = buildGorillaPalette();
 
@@ -139,11 +140,11 @@ export function GorillaCanvas({ seed }: Props) {
       <div style={{ marginTop: 8, display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap' }}>
         <label>
           angle{' '}
-          <input type="number" value={angle} min={0} max={360} step={1} onChange={(e) => setAngle(Number(e.target.value))} style={{ width: 64 }} />
+          <input type="number" value={angle} min={0} max={GETNUM_MAX} step={1} onChange={(e) => setAngle(clampGetNum(Number(e.target.value)))} style={{ width: 64 }} />
         </label>
         <label>
           velocity{' '}
-          <input type="number" value={velocity} min={0} max={200} step={0.5} onChange={(e) => setVelocity(Number(e.target.value))} style={{ width: 64 }} />
+          <input type="number" value={velocity} min={0} max={GETNUM_MAX} step={0.5} onChange={(e) => setVelocity(clampGetNum(Number(e.target.value)))} style={{ width: 64 }} />
         </label>
         <button onClick={fire} disabled={busy || match.over}>Fire</button>
         <button onClick={watchAI} disabled={busy || match.over}>Watch AI vs AI</button>
