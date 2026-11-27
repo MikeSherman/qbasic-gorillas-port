@@ -25,6 +25,21 @@ describe('gen-matches', () => {
     expect(finals).toBe(m.rounds);
   });
 
+  it('frac mode writes fractional seeds and decimal velocities the parser takes; off leaves edge files unchanged', () => {
+    expect(generateMatch(11, 2, { edge: true, frac: false }).text).toBe(generateMatch(11, 2, { edge: true }).text);
+    let fracSeeds = 0;
+    let decVel = 0;
+    for (let i = 1; i <= 6; i++) {
+      const m = generateMatch(21, i, { edge: true, frac: true });
+      expect(m.complete).toBe(true);
+      const mf = parseMoveFile(m.text);
+      fracSeeds += mf.seeds.filter((s) => !Number.isInteger(s)).length;
+      decVel += (m.text.match(/^throw \S+ \d+\.\d+/gm) ?? []).length;
+    }
+    expect(fracSeeds).toBeGreaterThan(0);
+    expect(decVel).toBeGreaterThan(0);
+  });
+
   it('edge mode keeps campaign-1 files unchanged and writes parseable gravity/names/rounds games', () => {
     expect(generateMatch(7, 1, { edge: false }).text).toBe(generateMatch(7, 1).text);
     let withGravity = 0;

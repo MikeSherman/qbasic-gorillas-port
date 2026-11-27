@@ -16,7 +16,8 @@ param(
   [int]$BanEvery = 2,
   [int]$MinFreeMB = 1024,
   [switch]$RetryErrors,
-  [switch]$Edge   # campaign 2: gravity, names, rounds 1..8, extreme angles and velocities (gen-matches --edge)
+  [switch]$Edge,  # campaign 2: gravity, names, rounds 1..8, extreme angles and velocities (gen-matches --edge)
+  [switch]$Frac   # campaign 3: fractional / above-2^32 / TIMER-form seeds, decimal velocities (gen-matches --frac)
 )
 $ErrorActionPreference = 'Stop'
 $root = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
@@ -46,6 +47,7 @@ function Remove-Frames($name) {
 
 $genArgs = @('--seed', $Seed, '--count', $Count, '--first', $First, '--out', $moves)
 if ($Edge) { $genArgs += '--edge' }
+if ($Frac) { $genArgs += '--frac' }
 & npm.cmd run gen-matches -- @genArgs | Select-Object -Last 3 | Out-Host
 if ($LASTEXITCODE -ne 0) { throw 'gen-matches failed' }
 
