@@ -13,6 +13,8 @@
  * silent; PLAY with MB returns at once. No audio is produced here.
  */
 
+import { createPlayState, parsePlayEvents, type PlayState as PlayMusicState } from './play-music.ts';
+
 export const SPEEDCONST = 500;
 /** Assumed CalcDelay result. The one machine-dependent knob of the original. */
 export const MACH_SPEED = SPEEDCONST;
@@ -50,96 +52,18 @@ export interface PlayEvent {
 }
 
 /**
- * PLAY mode that survives between statements (QB64 audio.cpp sub_play keeps t, l, o, pause, mb in statics, 898-905;
+ * PLAY mode that survives between statements (QB64 audio.cpp sub_play keeps t, l, o, pause, mb, v in statics;
  * QBasic does the same). parsePlay without a state starts from the defaults every call, which is what the wait
- * schedule uses; the audio layer passes one state for the whole run.
+ * schedule uses; the audio layer passes one state for the whole run. The grammar lives in play-music.ts.
  */
-export interface PlayState {
-  tempo: number;
-  len: number;
-  octave: number;
-  /** silent fraction of each note: ML 0, MN 1/8, MS 1/4 (audio.cpp:1195-1203) */
-  pause: number;
-  background: boolean;
-}
+export type PlayState = PlayMusicState;
+export const newPlayState = createPlayState;
 
-export const newPlayState = (): PlayState => ({ tempo: 120, len: 4, octave: 4, pause: 1 / 8, background: false });
-
-const DOTS = (n: number): number => 2 - 2 ** -n; // 1, 1.5, 1.75, ...
-const SEMITONE: Record<string, number> = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
-
-/** Duration of a PLAY string plus its note events. Notes, N, P, L, T, O, <, >, dots and M modes follow QBasic; X is not supported. */
+/** Duration of a PLAY string plus its note events (parsed by play-music.ts, QB64 sub_play). */
 export function parsePlay(music: string, state: PlayState = newPlayState()): PlayTiming {
-  const s = music.toUpperCase().replace(/\s+/g, '');
-  let seconds = 0;
-  const events: PlayEvent[] = [];
-  let i = 0;
-  const num = (): number | undefined => {
-    const m = /^\d+/.exec(s.slice(i));
-    if (!m) return undefined;
-    i += m[0].length;
-    return Number(m[0]);
-  };
-  const dots = (): number => {
-    let d = 0;
-    while (s[i] === '.') {
-      d++;
-      i++;
-    }
-    return DOTS(d);
-  };
-  const dur = (l: number, d: number): number => ((240 / state.tempo) / l) * d;
-  const push = (freq: number, full: number): void => {
-    events.push({ freq, fullSeconds: full, soundSeconds: freq === 0 ? 0 : full * (1 - state.pause) });
-    seconds += full;
-  };
-  while (i < s.length) {
-    const c = s[i++]!;
-    if (c >= 'A' && c <= 'G') {
-      let semi = SEMITONE[c]!;
-      if (s[i] === '#' || s[i] === '+') { semi++; i++; } else if (s[i] === '-') { semi--; i++; }
-      const l = num() ?? state.len;
-      if (l < 1 || l > 64) throw new RangeError(`PLAY: note length ${l}`);
-      // audio.cpp:1341-1343: n = semitone + (o - 2) * 12 - 9, f = 440 * 2^(n/12)
-      push(440 * 2 ** ((semi + (state.octave - 2) * 12 - 9) / 12), dur(l, dots()));
-    } else if (c === 'N') {
-      const n = num();
-      if (n === undefined || n > 84) throw new RangeError('PLAY: N');
-      // shortcut: N0 is a rest as in QBasic (QB64 would sound ~65 Hz, audio.cpp:1245); N1..84 use QBasic numbering (N1 = C0), unused by the source.
-      push(n === 0 ? 0 : 440 * 2 ** ((n - 34) / 12), dur(state.len, dots()));
-    } else if (c === 'P') {
-      const l = num();
-      if (l === undefined || l < 1 || l > 64) throw new RangeError('PLAY: P');
-      push(0, dur(l, dots()));
-    } else if (c === 'L') {
-      const l = num();
-      if (l === undefined || l < 1 || l > 64) throw new RangeError('PLAY: L');
-      state.len = l;
-    } else if (c === 'T') {
-      const t = num();
-      if (t === undefined || t < 32 || t > 255) throw new RangeError('PLAY: T');
-      state.tempo = t;
-    } else if (c === 'M') {
-      const m = s[i++];
-      if (m === 'B') state.background = true;
-      else if (m === 'F') state.background = false;
-      else if (m === 'N') state.pause = 1 / 8;
-      else if (m === 'L') state.pause = 0;
-      else if (m === 'S') state.pause = 1 / 4;
-      else throw new RangeError('PLAY: M');
-    } else if (c === 'O') {
-      const o = num();
-      if (o === undefined) throw new RangeError('PLAY: O');
-      state.octave = o;
-    } else if (c === '<') {
-      state.octave = Math.max(0, state.octave - 1);
-    } else if (c === '>') {
-      state.octave = Math.min(6, state.octave + 1);
-    } else {
-      throw new RangeError(`PLAY: ${c}`);
-    }
-  }
-  return { seconds, background: state.background, events };
+  const raw = parsePlayEvents(music, state);
+  const events = raw.map((e) => ({ freq: e.frequency, fullSeconds: e.seconds, soundSeconds: e.soundSeconds }));
+  return { seconds: events.reduce((s, e) => s + e.fullSeconds, 0), background: state.background, events };
 }
 
 /** Seconds a PLAY statement blocks the program: its length when foreground, else 0. */

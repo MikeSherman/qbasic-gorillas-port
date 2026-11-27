@@ -28,9 +28,19 @@ Wait points (a `Pace` passed through `PlotShotArgs.pace`; with no `pace` the cod
 | ExplodeGorilla `PLAY "MBO0L16EFGEFDC"` | 963 | background, 0; the SUB has no Rest |
 | VictoryDance, 8 times: `PLAY "MFO0L32EFGEFDC"` then `Rest .2` | 2283-2297 | 0.4375 s + 4 ticks (0.2197 s) = 0.6572 s per pose |
 
-PLAY parser: tempo (T, default 120), length (L, default 4, per-note digits), dots (1.5x, 1.75x),
-N (N0 is a rest of the current L), P, M modes (ML/MS/MN do not change total length; the last of
-MB/MF decides blocking), O, <, > ignored (pitch only). Bad input throws `RangeError`. No audio.
+PLAY parser (`src/sim/play-music.ts`, used by `parsePlay` in `timing.ts` and so by the audio layer):
+`parsePlayEvents(music, state?)` returns `{ kind: 'note' | 'rest', frequency (Hz, 0 = rest), seconds (full
+length), soundSeconds (MN 7/8, ML full, MS 3/4), volume (V/100), foreground }[]`. It follows QB64's
+`sub_play` (`qb64/internal/c/parts/audio/out/audio.cpp`): T (outside 32-255 becomes 120), O0-6, `<` `>`
+clamped, L1-64, notes with `#` `+` `-`, length 0-64 (0 = current L) and dots (1.5x, 1.75x), N0-84 (n = number - 33),
+P1-64, V0-100, MN/ML/MS/MB/MF. Error-5 cases and the unsupported polyphony comma / `X` / `=` throw
+`RangeError`. Frequency = 440 * 2^(n/12), n = semitone + (O-2)*12 - 9. One `PlayState` carries octave, tempo, L,
+articulation, MB/MF and V between statements (QB64's statics). `foreground` is per event: events before the last
+MB (or all when the statement ends in MF) block, the rest do not. No audio here.
+
+Deviations and unverified: N0 is a rest (QBasic) while QB64 plays a ~60 Hz note; QB64's octave numbering may be
+one octave off real DOS QBasic (not checked against DOS); `parsePlay`'s `background` is the end-of-statement MB
+state, so a mid-string MB (not used by GORILLA.BAS) is only visible through `foreground` on the events.
 
 ## Wiring
 
