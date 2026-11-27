@@ -47,6 +47,7 @@ describe('diffEvents', () => {
 describe('runMatch', () => {
   const buf = (v: number, patch: [number, number][] = []) => {
     const b = new Uint8Array(W * H).fill(v);
+    b[W * H - 1] = v + 1; // not flat, so it is not a blank frame
     for (const [i, a] of patch) b[i] = a;
     return b;
   };
@@ -97,5 +98,42 @@ describe('review-3 guards (M1, L8)', () => {
     const m = diffEvents(dup, [{ frame: 'r1-open', wind: 1 }]);
     expect(m).toEqual([{ frame: 'r1-open', field: '(duplicate)', oracle: 'duplicate', port: 'ok' }]);
     expect(diffEvents([{ frame: 'r1-open', wind: 1 }], dup)[0]).toMatchObject({ field: '(duplicate)', port: 'duplicate' });
+  });
+});
+
+describe('review-4 guards (R4-2)', () => {
+  const setup = (match: string, oracleFrames: string[], portFrames: string[], events: string[], fill = 1) => {
+    const ev = mkdtempSync(join(tmpdir(), 'cmp4-'));
+    mkdirSync(join(ev, 'oracle'));
+    // a frame with two colours so it is not blank, unless fill says otherwise
+    const frame = () => {
+      const b = new Uint8Array(W * H).fill(fill);
+      if (fill !== 0) b[0] = fill + 1;
+      return b;
+    };
+    for (const f of oracleFrames) writeFileSync(join(ev, 'oracle', `oracle-${match}-${f}.attr`), frame());
+    for (const f of portFrames) writeFileSync(join(ev, `scene-${match}-${f}.attr`), frame());
+    const list = JSON.stringify(events.map((frame) => ({ frame, wind: 1 })));
+    writeFileSync(join(ev, 'oracle', `oracle-${match}-events.json`), list);
+    writeFileSync(join(ev, `scene-${match}-events.json`), list);
+    return ev;
+  };
+
+  it('control: frames present on both sides and listed in events pass', () => {
+    const r = runMatch(setup('ok', ['r1-open'], ['r1-open'], ['r1-open']), 'ok');
+    expect(r.failures).toBe(0);
+  });
+
+  it('B: an all-zero frame that is identical on both sides is a failure (status blank)', () => {
+    const r = runMatch(setup('bb', ['r1-open'], ['r1-open'], ['r1-open'], 0), 'bb');
+    expect(r.frames.map((f) => f.status)).toEqual(['blank']);
+    expect(r.failures).toBeGreaterThan(0);
+    expect(r.firstDivergingFrame).toBe('r1-open');
+  });
+
+  it('C: an events entry with no .attr on either side is a failure', () => {
+    const r = runMatch(setup('cc', ['r1-open'], ['r1-open'], ['r1-open', 'r1-t1-pose']), 'cc');
+    expect(r.frames.map((f) => [f.frame, f.status])).toEqual([['r1-open', 'ok'], ['r1-t1-pose', 'missing-oracle']]);
+    expect(r.failures).toBeGreaterThan(0);
   });
 });

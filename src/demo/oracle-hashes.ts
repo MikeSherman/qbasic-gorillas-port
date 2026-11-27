@@ -7,7 +7,7 @@
  *   <frame> <sha256 of the 640x350 attr bytes, first 16 hex> [<xHex> <yHex>]
  * xHex/yHex are the banana's QB64 DOUBLE bits for ban-* frames; flightend frames
  * carry the impact point's xHex/yHex the same way.
- * The first line records when the oracle events file was written, the QB64 version and the ban-every the
+ * The first line records when the oracle events file was written (its mtime, not a QB64 clock), the QB64 version and the ban-every the
  * capture used (default 1), so a fixture can be traced to a capture (the drift gate skips # lines).
  */
 
@@ -22,6 +22,13 @@ export function parseHashes(text: string, name = 'fixture'): string[][] {
   const rows = text.split(/\r?\n/).filter((l) => l && !l.startsWith('#')).map((l) => l.split(' '));
   if (rows.length === 0) throw new Error(`${name}: no frame lines`);
   return rows;
+}
+
+/** The `ban-every N` of a fixture's header line. Throws when absent, so the gate cannot silently use another value (R4-6). */
+export function hashesBanEvery(text: string, name = 'fixture'): number {
+  const m = /^#.*\bban-every (\d+)\s*$/m.exec(text);
+  if (!m) throw new Error(`${name}: header has no "ban-every N"`);
+  return Number(m[1]);
 }
 
 function main(): void {

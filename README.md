@@ -50,7 +50,7 @@ Needs Node and npm. No other tools are needed to play or run the tests.
 ```bash
 npm install
 npm run dev        # Vite dev server at http://127.0.0.1:5173 (play, or Watch AI vs AI)
-npm run check      # typecheck + lint + test (the green gate; 30 files, 292 tests)
+npm run check      # typecheck + lint + test (the green gate; it prints the file and test counts)
 ```
 
 On Windows PowerShell, use `npm.cmd` instead of `npm` when passing flags after `--`
