@@ -13,8 +13,9 @@
  *   hit (opponent), self-hit, sun shot, off-screen, building miss, or a plain random lob.
  * Every throw line carries a comment with what the port did, e.g. `# r1 t3 P2 sun`.
  *
- * Only features the oracle supports today: integer velocity >= 2, angle 0..180,
- * explicit integer round seeds, default names and gravity.
+ * Default (campaign 1): integer velocity >= 2, angle 0..180, integer round seeds, default names and gravity.
+ * `--edge` (campaign 2) adds gravity, names, rounds and extreme values; `--frac` (campaign 3) adds fractional,
+ * above-2^32 and TIMER-form round seeds and decimal velocities (written as typed, e.g. `throw 45 55.5`).
  * shortcut: the style mix is fixed weights, not coverage-driven; upgrade by reading the
  * per-style totals this prints.
  */
@@ -25,6 +26,7 @@ import { pathToFileURL } from 'node:url';
 import { doShot, type GorillaBox } from '../sim/play-shot.ts';
 import { centerCol, stampText } from '../render/hud.ts';
 import { LiveMatch } from '../render/live-match.ts';
+import { cint, toIntegerVelocity } from '../sim/qb-math.ts';
 
 function mulberry32(seed: number): () => number {
   let a = seed >>> 0;
@@ -81,10 +83,28 @@ const EDGE_NAMES = ['Al', 'Zed', 'X', 'Alexandria the Great', 'Bob 2', "Ms. O'Ne
 const EDGE_ROUNDS = [1, 1, 2, 3, 5, 6, 8];
 const EDGE_ANGLES = [0, 90, 180, 270, 360, 0.25, 0.333, 0.75, 89.9, 90.5, 135, 179.5, 200, 225.5, 315];
 const EDGE_VELOCITIES = [0, 1, 2, 201, 250, 300, 500, 1000];
+const FRAC_VELOCITY_FRACTIONS = [0.5, 0.5, 0.25, 0.49, 0.51, 0.75, 0.9];
+
+/** A seed as RANDOMIZE (TIMER) gives it: a 1/18.2 s tick of the day, stored as a SINGLE. */
+function timerLike(fr: () => number): number {
+  return Math.fround(cint(fr() * 86400 * 18.2) / 18.2);
+}
+
+/** Fractional round seeds: TIMER form, x.5, 1..6 decimals, above 2^32 with a fraction, sometimes negative. */
+function fracSeed(fr: () => number): number {
+  const k = fr();
+  if (k < 0.4) return timerLike(fr);
+  if (k < 0.55) return Math.floor(fr() * 86400) + 0.5;
+  if (k < 0.8) return Number((fr() * 90000).toFixed(1 + Math.floor(fr() * 6)));
+  if (k < 0.9) return 4294967296 + Math.floor(fr() * 4e9) + 0.5;
+  return -Number((fr() * 90000).toFixed(2));
+}
 
 export interface GenOptions {
   /** campaign-2 coverage: gravity, names, rounds 1..8, extreme angles/velocities. Off = campaign-1 files, byte for byte. */
   edge?: boolean;
+  /** campaign 3 (--frac): fractional, above-2^32 and TIMER-form round seeds, decimal velocities. Own random stream; off = campaign-1/2 files byte for byte. */
+  frac?: boolean;
 }
 
 export function generateMatch(campaignSeed: number, index: number, opts: GenOptions = {}): GeneratedMatch {
@@ -93,9 +113,12 @@ export function generateMatch(campaignSeed: number, index: number, opts: GenOpti
   // separate stream so the campaign-1 stream (rnd) is untouched when edge is off
   const er = mulberry32((campaignSeed * 6007 + index * 15485863 + 99) | 0);
   const pick = <T>(a: readonly T[]): T => a[Math.floor(er() * a.length)]!;
+  const frac = opts.frac === true;
+  const fr = mulberry32((campaignSeed * 4813 + index * 32452843 + 7) | 0); // campaign-3 stream, untouched when frac is off
   const rounds = edge ? pick(EDGE_ROUNDS) : 2 + Math.floor(rnd() * 3);
   const seeds: number[] = [];
   for (let r = 1; r <= rounds; r++) seeds.push(pickSeed(edge ? er : rnd, r));
+  if (frac) for (let r = 0; r < rounds; r++) if (fr() < 0.6) seeds[r] = fracSeed(fr);
   const gravity = edge && er() < 0.7 ? pick(EDGE_GRAVITY) : undefined;
   const names = edge && er() < 0.5 ? [pick(EDGE_NAMES), pick(EDGE_NAMES)] : undefined;
   const name = matchName(campaignSeed, index);
@@ -110,6 +133,9 @@ export function generateMatch(campaignSeed: number, index: number, opts: GenOpti
   const seen: Record<string, number> = {};
   const bump = (k: string): void => void (seen[k] = (seen[k] ?? 0) + 1);
 
+  /** campaign 3: sometimes type a decimal velocity; the original rounds it to the INTEGER (half to even). */
+  const fracVelocity = (v: number): number => (frac && fr() < 0.4 ? v + FRAC_VELOCITY_FRACTIONS[Math.floor(fr() * FRAC_VELOCITY_FRACTIONS.length)]! : v);
+
   const randomMove = (): [number, number] => {
     if (edge && er() < 0.45) {
       const odd = er() < 0.5;
@@ -119,7 +145,7 @@ export function generateMatch(campaignSeed: number, index: number, opts: GenOpti
     }
     const angle = 5 + Math.floor(rnd() * 80) + (rnd() < 0.1 ? 0.5 : 0);
     const velocity = rnd() < 0.3 ? 2 + Math.floor(rnd() * 30) : 30 + Math.floor(rnd() * 170);
-    return [angle, velocity];
+    return [angle, fracVelocity(velocity)];
   };
 
   /** Play (angle, velocity) on a copy-free trial: stamp the score line like throwShot, play, rewind. */
@@ -136,7 +162,7 @@ export function generateMatch(campaignSeed: number, index: number, opts: GenOpti
     const kinds: string[] = [];
     let ix = 0;
     let iy = 0;
-    const out = doShot(buf, { player: lm.current, angle, velocity, wind: lm.wind, gorillas, ...(gravity === undefined ? {} : { gravity }) }, (kind, data) => {
+    const out = doShot(buf, { player: lm.current, angle, velocity: toIntegerVelocity(velocity), wind: lm.wind, gorillas, ...(gravity === undefined ? {} : { gravity }) }, (kind, data) => {
       kinds.push(kind);
       if (kind === 'flightend') {
         const p = (data as { impact: { x: number; y: number } }).impact;
@@ -167,6 +193,7 @@ export function generateMatch(campaignSeed: number, index: number, opts: GenOpti
       if (edge && er() < 0.3) angle += pick([0.25, 0.333, 0.5, 0.75]);
       let velocity = style === 'self' && rnd() < 0.5 ? 2 + Math.floor(rnd() * 25) : 5 + Math.floor(rnd() * (style === 'offscreen' ? 196 : 120));
       if (edge && er() < 0.1) velocity = pick(EDGE_VELOCITIES);
+      velocity = fracVelocity(velocity);
       if (wanted(style, trial(angle, velocity), me)) return [angle, velocity];
     }
     return randomMove();
@@ -212,18 +239,19 @@ function main(): void {
     return i >= 0 ? args[i + 1] : undefined;
   };
   const edge = args.includes('--edge');
+  const frac = args.includes('--frac');
   const seed = Number(get('--seed'));
   const count = Number(get('--count'));
   const first = Number(get('--first') ?? 1);
   const out = get('--out');
   if (!Number.isInteger(seed) || !Number.isInteger(count) || count < 1 || !Number.isInteger(first) || !out) {
-    console.error('usage: gen-matches --seed <int> --count <n> --out <dir> [--first <index>] [--edge]');
+    console.error('usage: gen-matches --seed <int> --count <n> --out <dir> [--first <index>] [--edge] [--frac]');
     process.exit(2);
   }
   mkdirSync(out, { recursive: true });
   const totals: Record<string, number> = {};
   for (let i = first; i < first + count; i++) {
-    const m = generateMatch(seed, i, { edge });
+    const m = generateMatch(seed, i, { edge, frac });
     writeFileSync(join(out, `${m.name}.txt`), m.text);
     for (const [k, v] of Object.entries(m.seen)) totals[k] = (totals[k] ?? 0) + v;
     console.log(`${m.name}: ${m.rounds} rounds, ${m.throws} throws${m.complete ? '' : ' INCOMPLETE (throw cap reached)'}`);
