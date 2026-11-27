@@ -25,7 +25,7 @@ describe('timerSeed vs real QB64 TIMER', () => {
     it(`ms ${ms} -> ${hex}`, () => {
       const n = Number(ms);
       const d = new Date(2026, 0, 1, Math.floor(n / 3600000), Math.floor(n / 60000) % 60, Math.floor(n / 1000) % 60, n % 1000);
-      expect(bits(timerSeed(d))).toBe(hex);
+      expect(bits(timerSeed(d, 'qb64'))).toBe(hex);
     });
   }
 });

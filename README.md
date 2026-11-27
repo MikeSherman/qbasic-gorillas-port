@@ -28,7 +28,7 @@ Measured against the original compiled with QB64 V2.1 (the "oracle"), not by eye
   (frame hashes of the mid-game matches, each fixture with a capture header).
 - Whole-game campaigns (320 + 120 + 46 random games, identical to the oracle; campaign 1's 320 games ran at ban-every 2, so odd banana steps were not compared there; some games use stress values outside the original's input range (velocity > 360, seeds outside 0..86400), see `docs/campaigns/README.md`; one campaign-2 game was flagged by an oracle name-wrap artifact, fixed and re-run clean): run arguments and
   tables in `docs/campaigns/README.md`; the reports that back these numbers are copied to `docs/reports/`
-  (`evidence/` itself is gitignored). `timerSeed()` is tested against 40 committed QB64 TIMER readings.
+  (`evidence/` itself is gitignored). `timerSeed(now, target)` is tested against 40 committed QB64 TIMER readings (qb64) and against real QBasic TIMER values across midnight and noon (qbasic: DOS time in hundredths, `src/sim/timer-seed-edges.test.ts`).
 
 ### Not done
 

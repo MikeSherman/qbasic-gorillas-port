@@ -112,6 +112,7 @@ committed. This run is a credit-soak prototype and research base for a later gui
 
 ### Render target PR D (2026-11-27, issue #123)
 - qbasic timing: `PlayQueue` in `src/sim/timing.ts` makes MB PLAY block when QBasic's 17+1 note queue is full (intro tunes 1.9-3.2 s). qb64 unchanged. Known gap: MF does not wait for queued background notes under qbasic (affects only the screen after the intro, on #69). Tests: `src/sim/play-queue.test.ts`. Lines 1319/1331 stay 1.4/2.2 ticks off: re-measured and probed (R4, BUILD_LOG "Intro tune timing re-measured"); no tried model fits all QBasic queue data, so the model is unchanged.
+- TIMER seed (issue #139): `timerSeed(now, target)` follows real QBasic under qbasic (DOS hundredths from BIOS ticks; last value of the day 86399.79, exact noon 43199.98) and keeps QB64's n/18.2 under qb64 (86400 from 23:59:59.973). Callers that want QB64 pass 'qb64'. Tests: `src/sim/timer-seed-edges.test.ts`. Report: `evidence/compare/timer-seed-edges.md`.
 
 ### Default target qbasic (2026-11-27, issue #125)
 - The default render target is 'qbasic'. Anything compared with QB64 must pass 'qb64' (`--target qb64`, `target: 'qb64'`, `QB64_TARGET`). To switch the default back: `DEFAULT_TARGET` in `src/sim/target.ts` (one line; every gate is pinned, so tests stay green either way, except the target.test default assertions).

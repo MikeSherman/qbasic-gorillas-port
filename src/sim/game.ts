@@ -329,8 +329,26 @@ export function finalScores(
  * seconds since local midnight rounded to a tick of 1/18.2 s (round half even, as fistp does), stored as a
  * SINGLE. Checked against 40 readings of a real QB64 TIMER. RANDOMIZE mixes the double's high word, so a
  * plain milliseconds value would give another level. Pass it as GameConfig.roundSeed for a real game.
+ * QB64 wraps before rounding, so from 23:59:59.973 it reads 86400 (libqb.cpp; kept).
+ *
+ * Target 'qbasic': real QBasic's TIMER is the DOS time (INT 21h AH=2Ch) in hundredths, so it steps by 0.05/0.06 s
+ * and never reads n/18.2. DOS keeps the BIOS tick count, set from the clock as DOSBox-X's AH=2Dh does
+ * (ticks = floor(csec * 1193182/6553600)), and AH=2Ch turns ticks back into hundredths by truncation. Checked against
+ * real QBasic at both edges (src/sim/__fixtures__/qbasic-timer-edges.txt): the last value before midnight is
+ * 86399.79 (up to 23:59:59.85; from .86 the BIOS day has wrapped to 0) and exact noon reads 43199.98.
+ * shortcut: the tick phase is DOSBox-X's TIME setting; a real PC sets ticks at boot from the RTC with its own phase.
  */
-export function timerSeed(now: Date = new Date()): number {
+export function timerSeed(now: Date = new Date(), target: RenderTarget = DEFAULT_TARGET): number {
   const ms = ((now.getHours() * 60 + now.getMinutes()) * 60 + now.getSeconds()) * 1000 + now.getMilliseconds();
+  if (target === 'qbasic') return Math.fround(dosHundredths(Math.floor((ms % 86400000) / 10)) / 100);
   return Math.fround(cint(((ms % 86400000) / 1000) * 18.2) / 18.2);
+}
+
+/** DOS time of day in hundredths for a clock set to `csec` hundredths (DOSBox-X dos.cpp AH=2Dh then AH=2Ch). */
+function dosHundredths(csec: number): number {
+  const PIT_TICK_RATE = 1193182;
+  const t = Math.floor(csec * (PIT_TICK_RATE / 6553600));
+  // the BIOS day is 0x1800B0 ticks: a running clock reads tick 0 from there (23:59:59.86 on), as the probe saw it wrap
+  const ticks = t >= 0x1800b0 ? 0 : t;
+  return Math.floor((100 / (PIT_TICK_RATE / 65536)) * ticks);
 }
