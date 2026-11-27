@@ -320,3 +320,6 @@ The reference screenshots were the colour truth while the port was built by eye,
 
 ### Real QBasic probes (2026-11-27, issue #108)
 - QBASIC.EXE (194,309 bytes, gitignored) runs headless in DOSBox-X with the pinned conf (marker files, kill on timeout). 	ools/dos/ has floats/RND/rounding/TIMER probes for QBasic, QB64 and the port. RND matches in all three; the literal .1 is SINGLE in QBasic (t# differs, no probe pixel changed); INTEGER overflow by assignment is error 6 in QBasic, silent wrap in QB64. QBasic version string not found in memory, copyright 1987-1992 only. Report: evidence/compare/qbasic-dos-probes.md (gitignored). No game code changed.
+
+### DOS frame oracle on real QBasic (2026-11-27, issue #111)
+- tools/dos/make-dos-oracle.ps1 patches GORILLA.BAS for QBasic (BSAVE bit-plane dump, planes = POINT on r1-open). All 20 scripted matches (10,017 frames) run in 6-130 s each under DOSBox-X. Port = QB64 on all frames; QBasic differs from both on every frame: HUD text (306 px), sun rays (56), gorilla sprite arcs (42 each), CIRCLE explosions, gorilla explosion/dance. Banana x#/y# differ only in the last bits (single .1) and no step rounds to another pixel. fpu on/off gives identical frames. Report: evidence/compare/qbasic-dos-frames.md (gitignored). No game code changed.

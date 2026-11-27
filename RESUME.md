@@ -87,3 +87,6 @@ committed. This run is a credit-soak prototype and research base for a later gui
 
 ### Real QBasic probes (2026-11-27, issue #108)
 - 	ools/dos/: un-probes.ps1 runs floats/rnd/round/timer probes in DOSBox-X QBasic, QB64 and the port twin, then compare-probes.mjs. Needs evidence/dos/QBASIC.EXE (or QBASIC_EXE), DOSBox-X (or DOSBOX_X), QB64. Results: RND identical in all three; QBasic's .1 literal is SINGLE (open: patch the QB64 oracle with .1! and recompare the 20 matches); INTEGER overflow assignment errors in QBasic only. Next step if wanted: DOS r1-open frame oracle for seeds 2024 and 7. Never commit QBASIC.EXE or GORILLA.BAS.
+
+### DOS frame oracle (2026-11-27, issue #111)
+- `powershell -File tools\dos\run-dos-oracle.ps1 -Match <names> -Base <evidence dir>` (env QBASIC_EXE, GORILLA_BAS, optional DOSBOX_X) writes real-QBasic frames to evidence/dos/frames; compare with `node tools/dos/compare-frames.mjs <evidence> <port scene dir> <matches>` (port scenes from `npm run match-frames -- <moves> --out <dir>`). Open: the port follows QB64 where real QBasic differs (CIRCLE, sun, gorilla arcs, HUD glyph edges); a decision on following QBasic is Mike's. Never commit QBASIC.EXE or GORILLA.BAS.
