@@ -1,0 +1,4 @@
+match open_2024
+# Opening screen only: no throws, the run ends at the first throw prompt.
+round seed 2024
+pointcheck

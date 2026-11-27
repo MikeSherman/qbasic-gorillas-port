@@ -1,5 +1,5 @@
 # Run one QBasic program under DOSBox-X with the pinned conf, judge success by marker file (not exit code).
-# Usage: powershell -File tools\dos\run-dos.ps1 -Bas tools\dos\probes\hello.bas [-Work <dir>] [-Out <dir>: copies each result as <name>.qbasic.txt] [-Timeout 120] [-Fpu true|false] [-Cycles "fixed 30000"|max]
+# Usage: powershell -File tools\dos\run-dos.ps1 -Bas tools\dos\probes\hello.bas [-Work <dir>] [-Out <dir>: copies each result as <name>.qbasic.txt] [-Moves <file>: copied to MOVES.TXT] [-CopyAll: copy every result file to -Out unchanged] [-Timeout 120] [-Fpu true|false] [-Cycles "fixed 30000"|max]
 # Needs QBASIC.EXE (gitignored; never commit): $env:QBASIC_EXE or <repo>\evidence\dos\QBASIC.EXE.
 # DOSBox-X: $env:DOSBOX_X or C:\Users\email\code\dosbox-x\dosbox-x.exe. Mike's dosbox-x.conf is never touched.
 # The work folder is mounted as C:; the .bas is copied in as PROBE.BAS together with QBASIC.EXE; DOS runs
@@ -9,6 +9,8 @@ param(
   [Parameter(Mandatory)][string]$Bas,
   [string]$Work = '',
   [string]$Out = '',
+  [string]$Moves = '',
+  [switch]$CopyAll,
   [int]$Timeout = 120,
   [string]$Fpu = 'true',
   [string]$Cycles = 'fixed 30000',
@@ -27,6 +29,7 @@ $Work = (Resolve-Path $Work).Path
 # clean results of an earlier run, keep QBASIC.EXE
 Get-ChildItem $Work -File | Where-Object { $_.Name -ne 'QBASIC.EXE' } | Remove-Item -Force
 Copy-Item $QBasic (Join-Path $Work 'QBASIC.EXE') -Force
+if ($Moves) { [IO.File]::WriteAllText((Join-Path $Work 'MOVES.TXT'), ((Get-Content $Moves -Raw) -replace "`r?`n", "`r`n"), [Text.Encoding]::ASCII) }
 # DOS wants CRLF; the original text may be LF
 $text = (Get-Content $Bas -Raw) -replace "`r?`n", "`r`n"
 [IO.File]::WriteAllText((Join-Path $Work 'PROBE.BAS'), $text, [Text.Encoding]::ASCII)
@@ -51,5 +54,6 @@ if (-not $ok) { exit 1 }
 if (Test-Path (Join-Path $Work 'ERROR.TXT')) { Write-Output ('probe error: ' + (Get-Content (Join-Path $Work 'ERROR.TXT') -Raw)); exit 1 }
 if ($Out) {
   New-Item -ItemType Directory -Force $Out | Out-Null
-  Get-ChildItem $Work -Filter '*.TXT' | Where-Object { $_.Name -notin 'DONE.TXT', 'VER.TXT' } | ForEach-Object { Copy-Item $_.FullName (Join-Path $Out ($_.BaseName + '.qbasic.txt')) -Force }
+  if ($CopyAll) { Get-ChildItem $Work -File | Where-Object { $_.Name -notin 'QBASIC.EXE', 'PROBE.BAS', 'run.conf' } | Copy-Item -Destination $Out -Force }
+  else { Get-ChildItem $Work -Filter '*.TXT' | Where-Object { $_.Name -notin 'DONE.TXT', 'VER.TXT' } | ForEach-Object { Copy-Item $_.FullName (Join-Path $Out ($_.BaseName + '.qbasic.txt')) -Force } }
 }
