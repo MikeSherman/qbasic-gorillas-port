@@ -1,5 +1,9 @@
 # gorillas-port
 
+[![CI](https://github.com/MikeSherman/gorillas-port-unattended-prototype/actions/workflows/ci.yml/badge.svg)](https://github.com/MikeSherman/gorillas-port-unattended-prototype/actions/workflows/ci.yml)
+
+[Contributing](CONTRIBUTING.md) | [For AI agents](AGENTS.md) | [Changelog](CHANGELOG.md) | [Build log](BUILD_LOG.md) | [Resume guide](RESUME.md) | [Security](SECURITY.md)
+
 A JS/TS/React port of IBM QBasic **GORILLA.BAS** (1991), checked pixel by pixel
 against the original running under QB64 and under real QBasic 1.1 (DOSBox-X). Built as a showcase of agentic,
 test-driven development.
@@ -7,7 +11,7 @@ test-driven development.
 > **Attribution and licence:** inspired by QBasic Gorillas (IBM, 1991). This is a
 > clean-room TypeScript reimplementation. The original `.BAS` source is **not** in
 > this repository and must never be committed (`*.BAS`, `*.bas` and `qb64/` are
-> gitignored, as is `evidence/`). The port's own code is MIT (see `package.json`).
+> gitignored, as is `evidence/`). See "Credits and licence" at the end of this file.
 
 ## How faithful is it?
 
@@ -234,3 +238,9 @@ DOSBox-X 2026.10.01 is installed outside the repo. The install's settings, the r
 
 
 **qbasic banana arithmetic.** Under the qbasic target the banana path uses SINGLE `.1` and `9.8` and 64-bit intermediates like real QBasic; 5,384 of 5,426 stored real-QBasic banana positions match bit for bit (the rest are 1 ULP in y). `node tools/campaign/banana-hex.mjs` counts them; pinned by `src/sim/qbasic-banana.test.ts`.
+
+## Credits and licence
+
+The game, its design and its source are Microsoft's: **GORILLA.BAS** shipped with QBasic (IBM/Microsoft, 1991). It is **not in this repository** and must not be committed; the oracle and DOS tooling expect you to supply it (and `QBASIC.EXE`) locally, and both are gitignored. This project is an independent, clean-room TypeScript reimplementation that is compared with the original's behaviour, not derived from its text. QB64 and DOSBox-X are separate projects used as local tools.
+
+There is no `LICENSE` file yet (the owner has not chosen one), so no licence is granted to this repository's code for now. `package.json` still has a `license` field of MIT, to be aligned once a licence is chosen. See [CONTRIBUTING.md](CONTRIBUTING.md) before sending changes.

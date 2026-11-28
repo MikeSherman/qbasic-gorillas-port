@@ -419,3 +419,8 @@ The reference screenshots were the colour truth while the port was built by eye,
 
 ### Docs review (2026-11-28)
 - Review of README, BUILD_LOG, RESUME and docs/ against main 8fafb7e and the merged PRs: counts (47 test files, 503 tests), the off-screen flight notes of PR #150 (README known deviations, RESUME, this log), the draft-PR and web-form wording that was left over, pipes in README table cells, two lines whose backslash-t and backslash-r had become control characters, and links to gitignored report paths (now docs/reports). Issues were read, not edited; the proposed edits are in `evidence/compare/docs-issues-review.md` (gitignored, main checkout).
+
+### Repository conventions (2026-11-28)
+- One PR adds AGENTS.md, CONTRIBUTING.md, CODE_OF_CONDUCT.md (Contributor Covenant 2.1, contact is the owner via GitHub), SECURITY.md (GitHub private reporting), CHANGELOG.md (Keep a Changelog, unversioned, 0.1.0 baseline), issue templates (bug, parity difference, feature), a PR template with the docs-update rule and parity gates, .editorconfig, and a CI workflow (
+pm ci + 
+pm run check on pull requests and pushes to main). README gains the CI badge, links and a Credits and licence note (GORILLA.BAS is Microsoft's and is not in the repo; no LICENSE file yet, Mike chooses). Report: evidence/compare/repo-conventions.md (gitignored, main checkout).
