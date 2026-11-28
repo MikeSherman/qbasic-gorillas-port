@@ -120,3 +120,5 @@ committed. This run is a credit-soak prototype and research base for a later gui
 - TIMER seed under qb64 (issue #145): run on real QB64 across midnight and noon (`tools/oracle/timer-edges.bas`, `run-edge.ps1`, per-process TZ); `timerSeed` already matches (86400 at 23:59:59.973, exactly 43200 at noon). Test `src/sim/timer-seed-qb64-edges.test.ts`. Report `evidence/compare/qb64-timer-edges-run.md`.
 
 - qbasic banana bits (issue #147): `play-shot.ts` evaluates the banana as real QBasic does under the qbasic target (SINGLE .1 and default 9.8, 64-bit intermediates); 42 of 5,426 stored real-QBasic positions still differ by 1 ULP in y (likely x87 FSIN/FCOS, needs a DOSBox-X probe). `trajectory.ts`/`game.ts` (AI aimer, reducer) still use double 0.1 and 9.8. The 159-game campaign events are not stored.
+
+- Off-screen flights (issue #149): bounded by OFFTOP_* constants in src/sim/play-shot.ts (README section 'Throws that stay above the screen'); report docs/reports/offscreen-never-returns.md. Not done: real QBasic at the Overflow step (about 31 days of emulation).
