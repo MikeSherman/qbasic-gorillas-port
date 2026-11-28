@@ -6,6 +6,8 @@
  * I/O lives in runMatch; everything else is pure.
  */
 
+import { Buffer } from 'node:buffer';
+import { num16 } from '../demo/match-frames.ts';
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { buildGorillaPalette } from '../render/ega-palette.ts';
@@ -171,6 +173,21 @@ export function duplicateFrames(json: unknown): string[] {
   return [...dup];
 }
 
+/**
+ * QBasic prints a DOUBLE's last decimal digit differently from QB64 (QB64 falls back to 15 digits when the 16th is a 9), so the
+ * decimal x/y of a real-QBasic events file is not comparable; xHex/yHex are exact. Rewrite x and y from the hex with the port's rule,
+ * as dos-frames-to-attr.mjs does when it writes new captures (older stored captures predate it).
+ */
+function withHexDecimals(v: unknown): unknown {
+  if (!v || typeof v !== 'object' || Array.isArray(v)) return v;
+  const o = v as Ev;
+  const xh = o['xHex'];
+  const yh = o['yHex'];
+  if (typeof xh !== 'string' || typeof yh !== 'string' || !/^[0-9A-Fa-f]{16}$/.test(xh) || !/^[0-9A-Fa-f]{16}$/.test(yh)) return v;
+  const d = (h: string): number => Buffer.from(h, 'hex').readDoubleLE(0);
+  return { ...o, x: num16(d(xh)), y: num16(d(yh)) };
+}
+
 function same(a: unknown, b: unknown): boolean {
   return JSON.stringify(a) === JSON.stringify(b);
 }
@@ -191,7 +208,8 @@ export function diffEvents(oracle: unknown, port: unknown): EventMismatch[] {
       continue;
     }
     for (const field of [...new Set([...Object.keys(a), ...Object.keys(b)])]) {
-      if (!same(a[field], b[field])) out.push({ frame, field, oracle: a[field], port: b[field] });
+      if (field === 'file') continue; // real-QBasic events carry the DOS capture's internal file key (dos-frames-to-attr.mjs drops it too)
+      if (!same(withHexDecimals(a[field]), withHexDecimals(b[field]))) out.push({ frame, field, oracle: a[field], port: b[field] });
     }
   }
   return out;

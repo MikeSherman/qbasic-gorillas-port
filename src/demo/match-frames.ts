@@ -106,7 +106,7 @@ export interface FrameEvent {
  * (16 significant digits) and falls back to 15 when the 16th digit is a 9.
  * The exact bits travel separately as xHex/yHex.
  */
-function num16(v: number): number {
+export function num16(v: number): number {
   const s = v.toExponential(15);
   return Number(s.charAt(s.indexOf('e') - 1) === '9' ? v.toExponential(14) : s);
 }

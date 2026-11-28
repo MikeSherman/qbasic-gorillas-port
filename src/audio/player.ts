@@ -38,16 +38,21 @@ export const MUTE_KEY = 'm';
 export function createPlayer(ctx: AudioCtxLike, target: RenderTarget = DEFAULT_TARGET): AudioPlayer {
   let muted = false;
   let queueEnd = 0;
+  // A context made before the first key stays suspended and its clock does not run, so notes queued then would all start
+  // at once on resume, long after their moment. Until the first unlock they only advance the queue, like mute does.
+  let unlocked = ctx.state === 'running';
   return {
     unlock() {
+      unlocked = true;
       if (ctx.state === 'suspended') void ctx.resume();
     },
     play(call, delay = 0) {
       // The queue advances while muted so un-muting mid-tune stays in step.
       const r = scheduleCall(call, ctx.currentTime + delay, queueEnd, target);
       queueEnd = r.queueEnd;
-      if (!muted) {
+      if (!muted && unlocked) {
         for (const t of r.tones) {
+          if (t.stop <= ctx.currentTime) continue; // already over (a note scheduled in the past is dropped, not played late)
           const osc = ctx.createOscillator();
           const g = ctx.createGain();
           osc.type = t.wave;

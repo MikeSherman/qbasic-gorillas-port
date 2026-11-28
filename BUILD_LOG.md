@@ -103,7 +103,7 @@ against it pixel by pixel (see "Oracle parity" below). QB64 stays the oracle; re
 
 ## Next
 
-- (Outdated, written 2026-10-30.) S4 and the comparison harness are done, see "Oracle parity". Next: sound, then the text-mode UI (branch `feat/original-ui`, not merged).
+- (Outdated, written 2026-10-30.) S4 and the comparison harness are done, see "Oracle parity". Next: sound, then the text-mode UI (merged later as PR #69, see "Merge of the original-style UI").
 
 ### 2026-10-30 â€” S3 React canvas renderer
 
@@ -398,3 +398,18 @@ The reference screenshots were the colour truth while the port was built by eye,
 ### qbasic banana bits (2026-11-27, issue #147)
 - Under `--target qbasic` the banana now follows real QBasic's arithmetic: `t = t + fround(0.1)` and a default gravity of `fround(9.8)` (SINGLE literals; a typed gravity stays double), `Angle# / 180 * pi#` and `COS/SIN(Angle#) * Velocity` at 64 bits, and x#/y# fully at 64 bits (`bananaAtQbasic`). xHex/yHex mismatches against the stored real-QBasic events of the 20 scripted matches (5,426 positions): 5,320 before, 3,869 with SINGLE only, 42 now (all 1 ULP in y, late cancelling steps; likely the x87 FSIN/FCOS). The 159-game campaign events are not on disk, so only the 20 matches were compared. Pinned by `src/sim/qbasic-banana.test.ts` and `src/sim/__fixtures__/qbasic-banana.hex` (real-QBasic hex lines). qb64 untouched, qbasic frames still 0 px. Tools: `tools/campaign/banana-hex.{mjs,ps1}`, `banana-fixture.mjs`. Report: `evidence/compare/qbasic-banana-precision.md` (gitignored, main checkout).
 
+
+### UI merge prep for PR #69 (2026-11-28)
+- Rebased `feat/original-ui` on main cecfd42 (docs conflicts took main's text and the UI notes were re-applied). Audit of every screen against GORILLA.BAS: the page already drew nothing the original does not (one canvas, no forms); this pass hid the mouse pointer and text selection over the canvas, fixed stale font comments, and made the target a URL parameter only (`?target=qb64|qbasic`, default qbasic; no control). Differences kept on purpose: Tab = AI vs AI (allowed), F / Alt+Enter / double-click full screen and M mute (draw nothing), 'n' at play-again returns to the Intro (the original ENDs), velocity above 32767 asks again (the original dies with error 6). Table: `evidence/compare/ui-merge-prep.md` (gitignored, main checkout).
+- New `npm run ui-frames -- <move-file> [--target t]` (`src/demo/ui-frames.ts`): types a scripted match into the page's `Flow` (names, points, gravity, P, each throw) and writes the board frames in the `match-frames` format via `Flow.onFrame`; events come from `runMatch`, and the tool fails if the UI's frame names differ. Test `src/demo/ui-frames.test.ts`: a_crater and o_names_rounds, both targets, byte-equal to `match-frames`. Smoke `compare-match`: 0 px on both targets (qb64 and real-QBasic references); 19 of the 20 matches run (`p_x87_corners` has velocities above 360, which GetNum# rejects).
+
+### Play again takes lower-case y/n only (2026-11-28, PR #69)
+- The page now matches INKEY$ = "y" / "n" (GORILLA.BAS 253-255): upper-case Y and N, like any other key, are ignored on the play-again screen. 'n' still returns to the Intro (the original ENDs). Test in `src/ui/flow.test.ts` (full-game flow). This removes the "accepts either case" row from the merge-prep audit (`evidence/compare/ui-merge-prep.md`).
+
+### UI test fixes after the independent oracle test (2026-11-28, PR #69)
+- D1: `OriginalUi` made the audio player before it read `?target=`, so `?target=qb64` played square waves. `src/ui/page-audio.ts` (`pageTarget`, `createPageAudio`) parses the target first and passes it to `createAudioPlayer(target)`. Test `src/ui/page-audio.test.ts` (qb64 page = triangle oscillators; default and qbasic = square; fails with the old `createAudioPlayer()`).
+- D3: a context made before the first key stays suspended with a frozen clock, so notes queued then (the Intro tune) all started at once on resume. `createPlayer` now only advances its queue until the first `unlock()` (the block times, so game timing, are unchanged) and skips any tone whose end time is already past. Tests in `src/audio/audio.test.ts`.
+- E: `compare-match` ignores the `file` key of real-QBasic events and compares a banana/impact by its exact `xHex`/`yHex` (decimal x/y rewritten with the port's `num16` rule, as `dos-frames-to-attr.mjs` does for new captures). Under `--target qbasic`: a_crater and q_decimal_velocity events identical; g_negwind_3rounds 4 mismatches, l_gravity5 1, o_names_rounds 1, c_hit_round2 1, all a 1-ULP y of the banana (the known #148 remainder). Frames 0 px on all six.
+
+### Merge of the original-style UI (2026-11-28, PR #69)
+- Squash-merged at the tested head 77e309f (Mike approved). The UI replaces `GorillaCanvas.tsx` and the web forms: one canvas showing what GORILLA.BAS shows plus Tab = AI vs AI, with `?target=qb64|qbasic` (default qbasic). Independent test: 19 matches x 2 targets, every frame 0 px; qbasic events only a 1 to 4 ULP banana y (the #148 remainder). Committed copies of the reports: `docs/reports/ui-merge-prep.md`, `ui-oracle-test.md`, `ui-oracle-retest.md`, `ui-test-fixes.md`. Not checked: audible sound. README, RESUME and this log were reviewed for the merge; the draft wording is gone.
