@@ -103,7 +103,7 @@ against it pixel by pixel (see "Oracle parity" below). QB64 stays the oracle; re
 
 ## Next
 
-- (Outdated, written 2026-10-30.) S4 and the comparison harness are done, see "Oracle parity". Next: sound, then the text-mode UI (branch `feat/original-ui`, not merged).
+- (Outdated, written 2026-10-30.) S4 and the comparison harness are done, see "Oracle parity". Next: sound, then the text-mode UI (merged later as PR #69, see "Merge of the original-style UI").
 
 ### 2026-10-30 â€” S3 React canvas renderer
 
@@ -410,3 +410,6 @@ The reference screenshots were the colour truth while the port was built by eye,
 - D1: `OriginalUi` made the audio player before it read `?target=`, so `?target=qb64` played square waves. `src/ui/page-audio.ts` (`pageTarget`, `createPageAudio`) parses the target first and passes it to `createAudioPlayer(target)`. Test `src/ui/page-audio.test.ts` (qb64 page = triangle oscillators; default and qbasic = square; fails with the old `createAudioPlayer()`).
 - D3: a context made before the first key stays suspended with a frozen clock, so notes queued then (the Intro tune) all started at once on resume. `createPlayer` now only advances its queue until the first `unlock()` (the block times, so game timing, are unchanged) and skips any tone whose end time is already past. Tests in `src/audio/audio.test.ts`.
 - E: `compare-match` ignores the `file` key of real-QBasic events and compares a banana/impact by its exact `xHex`/`yHex` (decimal x/y rewritten with the port's `num16` rule, as `dos-frames-to-attr.mjs` does for new captures). Under `--target qbasic`: a_crater and q_decimal_velocity events identical; g_negwind_3rounds 4 mismatches, l_gravity5 1, o_names_rounds 1, c_hit_round2 1, all a 1-ULP y of the banana (the known #148 remainder). Frames 0 px on all six.
+
+### Merge of the original-style UI (2026-11-28, PR #69)
+- Squash-merged at the tested head 77e309f (Mike approved). The UI replaces `GorillaCanvas.tsx` and the web forms: one canvas showing what GORILLA.BAS shows plus Tab = AI vs AI, with `?target=qb64|qbasic` (default qbasic). Independent test: 19 matches x 2 targets, every frame 0 px; qbasic events only a 1 to 4 ULP banana y (the #148 remainder). Committed copies of the reports: `docs/reports/ui-merge-prep.md`, `ui-oracle-test.md`, `ui-oracle-retest.md`, `ui-test-fixes.md`. Not checked: audible sound. README, RESUME and this log were reviewed for the merge; the draft wording is gone.
