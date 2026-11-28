@@ -90,7 +90,7 @@ After 1787 'NEXT i' @('  ZmPlayer = 0: ZmS1 = TotalWins(1): ZmS2 = TotalWins(2):
 After 1867 'END IF' '  ZmDump "pose", -1, 0, 0, 0'
 After 1881 'PUT (StartX, StartY), GorD&, PSET' '  ZmDump "armsdown", -1, 0, 0, 0'
 Replace 1999 'IF NOT SunHit THEN DoSun SUNSHOCK' @('        IF NOT SunHit THEN', '          DoSun SUNSHOCK', '          ZmDump "sun-shock", -1, 0, 0, 0', '        END IF')
-After 2025 'CALL DrawBan(x#, y#, rot, TRUE)' '      IF (CINT(t# * 10) MOD ZmBanEvery) = 0 THEN ZmDump "ban-" + ZmPad$(CINT(t# * 10), 3), CINT(t# * 10), x#, y#, rot'
+After 2025 'CALL DrawBan(x#, y#, rot, TRUE)' '      IF (CLNG(t# * 10) MOD ZmBanEvery) = 0 THEN ZmDump "ban-" + ZmPad$(CLNG(t# * 10), 3), CLNG(t# * 10), x#, y#, rot'
 After 2051 'LOOP' '  ZmDump "flightend", -1, x#, y#, 0'
 After 2057 'CALL DoExplosion*' '    ZmDump "crater", -1, 0, 0, 0'
 After 2285 'PUT (GorillaX(Player), GorillaY(Player)), GorL&, PSET' '    ZmDump "dance-" + LTRIM$(STR$(CINT(i#))) + "L", -1, 0, 0, 0'

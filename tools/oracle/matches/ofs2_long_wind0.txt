@@ -1,0 +1,6 @@
+match ofs2_long_wind0
+# long finite off-top flight, no wind (seed 17 has wind 0), gravity 0.5: straight up at 360, comes back down onto the thrower (about 14k steps above the top). Seed 17.
+gravity 0.5
+round seed 17
+throw 90 360
+throw 45 60

@@ -58,3 +58,46 @@ describe('banana above the screen (y <= 0)', () => {
     expect(names.some((n) => n.includes('-top-'))).toBe(false);
   });
 });
+
+describe('flights that stay above the screen for hours', () => {
+  const impactOf = (text: string, top: boolean, target: 'qb64' | 'qbasic') => {
+    let at: { x: number; xHex: string; yHex: string } | undefined;
+    runMatch(
+      parseMoveFile(text),
+      (name, _a, ev) => {
+        if (name.endsWith('flightend')) at = (ev as unknown as { impact: { x: number; xHex: string; yHex: string } }).impact;
+      },
+      { banEvery: 1000, target, top },
+    );
+    return at;
+  };
+  const moves = (g: number) => `match offtop_long\ngravity ${g}\nround seed 17\nthrow 90 360\n`;
+
+  it('fast-forward gives the same landing as the exact loop (gravity 0.05, 144k steps)', () => {
+    for (const target of ['qb64', 'qbasic'] as const) {
+      const exact = impactOf(moves(0.05), true, target);
+      expect(exact).toBeDefined();
+      expect(impactOf(moves(0.05), false, target)).toEqual(exact);
+    }
+  }, 120000);
+
+  it('gravity 0.0001 (72 million steps) lands where the QB64 oracle landed, in bounded time', () => {
+    const t0 = Date.now();
+    const at = impactOf(moves(0.0001), false, 'qb64')!;
+    // ofs3_endless QB64 capture: y is bit-identical (same step count); x differs by 5e-12 (COS(90 deg) * 360 * 7.2e6 s amplifies one ULP)
+    expect(at.yHex).toBe('00C0DB34C6FE6940');
+    expect(Math.abs(at.x - 140.000000158709)).toBeLessThan(1e-9);
+    expect(Date.now() - t0).toBeLessThan(30000);
+  }, 60000);
+
+  it('an endless flight (gravity 1e-300) ends like a shot off the side: bounded frames and wait, no impact, next turn', () => {
+    const m = new LiveMatch(17, { gravity: 1e-300 });
+    const pb = m.throwShot(90, 360);
+    expect(pb.frames.length).toBeLessThan(5000);
+    expect(pb.hit).toBe(false);
+    expect(frameTimes(pb).at.at(-1)!).toBeLessThan(3700); // about an hour of waiting, not months
+    expect(pb.frames.some((f) => f.name === 'crater' || f.name.startsWith('exp-'))).toBe(false);
+    expect(m.current).toBe(2);
+    expect(m.throwShot(45, 60).player).toBe(2);
+  }, 60000);
+});

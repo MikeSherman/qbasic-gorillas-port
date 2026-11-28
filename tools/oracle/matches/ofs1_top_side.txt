@@ -1,0 +1,7 @@
+match ofs1_top_side
+# off the top, then out of a side while still above the top (no impact, no crater), then the next player's turn: P1 27/200 (right side), P2 70/250 (left side, 60 steps above the top), P1 20/360 (right), P2 45/60. Seed 2024 (wind 4).
+round seed 2024
+throw 27 200
+throw 70 250
+throw 20 360
+throw 45 60
