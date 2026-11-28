@@ -1,7 +1,7 @@
 # gorillas-port
 
 A JS/TS/React port of IBM QBasic **GORILLA.BAS** (1991), checked pixel by pixel
-against the original running under QB64. Built as a showcase of agentic,
+against the original running under QB64 and under real QBasic 1.1 (DOSBox-X). Built as a showcase of agentic,
 test-driven development.
 
 > **Attribution and licence:** inspired by QBasic Gorillas (IBM, 1991). This is a
@@ -14,15 +14,15 @@ test-driven development.
 Measured against the original compiled with QB64 V2.1 (the "oracle"), not by eye:
 
 - **Opening screen:** 0 differing pixels over the full 640x350 frame on 6 seeds
-  (0, -5, 1, 31337, 123456, 2024), HUD on. See `evidence/compare/first-compare.md`.
-- **Mid-game:** 20 scripted matches (20 move files committed in `tools/oracle/matches/`), 8785 frames (the lines of the 20 drift-gate fixtures) (banana flight, explosions, craters,
+  (0, -5, 1, 31337, 123456, 2024), HUD on. See `docs/reports/first-compare.md`.
+- **Mid-game:** 20 scripted matches (`a_crater` to `t_timer_seed`; `tools/oracle/matches/` also holds `offtop_probe` and the four `ofs*` off-screen cases, 25 move files in all), 8785 frames (the lines of the 20 drift-gate fixtures) (banana flight, explosions, craters,
   gorilla explosion, victory dance, sun shock, round 2 and 3), 0 differing pixels in
   every frame, and all 20 are in the drift gate (frame hashes plus banana and flight-end impact bits). Banana positions and impact points are bit-exact in every captured match (`g_negwind_3rounds`, `h_p2_sun_lob` and `i_extremes` joined the drift gate in PR #70, `k_top_return`, 437 frames with bananas leaving through the top and returning, in PR #72; gravity 5 and 20, velocity 0/1 and decimal angles in PR #74; names, rounds and the game-over event in PR #76).
-  See `evidence/compare/midgame-compare.md`.
+  See `docs/reports/midgame-compare.md`.
 - **Live game:** the canvas plays throws through the same verified `doShot` path
   (`src/sim/play-shot.ts`) that the mid-game comparison uses, so what you see in the
-  browser is what was compared. The browser itself (rAF pacing, buttons) has not been
-  checked by a person or an automated browser run; only the frame data was.
+  browser is what was compared. The page itself (rAF pacing, keys) has not been
+  checked by a person; an automated Chromium run (Docker) is in section 3 of docs/reports/ui-oracle-test.md.
 - Committed regression gates: `src/render/oracle-frame-gate.test.ts` (opening frames,
   seeds 2024 and 7, with and without HUD) and `src/demo/midgame-oracle-gate.test.ts`
   (frame hashes of the mid-game matches, each fixture with a capture header).
@@ -30,21 +30,22 @@ Measured against the original compiled with QB64 V2.1 (the "oracle"), not by eye
   tables in `docs/campaigns/README.md`; the reports that back these numbers are copied to `docs/reports/`
   (`evidence/` itself is gitignored). `timerSeed(now, target)` is tested against 40 committed QB64 TIMER readings (qb64) and against real QBasic TIMER values across midnight and noon (qbasic: DOS time in hundredths, `src/sim/timer-seed-edges.test.ts`).
 
-### Not done
+### Status, known deviations and what is not done
 
-- **Sound is built but unheard.** The game's 12 `PLAY` calls (no `SOUND`) play through Web Audio (`src/audio/`) at the times of the wait schedule; M mutes. Mike has listened to the WAVs. Each note now ends after its last whole cycle, as QB64 does, so the notes no longer click at the end (issue #127). Recordings of real QBasic under DOSBox-X confirm the octave and that N0 is a rest. The wave shape follows the render target (issue #129): `qbasic` (default) plays the PC speaker's square wave, as in real QBasic and a YouTube recording of the original; `qb64` keeps QB64's triangle. Timing and note lengths are the same in both. See `docs/reports/sound-parity.md` and `docs/reports/sound-waveform-compare.md`.
+- **Sound is built; an audible check of the page is not done.** The game's 12 `PLAY` calls (no `SOUND`) play through Web Audio (`src/audio/`) at the times of the wait schedule; M mutes. Mike has listened to the WAVs. Each note now ends after its last whole cycle, as QB64 does, so the notes no longer click at the end (issue #127). Recordings of real QBasic under DOSBox-X confirm the octave and that N0 is a rest. The wave shape follows the render target (issue #129): `qbasic` (default) plays the PC speaker's square wave, as in real QBasic and a YouTube recording of the original; `qb64` keeps QB64's triangle. Timing and note lengths are the same in both. See `docs/reports/sound-parity.md` and `docs/reports/sound-waveform-compare.md`.
 - **Text-mode UI** (intro screen, SparklePause, name and points prompts, game-over
   screen) is the live game (PR #69, see "Original-style UI" below). Its text screens equal real QBasic's
   text memory at 0 px on 55 frames (`docs/reports/ui-text-qbasic-capture.md`). An independent test of the
   page's board frames (19 of the 20 scripted matches, both targets) found every frame at 0 px, with only a
   1 to 4 ULP banana y remainder in the qbasic events: `docs/reports/ui-oracle-test.md` and the retest after
-  fixes `docs/reports/ui-oracle-retest.md`. Not covered: audible sound.
-  See `evidence/compare/feature-gap-audit.md` for the full gap list.
+  fixes `docs/reports/ui-oracle-retest.md`. A Chromium run in Docker (full-screen keys, nothing extra drawn) is in the same report; not covered: audible sound.
+  See `docs/reports/feature-gap-audit.md` for the full gap list (a snapshot from 2026-11-26; most items are closed, see `BUILD_LOG.md`).
 - **Real QBasic is a second target (`qbasic`), matched on the scripted matches.** The port has a render target setting (`qbasic` default since issue #125, `qb64`; see "Render target" below). Real QBasic 1.1 under DOSBox-X differs from QB64 in the HUD font, sloped LINE, CIRCLE (aspect, arcs) and so the gorilla sprite and sun; the `qbasic` target reproduces QBasic's font, LINE and CIRCLE (PAINT is the same flood fill) and equals every DOS frame (10,019 frames of the 20 scripted matches) at 0 px. That is the 20 scripted matches, not the 600-game campaign (a DOS capture takes 6 to 130 s per match). `qbasic` is the default; QB64 stays selectable with `--target qb64` (CLI), `target: 'qb64'` (GameConfig, `LiveOptions`) or `DEFAULT_TARGET` in `src/sim/target.ts`.
 - The original calls `RANDOMIZE (TIMER)` every round, so its round seeds cannot be
   reproduced. The port derives them (`nextRoundSeed`); the oracle matches use explicit
-  per-round seeds. Other gaps are listed in `evidence/compare/feature-gap-audit.md` (one of its findings, the scoring rule, was disproved by the oracle in PR #65; the port was right).
+  per-round seeds. Other gaps are listed in `docs/reports/feature-gap-audit.md` (one of its findings, the scoring rule, was disproved by the oracle in PR #65; the port was right).
 - CGA mode is out of scope; the target is EGA `SCREEN 9`, 640x350.
+- **Deliberate deviation: throws that stay above the screen** (issue #149, PR #150; section "Throws that stay above the screen" below). The original has no top exit: the banana keeps flying unseen until it hits, leaves a side or reaches the bottom. The port fast-forwards after 2000 steps above the top, reports at most 65536 waits (about an hour, `OFFTOP_WAIT_STEPS_CAP`) and ends a flight still above the screen after 250 million steps (`OFFTOP_MAX_STEPS`) as if it had left a side. QB64 finishes the 72 million steps of gravity 0.0001 in about 20 s; real QBasic would raise Overflow (error 6) in `(t# * 10) MOD 4` after 2147483647 steps (shown by a MOD probe, not by a full game).
 
 ## Quick start
 
@@ -87,7 +88,7 @@ follows QBasic's PLAY queue, and the text screens use the EGA 8x14 font, 80x25 i
 The setup prompts feed the sim's own APIs: names (`normalizeName`, LEFT$ 10), points (`parseRounds`)
 and gravity go into the match's `GameConfig` (HUD, shot physics and the AI use it), GAME OVER shows
 `finalScores`, and the real game seeds every round from the clock (`timerSeed`, like
-`RANDOMIZE (TIMER)`, in QB64's TIMER form: a 1/18.2 s tick as a SINGLE); typed velocities are CINT-rounded (half to even) and an INTEGER overflow asks again; `new Flow({ seed })` keeps a match reproducible for tests and tools. Sound: `new Flow({ sound })` receives every PLAY (Intro 1391, the GorillaIntro tunes 1289-1339, then the game tunes through `playTimes()`); `OriginalUi` passes the Web Audio player from `src/audio/` (M mutes). One `PlayState` runs through the whole program, so the Intro's `MB` and `T160` carry into the game as in QB64.
+`RANDOMIZE (TIMER)`, under qb64 the TIMER form is a 1/18.2 s tick as a SINGLE, under qbasic DOS time in hundredths); typed velocities are CINT-rounded (half to even) and an INTEGER overflow asks again; `new Flow({ seed })` keeps a match reproducible for tests and tools. Sound: `new Flow({ sound })` receives every PLAY (Intro 1391, the GorillaIntro tunes 1289-1339, then the game tunes through `playTimes()`); `OriginalUi` passes the Web Audio player from `src/audio/` (M mutes). One `PlayState` runs through the whole program, so the Intro's `MB` and `T160` carry into the game as in QB64.
 
 ### npm scripts
 
@@ -105,13 +106,14 @@ and gravity go into the match's `GameConfig` (HUD, shot physics and the AI use i
 | `npm run demo [-- seed angle velocity]` | headless ASCII picture of one throw (default seed 2024, 45 deg, v55) |
 | `npm run timing [-- <move-file>]` | wall time per throw of a scripted match under the original's Rest/PLAY pacing (headless) |
 | `npm run sound-wavs` | renders the original's tunes to `evidence/compare/audio/*.wav` (`<tune>-qbasic.wav` square wave and `<tune>-qb64.wav` QB64 triangle) so they can be listened to |
+| `npm run ui-screens` | writes a PNG per text screen of the original-style UI (headless) |
 | `npm run match` | full-match replay printed as text |
 | `npm run ai-match` | two AIs play a match, printed as text |
-| `npm run snapshot [-- seed] [--target qb64|qbasic]` | headless PNG and `.attr` of the opening scene into `evidence/` (default seed 2024); qbasic writes `scene-qbasic-<seed>.*` |
-| `npm run match-frames -- <move-file> [--ban-every k] [--out dir] [--target qb64|qbasic] [--strict] [--top]` | plays a move file (see `tools/oracle/FRAMES.md`; labels stress values the original cannot produce, `--strict` rejects them) and writes every named frame (`--top` adds the `top-<S>` frames while the banana is above the screen) as `evidence/scene-<match>-<frame>.attr` plus events JSON |
+| `npm run snapshot [-- seed] [--target qb64\|qbasic]` | headless PNG and `.attr` of the opening scene into `evidence/` (default seed 2024); qbasic writes `scene-qbasic-<seed>.*` |
+| `npm run match-frames -- <move-file> [--ban-every k] [--out dir] [--target qb64\|qbasic] [--strict] [--top]` | plays a move file (see `tools/oracle/FRAMES.md`; labels stress values the original cannot produce, `--strict` rejects them) and writes every named frame (`--top` adds the `top-<S>` frames while the banana is above the screen) as `evidence/scene-<match>-<frame>.attr` plus events JSON |
 | `npm run ui-frames -- <move-file> [--target qb64\|qbasic] [--ban-every k] [--top] [--out dir]` | same frame files as `match-frames`, but the pixels come from the page's `Flow` driven with typed keys (`src/ui`); refuses a match with velocity above 360; fails if its frame names differ from `match-frames` |
-| `npm run compare -- <seed> [--nohud] [--target qb64|qbasic]` | pixel diff of one oracle opening frame against the port's, with per-region counts |
-| `npm run compare-match -- <match> [--target qb64|qbasic] [--oracle-dir dir]` | pairs the oracle and port frames of a match, prints a per-frame table and an events diff; exit 1 on any difference |
+| `npm run compare -- <seed> [--nohud] [--target qb64\|qbasic]` | pixel diff of one oracle opening frame against the port's, with per-region counts |
+| `npm run compare-match -- <match> [--target qb64\|qbasic] [--oracle-dir dir]` | pairs the oracle and port frames of a match, prints a per-frame table and an events diff; exit 1 on any difference |
 | `npm run gen-matches -- --seed S --count N --out dir` | writes random whole-game move files for the campaign (see below) |
 
 `npx tsx src/demo/live-frames.ts [seed] [out dir]` renders PNGs of the live canvas
@@ -192,7 +194,7 @@ angles 0/90/180/270/360 and decimals; `node tools/campaign/coverage.mjs <moves d
 what a set of games covered. Two runners at once need two checkouts (worktrees): the oracle exe
 `evidence\oracle\gorilla_match.exe` is shared inside one checkout. Result: `evidence/compare/whole-game-campaign-2.md`.
 
-Campaign 3 (`-Edge -Frac`, i.e. `gen-matches --edge --frac`; `--frac` has its own random stream, so campaign 1 and 2 files stay byte for byte): fractional, above-2^32 and TIMER-form round seeds and decimal velocities. Leftovers: move files take fractional and large `round seed` values and decimal velocities (QB64 rounds a velocity to the INTEGER half to even, `cint`); `timerSeed()` returns a QB64 TIMER value (1/18.2 s tick stored as a SINGLE); the oracle's `ZmPad`$ no longer wraps frame names at step 1000 (`ban-1000`); the live `LiveMatch.throwShot` and the canvas velocity box accept decimals. Not wired: `timerSeed()` is not used by the live canvas (the seed box takes any number).
+Campaign 3 (`-Edge -Frac`, i.e. `gen-matches --edge --frac`; `--frac` has its own random stream, so campaign 1 and 2 files stay byte for byte): fractional, above-2^32 and TIMER-form round seeds and decimal velocities. Leftovers: move files take fractional and large `round seed` values and decimal velocities (QB64 rounds a velocity to the INTEGER half to even, `cint`); `timerSeed()` returns a QB64 TIMER value (1/18.2 s tick stored as a SINGLE); the oracle's `ZmPad`$ no longer wraps frame names at step 1000 (`ban-1000`); the live `LiveMatch.throwShot` and the canvas velocity box accept decimals. `timerSeed()` seeds every round of the live game (`src/ui/flow.ts`).
 
 ## Project layout
 
@@ -200,11 +202,12 @@ Campaign 3 (`-Edge -Frac`, i.e. `gen-matches --edge --frac`; `--frac` has its ow
   constants (`rng.ts`), skyline and gorilla placement (`cityscape.ts`), pixel-buffer
   collision (`collision.ts`), turn engine (`game.ts`), `doShot` and the frame hooks
   (`play-shot.ts`), x87 long-double arithmetic (`long-double.ts`), AI players
-  (`player.ts`), the `GetNum#` keystroke reducer (`get-num.ts`, source-checked only, not wired into the UI).
+  (`player.ts`), the `GetNum#` keystroke reducer (`get-num.ts`, used by the UI's number entry).
 - `src/render/`: EGA palette, scene rasteriser, gorilla sprite, sun, banana,
   explosion, 8x14 HUD font, the live match driver (`live-match.ts`), the React canvas
   (`src/ui/OriginalUi.tsx` and `flow.ts`, which replaced `GorillaCanvas.tsx`), which replays each throw on the original's Rest/PLAY wait schedule
   (`src/sim/timing.ts`, PLAY grammar in `src/sim/play-music.ts`, report `docs/reports/timing-parity.md`).
+- `src/ui/` and `src/audio/`: the original-style canvas page (`flow.ts` is the whole program flow, headless; `OriginalUi.tsx` draws it) and the Web Audio player for PLAY.
 - `src/demo/`: command-line tools (`cli`, `match`, `ai-match`, `snapshot`,
   `match-frames`, `live-frames`).
 - `src/tools/`: `compare` and `compare-match` (oracle vs port).
@@ -225,9 +228,9 @@ Campaign 3 (`-Edge -Frac`, i.e. `gen-matches --edge --frac`; `--frac` has its ow
   and `RESUME.md` in that PR.
 - Portable: Node and npm only; the oracle scripts are Windows PowerShell.
 
-### DOS comparison (probes done, frame oracle planned)
+## DOS comparison (real QBasic under DOSBox-X)
 
-DOSBox-X 2026.10.01 is installed outside the repo. The install's settings, the render-affecting ones and a pinned comparison profile are recorded in docs/dos/dosbox-x-settings.md (with docs/dos/dosbox-x.mike.conf and docs/dos/dosbox-x.pinned.conf). Real QBasic (QBASIC.EXE, supplied by the owner, gitignored, never committed) now runs under DOSBox-X: `tools/dos/` holds four probe programs (floats, RND, rounding, TIMER) that run in QBasic and QB64 and a TypeScript twin for the port, a runner (`powershell -File tools\dos\run-probes.ps1`) and a comparer. Findings (evidence/compare/qbasic-dos-probes.md, gitignored): RND is bit-identical in QBasic, QB64 and the port; real QBasic treats the literal `.1` in `t# = t# + .1` as SINGLE (the port and QB64 use the double 0.1; no probe coordinate changed pixel); INTEGER assignment overflow raises error 6 in QBasic but wraps in QB64. See `tools/dos/README.md`. A DOS frame oracle now exists (`tools/dos/make-dos-oracle.ps1`, `run-dos-oracle.ps1`): all 20 scripted matches (10,017 frames) were run on real QBasic and compared with QB64 and the port (`evidence/compare/qbasic-dos-frames.md`, gitignored). Result: the port equals QB64 on every frame, but real QBasic differs from both on every frame (HUD text, sun rays, gorilla sprite arcs, and every CIRCLE-drawn explosion); banana positions land on the same pixels. The port is not changed. The causes are pinned down in `evidence/compare/qbasic-raster-causes.md`: QBasic uses the IBM 8x14 ROM font (QB64 a cropped 8x16), a LINE rule and a CIRCLE rule that `tools/dos/raster-rules.mjs` and `circle-rules.mjs` reproduce exactly (arc end points exact since the arc-rule PR; PAINT is a plain flood fill; models and fixtures in `tools/dos/qbasic-*.mjs` and `tools/dos/fixtures/qbasic-raster/`), and none of it depends on the DOSBox-X machine or FPU setting.
+DOSBox-X 2026.10.01 is installed outside the repo. The install's settings, the render-affecting ones and a pinned comparison profile are recorded in docs/dos/dosbox-x-settings.md (with docs/dos/dosbox-x.mike.conf and docs/dos/dosbox-x.pinned.conf). Real QBasic (QBASIC.EXE, supplied by the owner, gitignored, never committed) now runs under DOSBox-X: `tools/dos/` holds four probe programs (floats, RND, rounding, TIMER) that run in QBasic and QB64 and a TypeScript twin for the port, a runner (`powershell -File tools\dos\run-probes.ps1`) and a comparer. Findings (evidence/compare/qbasic-dos-probes.md, gitignored): RND is bit-identical in QBasic, QB64 and the port; real QBasic treats the literal `.1` in `t# = t# + .1` as SINGLE (the port and QB64 use the double 0.1; no probe coordinate changed pixel); INTEGER assignment overflow raises error 6 in QBasic but wraps in QB64. See `tools/dos/README.md`. A DOS frame oracle now exists (`tools/dos/make-dos-oracle.ps1`, `run-dos-oracle.ps1`): all 20 scripted matches (10,017 frames at that time) were run on real QBasic and compared with QB64 and the port (`evidence/compare/qbasic-dos-frames.md`, gitignored). First result (2026-11-27, before the qbasic target): the port equalled QB64 on every frame, but real QBasic differed from both on every frame (HUD text, sun rays, gorilla sprite arcs, and every CIRCLE-drawn explosion); banana positions landed on the same pixels. That gap is what the `qbasic` target ("Render target" above) closed. The causes are pinned down in `evidence/compare/qbasic-raster-causes.md`: QBasic uses the IBM 8x14 ROM font (QB64 a cropped 8x16), a LINE rule and a CIRCLE rule that `tools/dos/raster-rules.mjs` and `circle-rules.mjs` reproduce exactly (arc end points exact since the arc-rule PR; PAINT is a plain flood fill; models and fixtures in `tools/dos/qbasic-*.mjs` and `tools/dos/fixtures/qbasic-raster/`), and none of it depends on the DOSBox-X machine or FPU setting.
 
 
-- **qbasic banana arithmetic.** Under the qbasic target the banana path uses SINGLE `.1` and `9.8` and 64-bit intermediates like real QBasic; 5,384 of 5,426 stored real-QBasic banana positions match bit for bit (the rest are 1 ULP in y). `node tools/campaign/banana-hex.mjs` counts them; pinned by `src/sim/qbasic-banana.test.ts`.
+**qbasic banana arithmetic.** Under the qbasic target the banana path uses SINGLE `.1` and `9.8` and 64-bit intermediates like real QBasic; 5,384 of 5,426 stored real-QBasic banana positions match bit for bit (the rest are 1 ULP in y). `node tools/campaign/banana-hex.mjs` counts them; pinned by `src/sim/qbasic-banana.test.ts`.

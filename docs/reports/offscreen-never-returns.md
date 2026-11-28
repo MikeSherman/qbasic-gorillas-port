@@ -33,7 +33,7 @@ Real-QBasic frames carry no `top-` frames (the DOS patch has no `top` option), s
 
 Port x at the 72 M step landing differs from QB64 by 5e-12 (`COS(90 deg) * 360 * t` amplifies one ULP of the cosine); y is bit-identical, so the step count is identical.
 
-## Fix (PR for issue #149): `src/sim/play-shot.ts`, `src/render/live-match.ts`, `src/demo/match-frames.ts`
+## Fix (PR #150, squash-merged): `src/sim/play-shot.ts`, `src/render/live-match.ts`, `src/demo/match-frames.ts`
 
 The port already matched the source (no top exit, same waits, same frames for flights up to 14,300 steps). The problem was cost. With `fastTop` (set by `LiveMatch` and by `match-frames` without `--top`):
 
