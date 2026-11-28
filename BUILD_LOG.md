@@ -14,7 +14,7 @@ This run is a **credit-soak prototype + research base** for a later guided v2.
 ```bash
 cd C:\Users\email\code\gorillas-port
 npm install
-npm test            # 215 unit tests as of 2026-11-26 (was 60 when first written); see README.md for all scripts
+npm test            # unit tests (the count is printed; 503 on 2026-11-28); see README.md for all scripts
 npm run demo        # headless ASCII demo: seed 2024, 45deg, v55
 npm run demo -- 777 60 70   # custom: seed angle velocity
 npm run check       # typecheck + lint + test (the green gate)
@@ -22,7 +22,7 @@ npm run check       # typecheck + lint + test (the green gate)
 
 The demo generates a seeded skyline, fires one shot, prints the banana arc as
 ASCII, and shows the outcome. Same seed + move always draws the same picture â€”
-that determinism is the whole point. (The React canvas renderer is S3.)
+that determinism is the whole point. (The original-style canvas page is `npm run dev`; it was S3 and was rebuilt in PR #69.)
 
 ---
 
@@ -205,7 +205,7 @@ Scene now closely matches the reference screenshots (evidence/reference/). Runna
 `npm run dev` (play / Watch AI vs AI), `npm run snapshot -- <seed>`, `npm run demo`,
 `npm run match`, `npm run ai-match`, `npm test`, `npm run check`.
 
-### Remaining (deferred): SOUND
+### Remaining (deferred): SOUND (2026-11-27 note: built and merged, see "Original sound")
 - `PLAY "MBO0L32EFGEFDC"` (explosion) + victory tune via a Web Audio PLAY-macro parser.
 - This is the only unported subsystem; everything else (physics, RNG, skyline, collision,
   render, HUD, explosion/crater, AI, match loop) is implemented and tested.
@@ -379,7 +379,7 @@ The reference screenshots were the colour truth while the port was built by eye,
 - Result: 159 random whole games (seeds 101, 111-118, 121, 122; gravity, names, rounds, velocity 0/1/high, angles 0/90/180, fractional seeds), 119,282 frames, all at 0 px. Event bits differ in every game (banana/impact x,y up to 2.3e-4 px, no pixel effect). Causes: QBasic's `.1` step and `9.8` gravity literal are SINGLE, plus x87 1-ULP intermediates; the first two were confirmed in a scratch copy (not committed). Port code unchanged; whether to follow QBasic's single constants is a later decision. Report: `docs/reports/qbasic-whole-game-campaign.md`, tables in `docs/campaigns/qbasic/`.
 
 ### Text screens and typed input captured from real QBasic (2026-11-27, issue #135)
-- New 	ools/dos/make-text-oracle.ps1: the original's SCREEN 0 screens cannot be read with POINT, so a patched copy stuffs keys into the BIOS keyboard buffer before each real INPUT/LINE INPUT/GetNum and dumps B800:0000 (and the bit planes for the SCREEN 9 prompts). One run takes about 4 s under DOSBox-X. Capture only; port code unchanged. Compare script and fixtures live on feat/original-ui (draft PR #69). Report: `docs/reports/ui-text-qbasic-capture.md`.
+- New `tools/dos/make-text-oracle.ps1`: the original's SCREEN 0 screens cannot be read with POINT, so a patched copy stuffs keys into the BIOS keyboard buffer before each real INPUT/LINE INPUT/GetNum and dumps B800:0000 (and the bit planes for the SCREEN 9 prompts). One run takes about 4 s under DOSBox-X. Capture only; port code unchanged. Compare script and fixtures live on feat/original-ui (draft PR #69). Report: `docs/reports/ui-text-qbasic-capture.md`.
 
 ### Intro tune timing re-measured (2026-11-27, R4)
 - Re-measured the intro tunes at lines 1319 and 1331 in real QBasic 5 times: the spread is at most 0.016 s, so their gaps (1.4 and 2.2 ticks) are real. New probes (`tools/dos/probes/plays.bas`, `playt.bas`, `playu.bas`, `playfg.bas`): 1319's extra 0.045 s comes from its mid-string `o1` (any mid-string O, once per statement), and 1331's 0.12 s shortfall comes from a full queue blocking short strings for fewer starts than notes. No queue model tried (capacity, weights, leave rules, hysteresis, tone+gap entries) fits the intro, playq and playu together within one tick, so `PlayQueue` is unchanged. Report: `evidence/compare/intro-tunes-timing.md` (gitignored, main checkout).
@@ -391,7 +391,7 @@ The reference screenshots were the colour truth while the port was built by eye,
 - `tools/campaign/run-campaign.Tests.ps1` (Pester 3.4, built into Windows PowerShell 5.1): 9 tests run the real runner and `summarize.mjs` in a fake repo root with stub capture scripts (`test-stubs/capture-stub.ps1` at both capture paths) and a stub `npm.cmd` (`test-stubs/npm-stub.mjs`). Covered: oracle error, no frames, no events file, compare exit 2, stale compare json, duplicate frame names (not ok, frames kept), resume and -RetryErrors, -Target qb64/qbasic capture path and port `--target`. Each of 9 rule removals turns at least one test red. About 20 s (one powershell start per capture), so it is `npm run test:runner`, not part of `check`. Report: `evidence/compare/runner-pester-tests.md`.
 
 ### Runner wait-for-memory test (2026-11-27, issue #143)
-- New Pester test in 	ools/campaign/run-campaign.Tests.ps1 for the runner's wait path: Get-FreeMB is script-scoped in the runner, so the test mocks Get-CimInstance (500 MB for the first 2 reads, then 2000 MB) and Start-Sleep, runs with -MinFreeMB 1000, and asserts 3 memory reads, one Start-Sleep -Seconds 30, the waiting 30 s line, then the game ran (summary row ok, capture in calls.log) with no error row. With Wait-Memory removed from the runner the test fails (0 reads). Runner unchanged. Report: `evidence/compare/runner-memory-wait-test.md` (gitignored, main checkout).
+- New Pester test in `tools/campaign/run-campaign.Tests.ps1` for the runner's wait path: Get-FreeMB is script-scoped in the runner, so the test mocks Get-CimInstance (500 MB for the first 2 reads, then 2000 MB) and Start-Sleep, runs with -MinFreeMB 1000, and asserts 3 memory reads, one Start-Sleep -Seconds 30, the waiting 30 s line, then the game ran (summary row ok, capture in calls.log) with no error row. With Wait-Memory removed from the runner the test fails (0 reads). Runner unchanged. Report: `evidence/compare/runner-memory-wait-test.md` (gitignored, main checkout).
 
 ### QB64 TIMER at midnight and noon run on real QB64 (2026-11-27)
 - `tools/oracle/timer-edges.bas` and `run-edge.ps1` launch a real QB64 exe with a per-process `TZ` (the CRT honours it, system clock untouched) so the local clock is 23:59:50 / 11:59:50 at launch, and log every distinct TIMER value for 30 s plus the RND values after `RANDOMIZE TIMER`. QB64 reads 86400 at 23:59:59.973, then 0, and exactly 43200 at 11:59:59.973. The plan review's launch-second worry does not apply: libqb.cpp waits for a second tick before reading `localtime()`, so TIMER follows the wall clock to one tick. The port's qb64 `timerSeed` matched all 2,190 values and their RND values, so only a comment changed in `game.ts`. Test `src/sim/timer-seed-qb64-edges.test.ts`, fixture `src/sim/__fixtures__/qb64-timer-edges.txt`. Report: `evidence/compare/qb64-timer-edges-run.md` (gitignored, main checkout).
@@ -414,5 +414,8 @@ The reference screenshots were the colour truth while the port was built by eye,
 ### Merge of the original-style UI (2026-11-28, PR #69)
 - Squash-merged at the tested head 77e309f (Mike approved). The UI replaces `GorillaCanvas.tsx` and the web forms: one canvas showing what GORILLA.BAS shows plus Tab = AI vs AI, with `?target=qb64|qbasic` (default qbasic). Independent test: 19 matches x 2 targets, every frame 0 px; qbasic events only a 1 to 4 ULP banana y (the #148 remainder). Committed copies of the reports: `docs/reports/ui-merge-prep.md`, `ui-oracle-test.md`, `ui-oracle-retest.md`, `ui-test-fixes.md`. Not checked: audible sound. README, RESUME and this log were reviewed for the merge; the draft wording is gone.
 
-### Flights that never come back (2026-11-28, issue #149)
-- Port bounds a flight above the screen in the live display and in match-frames without --top (constants in src/sim/play-shot.ts, see README). Measured before: gravity 0.001 = 7.2M frames, 1.7 GB, 60 s; 0.0001 would be about 16 GB. After: 0.9 s, about 2000 frames; gravity 1e-300 ends after 2.9 s. QB64 oracle runs 72M steps in 17 s; real QBasic does about 800 steps/s under DOSBox-X (not finishable); real QBasic MOD overflows at 2147483647.5. Cases ofs1/ofs2 (tools/oracle/matches) are 0 px vs QB64 (qb64) and real QBasic (qbasic). Harness: ban/top step names use CLNG (CINT overflowed at 32767 steps); tools/oracle/run-endless.ps1; probe tools/dos/probes/offtop.bas. Report: docs/reports/offscreen-never-returns.md.
+### Flights that never come back (2026-11-28, [issue #149](https://github.com/MikeSherman/gorillas-port-unattended-prototype/issues/149), [PR #150](https://github.com/MikeSherman/gorillas-port-unattended-prototype/pull/150))
+- Port bounds a flight above the screen in the live display and in match-frames without --top (constants in src/sim/play-shot.ts, see README). Measured before: gravity 0.001 = 7.2M frames, 1.7 GB, 60 s; 0.0001 would be about 16 GB. After: 0.9 s, about 2000 frames; gravity 1e-300 ends after 2.9 s. QB64 oracle runs 72M steps in 17 s; real QBasic does about 800 steps/s under DOSBox-X (not finishable); real QBasic MOD overflows at 2147483647.5. Cases ofs1/ofs2 (tools/oracle/matches) are 0 px vs QB64 (qb64) and real QBasic (qbasic). Harness: ban/top step names use CLNG (CINT overflowed at 32767 steps); tools/oracle/run-endless.ps1; probe tools/dos/probes/offtop.bas. The original has no top exit, so the banana keeps flying invisibly until it hits, leaves a side or reaches the bottom. Constants: `OFFTOP_FASTFORWARD_AFTER` 2000 steps (fast-forward), `OFFTOP_WAIT_STEPS_CAP` 65536 waits (about 1 hour), `OFFTOP_MAX_STEPS` 250 million (about 5 months at the original pace): a documented deliberate deviation, the flight then ends as if it left a side. QB64 finishes 72M steps; real QBasic's MOD raises Overflow after 2147483647 steps (probe only). `match-frames --top` stays exact. Report: `docs/reports/offscreen-never-returns.md` (README section "Throws that stay above the screen").
+
+### Docs review (2026-11-28)
+- Review of README, BUILD_LOG, RESUME and docs/ against main 8fafb7e and the merged PRs: counts (47 test files, 503 tests), the off-screen flight notes of PR #150 (README known deviations, RESUME, this log), the draft-PR and web-form wording that was left over, pipes in README table cells, two lines whose backslash-t and backslash-r had become control characters, and links to gitignored report paths (now docs/reports). Issues were read, not edited; the proposed edits are in `evidence/compare/docs-issues-review.md` (gitignored, main checkout).
