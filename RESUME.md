@@ -32,6 +32,7 @@ committed. This run is a credit-soak prototype and research base for a later gui
 - `npm run check`: 47 files, 503 tests green (2026-11-28, main 8fafb7e; the count moves, run it). `gen-matches --edge --frac` covers fractional seeds and decimal velocities (46 games, all identical). Move files accept fractional seeds and decimal velocities (rounded half to even).
 - Status: sound is built, and the original-style canvas UI is merged (PR #69; README "Original-style UI"). The page shows only what the original shows plus Tab = AI vs AI (full screen F / Alt+Enter / double-click and M mute draw nothing); target from `?target=qb64|qbasic` (default qbasic); it replaced `GorillaCanvas.tsx` and the web forms. `npm run ui-frames -- <move-file> --target <t>` writes the UI's own board frames for `compare-match`. Independent test and retest: `docs/reports/ui-oracle-test.md`, `ui-oracle-retest.md` (19 matches x 2 targets 0 px; qbasic events only a 1 to 4 ULP banana y). Still open: an audible sound check, and the open items in
   `docs/reports/feature-gap-audit.md`.
+- Repo conventions for humans and AI agents: `CONTRIBUTING.md`, `AGENTS.md`, `CHANGELOG.md` (add an Unreleased entry for user-visible changes), `CODE_OF_CONDUCT.md`, `SECURITY.md`, `.github/` (issue and PR templates, CI). There is no `LICENSE` file; Mike chooses it.
 - Details and links: `README.md` (what works, scripts, oracle how-to), `BUILD_LOG.md`
   (dated entries with issue and PR links), `docs/reports/*.md` (committed copies of the reports a resumer needs; the
   rest of `evidence/compare/*.md` is gitignored and exists only on Mike's host).
@@ -54,7 +55,7 @@ committed. This run is a credit-soak prototype and research base for a later gui
   `evidence\oracle\GORILLA.BAS` (local copy) and in the Kiro uploads folder.
 - **Sound:** built and merged. Mike listened to the WAVs (square waves seem good); an audible check of the page in a browser is still open. Change sound only through an issue and PR.
 - PR #69 (original-style UI) is merged; `feat/original-ui` is finished. Any change to the page goes through a new issue and PR.
-- **Tests green:** `npm run check` before merging. No CI is configured, so the local run is the gate.
+- **Tests green:** `npm run check` before merging. CI (`.github/workflows/ci.yml`, `npm ci` + `npm run check` on Ubuntu, Node 22) runs on every PR and on `main`; CI cannot run the oracle or DOS tools, so the local `npm run check` plus any oracle comparison your change needs stays the gate.
 - Commits are unsigned for this repo (local `commit.gpgsign=false`). Do not re-enable.
 - No force-push, no history rewrite of pushed commits.
 - Unattended runs must never block on a modal dialog: the QB64 oracle uses an `ON ERROR`

@@ -1,0 +1,27 @@
+# Security Policy
+
+## Reporting a vulnerability
+
+Please report security problems privately. Do not open a public issue.
+
+Use GitHub private vulnerability reporting: on the repository page, open the **Security** tab
+and choose **Report a vulnerability**
+([how it works](https://docs.github.com/en/code-security/security-advisories/guidance-on-reporting-and-writing-information-about-vulnerabilities/privately-reporting-a-security-vulnerability)).
+If that option is not available, contact the repository owner,
+[@MikeSherman](https://github.com/MikeSherman), through GitHub.
+
+Include what you found, the steps to reproduce it, and the commit you tested. This is a
+single-maintainer hobby project; expect an acknowledgement within about a week and no
+guaranteed fix time.
+
+## Scope
+
+The code is a browser game and a set of local developer tools (Node scripts and Windows
+PowerShell scripts that launch QB64 and DOSBox-X). It has no server, accounts or network
+services. Relevant reports include a vulnerability in the page or in a script that processes
+untrusted input, and secrets or private files committed by mistake.
+
+## Supported versions
+
+Only the current `main` branch is supported. The project is unversioned apart from the
+`0.1.0` in `package.json`.

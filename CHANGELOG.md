@@ -1,0 +1,67 @@
+# Changelog
+
+All notable changes to this project are recorded here. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+
+The project is **unversioned**. No release has been tagged. `0.1.0` below is the version
+in `package.json`, used as a single baseline for everything on `main` up to the date shown.
+The detailed, dated record (with measurements) is [`BUILD_LOG.md`](BUILD_LOG.md); the PR
+numbers refer to
+[MikeSherman/gorillas-port-unattended-prototype](https://github.com/MikeSherman/gorillas-port-unattended-prototype).
+
+## [Unreleased]
+
+### Added
+- Repository conventions: `AGENTS.md`, `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`,
+  `SECURITY.md`, this changelog, issue and pull request templates, a CI workflow and
+  `.editorconfig`.
+
+## [0.1.0] - 2026-11-28 (baseline, not tagged)
+
+### Added
+- Deterministic simulation core: QBasic RNG, skyline and gorilla placement, pixel-buffer
+  collision, turn engine, headless demo and snapshot tools (2026-10-30, #2 to #40).
+- Pixel-diff tooling against the original: `npm run compare` and `compare-match`
+  (#43, #54, #56), a QB64 oracle with scripted matches and named frame hooks (#58), and
+  a drift gate over the frames of all 20 scripted matches (#59, #82).
+- Original drawing routines ported to 0 px parity: level generation, gorillas, sun, HUD
+  with the 8x14 font, banana flight, explosions and craters (#47 to #57).
+- Full game rules: gravity, names, rounds, game over, scoring, fractional seeds and the
+  TIMER seed (#64 to #86).
+- Whole-game campaigns that play random full matches against the oracle, 486 games with
+  identical results (#80, #84, #88; `docs/campaigns/README.md`).
+- Original pacing on the Rest/PLAY wait schedule and the original's 12 `PLAY` tunes through
+  Web Audio (#98, #100, #128, #130).
+- Real QBasic 1.1 under DOSBox-X as a second oracle: probes, a DOS frame oracle, exact
+  LINE, CIRCLE and PAINT models, text-screen capture, and a `-Target qbasic` campaign
+  mode (#110 to #136).
+- Render target setting `qbasic` | `qb64` (`--target`, `?target=`), `qbasic` by default
+  (#118 to #126).
+- Original-style UI: one canvas that shows what GORILLA.BAS shows, typed input in the
+  canvas, Tab for AI vs AI, full screen and mute keys that draw nothing (#69).
+- Pester tests for the campaign runner (#142, #144).
+
+### Changed
+- The live game plays through the same `doShot` path that the oracle comparison checks
+  (#61).
+- The `qbasic` target follows real QBasic's TIMER, SINGLE `.1` and `9.8`, and 64-bit
+  intermediates in the banana path (#140, #148).
+- Throws that stay above the screen are bounded in the live display; this is a documented
+  deviation (#150).
+
+### Fixed
+- Banana x and y are bit-exact against QB64 using x87-style cos and sin (#59, #70).
+- Compare tools fail on zero frames, duplicate frames, blank frames and missing oracle
+  frames instead of passing (#91, #96).
+- Audio notes end after their last whole cycle, which removed the end-of-note click
+  (#128).
+- The banana is erased at once when it leaves the top of the screen (#132).
+
+### Known limits
+- Sound is built and compared as waveforms; an audible check of the page in a browser
+  is not done.
+- The original reseeds from `TIMER` every round, so the port derives round seeds.
+- CGA mode is out of scope; the target is EGA `SCREEN 9`, 640x350.
+- `GORILLA.BAS` is Microsoft's and is not in this repository.
+
+[Unreleased]: https://github.com/MikeSherman/gorillas-port-unattended-prototype/commits/main

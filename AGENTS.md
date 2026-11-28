@@ -1,0 +1,130 @@
+# AGENTS.md
+
+Instructions for AI coding agents working in this repository. Humans: see `CONTRIBUTING.md`.
+
+gorillas-port is a TypeScript/React port of IBM QBasic **GORILLA.BAS** (1991), checked pixel by
+pixel against the original. The project state and how to resume a cold session are in
+[`RESUME.md`](RESUME.md); do not copy that state here. Dated history is in
+[`BUILD_LOG.md`](BUILD_LOG.md); the full reference is [`README.md`](README.md).
+
+## Setup
+
+- Node 22 or newer and npm. `npm ci` (or `npm install`), then `npm run check`.
+- No other tool is needed to play, run the unit tests or work on `src/`.
+- The development host is Windows with **Windows PowerShell 5.1**. The oracle and DOS
+  scripts (`tools/oracle`, `tools/dos`, `tools/campaign`) are `.ps1` files.
+
+## npm scripts
+
+`package.json` is the source of truth; `README.md` has the full table. The ones you need:
+
+| script | use |
+|---|---|
+| `npm run check` | typecheck + lint + vitest. The gate before every merge. |
+| `npm test` / `npm run test:watch` | vitest only |
+| `npm run test:runner` | Pester tests of `tools/campaign/run-campaign.ps1` (Windows only, about 20 s, not part of `check`; run it after changing the runner) |
+| `npm run dev` | Vite dev server, the original-style canvas game (`?target=qb64\|qbasic`) |
+| `npm run snapshot -- <seed> [--target t]` | headless opening scene into `evidence/` |
+| `npm run compare -- <seed> [--target t]` | pixel diff of an opening frame against the oracle |
+| `npm run match-frames -- <move-file> [--target t]` | the port's frames for a scripted match |
+| `npm run ui-frames -- <move-file> [--target t]` | the same frames, produced by the page's own `Flow` |
+| `npm run compare-match -- <match> [--target t]` | per-frame diff against oracle frames; exit 1 on any difference |
+
+On Windows PowerShell, use `npm.cmd` when you pass flags after `--` (`npm.ps1` drops the `--`).
+
+## Local, gitignored material (never commit)
+
+| path | what | why it is not in git |
+|---|---|---|
+| `GORILLA.BAS`, any `*.BAS` copy | the original source, Microsoft's | clean-room rule; `*.BAS` and `*.bas` are in `.gitignore` |
+| `QBASIC.EXE` | real QBasic 1.1, supplied by the owner | not redistributable |
+| `qb64/` | QB64 V2.1 checkout used to compile the oracle | review-only tooling |
+| `evidence/` | oracle frames, snapshots, reports, DOS captures | generated and large |
+| DOSBox-X | installed outside the repo | settings are recorded in `docs/dos/` |
+
+A fresh clone or worktree has none of these. Tests that need them are gated on the
+committed fixtures instead (see "Parity gates"). To run an oracle comparison you need the
+local files; copy the needed `evidence/oracle/oracle-<seed>.*` files from the main checkout
+into the worktree's `evidence/oracle/`, run `npm run snapshot -- <seed>`, then
+`npm run compare -- <seed>`. Do not commit them. If the files or tools are missing, say so in
+the PR; do not substitute your own data.
+
+## Oracle and DOS tooling
+
+- `tools/oracle/`: QB64 oracle. `make-match-oracle.ps1`, `capture-match.ps1`, move files in
+  `tools/oracle/matches/`, frame naming in `tools/oracle/FRAMES.md`. The oracle uses an
+  `ON ERROR` handler that writes an error file and exits nonzero, with a kill timeout, so a
+  run never blocks on a dialog. Keep it that way.
+- `tools/dos/`: real QBasic under DOSBox-X (`make-dos-oracle.ps1`, `run-dos-oracle.ps1`,
+  `make-text-oracle.ps1`, probes in `tools/dos/probes/`). See `tools/dos/README.md`.
+- `tools/campaign/`: whole-game campaigns (`run-campaign.ps1`, `gen-matches`). Run arguments
+  and results: `docs/campaigns/README.md`.
+- Committed copies of the reports a resumer needs are in `docs/reports/`.
+
+## Render targets
+
+The port reproduces two originals, chosen once per match and recorded with each game
+(`src/sim/target.ts`):
+
+- `qbasic` (default): real QBasic 1.1 under DOSBox-X (EGA 8x14 font, QBasic LINE and CIRCLE
+  rules, square-wave sound).
+- `qb64`: QB64 V2.1, the first oracle (triangle-wave sound). The QB64 gates pin it explicitly.
+
+CLI: `--target qb64|qbasic`. Page: `?target=qb64|qbasic` in the URL only, with no on-screen
+control. The target changes gameplay, not only pixels (collision reads drawn pixels), so it
+belongs in every replay and campaign key.
+
+## Parity gates that must stay green
+
+A change that turns one of these red is wrong until proven otherwise. Do not update a
+fixture or hash to make a gate pass; find the cause. If the original really differs, say so
+in an issue and change the gate in its own reviewed PR.
+
+- `src/render/oracle-frame-gate.test.ts`: opening frames at 0 differing pixels.
+- `src/demo/midgame-oracle-gate.test.ts`: frame hashes and banana and flight-end impact bits
+  of the 20 scripted matches.
+- `src/sim/qbasic-banana.test.ts`, `src/sim/timer-seed-edges.test.ts` and
+  `src/sim/timer-seed-qb64-edges.test.ts`: real-QBasic and QB64 numeric fixtures.
+- `src/ui/` tests: the page draws only what the original draws, plus Tab for AI vs AI.
+  Full screen (F, Alt+Enter, double-click) and M (mute) draw nothing.
+- Property to preserve: **do not touch `src/` to fix the oracle**. Report a mismatch; the
+  oracle decides.
+
+`npm run check` runs all of these. Run it before you open the PR and again before the merge.
+
+## Rules
+
+- **Feature branch, then PR, then squash merge.** Open or link an issue first. Merge with
+  `gh pr merge <n> --squash` only. Never push to `main`, not even for docs; the host blocks it.
+- **Update `README.md`, `BUILD_LOG.md` and `RESUME.md` before every merge**, in the same PR,
+  even if the answer is "nothing changed" (check the counts, links and "state" lines).
+- Rebase on `origin/main` just before the merge; other sessions edit the docs too.
+- Commit with `git commit -F <file>` (write the message to a file first). Do not chain a
+  commit and a push in one command.
+- Push with the remote and branch named: `git push origin <branch>`. Never a bare `git push`.
+- Commits are unsigned in this repo (local `commit.gpgsign=false`). Do not change it.
+- No force-push and no history rewrite of pushed commits.
+- When the main checkout is dirty or on another branch, work in a clean worktree:
+  `git worktree add ..\<name> -b <branch> origin/main`, junction `node_modules` from the main
+  checkout, and remove the worktree after the merge.
+- Test first. New logic gets a test; a bug fix gets a test that fails without the fix.
+- Do not add a LICENSE file or change repository settings; the owner decides those.
+
+## PowerShell 5.1 quirks
+
+- `&&` and `||` are not statement separators in 5.1. Use `;`, separate commands, or `if`.
+- Inline `powershell -Command "..."` loses `$` variables. Write a `.ps1` and run it with `-File`.
+- `-File` cannot take a multi-value array from the shell tool; elements arrive comma-joined.
+  Pass one string and split it in the script.
+- Never put a backtick inside a double-quoted string. Keep scripts ASCII-only (no em dashes
+  or smart quotes) and check with
+  `[System.Management.Automation.Language.Parser]::ParseFile(...)` before running.
+- Use `npm.cmd` when passing flags after `--`.
+- Do not run Playwright directly on the Windows host; use the Docker container.
+
+## Style
+
+TypeScript, 2-space indent, LF in source files (`.editorconfig`). ESLint config is in
+`eslint.config.js`; `npm run lint` must pass. `src/sim/` is pure and deterministic (no DOM);
+UI code lives in `src/ui/`, audio in `src/audio/`, drawing in `src/render/`. See "Project
+layout" in `README.md`.
