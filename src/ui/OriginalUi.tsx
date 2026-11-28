@@ -2,9 +2,9 @@ import { useEffect, useRef } from 'react';
 import { Flow } from './flow.ts';
 import { buildDefaultPalette, buildGamePalette } from './palettes.ts';
 import { attrBufferToRGBA } from '../render/scene.ts';
-import { createAudioPlayer, MUTE_KEY } from '../audio/player.ts';
+import { MUTE_KEY } from '../audio/player.ts';
+import { createPageAudio } from './page-audio.ts';
 import type { PlayCall } from '../audio/types.ts';
-import { DEFAULT_TARGET, parseTarget } from '../sim/target.ts';
 
 const TEXT_PALETTE = buildDefaultPalette();
 const GAME_PALETTE = buildGamePalette();
@@ -23,10 +23,9 @@ export function OriginalUi() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
-    const audio = createAudioPlayer(); // null without Web Audio
+    // the target comes first: the sound's wave shape follows it (qb64 triangle, qbasic square)
+    const { target, audio } = createPageAudio(window.location.search); // audio is null without Web Audio
     // default qbasic (real QBasic's look: EGA 8x14 text screens, QBasic font, LINE, CIRCLE, PLAY queue); ?target=qb64 selects QB64
-    const t = new URLSearchParams(window.location.search).get('target');
-    const target = t === null ? DEFAULT_TARGET : parseTarget(t);
     const flow = new Flow({ target, ...(audio ? { sound: (call: PlayCall, delay: number) => audio.play(call, delay) } : {}) });
     const canvas = canvasRef.current!;
     const ctx = canvas.getContext('2d')!;

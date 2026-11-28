@@ -405,3 +405,8 @@ The reference screenshots were the colour truth while the port was built by eye,
 
 ### Play again takes lower-case y/n only (2026-11-28, PR #69)
 - The page now matches INKEY$ = "y" / "n" (GORILLA.BAS 253-255): upper-case Y and N, like any other key, are ignored on the play-again screen. 'n' still returns to the Intro (the original ENDs). Test in `src/ui/flow.test.ts` (full-game flow). This removes the "accepts either case" row from the merge-prep audit (`evidence/compare/ui-merge-prep.md`).
+
+### UI test fixes after the independent oracle test (2026-11-28, PR #69)
+- D1: `OriginalUi` made the audio player before it read `?target=`, so `?target=qb64` played square waves. `src/ui/page-audio.ts` (`pageTarget`, `createPageAudio`) parses the target first and passes it to `createAudioPlayer(target)`. Test `src/ui/page-audio.test.ts` (qb64 page = triangle oscillators; default and qbasic = square; fails with the old `createAudioPlayer()`).
+- D3: a context made before the first key stays suspended with a frozen clock, so notes queued then (the Intro tune) all started at once on resume. `createPlayer` now only advances its queue until the first `unlock()` (the block times, so game timing, are unchanged) and skips any tone whose end time is already past. Tests in `src/audio/audio.test.ts`.
+- E: `compare-match` ignores the `file` key of real-QBasic events and compares a banana/impact by its exact `xHex`/`yHex` (decimal x/y rewritten with the port's `num16` rule, as `dos-frames-to-attr.mjs` does for new captures). Under `--target qbasic`: a_crater and q_decimal_velocity events identical; g_negwind_3rounds 4 mismatches, l_gravity5 1, o_names_rounds 1, c_hit_round2 1, all a 1-ULP y of the banana (the known #148 remainder). Frames 0 px on all six.
