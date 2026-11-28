@@ -182,6 +182,10 @@ export class WaitAccumulator implements Pace {
     }
     if (!p.background) this.total += p.seconds;
   }
+  /** Time that passed outside the waits this Pace reports (e.g. a UI waiting for keys); drains the qbasic queue, never adds to `total`. */
+  elapse(seconds: number): void {
+    this.queue?.advance(seconds);
+  }
   take(): number {
     const t = this.total;
     this.total = 0;

@@ -33,6 +33,19 @@ describe('diffEvents', () => {
     { frame: 'r1-t1-ban-01', round: 1, throw: 1, step: 1, 'x#': x, 'y#': 10, rot: 1, wind, gorillas: [[10, 20], [600, 30]] },
     { frame: 'r1-t1-ban-02', round: 1, throw: 1, step: 2, 'x#': 12, 'y#': 11, rot: 2, wind, gorillas: [[10, 20], [600, 30]] },
   ];
+  it('ignores the real-QBasic capture internal file key but still diffs every other field', () => {
+    const o = ev(2).map((e) => ({ ...e, file: 'F0001' }));
+    expect(diffEvents(o, ev(2))).toEqual([]);
+    expect(diffEvents(o.map((e, i) => (i === 1 ? { ...e, wind: 99 } : e)), ev(2)).map((m) => m.field)).toEqual(['wind']);
+  });
+
+  it('compares a banana by its exact hex, not by the decimal digits QBasic prints differently', () => {
+    const b = (y: number, yHex: string) => [{ frame: 'r1-t1-ban-001', banana: { x: 1, y, rot: 1, xHex: '000000000000F03F', yHex } }];
+    const h = '46B6C757399C5E40';
+    expect(diffEvents(b(122.4409999323189, h), b(122.440999932319, h))).toEqual([]);
+    expect(diffEvents(b(122.4409999323189, h), b(122.4409999323189, '46B6C757399C5E41')).map((m) => m.field)).toEqual(['banana']);
+  });
+
   it('identical -> no mismatches', () => expect(diffEvents(ev(5), { events: ev(5) })).toEqual([]));
   it('reports the first differing field in frame order', () => {
     const m = diffEvents(ev(5), ev(6, 4));

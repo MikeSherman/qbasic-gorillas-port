@@ -14,10 +14,10 @@
  */
 
 import { DenseAttrBuffer } from '../sim/collision.ts';
-import { DEFAULT_CONFIG, nextRoundSeed, startRound, type GameState, type PlayerId } from '../sim/game.ts';
+import { DEFAULT_CONFIG, nextRoundSeed, startRound, type GameConfig, type GameState, type PlayerId } from '../sim/game.ts';
 import { doShot, type GorillaBox } from '../sim/play-shot.ts';
 import { toIntegerVelocity } from '../sim/qb-math.ts';
-import { newPlayState, PLAYBACK_SPEED, ROUND_END_SLEEP, WaitAccumulator, type TimedPlay } from '../sim/timing.ts';
+import { newPlayState, PLAYBACK_SPEED, ROUND_END_SLEEP, WaitAccumulator, type PlayState, type TimedPlay } from '../sim/timing.ts';
 import { INITIAL_STATE } from '../sim/rng.ts';
 import { centerCol, hudTexts, stampHud, stampText, type HudText } from './hud.ts';
 import { rasterizeScene } from './scene.ts';
@@ -112,13 +112,15 @@ export interface Playback {
 export interface LiveOptions {
   rounds?: number;
   roundSeed?: (round: number) => number;
-  /** GetInputs' gravity# (default 9.8); used by the campaign generator */
+  /** player names (HUD); default Player 1 / Player 2 */
+  names?: readonly [string, string];
+  /** GetInputs gravity, default 9.8 */
   gravity?: number;
   /** raster target, fixed for the whole match (buffer and sprites are built with it); default qb64 */
   target?: RenderTarget;
+  /** PLAY state shared with the screens before the match (Intro, GorillaIntro), so T/L/O/M carry over like the original */
+  playState?: PlayState;
 }
-
-const NAMES = { player1Name: 'Player 1', player2Name: 'Player 2' };
 
 export class LiveMatch {
   scores: { 1: number; 2: number } = { 1: 0, 2: 0 };
@@ -126,23 +128,38 @@ export class LiveMatch {
   over = false;
   buf: JournalBuffer = new JournalBuffer(640, 350);
   /** PLAY mode (T, L, O, M) kept across throws like the original's PLAY state */
-  private readonly playState = newPlayState();
+  private readonly playState: PlayState;
   private game!: GameState;
   private gorillas!: [GorillaBox, GorillaBox];
   private rngState = INITIAL_STATE;
   private j = 1; // J: carries across rounds
   private throwNo = 0;
   private readonly rounds: number;
-  private readonly gravity: number | undefined;
   readonly target: RenderTarget;
   private readonly roundSeed: (round: number) => number;
+  /** names, rounds, gravity and the seed source as the GameConfig every round's state carries */
+  private readonly config: GameConfig;
 
   constructor(seed: number, opts: LiveOptions = {}) {
+    this.playState = opts.playState ?? newPlayState();
     this.rounds = opts.rounds ?? 3;
-    this.gravity = opts.gravity;
     this.target = opts.target ?? DEFAULT_TARGET;
     this.roundSeed = opts.roundSeed ?? ((r) => (r === 1 ? seed : nextRoundSeed(seed, r)));
+    this.config = {
+      ...DEFAULT_CONFIG,
+      seed: this.roundSeed(1),
+      rounds: this.rounds,
+      player1Name: opts.names?.[0] ?? DEFAULT_CONFIG.player1Name,
+      player2Name: opts.names?.[1] ?? DEFAULT_CONFIG.player2Name,
+      gravity: opts.gravity ?? DEFAULT_CONFIG.gravity,
+      roundSeed: this.roundSeed,
+      target: this.target,
+    };
     this.openRound();
+  }
+
+  private get hudNames(): { player1Name: string; player2Name: string } {
+    return { player1Name: this.config.player1Name, player2Name: this.config.player2Name };
   }
 
   /** Who throws next. */
@@ -162,19 +179,14 @@ export class LiveMatch {
   private openRound(): void {
     this.round++;
     this.throwNo = 0;
-    this.game = startRound(
-      { ...DEFAULT_CONFIG, seed: this.roundSeed(1), rounds: this.rounds, roundSeed: this.roundSeed, target: this.target },
-      this.rngState,
-      this.round,
-      this.scores,
-    );
+    this.game = startRound(this.config, this.rngState, this.round, this.scores);
     this.rngState = this.game.rngState;
     const c = this.game.cityscape;
     this.gorillas = [
       { x: c.leftGorilla.x - 14, y: c.leftGorilla.y - 30 },
       { x: c.rightGorilla.x - 14, y: c.rightGorilla.y - 30 },
     ];
-    const texts = hudTexts({ ...this.game, scores: { ...this.scores } }, { ...NAMES, current: 1 });
+    const texts = hudTexts({ ...this.game, scores: { ...this.scores } }, { ...this.hudNames, current: 1 });
     this.buf = copyBuffer(rasterizeScene(this.game.cityscape, texts, this.target), new JournalBuffer(640, 350));
     this.buf.journal.length = 0;
   }
@@ -182,7 +194,7 @@ export class LiveMatch {
   /** The board while a player is typing: a copy of the buffer with the Angle/Velocity prompt. */
   idleFrame(angle: number, velocity: number): DenseAttrBuffer {
     const out = copyBuffer(this.buf, new DenseAttrBuffer(640, 350));
-    const t: HudText[] = hudTexts(this.view(), { ...NAMES, current: this.current, angle, velocity });
+    const t: HudText[] = hudTexts(this.view(), { ...this.hudNames, current: this.current, angle, velocity });
     stampHud(out, t.filter((x) => x.row === 2 || x.row === 3), this.target);
     return out;
   }
@@ -204,7 +216,7 @@ export class LiveMatch {
     const pace = new WaitAccumulator(this.playState, this.target);
     const out = doShot(
       buf,
-      { player, angle, velocity, wind: this.game.wind, gorillas: this.gorillas, pace, target: this.target, ...(this.gravity === undefined ? {} : { gravity: this.gravity }) },
+      { player, angle, velocity, wind: this.game.wind, gorillas: this.gorillas, pace, gravity: this.config.gravity, target: this.target },
       (kind) => frames.push({ name: kind, upto: buf.journal.length, waitBefore: pace.take(), plays: pace.takePlays() }),
     );
     const tailPlays = pace.takePlays();

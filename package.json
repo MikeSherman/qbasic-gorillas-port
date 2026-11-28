@@ -24,6 +24,8 @@
     "match-frames": "tsx src/demo/match-frames.ts",
     "gen-matches": "tsx src/tools/gen-matches.ts",
     "ai-match": "tsx src/demo/ai-match.ts",
+    "ui-screens": "tsx src/demo/ui-screens.ts",
+    "ui-frames": "tsx src/demo/ui-frames.ts",
     "check": "npm run typecheck && npm run lint && npm run test"
   },
   "dependencies": {

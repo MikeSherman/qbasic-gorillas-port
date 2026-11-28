@@ -94,12 +94,34 @@ describe('player', () => {
     const off = fakeCtx(0);
     const a = createPlayer(on.ctx, 'qb64');
     const b = createPlayer(off.ctx, 'qb64');
+    a.unlock();
+    b.unlock();
     b.setMuted(true);
     expect(b.toggleMuted()).toBe(false);
     b.toggleMuted();
     expect(b.play(dance)).toBe(a.play(dance));
     expect(off.log).toHaveLength(0);
     expect(on.log).toHaveLength(7);
+  });
+
+  it('queues nothing while the context is still suspended before the first key, then plays normally', () => {
+    const { ctx, log } = fakeCtx(0);
+    const p = createPlayer(ctx, 'qb64');
+    const early = p.play(dance); // the Intro tune, before any key
+    expect(log).toHaveLength(0); // no burst of stale notes on resume
+    expect(early).not.toBeNull(); // the block time is still computed, so the game's timing is unchanged
+    p.unlock();
+    p.play(dance, 10);
+    expect(log).toHaveLength(7);
+    expect(log[0]!.start).toBeGreaterThanOrEqual(10);
+  });
+
+  it('drops a note that is already over instead of playing it late', () => {
+    const { ctx, log } = fakeCtx(5);
+    const p = createPlayer(ctx, 'qb64');
+    p.unlock();
+    p.play(dance, -10);
+    expect(log).toHaveLength(0);
   });
 
   it('is absent without AudioContext (Node tools stay silent)', () => {
@@ -216,10 +238,14 @@ describe('wave shape follows the render target', () => {
 
   it('the player gives Web Audio oscillators the target wave', () => {
     const q = fakeCtx(0);
-    createPlayer(q.ctx, 'qbasic').play(dance);
+    const qp = createPlayer(q.ctx, 'qbasic');
+    qp.unlock();
+    qp.play(dance);
     expect(q.log[0]).toMatchObject({ type: 'square' });
     const t = fakeCtx(0);
-    createPlayer(t.ctx, 'qb64').play(dance);
+    const tp = createPlayer(t.ctx, 'qb64');
+    tp.unlock();
+    tp.play(dance);
     expect(t.log[0]).toMatchObject({ type: 'triangle' });
   });
 });
