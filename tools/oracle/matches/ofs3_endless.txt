@@ -1,0 +1,5 @@
+match ofs3_endless
+# effectively endless off-top flight: seed 17 (wind 0), gravity 0.0001, straight up at 360: returns after about 72 million steps. Run with a time limit (tools\oracle\run-endless.ps1).
+gravity 0.0001
+round seed 17
+throw 90 360

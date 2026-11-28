@@ -183,7 +183,7 @@ export function runMatch(mf: MoveFile, sink: FrameSink, opts: RunOptions = {}): 
 
       const event = (kind: string, data?: Record<string, unknown>): FrameEvent => {
         const ev: FrameEvent = { frame: `r${round}-t${t}-${kind}`, round, throw: t, player, ...data, wind: base.wind, gorillas: base.gorillas };
-        const m = kind.match(/^(?:exp-[ec]|gx\d-)(\d+)$/);
+        const m = kind.match(/^(?:exp-[ec]|gx\d-|top-)(\d+)$/);
         if (m) ev.idx = Number(m[1]);
         return ev;
       };
@@ -204,7 +204,7 @@ export function runMatch(mf: MoveFile, sink: FrameSink, opts: RunOptions = {}): 
         const ev = event(kind, d);
         sink(ev.frame, snapshot(buf), ev);
       };
-      const out = doShot(buf, { player, angle: mv.angle, velocity: mv.velocity, wind: game.wind, gorillas, target, ...(mf.gravity === undefined ? {} : { gravity: mf.gravity }) }, hook);
+      const out = doShot(buf, { player, angle: mv.angle, velocity: mv.velocity, wind: game.wind, gorillas, target, fastTop: !opts.top, ...(mf.gravity === undefined ? {} : { gravity: mf.gravity }) }, hook);
       if (out.hit) {
         scores[out.winner as 1 | 2]++;
         hitRound = true;

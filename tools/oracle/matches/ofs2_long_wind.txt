@@ -1,0 +1,7 @@
+match ofs2_long_wind
+# long off-top flight with a mild wind (seed 2 has wind -3), gravity 5, v 60: leaves the top, drifts and comes back. Seed 2.
+gravity 5
+round seed 2
+throw 80 60
+throw 85 60
+throw 45 60

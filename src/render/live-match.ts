@@ -216,7 +216,7 @@ export class LiveMatch {
     const pace = new WaitAccumulator(this.playState, this.target);
     const out = doShot(
       buf,
-      { player, angle, velocity, wind: this.game.wind, gorillas: this.gorillas, pace, gravity: this.config.gravity, target: this.target },
+      { player, angle, velocity, wind: this.game.wind, gorillas: this.gorillas, pace, gravity: this.config.gravity, target: this.target, fastTop: true },
       (kind) => frames.push({ name: kind, upto: buf.journal.length, waitBefore: pace.take(), plays: pace.takePlays() }),
     );
     const tailPlays = pace.takePlays();

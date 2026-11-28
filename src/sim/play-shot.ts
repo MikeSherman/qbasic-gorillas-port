@@ -35,6 +35,24 @@ const SUN_Y = 25;
 
 export type Player = 1 | 2;
 
+/**
+ * Deliberate deviations for a shot that stays above the top of the screen (PlotShot has no top exit, so the
+ * original just keeps flying and waiting; a tiny gravity makes that weeks). Only with `fastTop` (live display,
+ * tools without `--top`); the exact loop is untouched otherwise. Documented in README.md and
+ * evidence/compare/offscreen-never-returns.md.
+ *  - OFFTOP_FASTFORWARD_AFTER: after this many consecutive steps above the screen the loop skips the exact
+ *    long-double math while a cheap bound proves the step is still above the top and on screen (`t#` is
+ *    still accumulated step by step), and reports no more `top-<S>` frames (they are all the same image).
+ *  - OFFTOP_WAIT_STEPS_CAP: at most this many Rest waits (one 55 ms tick each, about an hour) are reported for one
+ *    flight above the screen; the outcome is the original's, only the waiting is cut.
+ *  - OFFTOP_MAX_STEPS: a flight still above the screen after this many steps (about 5 months of the original's
+ *    pace) ends like a shot that left the screen: no impact, no crater, the next turn. Real QBasic would raise
+ *    Overflow in `(t# * 10) MOD 4` once it came back after 2147483647 steps.
+ */
+export const OFFTOP_FASTFORWARD_AFTER = 2000;
+export const OFFTOP_WAIT_STEPS_CAP = 65536;
+export const OFFTOP_MAX_STEPS = 250_000_000;
+
 /** PUT top-left of the 30x30 gorilla box (GorillaX, GorillaY). */
 export interface GorillaBox {
   x: number;
@@ -197,12 +215,33 @@ export interface PlotShotArgs {
   pace?: Pace;
   /** raster rules; part of gameplay because collision reads the drawn pixels (default qb64) */
   target?: RenderTarget;
+  /** bound a flight above the screen (OFFTOP_* above); leave unset where every top-<S> frame is wanted */
+  fastTop?: boolean;
 }
 
 export interface PlotShotResult {
   /** 0 = no hit, else the gorilla that was hit (1 or 2) */
   playerHit: 0 | Player;
   sunHit: boolean;
+}
+
+/**
+ * True when plain-double arithmetic proves the banana at `t` is still above the top (y# <= 0) and on screen, with a margin far
+ * larger than the long-double rounding difference (relative 1e-9 of the largest term, plus 1 pixel). Conservative: false means
+ * "ask the exact math", never "it left".
+ */
+function aboveTop(sx: number, sy: number, ix: number, iy: number, wind: number, gravity: number, t: number): boolean {
+  const t2 = t * t;
+  const xw = 0.5 * (wind / 5) * t2;
+  const xi = ix * t;
+  const x = sx + xi + xw;
+  const xTol = 1 + 1e-9 * (Math.abs(sx) + Math.abs(xi) + Math.abs(xw));
+  if (!(x - xTol > 3 && x + xTol < SCR_W - 10)) return false;
+  const yi = iy * t;
+  const yg = 0.5 * gravity * t2;
+  const y = sy + (SCR_H / 350) * (-yi + yg);
+  const yTol = 1 + 1e-9 * (Math.abs(sy) + Math.abs(yi) + Math.abs(yg));
+  return y + yTol < 0;
 }
 
 /** FUNCTION PlotShot, mutating `buf`. Hooks fire after the statement named in tools/oracle/FRAMES.md. */
@@ -265,8 +304,26 @@ export function plotShot(buf: DenseAttrBuffer, a: PlotShotArgs, hook?: FrameHook
     pointval = OBJECTCOLOR;
   }
 
+  let topRun = 0; // consecutive steps above the screen (y <= 0, still on screen)
+  let topWaits = 0; // of those, the Rest waits reported to `pace`
   while (!impact && onScreen) {
+    if (a.fastTop && topRun >= OFFTOP_FASTFORWARD_AFTER) {
+      // shortcut: steps that a plain-double bound proves are still above the top and on screen skip the long-double math; t# is
+      // accumulated exactly as below. Upgrade to a worker/analytic jump if OFFTOP_MAX_STEPS ever has to grow.
+      let n = 0;
+      while (topRun + n < OFFTOP_MAX_STEPS && aboveTop(startXPos, startYPos, initXVel, initYVel, wind, gravity, t)) {
+        t += dt;
+        n++;
+      }
+      for (let i = 0; i < n && topWaits < OFFTOP_WAIT_STEPS_CAP; i++, topWaits++) a.pace?.rest(0.02);
+      topRun += n;
+      if (topRun >= OFFTOP_MAX_STEPS) {
+        onScreen = false;
+        break;
+      }
+    }
     a.pace?.rest(0.02); // 1941, every iteration
+    topWaits++;
     if (needErase) {
       needErase = false;
       drawBan(buf, oldx, oldy, oldrot, false);
@@ -277,6 +334,8 @@ export function plotShot(buf: DenseAttrBuffer, a: PlotShotArgs, hook?: FrameHook
     if (x >= SCR_W - 10 || x <= 3 || y >= SCR_H - 3) onScreen = false;
 
     if (onScreen && y > 0) {
+      topRun = 0;
+      topWaits = 0;
       let lookY = 0;
       let lookX = 8 * (2 - player);
       do {
@@ -312,7 +371,8 @@ export function plotShot(buf: DenseAttrBuffer, a: PlotShotArgs, hook?: FrameHook
     } else if (onScreen) {
       // y <= 0: the banana is above the screen. The original draws nothing, but the erase at the top of this
       // iteration already ran, so the board is final for this step. FRAMES.md `top-<S>` (after 2041 END IF).
-      hook?.(`top-${pad(cint(t * 10), 3)}`);
+      topRun++;
+      if (!a.fastTop || topRun <= OFFTOP_FASTFORWARD_AFTER) hook?.(`top-${pad(cint(t * 10), 3)}`);
     }
 
     t += dt;
