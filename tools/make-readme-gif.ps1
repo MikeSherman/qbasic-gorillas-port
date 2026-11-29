@@ -1,12 +1,14 @@
 # Builds docs/images/gameplay.gif from a scripted match. Needs an external ffmpeg (on PATH or -Ffmpeg);
 # ffmpeg is not a dependency of the repo. Run from the repo root:
 #   powershell -File tools/make-readme-gif.ps1 [-Match tools/oracle/matches/b_sun.txt] [-Ffmpeg path\to\ffmpeg.exe]
-# Steps: src/demo/gif-frames.ts writes PNG frames plus a concat list with the original's frame timing,
+# -Ui plays the match through the page's own Flow (names, prompts typed key by key; src/demo/gif-frames-ui.ts) instead of LiveMatch.
+# Steps: src/demo/gif-frames(-ui).ts writes PNG frames plus a concat list with the original's frame timing,
 # then ffmpeg builds an exact palette (palettegen, full stats, no smoothing) and applies it (paletteuse, no dither).
 param(
   [string]$Match = 'tools/oracle/matches/b_sun.txt',
   [string]$Out = 'docs/images/gameplay.gif',
-  [string]$Ffmpeg = ''
+  [string]$Ffmpeg = '',
+  [switch]$Ui
 )
 $ErrorActionPreference = 'Stop'
 if ($Ffmpeg -eq '') {
@@ -16,7 +18,8 @@ if ($Ffmpeg -eq '') {
 }
 $work = Join-Path $env:TEMP 'readme-gif-frames'
 if (Test-Path $work) { Remove-Item $work -Recurse -Force }
-npx.cmd tsx src/demo/gif-frames.ts $Match $work
+$gen = if ($Ui) { 'src/demo/gif-frames-ui.ts' } else { 'src/demo/gif-frames.ts' }
+npx.cmd tsx $gen $Match $work
 if ($LASTEXITCODE -ne 0) { throw 'gif-frames failed' }
 $list = Join-Path $work 'frames.txt'
 $pal = Join-Path $work 'palette.png'
