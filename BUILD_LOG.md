@@ -424,3 +424,8 @@ The reference screenshots were the colour truth while the port was built by eye,
 - One PR adds AGENTS.md, CONTRIBUTING.md, CODE_OF_CONDUCT.md (Contributor Covenant 2.1, contact is the owner via GitHub), SECURITY.md (GitHub private reporting), CHANGELOG.md (Keep a Changelog, unversioned, 0.1.0 baseline), issue templates (bug, parity difference, feature), a PR template with the docs-update rule and parity gates, .editorconfig, and a CI workflow (
 pm ci + 
 pm run check on pull requests and pushes to main). README gains the CI badge, links and a Credits and licence note (GORILLA.BAS is Microsoft's and is not in the repo; no LICENSE file yet, Mike chooses). Report: evidence/compare/repo-conventions.md (gitignored, main checkout).
+
+### Licence and repository metadata (2026-11-29)
+- Mike approved the MIT licence: LICENSE added (Copyright (c) 2026 Mike Sherman), package.json keeps license: MIT. README Credits and licence, CONTRIBUTING, AGENTS, RESUME and CHANGELOG updated; the entry above that says 'no LICENSE file yet' is history and is superseded by this one.
+- GORILLA.BAS stays Microsoft's, outside the repo and outside the licence.
+- Repository description and topics set with gh repo edit (visibility, merge settings and branch protection untouched). Approved issue comments from docs-issues-review.md section 2 were posted. Report: evidence/compare/licence-meta-issues.md (gitignored, main checkout).
