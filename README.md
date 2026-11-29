@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/MikeSherman/qbasic-gorillas-port/actions/workflows/ci.yml/badge.svg)](https://github.com/MikeSherman/qbasic-gorillas-port/actions/workflows/ci.yml)
 
-[Contributing](CONTRIBUTING.md) | [For AI agents](AGENTS.md) | [Changelog](CHANGELOG.md) | [Build log](BUILD_LOG.md) | [Resume guide](RESUME.md) | [Security](SECURITY.md) | [Reports index](docs/reports/README.md)
+[Contributing](CONTRIBUTING.md) | [For AI agents](AGENTS.md) | [Changelog](CHANGELOG.md) | [Architecture](ARCHITECTURE.md) | [How it was built](docs/how-it-was-built.md) | [Build log](BUILD_LOG.md) | [Resume guide](RESUME.md) | [Security](SECURITY.md) | [Reports index](docs/reports/README.md)
 
 ## TL;DR
 
@@ -60,7 +60,7 @@ One canvas and nothing else: no forms, hints or overlays. Everything is typed in
 
 **Which original.** `?target=qbasic` (default) copies real QBasic 1.1: EGA 8x14 text, QBasic's line and circle drawing, square-wave sound. `?target=qb64` copies QB64: 8x16 text, its own drawing, triangle-wave sound. The target is fixed for the match and has no on-screen control.
 
-**For developers.** The whole program flow is headless in `src/ui/flow.ts`, and the React page only draws it. `npm run ui-screens` saves a PNG of each screen. `npm run ui-frames -- <move-file>` plays a scripted match through the page's own flow for `compare-match`; 19 of the 20 matches work, because `p_x87_corners` throws faster than the prompt accepts. Test reports: [ui-oracle-test](docs/reports/ui-oracle-test.md), [ui-oracle-retest](docs/reports/ui-oracle-retest.md). The internals are listed under "UI internals" in "Project layout".
+**For developers.** The whole program flow is headless in `src/ui/flow.ts`, and the React page only draws it. `npm run ui-screens` saves a PNG of each screen. `npm run ui-frames -- <move-file>` plays a scripted match through the page's own flow for `compare-match`; 19 of the 20 matches work, because `p_x87_corners` throws faster than the prompt accepts. Test reports: [ui-oracle-test](docs/reports/ui-oracle-test.md), [ui-oracle-retest](docs/reports/ui-oracle-retest.md). The internals are in [ARCHITECTURE.md](ARCHITECTURE.md#ui-internals).
 
 | | |
 |---|---|
@@ -236,6 +236,8 @@ Campaign 3 (`-Edge -Frac`, i.e. `gen-matches --edge --frac`; `--frac` has its ow
 
 ## Project layout
 
+How the layers fit together, the data flow and the gates: [ARCHITECTURE.md](ARCHITECTURE.md). How the port was built and checked, and what is not verified: [docs/how-it-was-built.md](docs/how-it-was-built.md).
+
 - `src/sim/`: pure, deterministic simulation (no DOM). QBasic RNG with the QB64
   constants (`rng.ts`), skyline and gorilla placement (`cityscape.ts`), pixel-buffer
   collision (`collision.ts`), turn engine (`game.ts`), `doShot` and the frame hooks
@@ -260,18 +262,7 @@ Campaign 3 (`-Edge -Frac`, i.e. `gen-matches --edge --frac`; `--frac` has its ow
 
 ### UI internals
 
-Details of `src/ui/` that the "How to play" section leaves out (a later change moves them into ARCHITECTURE.md):
-
-- The page replaced `GorillaCanvas.tsx` and the old web forms (both stay in git history).
-- Screen sizes: text screens are SCREEN 0, 80x25. Under `qbasic` that is the EGA 8x14 font at 640x350. Under `qb64` it is the 8x16 font at 640x400. The game itself is SCREEN 9, 640x350, 8x14.
-- Setup prompts feed the sim's own APIs: names go through `normalizeName` (`LEFT$` 10), points through `parseRounds`, and gravity into the match's `GameConfig` (HUD, shot physics and the AI use it). GAME OVER shows `finalScores`.
-- Every round is seeded from the clock with `timerSeed`, like `RANDOMIZE (TIMER)`. Under `qb64` the TIMER form is a 1/18.2 s tick as a SINGLE. Under `qbasic` it is DOS time in hundredths.
-- Typed velocities are `CINT`-rounded (half to even). `GetNum#` clears any value above 360 on Enter, in the original and the UI alike, so a velocity above 32767 cannot be typed.
-- Typed text is ASCII 32..126. F is a normal letter while a name is typed. On the Intro, V/P and play-again screens it is the full-screen shortcut.
-- `new Flow({ seed })` keeps a match reproducible for tests and tools. `new Flow({ target: 'qb64' })` selects the QB64 look, the same as `?target=qb64`.
-- Sound: `new Flow({ sound })` receives every `PLAY` (Intro 1391, the GorillaIntro tunes 1289-1339, then the game tunes through `playTimes()`). `OriginalUi` passes the Web Audio player from `src/audio/`; M mutes. One `PlayState` runs through the whole program, so the Intro's `MB` and `T160` carry into the game as in QB64.
-- Under `qbasic` the View Intro follows QBasic's PLAY queue. `ui-frames` writes board frames as `evidence/scene[-qbasic]-<match>-<frame>.attr` (names in `tools/oracle/FRAMES.md`) and fails if its frame names differ from `match-frames`.
-- Reports: `docs/reports/ui-merge-prep.md` (kept differences from the original), `ui-test-fixes.md` (fixes after the independent test), `ui-oracle-test.md`, `ui-oracle-retest.md`.
+See [ARCHITECTURE.md](ARCHITECTURE.md#ui-internals).
 
 ## Conventions
 
@@ -294,6 +285,8 @@ DOSBox-X 2026.10.01 is installed outside the repo. The install's settings, the r
 The game, its design and its source are Microsoft's: **GORILLA.BAS** shipped with QBasic (IBM/Microsoft, 1991). It is **not in this repository** and must not be committed; the oracle and DOS tooling expect you to supply it (and `QBASIC.EXE`) locally, and both are gitignored. This project is a faithful translation of GORILLA.BAS into TypeScript, not an independent rewrite. The author agents read the original source: the banana DATA, the gorilla sprite routine and the game flow were translated (as new TypeScript, not by copying the file), and its line numbers are cited in comments. The translation is verified differentially, not as a black box: instrumented copies of GORILLA.BAS (the harness scripts in `tools/oracle` and `tools/dos` patch a copy of the source to read scripted moves, fix the seed, skip the intro and sound, and dump every frame and banana position) run in QB64 and in real QBasic 1.1 under DOSBox-X, and the port's frames and positions are compared with theirs pixel by pixel. The harness edits only add input, seeding and read-only dump hooks; they were reviewed by reading, and not checked by running the unmodified original side by side (see the Provenance section of `BUILD_LOG.md`, 2026-11-29).
 
 ### Credits
+
+How the work was split between Mike Sherman and the AI agents, and how it was checked: [docs/how-it-was-built.md](docs/how-it-was-built.md).
 
 Full detail and licence texts are in [NOTICE](NOTICE).
 
