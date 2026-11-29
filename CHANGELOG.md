@@ -3,20 +3,28 @@
 All notable changes to this project are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-The project is **unversioned**. No release has been tagged. `0.1.0` below is the version
-in `package.json`, used as a single baseline for everything on `main` up to the date shown.
+Versions follow [Semantic Versioning](https://semver.org/). `0.1.0` is the first release
+(signed tag `0.1.0`, no `v` prefix) and covers everything on `main` up to 2026-11-29.
 The detailed, dated record (with measurements) is [`BUILD_LOG.md`](BUILD_LOG.md); the PR
 numbers refer to
 [MikeSherman/qbasic-gorillas-port](https://github.com/MikeSherman/qbasic-gorillas-port).
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-11-29
+
 ### Changed
-- Issue #187 (pre-public review 2): RESUME and BUILD_LOG no longer say the owner must write a role or reason sentence (he left them out on purpose); fixed a duplicated fragment in the README layout list; removed internal research tags from code comments; ng.ts now says what is tested against real QBasic (single-precision TIMER seeds); the src/sim wording in CONTRIBUTING, AGENTS and README says it imports pure render helpers; removed the unused andomPlayer; the slowest unit test file runs about 20 s instead of 51 s (hit-rate check against a fixed threshold instead of a random baseline); long paragraphs in RESUME and docs/oracle-and-targets.md split.
+- Issue #187 (pre-public review 2): RESUME and BUILD_LOG no longer say the owner must write a role or reason sentence (he left them out on purpose); fixed a duplicated fragment in the README layout list; removed internal research tags from code comments; `rng.ts` now says what is tested against real QBasic (single-precision TIMER seeds); the src/sim wording in CONTRIBUTING, AGENTS and README says it imports pure render helpers; removed the unused `randomPlayer`; the slowest unit test file runs about 20 s instead of 51 s (hit-rate check against a fixed threshold instead of a random baseline); long paragraphs in RESUME and docs/oracle-and-targets.md split.
 - Pre-public code tidy (issue #184): removed the unused `step()` turn engine, `src/sim/trajectory.ts` and the `npm run demo`, `match` and `ai-match` tools; ESLint config in flat `defineConfig` form; `npm run typecheck` also covers `tools/**/*.ts` and `vite.config.ts` (`tsconfig.tools.json`); PR and issue numbers dropped from code comments; `package.json` metadata; page title `QBasic Gorillas port` and a favicon.
 - Pre-public docs and provenance fixes (issue #183): NOTICE and README credits name the reproduced screen text, tune strings and sprite DATA; README first screen reworded (measured claim, plain glosses, keyboard note); README sections moved to `docs/fidelity-and-status.md` and `docs/oracle-and-targets.md`; new `docs/project-history.md`; CONTRIBUTING exempts outside contributors from the three-docs rule and lists what needs no oracle files; `Assisted-by:` trailer convention in CONTRIBUTING and AGENTS.md; `credit-soak` wording removed.
 - Dependencies (issue #175): added `.github/dependabot.yml` (npm and github-actions, weekly; eslint and typescript majors ignored). vitest 2 -> 5, vite 6 -> 8, @vitejs/plugin-react 4 -> 6, in-range updates in the lockfile; `npm audit` 12 -> 0 vulnerabilities. `vite.config.ts` sets `test.testTimeout` to 120 s (vitest 5 fails synchronous tests over 5 s). `engines.node` is `>=22.12` (vite 8 and vitest 5 need it). Workflows use checkout@v7 and setup-node@v7. Left out: eslint 10 (new no-useless-assignment errors in `src/sim/play-shot.ts` and two tools files) and typescript 7 (typescript-eslint does not support it).
 - Tab title is now `qbasic-gorillas-port`. `pages.yml` keeps only `contents: read` at top level; `pages: write` and `id-token: write` moved to the deploy job. `package.json` has `engines.node >=22` and there is a `.nvmrc` (22). Removed `docs/dos/dosbox-x.mike.conf` (only docs mentioned it; `dosbox-x.pinned.conf` and `docs/dos/dosbox-x-settings.md` stay) (issue #173).
+- The live game plays through the same `doShot` path that the oracle comparison checks
+  (#61).
+- The `qbasic` target follows real QBasic's TIMER, SINGLE `.1` and `9.8`, and 64-bit
+  intermediates in the banana path (#140, #148).
+- Throws that stay above the screen are bounded in the live display; this is a documented
+  deviation (#150).
 
 ### Added
 - CI now runs `npm run build` after `npm run check`. New `.github/workflows/pages.yml` builds with Vite (base `/qbasic-gorillas-port/`, set only in that workflow) and deploys to GitHub Pages; it is `workflow_dispatch` only, so it does nothing until Pages is enabled and the workflow is run by hand (issue #171).
@@ -30,11 +38,6 @@ numbers refer to
 - Repository conventions: `AGENTS.md`, `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`,
   `SECURITY.md`, this changelog, issue and pull request templates, a CI workflow and
   `.editorconfig`.
-
-## [0.1.0] - 2026-11-28 (baseline, not tagged)
-
-### Added
-- docs/how-it-was-built.md (an account of the method, the oracle edits, the gates, the campaigns, the independent reviewers, signing and what is not verified) and ARCHITECTURE.md (layers, target setting, data flow, tools and gates; the README's UI internals list moved into it), linked from the README and the reports index (issue #169). Docs only.
 - Deterministic simulation core: QBasic RNG, skyline and gorilla placement, pixel-buffer
   collision, turn engine, headless demo and snapshot tools (2026-10-30, #2 to #40).
 - Pixel-diff tooling against the original: `npm run compare` and `compare-match`
@@ -57,14 +60,6 @@ numbers refer to
   canvas, Tab for AI vs AI, full screen and mute keys that draw nothing (#69).
 - Pester tests for the campaign runner (#142, #144).
 
-### Changed
-- The live game plays through the same `doShot` path that the oracle comparison checks
-  (#61).
-- The `qbasic` target follows real QBasic's TIMER, SINGLE `.1` and `9.8`, and 64-bit
-  intermediates in the banana path (#140, #148).
-- Throws that stay above the screen are bounded in the live display; this is a documented
-  deviation (#150).
-
 ### Fixed
 - Banana x and y are bit-exact against QB64 using x87-style cos and sin (#59, #70).
 - Compare tools fail on zero frames, duplicate frames, blank frames and missing oracle
@@ -80,4 +75,5 @@ numbers refer to
 - CGA mode is out of scope; the target is EGA `SCREEN 9`, 640x350.
 - `GORILLA.BAS` is Microsoft's and is not in this repository.
 
-[Unreleased]: https://github.com/MikeSherman/qbasic-gorillas-port/commits/main
+[Unreleased]: https://github.com/MikeSherman/qbasic-gorillas-port/compare/0.1.0...main
+[0.1.0]: https://github.com/MikeSherman/qbasic-gorillas-port/releases/tag/0.1.0
