@@ -2,11 +2,63 @@
 
 [![CI](https://github.com/MikeSherman/qbasic-gorillas-port/actions/workflows/ci.yml/badge.svg)](https://github.com/MikeSherman/qbasic-gorillas-port/actions/workflows/ci.yml)
 
-[Contributing](CONTRIBUTING.md) | [For AI agents](AGENTS.md) | [Changelog](CHANGELOG.md) | [Build log](BUILD_LOG.md) | [Resume guide](RESUME.md) | [Security](SECURITY.md)
+[Contributing](CONTRIBUTING.md) | [For AI agents](AGENTS.md) | [Changelog](CHANGELOG.md) | [Build log](BUILD_LOG.md) | [Resume guide](RESUME.md) | [Security](SECURITY.md) | [Reports index](docs/reports/README.md)
 
-A JS/TS/React port of IBM QBasic **GORILLA.BAS** (1991), checked pixel by pixel
-against the original running under QB64 and under real QBasic 1.1 (DOSBox-X). Built as a showcase of agentic,
-test-driven development.
+A TypeScript/React port of IBM QBasic **GORILLAS** (GORILLA.BAS, 1991) that is checked pixel by pixel against the original binaries.
+
+![The GorillaIntro screen, "STARRING: Alice AND Bob", with the two gorillas](docs/images/02-starring.png)
+
+*Rendered headlessly by the port's own code under the `qbasic` target, with the names typed through the real prompts.*
+
+**Why this is hard.** The original has no specification. The port has to match its floating-point maths and its random numbers bit for bit, because the collision test reads the pixels that were drawn, so a one-bit difference changes who wins. The two original runtimes also disagree with each other: QB64 and real QBasic 1.1 draw lines and circles differently and use different fonts, TIMER and sound. So the port is checked against both binaries, and it has a render target for each (`qbasic`, the default, and `qb64`).
+
+**What this demonstrates.**
+- Black-box reverse engineering against an oracle: capture frames from the real programs, commit hashes and fixtures, and make the test suite fail on any drift.
+- Deterministic simulation: a pure, headless `src/sim` with a QBasic-compatible RNG and x87 long-double arithmetic.
+- Test design: 20 scripted matches, whole-game campaigns of random matches (159 against real QBasic, 486 against QB64), and event checks on banana positions as hex bits, because pixel equality can hide float drift.
+- An AI-agent workflow with a paper trail: every change has an issue, a branch, a pull request and a signed squash merge, and the build log and resume guide let a cold session continue.
+
+**Who did what.** Mike Sherman directed the work, set the rules, made the decisions and reviewed the results. AI coding agents (Kiro Crew, working under a conductor session) wrote the code and the tests. The agents also read the original GORILLA.BAS source while doing it; see the credits section at the end.
+
+**What is and is not verified.**
+
+| claim | reproduce it from a clone with `npm run check` | needs local material (GORILLA.BAS, QB64, DOSBox-X, QBASIC.EXE) |
+|---|---|---|
+| Opening frames, 0 differing pixels | yes, against committed fixtures (seeds 2024 and 7) | re-capturing the oracle frames; the other seeds |
+| 20 scripted matches, frame hashes and banana and impact bits | yes, the hashes are committed (QB64 and real QBasic) | re-capturing the 8,785 QB64 and 10,019 DOS frames |
+| Real-QBasic banana arithmetic, TIMER seeds, RNG | yes, against committed numeric fixtures | re-running the probes |
+| UI text screens and page frames | the `src/ui` tests only | the 0 px comparison with real QBasic's text memory (55 frames) |
+| Whole-game campaigns (159 and 486 games) | no, only the summary tables in `docs/campaigns/` | all of it |
+| Sound heard on the page, page pacing in a browser | no | not checked by ear or by a person; WAVs were listened to |
+
+Details and the known deviations are under "How faithful is it?" below.
+
+## How to play
+
+There is no hosted demo yet. You need Node 22 or newer and npm.
+
+```bash
+npm ci
+npm run dev        # http://127.0.0.1:5173
+```
+
+The page is one canvas and looks like the original. Type the angle, press Enter, type the velocity, press Enter, as in the original (a name and points prompt come first). Other keys:
+
+| key | does |
+|---|---|
+| **Tab** at the intro | AI vs AI (the one thing the original does not have) |
+| **F**, **Alt+Enter** or a double-click | full screen (draws nothing) |
+| **M** | mute (draws nothing) |
+
+`?target=qbasic` (default) or `?target=qb64` in the URL picks which original to reproduce; it is fixed for the match and has no on-screen control. On Windows PowerShell use `npm.cmd` when you pass flags after `--`.
+
+| | |
+|---|---|
+| ![Intro screen](docs/images/01-intro.png) | ![Opening scene, Alice's turn](docs/images/03-opening-scene.png) |
+| ![A banana in flight](docs/images/04-banana-flight.png) | ![The banana reaches Bob](docs/images/05-banana-at-target.png) |
+| ![Bob is hit, Alice dances, the building has a crater](docs/images/06-hit-and-dance.png) | |
+
+All six images come from `npm run readme-shots` (headless, `qbasic` target, seed 2024, Alice and Bob typed through the real prompts). No GIF: nothing installed here writes one and a new dependency was not worth it.
 
 > **Attribution and licence:** a faithful TypeScript translation of QBasic's
 > GORILLA.BAS (IBM/Microsoft, 1991), checked pixel by pixel against QB64 and real
@@ -97,29 +149,30 @@ and gravity go into the match's `GameConfig` (HUD, shot physics and the AI use i
 
 ### npm scripts
 
-| script | what it does |
-|---|---|
-| `npm run dev` | Vite dev server on 127.0.0.1 (the original-style canvas game) |
-| `npm run build` | `tsc -b` then `vite build` into `dist/` |
-| `npm run preview` | serve the production build |
-| `npm test` | `vitest run` |
-| `npm run test:watch` | vitest in watch mode |
-| `npm run lint` | ESLint |
-| `npm run typecheck` | `tsc --noEmit` |
-| `npm run check` | typecheck + lint + test |
-| `npm run test:runner` | Pester tests of `tools/campaign/run-campaign.ps1` (Windows PowerShell 5.1, built-in Pester 3.4; stub capture and npm, no QB64/DOSBox-X; about 20 s, so not part of `check`) |
-| `npm run demo [-- seed angle velocity]` | headless ASCII picture of one throw (default seed 2024, 45 deg, v55) |
-| `npm run timing [-- <move-file>]` | wall time per throw of a scripted match under the original's Rest/PLAY pacing (headless) |
-| `npm run sound-wavs` | renders the original's tunes to `evidence/compare/audio/*.wav` (`<tune>-qbasic.wav` square wave and `<tune>-qb64.wav` QB64 triangle) so they can be listened to |
-| `npm run ui-screens` | writes a PNG per text screen of the original-style UI (headless) |
-| `npm run match` | full-match replay printed as text |
-| `npm run ai-match` | two AIs play a match, printed as text |
-| `npm run snapshot [-- seed] [--target qb64\|qbasic]` | headless PNG and `.attr` of the opening scene into `evidence/` (default seed 2024); qbasic writes `scene-qbasic-<seed>.*` |
-| `npm run match-frames -- <move-file> [--ban-every k] [--out dir] [--target qb64\|qbasic] [--strict] [--top]` | plays a move file (see `tools/oracle/FRAMES.md`; labels stress values the original cannot produce, `--strict` rejects them) and writes every named frame (`--top` adds the `top-<S>` frames while the banana is above the screen) as `evidence/scene-<match>-<frame>.attr` plus events JSON |
-| `npm run ui-frames -- <move-file> [--target qb64\|qbasic] [--ban-every k] [--top] [--out dir]` | same frame files as `match-frames`, but the pixels come from the page's `Flow` driven with typed keys (`src/ui`); refuses a match with velocity above 360; fails if its frame names differ from `match-frames` |
-| `npm run compare -- <seed> [--nohud] [--target qb64\|qbasic]` | pixel diff of one oracle opening frame against the port's, with per-region counts |
-| `npm run compare-match -- <match> [--target qb64\|qbasic] [--oracle-dir dir]` | pairs the oracle and port frames of a match, prints a per-frame table and an events diff; exit 1 on any difference |
-| `npm run gen-matches -- --seed S --count N --out dir` | writes random whole-game move files for the campaign (see below) |
+| script | what it does | needs oracle files |
+|---|---|---|
+| `npm run dev` | Vite dev server on 127.0.0.1 (the original-style canvas game) | no |
+| `npm run build` | `tsc -b` then `vite build` into `dist/` | no |
+| `npm run preview` | serve the production build | no |
+| `npm test` | `vitest run` | no |
+| `npm run test:watch` | vitest in watch mode | no |
+| `npm run lint` | ESLint | no |
+| `npm run typecheck` | `tsc --noEmit` | no |
+| `npm run check` | typecheck + lint + test | no |
+| `npm run test:runner` | Pester tests of `tools/campaign/run-campaign.ps1` (Windows PowerShell 5.1, built-in Pester 3.4; stub capture and npm, no QB64/DOSBox-X; about 20 s, so not part of `check`) | no (Windows PowerShell 5.1 only) |
+| `npm run demo [-- seed angle velocity]` | headless ASCII picture of one throw (default seed 2024, 45 deg, v55) | no |
+| `npm run timing [-- <move-file>]` | wall time per throw of a scripted match under the original's Rest/PLAY pacing (headless) | no |
+| `npm run sound-wavs` | renders the original's tunes to `evidence/compare/audio/*.wav` (`<tune>-qbasic.wav` square wave and `<tune>-qb64.wav` QB64 triangle) so they can be listened to | no |
+| `npm run ui-screens` | writes a PNG per text screen of the original-style UI (headless) | no |
+| `npm run readme-shots [-- out dir]` | writes the README screenshots to `docs/images/` (headless, qbasic target, names Alice and Bob typed through the real prompts) | no |
+| `npm run match` | full-match replay printed as text | no |
+| `npm run ai-match` | two AIs play a match, printed as text | no |
+| `npm run snapshot [-- seed] [--target qb64\|qbasic]` | headless PNG and `.attr` of the opening scene into `evidence/` (default seed 2024); qbasic writes `scene-qbasic-<seed>.*` | no |
+| `npm run match-frames -- <move-file> [--ban-every k] [--out dir] [--target qb64\|qbasic] [--strict] [--top]` | plays a move file (see `tools/oracle/FRAMES.md`; labels stress values the original cannot produce, `--strict` rejects them) and writes every named frame (`--top` adds the `top-<S>` frames while the banana is above the screen) as `evidence/scene-<match>-<frame>.attr` plus events JSON | no |
+| `npm run ui-frames -- <move-file> [--target qb64\|qbasic] [--ban-every k] [--top] [--out dir]` | same frame files as `match-frames`, but the pixels come from the page's `Flow` driven with typed keys (`src/ui`); refuses a match with velocity above 360; fails if its frame names differ from `match-frames` | no |
+| `npm run compare -- <seed> [--nohud] [--target qb64\|qbasic]` | pixel diff of one oracle opening frame against the port's, with per-region counts | yes (`evidence/oracle` or `evidence/dos/frames`) |
+| `npm run compare-match -- <match> [--target qb64\|qbasic] [--oracle-dir dir]` | pairs the oracle and port frames of a match, prints a per-frame table and an events diff; exit 1 on any difference | yes (`evidence/oracle` or `evidence/dos/frames`) |
+| `npm run gen-matches -- --seed S --count N --out dir` | writes random whole-game move files for the campaign (see below) | no |
 
 `npx tsx src/demo/live-frames.ts [seed] [out dir]` renders PNGs of the live canvas
 path headlessly (no npm script).
