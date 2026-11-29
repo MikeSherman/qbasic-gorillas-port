@@ -1,10 +1,10 @@
 # Builds docs/images/gameplay.gif from a scripted match. Needs an external ffmpeg (on PATH or -Ffmpeg);
 # ffmpeg is not a dependency of the repo. Run from the repo root:
-#   powershell -File tools/make-readme-gif.ps1 [-Match tools/oracle/matches/c_hit_round2.txt] [-Ffmpeg path\to\ffmpeg.exe]
+#   powershell -File tools/make-readme-gif.ps1 [-Match tools/oracle/matches/b_sun.txt] [-Ffmpeg path\to\ffmpeg.exe]
 # Steps: src/demo/gif-frames.ts writes PNG frames plus a concat list with the original's frame timing,
 # then ffmpeg builds an exact palette (palettegen, full stats, no smoothing) and applies it (paletteuse, no dither).
 param(
-  [string]$Match = 'tools/oracle/matches/c_hit_round2.txt',
+  [string]$Match = 'tools/oracle/matches/b_sun.txt',
   [string]$Out = 'docs/images/gameplay.gif',
   [string]$Ffmpeg = ''
 )
