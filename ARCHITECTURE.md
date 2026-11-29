@@ -105,3 +105,7 @@ Committed fixtures let a plain clone run the parity gates without any original:
 - `src/ui/` tests: the page draws only what the original draws, plus Tab for AI vs AI.
 
 [`AGENTS.md`](AGENTS.md) says a change that turns one of these red is wrong until proven otherwise: no fixture or hash is updated to make a gate pass, and `src/` is not changed to fix the oracle.
+
+## Publishing a demo (GitHub Pages)
+
+`.github/workflows/pages.yml` builds the page with `--base=/qbasic-gorillas-port/` and deploys it to GitHub Pages. It runs only by hand (`workflow_dispatch`), so nothing is published yet. To turn it on, the repository owner opens Settings, Pages, Source: GitHub Actions, then runs the "Pages" workflow from the Actions tab. GitHub Pages on a private repository needs a paid plan, so this waits until the repository is public. Once a demo is live, the README should link to it first.

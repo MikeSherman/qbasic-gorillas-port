@@ -10,7 +10,7 @@ Coverage numbers below come from the 320 move files in `evidence/compare/whole-g
 
 | # | Sev | Finding |
 |---|---|---|
-| 1 | HIGH | `RESUME.md` is stale and wrong in places (says origin/main 17152a4, `feat/original-ui` "local, not on origin", 9 matches). The cold-start doc is the one thing a credit-out recovery relies on. |
+| 1 | HIGH | `RESUME.md` is stale and wrong in places (says origin/main 17152a4, `feat/original-ui` "local, not on origin", 9 matches). The cold-start doc is the one thing a recovery after an interrupted session relies on. (Wording changed on 2026-11-29, issue #183; the original said "credit-out recovery".) |
 | 2 | HIGH | PR #69 is no longer mergeable: GitHub says `CONFLICTING/DIRTY` against main e93a714. Only `BUILD_LOG.md` conflicts (trial merge), so it is cheap, but `ui-wiring.md` says "rebased on fcf42d2" and main moved with #80. |
 | 3 | MED | The campaign never exercises gravity, names, rounds, velocity 0/1, decimal angles other than `.5`, angle 0/90/180, or velocity 200+. Those are only covered by the 15 hand-written matches (one throw set each). |
 | 4 | MED | x87 `cosSin` is a model (correctly rounded cos to 64 bits, then 53), tuned and validated on ~2500 throws, but it is not proven to be what the CPU does, and the angle values that would discriminate (90, 180) are not discriminated by any capture. |

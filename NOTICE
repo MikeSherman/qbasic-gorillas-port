@@ -18,6 +18,10 @@ under their own terms.
    names). The GORILLA.BAS file itself is never committed (*.BAS and *.bas are
    gitignored). It remains Microsoft's; this repository grants no rights to it. The
    banana DATA values are in src/render/banana.ts.
+   Some of the original's expressive content is reproduced as it is, not rewritten: the
+   on-screen text (the intro and instruction screens, the prompts, and the line
+   "Copyright (C) IBM Corporation 1991" in src/ui/flow.ts), the tune strings in
+   src/ui/flow.ts, and the sprite and banana DATA. The MIT licence does not cover them.
    The qbasic target's 8x14 font table (src/render/font8x14-qbasic.ts) was generated
    from real QBasic's own screen output, not copied from a font file.
 
