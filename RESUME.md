@@ -1,15 +1,16 @@
 # RESUME - cold-start recovery for qbasic-gorillas-port
 
 **Purpose:** lets a fresh session (no conversation memory) pick up this build if it
-was interrupted, for example when credits ran out. Treat this file, the repo git state
-and the Kiro Crew session ledger as authoritative, not any chat recollection. Paths under `evidence/` (including `evidence/compare/*.md` and `evidence/reference/`) are gitignored and exist only on the author's machine (local only); a fresh clone does not have them. The reports a resumer needs are copied to `docs/reports/`.
+was interrupted, for example when an agent session ended before the work was done. Treat this file, the repo git state
+and the agent tool's session ledger as authoritative, not any chat recollection. Paths under `evidence/` (including `evidence/compare/*.md` and `evidence/reference/`) are gitignored and exist only on the author's machine (local only); a fresh clone does not have them. The reports a resumer needs are copied to `docs/reports/`.
 
 ## What this project is
 A JS/TS/React port of IBM QBasic **GORILLA.BAS** (1991), compared pixel by pixel with
 the original compiled by QB64 and real QBasic 1.1 under DOSBox-X. A faithful translation of GORILLA.BAS (credits in `NOTICE`); the original `.BAS` is never
-committed. This run is a credit-soak prototype and research base for a later guided v2.
+committed. (The "credit-soak prototype" description of the first plan was removed on 2026-11-29, issue #183; the project is a finished port.)
 
 ## State (2026-11-29; run `git log origin/main --oneline -15` for the exact head, no sha is pinned here)
+- Pre-public fixes (issues #183 and #184, review in the local `evidence/compare/pre-public-review.md`): PR A (docs and provenance) is the first; PR B (code tidy: delete the `step()` engine and its demos, lint config, typecheck of `tools/`, package.json metadata, page title) follows it. After PR A the README is short; the measurements and deviations live in `docs/fidelity-and-status.md`, the targets, oracle captures and campaigns in `docs/oracle-and-targets.md`, and `docs/project-history.md` links BUILD_LOG, RESUME and the reports. Commits written by an agent carry an `Assisted-by:` trailer. Counts on 2026-11-29: 129 commits on main, 107 PRs (101 merged), 77 issues. Still Mike's to supply: a first-person role sentence and the reason for the project.
 - CI and Pages (issue #171): ci.yml also runs `npm run build`. `.github/workflows/pages.yml` is committed but inert (workflow_dispatch only). Mike turns it on with Settings -> Pages -> Source: GitHub Actions, then runs the workflow; a private repo needs a paid plan, so this waits for the repo to go public. Dependencies (issue #175): vitest 5, vite 8, plugin-react 6; eslint 10 and typescript 7 are held back (reasons in BUILD_LOG); `.github/dependabot.yml` is weekly for npm and actions; `engines.node` is `>=22.12`. `package.json` has `engines.node >=22` and `.nvmrc` is 22 (issue #173); `docs/dos/dosbox-x.mike.conf` was removed, `dosbox-x.pinned.conf` is the DOSBox-X profile.
 - How it was built and architecture (issue #169): docs/how-it-was-built.md (who did what, the method, the oracle edits, the gates, campaigns, independent reviewers, signing and the re-sign, what is not verified) and ARCHITECTURE.md (layers, target setting, data flow, tools, gates). The README's UI internals list now lives in ARCHITECTURE.md. Their counts (97 PRs, 71 issues, 125 verified commits, 645 games = 159 + 486, 8,785 and 10,019 frames) are from gh on 2026-11-29 and docs/campaigns/README.md; refresh them when they move.
 - README TL;DR (issue #167): four bullets under the title (what, how close, play it, how it was built); the old "Original-style UI" section is folded into "How to play", its internals are in `ARCHITECTURE.md` (they were a README list until issue #169), "Quick start" is only `npm ci` and `npm run check`. Numbers in the TL;DR: 645 games = 159 real QBasic + 486 QB64 (320 + 120 + 46), 20 scripted matches. Keep them in step with `docs/campaigns/README.md`.
@@ -76,7 +77,7 @@ committed. This run is a credit-soak prototype and research base for a later gui
 3. `npm install` if `node_modules` is missing, then `npm run check`.
 4. To use the oracle you need `qb64\qb64.exe` and `evidence\oracle\GORILLA.BAS`; see
    `tools/oracle/README.md`. Re-capture instead of trusting old `.attr` files (check mtimes).
-5. Pick the next item (README "Status, known deviations and what is not done"), open an issue, branch, work, update the three
+5. Pick the next item (`docs/fidelity-and-status.md` "Status, known deviations and what is not done"), open an issue, branch, work, update the three
    docs, PR, rebase, squash-merge.
 6. If a shell command hangs for more than 30 s, stop and say so; do not re-fire it.
 

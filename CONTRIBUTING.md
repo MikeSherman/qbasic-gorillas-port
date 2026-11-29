@@ -20,6 +20,22 @@ npm run dev        # the game at http://127.0.0.1:5173
 That is enough to work on everything in `src/` and to run the committed tests. On Windows
 PowerShell use `npm.cmd` when you pass flags after `--`.
 
+## What you can change without the oracle files
+
+Everything under `src/` and its tests runs from a plain clone with `npm ci` and `npm run check`.
+You do not need GORILLA.BAS, QB64, DOSBox-X or QBASIC.EXE for any of these:
+
+- Game logic, rendering and the page (`src/sim/`, `src/render/`, `src/ui/`, `src/audio/`), as long as
+  the committed parity gates stay green (they check against committed fixtures and hashes).
+- Unit tests, test helpers and lint or type fixes.
+- Documentation, including the README, `ARCHITECTURE.md` and `docs/`.
+- CI workflows, `package.json` scripts and the headless tools that read committed data
+  (`npm run ui-screens`, `npm run readme-shots`, `npm run sound-wavs`).
+
+You do need the oracle files (and a Windows machine) to re-capture oracle frames, run
+`npm run compare` or `compare-match`, or run the campaigns in `tools/campaign/`. If your change
+could alter pixels or banana positions, say so in the PR; a maintainer can run the comparison.
+
 ## Running tests
 
 - `npm test` runs vitest. `npm run test:watch` watches.
@@ -51,16 +67,18 @@ your machine. Without them you can still run every committed test. If your chang
 new oracle capture, say so in the PR and attach the report; a maintainer can run it.
 
 Two render targets exist, `qbasic` (default) and `qb64`. They differ in font, LINE and CIRCLE
-rasterisation and in sound waveform. See the README sections "Render target" and
-"Comparing against the QB64 oracle".
+rasterisation and in sound waveform. See [`docs/oracle-and-targets.md`](docs/oracle-and-targets.md)
+("Render target" and "Comparing against the QB64 oracle").
 
 ## Branches and pull requests
 
 - Open an issue first (or link one). Work on a feature branch; do not push to `main`.
 - Name branches by intent: `feat/...`, `fix/...`, `docs/...`, `test/...`, `chore/...`.
 - Open a PR against `main`. It is **squash-merged**; the PR title becomes the commit.
-- Update `README.md`, `BUILD_LOG.md` and `RESUME.md` in the same PR if anything they say
-  changes (counts, scripts, state, links). Review them even when you think nothing changed.
+- Maintainers update `README.md`, `BUILD_LOG.md` and `RESUME.md` in the same PR for their own
+  changes (counts, scripts, state, links), and review them even when nothing changed. **Outside
+  contributors are exempt:** you do not need to touch those three files. A maintainer will fold
+  your change into them before or at merge.
 - Do not change a parity gate (hash, fixture, tolerance) to make it pass. If you believe the
   original differs from the gate, open an issue with the evidence.
 - Keep a PR to one change. New logic comes with a test; a bug fix comes with a test that
@@ -80,6 +98,13 @@ docs(dos): re-measure intro tunes 1319/1331 in real QBasic, add PLAY queue probe
 Types in use: `feat`, `fix`, `test`, `docs`, `chore`. Scopes: `sim`, `ui`, `audio`, `dos`,
 `campaign`, `live`, `render`. The subject is imperative and lower-case. The body says what
 was measured, not only what changed. Older subjects have no type (for example "Whole-game campaign under the qbasic target (#133)"). Commits are signed locally with Mike's GPG key and GitHub signs the squash merges; a commit made unsigned will not match the rest of `main`. No force-push or history rewrite (Mike's one-off re-sign of 2026-11-29 excepted).
+
+### AI-assisted commits
+
+If an AI tool wrote or substantially shaped a commit, add an `Assisted-by:` trailer after the
+message body, naming the tool, for example `Assisted-by: Kiro Crew (agent session)`. Use the tool
+name, not a person. Human-only commits need no trailer. Existing history is not rewritten, so
+older agent-written commits have no trailer.
 
 ## Code style
 

@@ -97,7 +97,8 @@ in an issue and change the gate in its own reviewed PR.
 - **Feature branch, then PR, then squash merge.** Open or link an issue first. Merge with
   `gh pr merge <n> --squash` only. Never push to `main`, not even for docs; the host blocks it.
 - **Update `README.md`, `BUILD_LOG.md` and `RESUME.md` before every merge**, in the same PR,
-  even if the answer is "nothing changed" (check the counts, links and "state" lines).
+  even if the answer is "nothing changed" (check the counts, links and "state" lines). This rule is for maintainers and agents; outside contributors are exempt (see `CONTRIBUTING.md`).
+- Put an `Assisted-by:` trailer on every commit an AI agent writes, naming the tool (for example `Assisted-by: Kiro Crew (agent session)`). Do not rewrite old commits to add it.
 - Rebase on `origin/main` just before the merge; other sessions edit the docs too.
 - Commit with `git commit -F <file>` (write the message to a file first). Do not chain a
   commit and a push in one command.

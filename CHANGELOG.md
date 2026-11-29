@@ -12,6 +12,7 @@ numbers refer to
 ## [Unreleased]
 
 ### Changed
+- Pre-public docs and provenance fixes (issue #183): NOTICE and README credits name the reproduced screen text, tune strings and sprite DATA; README first screen reworded (measured claim, plain glosses, keyboard note); README sections moved to `docs/fidelity-and-status.md` and `docs/oracle-and-targets.md`; new `docs/project-history.md`; CONTRIBUTING exempts outside contributors from the three-docs rule and lists what needs no oracle files; `Assisted-by:` trailer convention in CONTRIBUTING and AGENTS.md; `credit-soak` wording removed.
 - Dependencies (issue #175): added `.github/dependabot.yml` (npm and github-actions, weekly; eslint and typescript majors ignored). vitest 2 -> 5, vite 6 -> 8, @vitejs/plugin-react 4 -> 6, in-range updates in the lockfile; `npm audit` 12 -> 0 vulnerabilities. `vite.config.ts` sets `test.testTimeout` to 120 s (vitest 5 fails synchronous tests over 5 s). `engines.node` is `>=22.12` (vite 8 and vitest 5 need it). Workflows use checkout@v7 and setup-node@v7. Left out: eslint 10 (new no-useless-assignment errors in `src/sim/play-shot.ts` and two tools files) and typescript 7 (typescript-eslint does not support it).
 - Tab title is now `qbasic-gorillas-port`. `pages.yml` keeps only `contents: read` at top level; `pages: write` and `id-token: write` moved to the deploy job. `package.json` has `engines.node >=22` and there is a `.nvmrc` (22). Removed `docs/dos/dosbox-x.mike.conf` (only docs mentioned it; `dosbox-x.pinned.conf` and `docs/dos/dosbox-x-settings.md` stay) (issue #173).
 

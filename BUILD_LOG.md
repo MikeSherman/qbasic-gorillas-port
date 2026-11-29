@@ -1,8 +1,8 @@
 # Build Log — qbasic-gorillas-port
 
-Chronological record of the unattended agentic build, for analysis later.
+Chronological record of the agent-built port, for analysis later. Most entries were written while AI coding agents worked largely without supervision, so later entries correct earlier ones.
 Entries are dated snapshots: later entries override earlier ones, and files they name (for example `loop.ts`, `GorillaCanvas.tsx`, the web forms) may no longer exist. Paths under `evidence/` (including `evidence/compare/*.md` and `evidence/reference/`) are gitignored and exist only on the author's machine (local only); a fresh clone does not have them. The reports a resumer needs are copied to `docs/reports/`.
-This run is a **credit-soak prototype + research base** for a later guided v2.
+Correction (2026-11-29, issue #183): this line used to call the project a "credit-soak prototype + research base for a later guided v2". That described the first plan and is out of date. The project is now a finished faithful port with a documented verification method; see `README.md` and `docs/how-it-was-built.md`.
 
 - Repo: https://github.com/MikeSherman/qbasic-gorillas-port
 - Local: a clone of the repo (any path)
@@ -482,3 +482,13 @@ The reference screenshots were the colour truth while the port was built by eye,
 - vitest 5 failed 6 long synchronous tests on its 5 s default timeout (vitest 2 did not enforce it); fixed with testTimeout 120 s in vite.config.ts, not by editing tests. engines.node raised to >=22.12 to match vite 8 / vitest 5.
 - Skipped: eslint 10 (6 -> 4 errors from the new no-useless-assignment rule in src/sim/play-shot.ts, tools/dos/qbasic-line.mjs, raster-rules.mjs; fixing means touching sim code for lint) and typescript 7 (typescript-eslint throws that it does not support TS 7.0). Dependabot ignores those two majors.
 - Dependabot alerts and security updates enabled with gh api (both 204).
+
+### Pre-public docs and provenance fixes, PR A (2026-11-29, issue #183)
+- Source: a read-only pre-public review of main at 20a8564 (the report is local, `evidence/compare/pre-public-review.md`, gitignored). Docs only; no `src/` change.
+- NOTICE and the README credits now say the on-screen text (including the IBM copyright line), the tune strings and the sprite and banana DATA reproduce the original's (finding N-1).
+- Removed "credit-soak prototype" and "when credits ran out" wording from this file, `RESUME.md` and `docs/reports/overnight-review.md`, in dated-correction style (D-2). The older entries that mention overnight or unattended runs are left as written.
+- README: the first screen now has a plain sentence for readers who do not know QBasic, a measured claim instead of "pixel-perfect" and "every frame" (pixel-exact on 20 scripted matches and 645 recorded games; 5,384 of 5,426 stored real-QBasic banana positions bit-exact, the other 42 within 1 ULP), "sounds like" qualified as by ear, a keyboard and desktop note, and plain glosses for oracle, x87, ULP, conductor session, Kiro Crew and chat. The GitHub Pages steps moved to ARCHITECTURE.md ("Publishing a demo").
+- README nav cut to Architecture, How it was built, Contributing and Project history. New `docs/project-history.md` links BUILD_LOG, RESUME, the reports index and the rest. The sections "How faithful is it?" and "Status, known deviations" moved verbatim to `docs/fidelity-and-status.md`; "Throws that stay above the screen", "Render target", "Comparing against the QB64 oracle", the campaign runner and "DOS comparison" moved to `docs/oracle-and-targets.md`. Long paragraphs were split at sentence ends; no fact was dropped. Links that named the old README sections were updated.
+- CONTRIBUTING: outside contributors are exempt from the three-docs rule; new list "What you can change without the oracle files". CONTRIBUTING and AGENTS.md add an `Assisted-by:` trailer convention for AI-assisted commits (forward only, no history rewrite).
+- Counts refreshed on 2026-11-29: 129 commits on main, 107 pull requests (101 merged), 77 issues (2 open).
+- Not done here: the one-sentence first-person role statement and the reason a Symfony developer built this are Mike's to write; nothing was invented.

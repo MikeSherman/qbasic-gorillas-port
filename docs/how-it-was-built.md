@@ -4,7 +4,7 @@ This is an account of how qbasic-gorillas-port was made, written for two readers
 
 ## Who did what
 
-Mike Sherman directed the project, set the rules, made the decisions and reviewed the results. AI coding agents ([Kiro Crew](https://kiro.dev)) wrote the code and the tests, working under a conductor session that handed one task to one chat at a time (README, "Who did what"; [`RESUME.md`](../RESUME.md)). The agents had GORILLA.BAS and QB64's source in front of them and translated from them.
+Mike Sherman directed the project, set the rules, made the decisions and reviewed the results. AI coding agents ([Kiro Crew](https://kiro.dev), an agent tool that runs AI coding sessions) wrote the code and the tests. A coordinating agent session (the "conductor") split the work into tasks and handed each task to its own agent session (a "chat"). Mike read the results, made the decisions and merged (README, "Who did what"; [`RESUME.md`](../RESUME.md)). The agents had GORILLA.BAS and QB64's source in front of them and translated from them.
 
 Examples of decisions that were Mike's, as recorded in the repository:
 
@@ -46,7 +46,7 @@ There are two originals and they disagree, so the port reproduces either one, ch
 | `qbasic` (default) | real QBasic 1.1 under DOSBox-X | EGA 8x14 text font, sloped LINE, CIRCLE with aspect and arcs, SINGLE `.1` and `9.8` in the banana path, DOS TIMER, square-wave sound, a background `PLAY` queue that blocks when full |
 | `qb64` | QB64 V2.1 | 8x16 text font, QB64's LINE and CIRCLE, double `0.1`, triangle-wave sound |
 
-Source: README "Render target"; [`BUILD_LOG.md`](../BUILD_LOG.md), issues #115 to #129. The first oracle was QB64. When real QBasic was added, it differed from QB64 on every frame, and that gap is what the `qbasic` target closed (README, "DOS comparison").
+Source: [`docs/oracle-and-targets.md`](oracle-and-targets.md), "Render target"; [`BUILD_LOG.md`](../BUILD_LOG.md), issues #115 to #129. The first oracle was QB64. When real QBasic was added, it differed from QB64 on every frame, and that gap is what the `qbasic` target closed (README, "DOS comparison").
 
 ## The parity gates
 
@@ -86,7 +86,7 @@ Their findings went back to the authors as issues and PRs ([`review-3-fixes.md`]
 
 The rules are in [`AGENTS.md`](../AGENTS.md) and [`CONTRIBUTING.md`](../CONTRIBUTING.md): an issue first, a feature branch, a PR, a squash merge, never a push to `main`, tests first, `npm run check` green, and the three docs updated in the same PR. CI (`.github/workflows/ci.yml`) runs `npm ci` and `npm run check` on every PR.
 
-Read from GitHub on 2026-11-29 (before this PR was opened): 97 pull requests, all merged; 71 issues, none open; 125 commits on `main`, and the API reports `verified: true` for all 125.
+Read from GitHub on 2026-11-29 (before this PR was opened): 97 pull requests, all merged; 71 issues, none open; 125 commits on `main`, and the API reported `verified: true` for all 125. Re-read later on 2026-11-29 (issue #183): 107 pull requests (101 merged), 77 issues (2 open, the pre-public fix issues #183 and #184) and 129 commits on `main`; the `verified` count was not re-read.
 
 [`BUILD_LOG.md`](../BUILD_LOG.md) is the dated record, with an issue or PR link on most entries, and [`RESUME.md`](../RESUME.md) lets a session with no memory pick the work up. `gh pr list --state merged` is the full list.
 
@@ -102,8 +102,8 @@ Commits are signed locally with Mike's GPG key, and GitHub signs the squash merg
 - **Campaign coverage.** Campaign 1 ran at ban-every 2, so odd banana steps were not compared in those 320 games. The per-game rows of campaigns 2 and 3 were lost, so only the summary table is committed ([`docs/campaigns/README.md`](campaigns/README.md)). Some games use stress values the original cannot produce (velocity above 360, seeds outside 0 to 86400).
 - **Real QBasic is checked on the 20 scripted matches, the 159 campaign games and 55 text-screen frames**, not on the 486 QB64 games. A DOS capture takes 6 to 130 s per match (README).
 - **The page.** Page pacing and sound have not been measured; Mike's check was by ear. The README table "What is and is not verified" lists what `npm run check` reproduces from a clone and what needs local material. The original, `QBASIC.EXE`, QB64, DOSBox-X and `evidence/` are not in the repository, so a reader cannot re-run the oracle comparisons without supplying them.
-- **Round seeds.** The original reseeds from `TIMER` each round, so its round seeds cannot be reproduced; the port derives them and the oracle matches use explicit seeds (README, "Status").
-- **A deliberate deviation.** Throws that stay above the screen are bounded (README, "Throws that stay above the screen").
+- **Round seeds.** The original reseeds from `TIMER` each round, so its round seeds cannot be reproduced; the port derives them and the oracle matches use explicit seeds ([`docs/fidelity-and-status.md`](fidelity-and-status.md)).
+- **A deliberate deviation.** Throws that stay above the screen are bounded ([`docs/oracle-and-targets.md`](oracle-and-targets.md), "Throws that stay above the screen").
 - **Which model.** The Kiro Crew `Auto` setting hides the model that served each turn, so no per-turn model is recorded ([`BUILD_LOG.md`](../BUILD_LOG.md), "Environment / provenance").
 - **No hosted demo yet.**
 
