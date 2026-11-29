@@ -10,7 +10,7 @@ export type RenderTarget = 'qb64' | 'qbasic';
 export const RENDER_TARGETS: readonly RenderTarget[] = ['qb64', 'qbasic'];
 
 /**
- * Default since issue #125: 'qbasic' (it matches real QBasic at 0 px on all 20 scripted matches).
+ * Default: 'qbasic' (it matches real QBasic at 0 px on all 20 scripted matches).
  * Every QB64 gate passes 'qb64' explicitly; pick QB64 with --target qb64 or `target: 'qb64'`.
  */
 export const DEFAULT_TARGET: RenderTarget = 'qbasic';

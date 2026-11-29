@@ -1,4 +1,4 @@
-// Reference model of QBasic 1.1's LINE (x0,y0)-(x1,y1) pixel set, found from the raster probe (PR #114) and
+// Reference model of QBasic 1.1's LINE (x0,y0)-(x1,y1) pixel set, found from the raster probe and
 // checked by tools/dos/raster-rules.mjs: 576/576 grid lines and the sun-ray / fan image at 0 px.
 // Endpoints are ordered left to right (vertical: top to bottom); minor offset = floor(d * t / D + 3/4).
 

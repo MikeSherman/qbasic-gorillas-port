@@ -1,6 +1,6 @@
 /**
  * `npm run compare -- <seed> [--target qbasic|qb64]`: reference vs port pixel diff for one seed.
- * Default target qbasic (#125): reference = the real-QBasic opening frame evidence/dos/frames/oracle-open_<seed>-r1-open.attr
+ * Default target qbasic: reference = the real-QBasic opening frame evidence/dos/frames/oracle-open_<seed>-r1-open.attr
  * (seeds 2024 and 7), port = scene-qbasic-<seed>.attr. `--target qb64` reads the QB64 captures below and scene-<seed>.attr.
  *
  * Inputs (all under evidence/, gitignored):

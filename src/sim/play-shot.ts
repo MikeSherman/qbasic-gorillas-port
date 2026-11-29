@@ -3,9 +3,9 @@
  * Credit: derived from QB64 V2.1 (MIT, Copyright 2007-2022 Galleon & The QB64 Team). See NOTICE.
  * Mutable shot layer: a line-for-line port of GORILLA.BAS PlotShot (1835-2071),
  * DoShot's input erase and victory dance, DoExplosion and ExplodeGorilla, on the
- * SAME attribute buffer the shot reads. Unlike the pure step() reducer, the
- * banana is drawn (PUT PSET) and erased (PUT XOR) on that buffer, so its box
- * leaves zeroed pixels behind, craters persist and the sun is redrawn in place.
+ * SAME attribute buffer the shot reads. The banana is drawn (PUT PSET) and
+ * erased (PUT XOR) on that buffer, so its box leaves zeroed pixels behind,
+ * craters persist and the sun is redrawn in place.
  *
  * Numeric conventions taken from QB64 (libqb.cpp):
  *  - POINT/PUT/PSET take float32 coordinates and round them half to even

@@ -10,7 +10,7 @@ The layers are separated by what they may touch (DOM, clock, browser APIs), not 
 
 | layer | directory | rule | what is in it |
 |---|---|---|---|
-| simulation | `src/sim/` | pure and deterministic: no DOM, no global RNG; the clock enters only as the `now` argument of `timerSeed` (default: the current time) | QBasic RNG (`rng.ts`), skyline and gorilla placement (`cityscape.ts`), pixel-buffer collision (`collision.ts`), turn reducer (`game.ts`), the shot layer `doShot` and its frame hooks (`play-shot.ts`), x87 long-double arithmetic (`long-double.ts`, `qb-math.ts`), AI players (`player.ts`, `trajectory.ts`), the `GetNum#` keystroke reducer (`get-num.ts`), the pacing model (`timing.ts`), the PLAY grammar (`play-music.ts`), the target type (`target.ts`) |
+| simulation | `src/sim/` | pure and deterministic: no DOM, no global RNG; the clock enters only as the `now` argument of `timerSeed` (default: the current time) | QBasic RNG (`rng.ts`), skyline and gorilla placement (`cityscape.ts`), pixel-buffer collision (`collision.ts`), game setup and round helpers (`game.ts`), the shot layer `doShot` and its frame hooks (`play-shot.ts`), x87 long-double arithmetic (`long-double.ts`, `qb-math.ts`), AI players (`player.ts`), the `GetNum#` keystroke reducer (`get-num.ts`), the pacing model (`timing.ts`), the PLAY grammar (`play-music.ts`), the target type (`target.ts`) |
 | rendering | `src/render/` | draws into an attribute buffer (one EGA colour index per pixel, 640x350) | palette, scene rasteriser, gorilla sprite, sun, banana, explosion, HUD fonts, CIRCLE rasterisers, per-target rules (`target.ts`), and the live match driver (`live-match.ts`) |
 | audio | `src/audio/` | a pure scheduler plus a thin Web Audio player | `scheduler.ts` turns PLAY note events into timed tones; `player.ts` plays them and returns `null` outside a browser, so headless tools are silent; `wav.ts` renders WAV files for listening |
 | UI | `src/ui/` | `flow.ts` is headless; only `OriginalUi.tsx` touches the DOM | the whole program flow as a state machine, the SCREEN 0 text console, the original's pauses, and the one React component |
@@ -76,7 +76,15 @@ Details of `src/ui/` that the README's "How to play" leaves out:
 
 ## The oracle and DOS pipelines (`tools/`)
 
-None of this runs in CI. It needs the original `GORILLA.BAS`, QB64, DOSBox-X and `QBASIC.EXE`, which are not in the repository (all gitignored, and so is `evidence/`, where every output goes).
+Developer tooling lives in three places, for historical reasons. They are kept apart because moving them would touch every `npm run` script, many docs and the oracle scripts that call them:
+
+- `src/demo/`: the TypeScript command-line tools behind the `npm run` scripts (`snapshot`, `match-frames`, `ui-frames`, `ui-screens`, `readme-shots`, `timing`, `sound-wavs`), the oracle hash tools, and two drift-gate tests with their fixtures.
+- `src/tools/`: the TypeScript compare tools (`compare`, `compare-match`) and the whole-game move-file generator (`gen-matches`), with their tests.
+- `tools/` (repository root): the PowerShell and Node scripts that build and run the oracles and campaigns, plus two TypeScript probes (`tools/dos/port-probes.ts`, `tools/dos/text-compare.ts`).
+
+`npm run typecheck` checks `src/` with `tsconfig.json` and `tools/**/*.ts` and `vite.config.ts` with `tsconfig.tools.json`. The `.mjs` scripts under `tools/` are linted by ESLint but not type-checked.
+
+The oracle pipelines do not run in CI. They need the original `GORILLA.BAS`, QB64, DOSBox-X and `QBASIC.EXE`, which are not in the repository (all gitignored, and so is `evidence/`, where every output goes).
 
 | directory | what it does |
 |---|---|

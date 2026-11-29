@@ -261,7 +261,7 @@ describe('wired to the sim APIs (names, rounds, gravity, game-over data, timer s
     }
   });
 
-  it('under qbasic the timer seed is the DOS time in hundredths (issue #139)', () => {
+  it('under qbasic the timer seed is the DOS time in hundredths', () => {
     vi.useFakeTimers();
     try {
       vi.setSystemTime(new Date(2026, 0, 1, 2, 57, 9, 66));
@@ -341,7 +341,7 @@ describe('render target (qb64 | qbasic) in the UI', () => {
     }
     expect(a.render().height).toBe(400);
     expect(b.render().height).toBe(350);
-    expect(new TextConsole().render().height).toBe(350); // default target is qbasic (#125)
+    expect(new TextConsole().render().height).toBe(350); // default target is qbasic
     // the 'P' of the qbasic screen is QBasic's glyph, not QB64's
     const rows = (con: TextConsole, h: number): string => {
       const buf = con.render();

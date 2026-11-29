@@ -5,7 +5,7 @@ updates:
     schedule:
       interval: weekly
     ignore:
-      # Left out on purpose, see evidence/compare/fixes-7-deps.md (BUILD_LOG, issue #175):
+      # Left out on purpose, see BUILD_LOG.md, "Dependabot, audit and dependency updates" (issue #175):
       # eslint 10 flags no-useless-assignment in src/sim, typescript 7 is not supported by typescript-eslint.
       - dependency-name: eslint
         update-types: ["version-update:semver-major"]

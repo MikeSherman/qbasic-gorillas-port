@@ -18,8 +18,9 @@ import { attrBufferToRGBA } from '../../src/render/scene.ts';
 import { DenseAttrBuffer } from '../../src/sim/collision.ts';
 import { encodePng } from '../../src/tools/png.ts';
 
-const [runDir, fontPath, outArg, scen = '1'] = process.argv.slice(2);
-if (!runDir || !fontPath) throw new Error('usage: text-compare.ts <run dir> <font 8x14 bin> [out dir]');
+const [runDirArg, fontPath, outArg, scen = '1'] = process.argv.slice(2);
+if (!runDirArg || !fontPath) throw new Error('usage: text-compare.ts <run dir> <font 8x14 bin> [out dir]');
+const runDir: string = runDirArg; // narrowed once, so the functions below see a string
 const outDir = outArg ?? join(process.cwd(), 'evidence', 'compare', 'ui-text-qbasic');
 mkdirSync(outDir, { recursive: true });
 const font = readFileSync(fontPath);

@@ -1,39 +1,27 @@
 /**
- * Game state + reducer with a pure `step(move)` turn API.
+ * Game configuration, round setup and the small pure helpers of GORILLA.BAS's GetInputs and PlayGame
+ * that the page and the headless tools share: createGame and startRound (RANDOMIZE, MakeCityScape,
+ * PlaceGorillas, in the original's RNG order), nextRoundSeed, normalizeName, parseRounds,
+ * finalScores and timerSeed. Nothing here touches the DOM or global RNG state.
  *
- * This is the deterministic turn engine. It ties together the sim modules
- * (rng -> cityscape, trajectory, collision) behind a single pure function:
- *
- *     step(state, move) -> { state, outcome }
- *
- * DESIGN INTENT (option d / agent-vs-agent): because `step` is pure and takes
- * an explicit Move, a human input and an agent-produced input are
- * interchangeable. A Player is just `(view) => Move`. Nothing here touches the
- * DOM, the clock, or global RNG state -- so a whole match replays identically
- * from (seed, moves[]). That is the turn API seam the renderer and any future
- * AI plug into.
- *
- * Rules ported from GORILLA.BAS [VS] (gorilla-research-findings):
+ * The shipped throw path is doShot in play-shot.ts, driven by src/ui/flow.ts and checked against
+ * the originals. Rules ported from GORILLA.BAS:
  *  - Player 1 throws first (J starts 1, flips to 0 => Tosser = Player 1).
  *  - Player 2's angle is mirrored: effective angle = 180 - angle.
  *  - Fixed number of ROUNDS (default 3); scores accumulate; NOT first-to-N.
  *  - Self-hit awards the point to the OPPONENT.
- *  - Velocity < 2 is an immediate self-hit.
  *  - Angle and velocity input > 360 is cleared by GetNum# (src/sim/get-num.ts, used by the UI in
- *    src/ui/flow.ts); the reducer treats an out-of-range angle as an invalid move.
+ *    src/ui/flow.ts).
  */
 
 import { QBasicRng, INITIAL_STATE } from './rng.ts';
 import { cint } from './qb-math.ts';
 import { DEFAULT_TARGET, type RenderTarget } from './target.ts';
 import { generateCityscape, type Cityscape } from './cityscape.ts';
-import { shotPositionAt, FIXED_DT, DEFAULT_GRAVITY } from './trajectory.ts';
-import {
-  classifyPoint,
-  type AttrBuffer,
-  OBJECTCOLOR,
-  BACKATTR,
-} from './collision.ts';
+import { OBJECTCOLOR, BACKATTR } from './collision.ts';
+
+/** GetInputs gravity default, as the original prints it. */
+const DEFAULT_GRAVITY = 9.8;
 
 export type PlayerId = 1 | 2;
 
@@ -88,18 +76,6 @@ export interface GameState {
   over: boolean;
 }
 
-export type ThrowOutcome =
-  | { type: 'miss' }
-  | { type: 'hit'; victim: PlayerId; scorer: PlayerId }
-  | { type: 'invalid'; reason: string };
-
-export interface StepResult {
-  state: GameState;
-  outcome: ThrowOutcome;
-  /** sampled banana path (for the renderer to animate); last point is impact */
-  path: { x: number; y: number; t: number }[];
-}
-
 /**
  * Create the initial state for a new game. Deterministic from config.seed:
  * `RANDOMIZE seed` then MakeCityScape (skyline, windows, wind) then
@@ -145,145 +121,8 @@ export function startRound(
     over: false,
   };
 }
-/** The effective launch angle after the Player-2 mirror [VS]. */
-export function effectiveAngleDeg(player: PlayerId, angleDeg: number): number {
-  return player === 2 ? 180 - angleDeg : angleDeg;
-}
-
 function otherPlayer(p: PlayerId): PlayerId {
   return p === 1 ? 2 : 1;
-}
-
-/**
- * Advance the game by one throw. Pure: same (state, move, buffer) -> same result.
- *
- * @param buffer the rendered scene's attribute buffer, used for POINT-style
- *   collision. The gorilla silhouettes must be stamped with OBJECTCOLOR and the
- *   skyline with building attributes for hits to register (the renderer owns
- *   this). Tests can supply a DenseAttrBuffer directly.
- */
-export function step(state: GameState, move: Move, buffer: AttrBuffer): StepResult {
-  if (state.over) {
-    return { state, outcome: { type: 'invalid', reason: 'game is over' }, path: [] };
-  }
-  if (!(move.angleDeg >= 0 && move.angleDeg <= 360)) {
-    return { state, outcome: { type: 'invalid', reason: 'angle out of range' }, path: [] };
-  }
-
-  const thrower = state.current;
-  const opponent = otherPlayer(thrower);
-
-  // Velocity < 2 -> immediate self-hit [VS].
-  if (move.velocity < 2) {
-    return finishThrow(state, { type: 'hit', victim: thrower, scorer: opponent }, []);
-  }
-
-  const start = thrower === 1 ? state.cityscape.leftGorilla : state.cityscape.rightGorilla;
-  const angleRad = (effectiveAngleDeg(thrower, move.angleDeg) / 180) * Math.PI;
-
-  const params = {
-    startX: start.x,
-    startY: start.y,
-    angle: angleRad,
-    velocity: move.velocity,
-    wind: state.wind,
-    gravity: state.config.gravity,
-    scrHeight: state.config.height,
-  };
-
-  const path: { x: number; y: number; t: number }[] = [];
-  let t = FIXED_DT;
-  const maxT = 100000;
-  // Launch clearance: the banana spawns inside the thrower's own gorilla
-  // sprite, so collision sampling must not begin until the shot has fully left
-  // that sprite's BOUNDING BOX -- otherwise a throw self-hits the thrower's own
-  // head/arms/body (reproduces the original's LookX/LookY launch offset). The
-  // box must cover the whole detailed sprite (feet at start.y; body/head rise
-  // ~32px above; arms span ~+-12px), with margin, else a growing sprite
-  // re-introduces instant self-hits.
-  const CLR_HALF_W = 16;
-  const CLR_UP = 36;
-  const CLR_DOWN = 4;
-  const inOwnSprite = (x: number, y: number): boolean =>
-    x >= start.x - CLR_HALF_W &&
-    x <= start.x + CLR_HALF_W &&
-    y >= start.y - CLR_UP &&
-    y <= start.y + CLR_DOWN;
-  let cleared = false;
-  for (let i = 0; i < maxT; i++) {
-    const p = shotPositionAt(params, t);
-    path.push(p);
-
-    // Off the sides or past the bottom -> miss (left the play area).
-    if (p.x < 0 || p.x > state.config.width || p.y > state.config.height) {
-      return finishThrow(state, { type: 'miss' }, path);
-    }
-
-    if (!cleared) {
-      if (!inOwnSprite(p.x, p.y)) {
-        cleared = true;
-      } else {
-        // still inside the thrower's own sprite box; do not sample collision
-        t += FIXED_DT;
-        continue;
-      }
-    }
-
-    const c = classifyPoint(buffer, p.x, p.y, state.config.sunHeight);
-    if (c.kind === 'gorilla') {
-      // Which gorilla? Nearest by x. The thrower hitting its own => self-hit.
-      const victim = nearestGorilla(state, p.x);
-      const scorer = victim === thrower ? opponent : thrower;
-      return finishThrow(state, { type: 'hit', victim, scorer }, path);
-    }
-    if (c.kind === 'impact') {
-      return finishThrow(state, { type: 'miss' }, path);
-    }
-    // 'sun-passthrough' and 'miss' continue the flight.
-    t += FIXED_DT;
-  }
-  return finishThrow(state, { type: 'miss' }, path);
-}
-
-function nearestGorilla(state: GameState, x: number): PlayerId {
-  const dl = Math.abs(x - state.cityscape.leftGorilla.x);
-  const dr = Math.abs(x - state.cityscape.rightGorilla.x);
-  return dl <= dr ? 1 : 2;
-}
-
-/** Apply scoring + turn/round advancement for a completed throw. */
-function finishThrow(
-  state: GameState,
-  outcome: ThrowOutcome,
-  path: { x: number; y: number; t: number }[],
-): StepResult {
-  if (outcome.type === 'invalid') return { state, outcome, path };
-
-  const scores = { ...state.scores };
-  let round = state.round;
-  let over = state.over;
-
-  if (outcome.type === 'hit') {
-    scores[outcome.scorer] += 1;
-    // A hit ends the round; regenerate the scene for the next round, or end.
-    if (round >= state.config.rounds) {
-      over = true;
-    } else {
-      round += 1;
-      return {
-        state: startRound(state.config, state.rngState, round, scores, state.current),
-        outcome,
-        path,
-      };
-    }
-  }
-
-  // Miss (or terminal hit): pass the turn to the other player.
-  return {
-    state: { ...state, scores, round, over, current: otherPlayer(state.current) },
-    outcome,
-    path,
-  };
 }
 
 /**
@@ -312,9 +151,6 @@ export function parseRounds(raw: string): number | undefined {
   if (!((val > 0 && raw.length < 3) || raw.length === 0)) return undefined;
   return val === 0 ? 3 : Math.round(val);
 }
-
-/** True once NumGames rounds have been played (the loop at 1735 has ended). */
-export const isGameOver = (state: GameState): boolean => state.over;
 
 /** The data of the GAME OVER screen (1791-1817): both names with their scores. */
 export function finalScores(

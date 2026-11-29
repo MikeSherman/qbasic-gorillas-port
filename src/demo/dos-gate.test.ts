@@ -1,8 +1,8 @@
 /**
  * 'qbasic' target gate: ratchet against the real-QBasic frames (DOSBox-X, pinned conf).
  * A ratchet: it fails only when something gets WORSE (a number may only go down, in this file and in
- * dos-ratchet.json). History: PR 0 every frame differed; PR A fixed HUD text and sun rays; PR B (CIRCLE with
- * aspect, which includes arcs, so gorilla masks and the sun mouth too) brought all 20 matches to 0 differing
+ * dos-ratchet.json). History: at first every frame differed. Fixing the HUD text and sun rays came next, then CIRCLE with
+ * aspect (which includes arcs, so gorilla masks and the sun mouth too). That brought all 20 matches to 0 differing
  * frames, i.e. every one of the DOS frames is reproduced at 0 px. The DOS hashes are repeatable (repeat captures
  * of two matches were byte-identical).
  */
@@ -62,8 +62,8 @@ function flat(buf: { attrAt(x: number, y: number): number }): Uint8Array {
   return a;
 }
 
-// Differing pixels per crop (qbasic target vs the real-QBasic crop). PR 0: hud 94, score 102, sun 56, gorilla 42, ring 8.
-// PR A (font + LINE): hud, score, score2 0; sun 16. PR B (CIRCLE, aspect, arcs): everything 0.
+// Differing pixels per crop (qbasic target vs the real-QBasic crop). At the start: hud 94, score 102, sun 56, gorilla 42, ring 8.
+// After the font and LINE rules: hud, score, score2 0; sun 16. After CIRCLE, aspect and arcs: everything 0.
 const CROP_BASELINE: Record<string, number> = { hud: 0, score: 0, score2: 0, sun: 0, sunshock: 0, sunreset: 0, gorilla: 0, ring: 0 };
 
 describe('qbasic ratchet (RLE crops of the DOS frames, pixels)', () => {

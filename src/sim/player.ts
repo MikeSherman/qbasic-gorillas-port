@@ -1,16 +1,14 @@
 /**
- * Player abstraction + AI players — the agent-vs-agent seam (option d).
+ * Player abstraction + AI players (the computer player used for AI vs AI).
  *
- * A Player is a pure function from an observable GameView to a Move. Because
- * step() is pure and takes an explicit Move, a human input and an AI are
- * INTERCHANGEABLE: the same match loop drives either. This is the whole point
- * of designing the engine as state + reducer from day one.
+ * A Player is a pure function from an observable GameView to a Move, so a
+ * human input and an AI are interchangeable.
  *
  * Two AIs ship here:
  *  - randomPlayer: a baseline (uniform angle/velocity) for smoke/variety.
- *  - aimingPlayer: searches candidate shots through the REAL reducer (step)
- *    against the actual scene and picks one that genuinely lands a hit —
- *    verifying against reality, not an idealized physics model.
+ *  - aimingPlayer: searches candidate shots through the real shot layer
+ *    (doShot) against the actual scene and picks one that genuinely lands a
+ *    hit, verifying against reality, not an idealized physics model.
  */
 
 import type { GameState, Move, PlayerId } from './game.ts';

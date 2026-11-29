@@ -123,7 +123,7 @@ export function generateMatch(campaignSeed: number, index: number, opts: GenOpti
   const gravity = edge && er() < 0.7 ? pick(EDGE_GRAVITY) : undefined;
   const names = edge && er() < 0.5 ? [pick(EDGE_NAMES), pick(EDGE_NAMES)] : undefined;
   const name = matchName(campaignSeed, index);
-  // the campaign compares against QB64, so its games are generated on the qb64 target (the default is qbasic since #125)
+  // the campaign compares against QB64, so its games are generated on the qb64 target (the default is qbasic)
   const lm = new LiveMatch(seeds[0]!, { rounds, roundSeed: (r) => seeds[r - 1]!, target: QB64_TARGET, ...(gravity === undefined ? {} : { gravity }) });
   const lines: string[] = [
     `match ${name}`,
