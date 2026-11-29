@@ -12,9 +12,12 @@ numbers refer to
 ## [Unreleased]
 
 ### Added
+- `.github/workflows/scorecard.yml` (OpenSSF Scorecard, results to code scanning and the public Scorecard API), `.github/workflows/psscriptanalyzer.yml` and `PSScriptAnalyzerSettings.psd1` (lint of `tools/**/*.ps1`), and a Scorecard badge in the README.
 - README gameplay GIF (`docs/images/gameplay.gif`), built by `src/demo/gif-frames.ts` and `tools/make-readme-gif.ps1` with an external ffmpeg (not a dependency).
 
 ### Changed
+- GitHub Actions in `ci.yml` and `pages.yml` are pinned to full commit SHAs with the version as a trailing comment (OpenSSF Scorecard Pinned-Dependencies); Dependabot keeps them current.
+- `tools/oracle/verify.ps1` writes its failure line with `Write-Output`, and `tools/oracle/run-endless.ps1` no longer has an empty `catch` (PSScriptAnalyzer findings).
 - README links to the hosted demo (GitHub Pages) first; docs no longer say Pages is off (issue #191).
 
 ## [0.1.0] - 2026-11-29

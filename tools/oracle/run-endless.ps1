@@ -18,7 +18,7 @@ try {
   $sw = [Diagnostics.Stopwatch]::StartNew(); $peak = 0
   while (-not $p.HasExited -and $sw.Elapsed.TotalSeconds -lt $Seconds) {
     Start-Sleep -Milliseconds 500
-    try { $p.Refresh(); if ($p.WorkingSet64 -gt $peak) { $peak = $p.WorkingSet64 } } catch { }
+    try { $p.Refresh(); if ($p.WorkingSet64 -gt $peak) { $peak = $p.WorkingSet64 } } catch { Write-Verbose "process sample skipped: $($_.Exception.Message)" }
   }
   $state = 'exited'
   if (-not $p.HasExited) { $state = 'killed at limit'; $p.Kill(); $p.WaitForExit() }
