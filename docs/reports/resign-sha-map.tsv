@@ -1,0 +1,119 @@
+old_full	new_full	old_short	new_short	subject
+2645f4687ef6faefc70723c7bfb5f064e90fb6fc	02db9f8d4ad051f0482c8218a91477ad74818aa7	2645f46	02db9f8	chore: scaffold gorillas-port with deterministic sim core foundation
+1fdbee72acec9d3dae0ca71c723dd10edfefa92c	e9d7616d5c4c30e3751f4753e5c3131511f9bab5	1fdbee7	e9d7616	feat(sim): deterministic skyline + gorilla generator
+f06eaa7ab9d7b0508e2d004fec88ed7aa6a422ee	d421970f060d3a9fc117ba7b258be52e02c17458	f06eaa7	d421970	Merge pull request #2 from MikeSherman/feat/skyline-gorilla-gen
+5688b6c8dcb832b8f78aa15536211df214b71a83	1fdbc023139a93656da882bafa583c1392a586c4	5688b6c	1fdbc02	docs: add build log with issue/PR links for later analysis
+aa9bb69c74fc30ff1f0fe28e23c6f1ce991e664f	d2b9268db44abcccf8f3a5481f97be13edc574f0	aa9bb69	d2b9268	docs: add cold-start recovery guide (RESUME.md) for credit-exhaustion resumability
+ea4e3011105f9dccf8e66ababb427a6f1ce5bf79	d1e2e1569778186cdcd71d1e1edb12b883943b82	ea4e301	d1e2e15	Merge pull request #4 from MikeSherman/docs/build-log-and-resume
+99798c8c9a7c54fcd4f6105be305d32013c72551	d8e95566ca06fc06c3daa61732d1f6e4dc09466b	99798c8	d8e9556	feat(sim): pixel-buffer collision via POINT colour-read model
+901b03eb79bf4dce3d0a62401ab77e8f90075d84	c8242d0b4831d4412283cef310324e4a24c3b141	901b03e	c8242d0	Merge pull request #6 from MikeSherman/feat/collision
+ea322ab49ae291b7a28fc257a55d6c1d89b60d44	d38377318fcdc3a58b112f3104e046139c9f2079	ea322ab	d383773	feat(sim): game state + reducer with step(move) turn API
+e208fb83774b65327c42dced88ddb59215d54dee	99a66dfc56c01a2c4163bd4277479f7cba53c235	e208fb8	99a66df	Merge pull request #8 from MikeSherman/feat/game-state-reducer
+f8ad169739d85ce237b1f2555dba98f680d9b869	bc3f7d9d89bd9094b40d99cfa47a94bff1221931	f8ad169	bc3f7d9	feat(demo): headless CLI demo + fix instant self-hit at launch
+7633fa1e7a736c6171cac572b683acc153d36c1c	a472d9290d22c6467fd42e281f1f52346a174de6	7633fa1	a472d92	Merge pull request #10 from MikeSherman/feat/cli-demo
+5a4ed9cbd579e09e8ba0081b8b1991cf32fe5b00	740e0fe442194c963691f047136637ddbbf763c3	5a4ed9c	740e0fe	chore: gitignore qb64 reference oracle checkout (review-only, never committed)
+01a3034e428ebde27ebaeed85a5d37d60c931e23	71784768eb0eaa2f5f54b5c6b8c2c84bd213f302	01a3034	7178476	Merge pull request #12 from MikeSherman/chore/gitignore-qb64
+89de1778cd5a85b64d64d2525106b366d15cbcb4	f510ce72c3ddbd00e30735cfd3c7debe25e65660	89de177	f510ce7	feat(render): EGA palette decode + scene rasterizer to attr buffer and RGBA
+ba4d6408a492b6a205aea460591c6fa4bbada557	8fd9c21b116ecec8528b934f8d99fb069dab423e	ba4d640	8fd9c21	Merge pull request #14 from MikeSherman/feat/ega-palette
+4db9c623e08315ef733483cc45e6e241fe4ca4db	b4ef3ed719931fb54740412f83b4832e800b7696	4db9c62	b4ef3ed	feat(render): React canvas renderer + fixed-timestep accumulator loop
+4e1f7e804be44b91f6762e5a564ea807d79cd754	34ac2d6088f9685ceee36099280b2530d8cad11e	4e1f7e8	34ac2d6	Merge pull request #16 from MikeSherman/feat/canvas-renderer
+1b24eddbb04ec895a90b602284d35704549d79c2	41070ca2ec21001f075f2a6127cb750029e7e1a6	1b24edd	41070ca	docs: log S3 renderer progress + QB64 oracle note
+10d856d7b2691ffdbd6b0a9de99b471440b3ce1d	0fa2784e0b836be0e3a792c6455bf1d8b49d59a9	10d856d	0fa2784	Merge pull request #17 from MikeSherman/docs/build-log-s3
+88ff98fee3e440d3dfc0d9f083bd7a13529616fe	fc13dedbf6e87a55c65bf2fe7af34c92dc0432b6	88ff98f	fc13ded	feat(demo): headless PNG scene snapshot (dependency-free encoder) + gitignore evidence
+16f7a2ebb0a967d66e1ea19c2a06b96b744ac051	906902bca12b2511229507ccb5e2f4c06a6ff38b	16f7a2e	906902b	Merge pull request #19 from MikeSherman/feat/headless-snapshot
+ecaa0d80ddbd3bad9fb6322697897345370e9662	8594b447a94d151a5a225b84177e7171f2be52a4	ecaa0d8	8594b44	feat(sim): seed-matrix regression harness + full-match replay demo
+8adec6c21b891a48f6eeaa97b62c60f84ea166b7	86a5b1d265b91bd2c4cf702c51a194a1f612238e	8adec6c	86a5b1d	Merge pull request #21 from MikeSherman/feat/seed-matrix-harness
+f4327e93a8d54d3a4b5a4aa3941dd18422aa368e	866d92e29d389c889fe71b2d0ab9f2ec593cdf51	f4327e9	866d92e	feat(sim): agent-vs-agent Player interface + engine-based aiming AI + demo
+1d745c5b3249d8b1c856fcd9a7e87981a9e9590b	c97656e507ea3108c6bd92cd959551a83cce464f	1d745c5	c97656e	Merge pull request #23 from MikeSherman/feat/agent-vs-agent
+2f96832fa54015877f8c586bbc90dfdf0eacc364	ebc0b4a1715aa399fb5a16ad5a389adafe2f25d3	2f96832	ebc0b4a	feat(render): detailed gorilla sprite (head/body/legs/arms) with poses + dance
+d1497c516d7f21cdf680d4a4b9dbdd5362442a75	6d0b87b1913ac43dbe5d39e57d2092e927a34b4b	d1497c5	6d0b87b	fix(sim): bounding-box launch clearance for detailed sprite (closes reopened self-hit) + finer aimer search + regression test
+a41d0c42c87b151ee5bb832855abc79ad46fdf1d	e57cb1b02160b6589e427199998acec85d59b0ba	a41d0c4	e57cb1b	Merge pull request #25 from MikeSherman/feat/gorilla-sprite
+e8398fd9b5ff3ee62d7e285e3f9d4d93de287032	7ef8b9f45c6d4d2d0895c03fc445b17f9c41a1cb	e8398fd	7ef8b9f	fix(render): correct EGA 6-bit palette bit-order (gorilla tan not magenta); log reference screenshots + fidelity gaps
+20c5c50bf27101d9744554352f82477240af27aa	26de8b95404f390d71481b3650cc229042162ff9	20c5c50	26de8b9	Merge pull request #27 from MikeSherman/fix/ega-palette-bit-order
+8df2636e5ed45e7ba7d4da4a9f5d536e4b95e106	fb6262501f3fd1798cbe351631491c824e9c7e75	8df2636	fb62625	docs: QB64 live-oracle procedure and palette/Tier findings
+dd6670397717df61c612a622044f237b3f425f21	1070cc1729b2068d00917a6991a484a2e9195e8e	dd66703	1070cc1	Merge pull request #28 from MikeSherman/docs/qb64-oracle-procedure
+4b48620f5a23638baaa7bbd9ec8509b13db84583	d872541567c5f49ea2e4006fb80ed2987b281a00	4b48620	d872541	feat(render): per-building colour (grey/red/teal) + bright-yellow lit windows matching references
+d842e76a6f02c213ad434c6662cecedfca28108e	f214af581da2709418e2a078a60b04dd39aeb0d4	d842e76	f214af5	Merge pull request #30 from MikeSherman/feat/building-palette
+c5d860b92227702ac36653165ed330ac5957c20e	120f249751fa1a492aa5d87018918590d622cfee	c5d860b	120f249	feat(render): sun with radiating rays + smiling face (DoSun port)
+43ad6e60ffc1138cbc4e484a535711a8d0374216	a91686b61c498eab133355dd405e0d013fb2aae5	43ad6e6	a91686b	Merge pull request #32 from MikeSherman/feat/sun-face
+3aa49a2163b1f3dc5ee2142c4b3eefbbfa8d5cfb	025a7d8c45bc7e9b7322085ab42065c8a2ffbfd2	3aa49a2	025a7d8	feat(render): both-arms-raised standing gorilla pose (matches references)
+d47563fadc7aa0dfeb25a0cbfe059f1a7cf84e6e	114dac7626ef00e8e2ae8e08af04da3647d049da	d47563f	114dac7	Merge pull request #34 from MikeSherman/feat/gorilla-raised-pose
+234b2c81a66d64dfd98b2cd043d3a507e096250d	8eeaa2c1c07698dd16a75fb1952691ffca707657	234b2c8	8eeaa2c	feat(render): HUD overlay (player names, angle/velocity, score)
+70f4750255eb40d40ed77fbb845f3845a830032d	b0cd3308849c164e248aa9a8f092009be9e83027	70f4750	b0cd330	Merge pull request #36 from MikeSherman/feat/hud
+0575cf7da6a28e9904e07a231a0f4dd106a1621c	82c95278f62fb1760250957dcc869ab0e7869999	0575cf7	82c9527	feat(render): explosion frames + crater carve (destructible terrain, DoExplosion port)
+e922e70f7d13b6846f0901f2eef60064ed9e6808	ebc2b2bd102c7eaa1f7354126b898a5642649d64	e922e70	ebc2b2b	Merge pull request #38 from MikeSherman/feat/explosion
+4e63aaa35bb1fc4461f37ba40814aa3851ff0076	19d7c7716b7ba260302e88b4d8f46fb43dc2dd7d	4e63aaa	19d7c77	feat(render): live animated match in canvas (banana flight, explosion on hit, Watch AI vs AI)
+7ae0006a8754083f24fb29f846c24aa4cb9f146f	40aa1266f736be0c403fec38f9a18ce17b251ebc	7ae0006	40aa126	Merge pull request #40 from MikeSherman/feat/live-match-canvas
+2379d29f0fea4cb6e7ebfab4d44e301463805228	1d72e8a2d22bb1c38bb27a5b897f8082941e41d3	2379d29	1d72e8a	docs: fidelity+gameplay complete, paused at sound boundary
+7fc511d79ad14ab6e64807dcefca54cd022603ac	131b81bbd02fe3797140951d600397a1562ef6b1	7fc511d	131b81b	Merge pull request #41 from MikeSherman/docs/fidelity-complete
+67d2214a4baf6b92a5fc5ab0601a71a3581ac2dd	9b9f0e821b41e84ee71fe7d208abc9c254c965dc	67d2214	9b9f0e8	feat(tools): pixel-diff tool for oracle vs port (npm run compare) (#43)
+119e774240043ac38f840aeb7156b3d4b4300ca3	c6ae7a73445d8e6ac52540b7acbca0f53cf9cef8	119e774	c6ae7a7	feat(render): port DrawGorilla with QB64 CIRCLE rasteriser (#45)
+66c83aef4beadb3f4f974dbd24f47bd92ea0d1cc	801abc434515cd033e061589aaf8af60687dc630	66c83ae	801abc4	feat(sim): level parity with QB64 (RNG, MakeCityScape, PlaceGorillas, wind arrow)
+d7f6d38e4f6579c75b14bc96fbe891422d32d098	1704a3fa76d6a26178b1b0ccfb7e473b6b4474bf	d7f6d38	1704a3f	Merge pull request #47 from MikeSherman/feat/level-parity
+6606b41a96ee2cf67c1ad4bf850f6c87dc516a4a	f5302d25dabcfd8e84c23ed930e419a12fd99ec3	6606b41	f5302d2	fix(render): stamp gorillas in the original's standing pose (GorD) explicitly
+36ffe2e933ea71fdede7e7322799e1278159227f	06b133c7a8f5e3c8cbd6cd1224bc6c5dc0f15d6a	36ffe2e	06b133c	Merge pull request #48 from MikeSherman/fix/scene-gorilla-pose-down
+a6b4fb95fed5b63739e007bd5c30540b367747bb	31978fa023984f790b7fc4b5db93de635ea81193	a6b4fb9	31978fa	feat(render): port DoSun with QB64 CIRCLE/LINE/PAINT semantics (#50)
+840e8a7579f36c48e525236c5778b1ce5ed87c2e	b33d442ed437171c8051dd2191186432381e621a	840e8a7	b33d442	feat(render): draw the HUD with the original 8x14 glyphs (font8x14, stampHud)
+de489ea7f53a2d4776eec67dca91e3df55e359d3	5ac84c3b0192a4d2d308fe339ae5ef3a07286c65	de489ea	5ac84c3	Merge pull request #52 from MikeSherman/feat/hud-glyph-parity
+5d201dd0b72d42cfdc6610c0f208b1ee6e418ea8	34227b211906c5597ec5124f725abf41046101c1	5d201dd	34227b2	feat(tools): harden compare (seed 0, gorilla box, hud cells, provenance, oracle gate, oracle scripts) (#54)
+a1d034a6f8d8e317c17d7623c3b7efe5b5d617d5	dc503c3a947d09b7f3fb9a98ef157170f0384032	a1d034a	dc503c3	fix(tools): re-arm oracle error handler inside PlayGame (#55)
+53f3bf1a59ff2c308877f14299c537b662b1ffef	a0fd2dab4a96b32eeef669228282a9408b8f093f	53f3bf1	a0fd2da	feat(tools): compare-match batch mode (frame pairing, per-frame table, events diff) (#56)
+fb58ed1092a8f9bb5332859c107320093e64a4d8	989a62e30d13cf5ac54469edad11f5799ef60937	fb58ed1	989a62e	feat(sim): mutable playShot layer and match-frames CLI (PlotShot, banana PUT, explosions, dance) (#57)
+7dccc500800962b525bd9d74e65056c5cf8e966d	70c47a2a5d26ed12fd8e81d138ab514ae70881b9	7dccc50	70c47a2	feat(oracle): scripted-match oracle with named frame hooks (R1a) (#58)
+2f5c7b7b8c804a54699787760dd3ea2e62d46765	e09a646af63c0a56269267094290f42307b60bea	2f5c7b7	e09a646	fix(sim): bit-exact banana path and mid-game oracle drift gate (R2) (#59)
+5a523b1d4747bfed5fbbb34e3d50aef92330daf3	247198b34607a8eaf6a69ea0bb786be863e22daf	5a523b1	247198b	feat(live): drive live canvas through doShot; integer AI moves (#60) (#61)
+5a08d1491c382f15c5e2fc085a671faad4c579a8	a115a90e2cbc95cbd222788833130db1699948ae	5a08d14	a115a90	feat(sim): pure GetNum# reducer (G8) (#64)
+7d0a40c9684973426b4e84a9e1ce4ecd246aad68	17152a426b21ce4b751c574f5d346c64e9be1d67	7d0a40c	17152a4	G2: oracle shows the opponent scores a self-hit; port kept, match gated (#62) (#65)
+2fc626d4b1aa082eefde31c5875a480bf237be5b	e36b4a2ab9e0a47ca88f06f8dc3da66ddd4170e3	2fc626d	e36b4a2	docs: refresh README, BUILD_LOG, RESUME, oracle README (#67)
+3dfa3198c27c6ad9f18d8b160370eb990b748e2f	59c524fd52a135bef021bf6e1e194e8fbf287263	3dfa319	59c524f	G9: x87-style cos/sin fixes the 1-ULP banana x (#68) (#70)
+006ac4a7f48d56d20f678fb4b84f6c33a4075249	6a0f26b724d3d99a89143ae5dda81b9ce5e99bc1	006ac4a	6a0f26b	test(oracle): k_top_return, banana leaves the top and returns (G7, #71) (#72)
+e776141dab2772a863a84097d0142fc799dd90dd	b1128d448a89ed256cfd5385ce32a79af5b26f0b	e776141	b1128d4	feat(oracle): gravity move-file line; gravity 5/20, velocity 0/1, decimal-angle matches (G1+G4, #73) (#74)
+442e787729fc2e7a40ad268757ab7be63b45f4e1	e13761b6e15a3d19aeda3812ed23c8673b20abc7	442e787	e13761b	feat(sim): names/rounds config, startRound, game-over event, injectable round seed (G3+G5+G6, #75) (#76)
+fdff7ca7b03989b320cd6232c946d4d128cde039	fcf42d24f38d239c4d9170c854d4fc73a080f4c3	fdff7ca	fcf42d2	fix(hud): P2 Angle/Velocity prompt at column 66 (#77) (#78)
+7d4e7b31d00ad3b55183eb6490c9d58dd36632eb	e93a7147cf9ca767103a1c93263c274187c09a8d	7d4e7b3	e93a714	feat(tools): whole-game campaign generator and runner (#79) (#80)
+ffb8e19fbe472b42cba23de6b71881670f8a945b	9116a41c639776ee4dd5f5734fc69114623bc035	ffb8e19	9116a41	docs+gates: gate all 15 matches and impact bits, verify.ps1 exit code, refresh docs (#81) (#82)
+d378d6d84a1f8a1b9c76932a3e7164f8aa60e2c2	22033e3449bb674258fe074275a3cad65d44ee2c	d378d6d	22033e3	feat(tools): campaign 2 edge generator, x87 corner match, coverage tally (#84)
+3e5ceff93622315f34293dca4a7e348fbd2115d6	31ec9128c92bbe4cd8ce95bf9528c58aea084807	3e5ceff	31ec912	feat: fractional seeds, decimal velocity (half-even), QB64 TIMER seed, ZmPad wrap fix, gate p_x87_corners (#85) (#86)
+0c931e91fe2b789652eedbd20c1911764dd1b753	6bb97ff61c43cbeb68a521262f35bd85563af7b8	0c931e9	6bb97ff	feat(tools): gen-matches --frac, run-campaign -Frac (#87) (#88)
+dced75d605543b02e43ad531f38a69f1d907fa57	4c23b871f286f5c41ec9a2d73191e48d832578f1	dced75d	4c23b87	docs: match count is 20 (#89) (#90)
+a1ccfa9a8e43d8de634d9ac16630d3b4162e3fdc	96eab21c5123417282aa02e04000e804be9efe9d	a1ccfa9	96eab21	fix: compare-match fails on zero frames and duplicate frames, campaign runner clears stale files, gate rejects empty fixture (#91)
+48873b45acf8e0317d5a2e6c22bc7c3b857ab422	a4d03928189b01e7f0cf1f851190b3e29a74f4a3	48873b4	a4d0392	test+docs: commit QB64 TIMER readings, hash fixture headers, campaign records, coverage tally (review-3 M3 L4) (#92)
+780d972addd19a6559fd5d225fd1cf111627d6c9	fa325b1dfe2046c693e66b899cd7ee5f136744fd	780d972	fa325b1	docs: review-3 accuracy fixes, committed reports and timer program (M4 M5 M6) (#93)
+2e369208983d77ef6110d162be2a5f1f8577f533	4928811cd26a103cb9482b083ee24b0643cbb723	2e36920	4928811	test+fix: run-campaign smoke, oracle-error note, coverage.mjs test (#94)
+0f448311d4d52992a0b0e0915cf88f6b55ee03e4	46d8f654e4d929751cfc8f715c50e1040d9f5fa4	0f44831	46d8f65	fix: review-3 low findings L1 L2 L3 L6 L7 (stress labelling, clamp canvas input, docs) (#95)
+2c7a75ca30a70be5291eef9d63f71a00d206b7f0	d508baed7cc843081070c66af8baa403f5fc9e3b	2c7a75c	d508bae	fix: compare-match fails blank frames and events entries without frame files, review-4 low findings (R4-1 to R4-9) (#96)
+34e6f322f28e987fd9e7ace1e7c65dc9f07191f6	ac35fa13f111c2aa2c6b9884fd00cf4d09e6090a	34e6f32	ac35fa1	feat: pace the live game on the original's Rest/PLAY waits (#97) (#98)
+b5ac5e684e5c5a5b0e4b9fedcdf15972a0b878c8	3437369616bf9d82ff05ef636802aaf5badee6a5	b5ac5e6	3437369	docs: note the ports research in timing-parity (#99)
+ea8eb20944f1b4dd414340f6df4465753213f82c	e0a445f1c65eaa052415231bc9149cd9c174e10b	ea8eb20	e0a445f	feat: original PLAY tunes via Web Audio on the wait schedule (#100)
+9526d7f77d327df4c7731da5d7d5744f64376f46	07f37d59cc477f380abef4164a9dda4eae223592	9526d7f	07f37d5	refactor: one QB64-faithful PLAY parser behind parsePlay (#97) (#101)
+a53aaa477384d2c141897e62e3b52278c991f2ab	11d06632fb7189f525464f9c443708712b4a2893	a53aaa4	11d0663	docs: restore BUILD_LOG.md encoding broken in #100 (#102)
+cd2682913b0938c069d37d242d2f937759556d59	7e485f192e970a591f676105578216464d3b8118	cd26829	7e485f1	docs: intro PLAY mode from source, oracle isolation, FAST_PLAYBACK_SPEED (#97) (#103)
+f5c0b2fa53aa5a83f49c89b5f65a5be3d37251f1	2b0b2c2294161cd367ed921c66d3d1134c7863b3	f5c0b2f	2b0b2c2	docs: measure intro PLAY blocking in QB64 (#97) (#104)
+9fcdb217d84d7c291d707b392768e3c05dc730b9	32293cbe2ed9e39879c1688c3314c3b189e3334b	9fcdb21	32293cb	docs(sound): report section for the #69 wiring and the intro queue backlog (#106)
+3aa8555e26221e562defc4fc0f910913f0af2493	628d2c166ef6c745cad2b63fa460603fd1962c60	3aa8555	628d2c1	docs: record DOSBox-X settings and pinned comparison profile (#105) (#107)
+047892e0be04c46555b5cb10c9a1a47b1e3af425	2a2a22c1350938d167a2ecf727556daab24ef8c5	047892e	2a2a22c	docs(sound): intro-dance mode follows the timing chat's answer (#103, #104); note parser history (#109)
+2ddbc54394242056522e0e97a1ef163e2d0d10ab	7f4d9db2caa38d54273f6bf41443a01367456cc4	2ddbc54	7f4d9db	feat(dos): real QBasic probes under DOSBox-X vs QB64 and the port (#108) (#110)
+230622e55d2c66f4d9a00ecbd9fd6111915f9b6e	6e19a49de19c2077fa2888235307e68445140dd7	230622e	6e19a49	feat(dos): DOS frame oracle on real QBasic, three-way frame compare (#111) (#112)
+c1ec1a7ee2a3e301e2d47af0a6df2584ec9df708	8c10ef1716c8b86322e10906395d638f755b4dd9	c1ec1a7	8c10ef1	feat(dos): raster-cause probes for LINE, CIRCLE, font and PLAY (#113) (#114)
+29060beab4ec242a44f14421549d7734ecec95c2	fb0f1d88c945d8bb449e100f56bd96b86e5b75ee	29060be	fb0f1d8	feat(dos): exact QBasic CIRCLE/LINE/PAINT models and raster fixtures (#116) (#117)
+20985e4d8265a86534bd4e50d0ef8f71172e5e3b	22901a33a4f70025afa37367157e76d339bbedab	20985e4	22901a3	feat(render): RenderTarget qb64|qbasic plumbing, --target flags, DOS hash fixtures and ratchet (#115) (#118)
+961534d49791c7057fba0c4ab289eaa1fe189ae0	4a12bcf2e296d32aab0d47fea86f608659091444	961534d	4a12bcf	feat(render): qbasic target uses QBasic EGA 8x14 font and LINE rule; tighten ratchet (#119) (#120)
+b692dd006918f3dc2eb0bf5f23cb791a7e180ad5	1911a9c8ced10bfeb100cfea5a2e2cc2d060250c	b692dd0	1911a9c	feat(render): qbasic target uses QBasic CIRCLE (aspect, arcs); all DOS frames at 0 px (#121) (#122)
+5057652b9eeaa54e5099afdb21faac9a7cde83b8	18f7e110f48b01b4eff02c5525aa78938024ec26	5057652	18f7e11	feat(timing): qbasic MB PLAY blocks when QBasic's note queue is full (#123) (#124)
+369bb3e90c1180a9570ec3f2694c487110bb4e7b	1379f5f869ad2ddcfde7475b63b9a7bf2bfa6c9a	369bb3e	1379f5f	feat: default render target is qbasic; QB64 gates pin qb64 (#125) (#126)
+53774acc80c2300394d8960beb2bab75729f7ff6	92880ee40f7e16a9792d408425489a9998612417	53774ac	92880ee	fix(audio): stop each note after its last whole cycle, no end click (#127) (#128)
+ca99d7e1fbb9ff420a53c379d26e82ba465e900a	765ce0f744a3c59e4626083bc25a92416b7a83e6	ca99d7e	765ce0f	feat(audio): qbasic target plays a square wave, qb64 keeps the triangle (#129) (#130)
+d81f31a623c9ce2f9a059ed18b11f79e39d7e4bc	7d01f5c2c1cbb56717e4cfdd5f359dc71cbc50d5	d81f31a	7d01f5c	fix(live): erase the banana on the first off-top step and hold an empty top (#131) (#132)
+eb2cea50800909db5b0642c1ced9823010010aa2	ad28b4cc029dc8db98e19db070361e1157ad9c42	eb2cea5	ad28b4c	feat(campaign): -Target qbasic runs whole games on real QBasic in DOSBox-X (#133) (#134)
+20fe8c21d702b130c6c2b2ff6618b689bf65cb4e	9a5b157d510e005870c3402c44125c7d5adcf64f	20fe8c2	9a5b157	feat(dos): make-text-oracle.ps1 captures text screens and typed input from real QBasic (#135) (#136)
+b99aea8a60511e7222569f283c05857417faf395	212d07f19f9a30fb2b32e497fee76547319aa29a	b99aea8	212d07f	docs(dos): re-measure intro tunes 1319/1331 in real QBasic, add PLAY queue probes (#137) (#138)
+8baa0bf98e0129d6bc9e7c6b915fced777947a50	96730e37bf21c3a4e38eb9cab1a5c44dd010604c	8baa0bf	96730e3	fix(sim): timerSeed follows real QBasic's DOS-time TIMER under the qbasic target (#139) (#140)
+08196175652fddf8bd076cbf6f258b3273618eba	5898d5ca1438e8e982932494b6f624703908cb41	0819617	5898d5c	test(campaign): Pester tests for run-campaign.ps1 failure rules, resume and -Target (#141) (#142)
+ed627acf6240b0e9fa372c877eafd57ec6c36369	eac2a80c663d4d898b9be889fb532634236adca6	ed627ac	eac2a80	test(campaign): Pester test for the runner wait-for-memory path (#143) (#144)
+9a42a7c50b0e8df97e3bd0f26820d4b416a50259	46c254022f4b2aa0658a90ea2787237bd4f5ae8a	9a42a7c	46c2540	test(sim): qb64 timerSeed checked against a real QB64 run across midnight and noon (#145) (#146)
+cecfd425b83948173b140d4133b624991520bd98	013a0bfb6316d55f900c85d31d1d915dd39c6121	cecfd42	013a0bf	fix(sim): qbasic banana follows real QBasic SINGLE .1/9.8 and 64-bit intermediates (#147) (#148)
+1b36387c267c032f50ad709ce4d86bb9e1459b92	55abfa0bd155cca264b04842b01c923f849ecc61	1b36387	55abfa0	feat(ui): original-style canvas UI (#69)
+8fafb7e5ea210bb132f0b336f73731788a36e27c	6669b4b3da5783c6a511f4bbb452529f6f7e0e0a	8fafb7e	6669b4b	fix(sim): bound flights above the screen (#149) (#150)
+0f021df38b5ea1592fc7d7f9ef79cb49b9f159ac	c1f6579ca14b891e9b248a70c1e9cf93b9c6e995	0f021df	c1f6579	docs: review README, BUILD_LOG, RESUME; add off-screen flight notes (#150) (#151)
+540d97338a86dc6bd90d77e7812c362dd7c454d3	44f60c7f43c827ec59777b9a9e4048821247f136	540d973	44f60c7	docs: repository conventions, AGENTS.md, templates and CI (152) (#153)
+d118653e8df433acd3232aa37f2f3966684f2c10	356d9294111d4990be76209d811c00ec8e047b53	d118653	356d929	docs: add MIT LICENSE and align licence wording (#154)

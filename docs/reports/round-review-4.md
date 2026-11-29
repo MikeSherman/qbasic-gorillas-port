@@ -1,9 +1,9 @@
 # Round review 4: PRs #91 to #95 and RESUME.md cold start
 
 Reviewer wrote none of this work. Report only: no src/tools edits, no commits, pushes or PRs; `feat/original-ui` and the main checkout's working tree untouched.
-Base: origin/main `0f44831` (#95), detached worktree `gp-review4` (node_modules junctioned; junction and worktree removed after).
+Base: origin/main `46d8f65` (#95), detached worktree `gp-review4` (node_modules junctioned; junction and worktree removed after).
 
-`npm run check` on 0f44831: **30 test files passed, 294 tests passed** (50 s). Matches RESUME.md (294) and review-3-low-fixes.md. README.md:53 still says 292 (R4-1).
+`npm run check` on 46d8f65: **30 test files passed, 294 tests passed** (50 s). Matches RESUME.md (294) and review-3-low-fixes.md. README.md:53 still says 292 (R4-1).
 Open PRs read live (`gh pr list --state open`): only #69, draft, mergeable CONFLICTING.
 
 ## Verdict per review-3 finding
@@ -64,7 +64,7 @@ Checked (all present in a fresh worktree of origin/main unless noted): `tools/ca
 
 ## Question 3: do the clamp and stress labelling change any oracle match or the drift gate?
 
-No. I diffed `dced75d..0f44831` for `src/sim`, `src/demo`, `src/tools`: the sim change is a comment in `toIntegerVelocity` plus the new exports `GETNUM_MAX`/`clampGetNum`, which only `GorillaCanvas.tsx` imports (`grep` confirms no use in `src/sim/game.ts`, `play-shot.ts`, `match-frames.ts`). `parseMoveFile` only appends to a new `stress` array (all existing fields unchanged). The 20 fixtures differ only in the header comment line (`git diff --stat`: 1 line each); `parseHashes` drops `#` lines as before, and the gate test, all 20 matches, passes in `npm run check` (data lines 8785, equal to the README figure). The `f_floor` ban-every 4 is unchanged.
+No. I diffed `4c23b87..46d8f65` for `src/sim`, `src/demo`, `src/tools`: the sim change is a comment in `toIntegerVelocity` plus the new exports `GETNUM_MAX`/`clampGetNum`, which only `GorillaCanvas.tsx` imports (`grep` confirms no use in `src/sim/game.ts`, `play-shot.ts`, `match-frames.ts`). `parseMoveFile` only appends to a new `stress` array (all existing fields unchanged). The 20 fixtures differ only in the header comment line (`git diff --stat`: 1 line each); `parseHashes` drops `#` lines as before, and the gate test, all 20 matches, passes in `npm run check` (data lines 8785, equal to the README figure). The `f_floor` ban-every 4 is unchanged.
 
 ## Question 5: new ways a report can read identical when it is not
 

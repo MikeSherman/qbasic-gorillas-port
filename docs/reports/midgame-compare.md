@@ -1,7 +1,7 @@
 # Mid-game independent compare (R3)
 
 Run 2026-11-26, 21:30 to 22:40 GMT. Checked by a session that wrote none of the port or oracle code.
-Source: origin/main 2f5c7b7 (PR #59), clean detached worktree `C:\Users\email\code\gp-midgame-r3` (node_modules junctioned, `evidence/oracle/GORILLA.BAS` copied in, never committed). The worktree has been removed. No changes to src/ or tools/, no commits, no pushes.
+Source: origin/main e09a646 (PR #59), clean detached worktree `C:\Users\email\code\gp-midgame-r3` (node_modules junctioned, `evidence/oracle/GORILLA.BAS` copied in, never committed). The worktree has been removed. No changes to src/ or tools/, no commits, no pushes.
 
 ## Result
 

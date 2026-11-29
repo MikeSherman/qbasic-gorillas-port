@@ -1,6 +1,6 @@
 # First independent compare: QB64 oracle vs TS port, opening frame
 
-Date 2026-11-26. Base: origin/main 5d201dd (PR #54), checked in a clean worktree (`gorillas-port-fc`, node_modules junctioned, removed afterwards). Written by a chat that did not author the port or compare code.
+Date 2026-11-26. Base: origin/main 34227b2 (PR #54), checked in a clean worktree (`gorillas-port-fc`, node_modules junctioned, removed afterwards). Written by a chat that did not author the port or compare code.
 
 ## Result
 
@@ -23,7 +23,7 @@ Seeds: 0, -5 (negative), 1 and 31337 and 123456 (never used before), 2024 (regre
 - Not a trivial match: each frame has 10 distinct attribute values and 63k to 91k non-zero pixels.
 - Freshness: every oracle file was written by this run (timestamps above, all 18:54 to 18:55 UTC; the earlier files from 18:34/18:44 were not read, the worktree had no evidence/ until this run copied only GORILLA.BAS). compare.ts also prints each input mtime.
 - Different seeds give different scenes (slopes 5,5,5,2,1,3; 12,11,10,11,12,11 buildings), so the port is not returning one fixed frame.
-- HEAD was 5d201dd; compare prints tree DIRTY only because of the make-oracle.ps1 fix below (tools only).
+- HEAD was 34227b2; compare prints tree DIRTY only because of the make-oracle.ps1 fix below (tools only).
 
 ## Oracle error handler
 

@@ -1,15 +1,15 @@
 # Campaign 3 leftovers: fractional seeds, decimal velocity, ZmPad wrap, p_x87 gate, 46 more games
 
-Base origin/main d378d6d. Clean worktree `gorillas-port-c3` (node_modules junctioned, QB64 from the main checkout). `feat/original-ui` / PR #69 untouched.
+Base origin/main 22033e3. Clean worktree `gorillas-port-c3` (node_modules junctioned, QB64 from the main checkout). `feat/original-ui` / PR #69 untouched.
 
 ## PRs
 
 | PR | Issue | Merge sha | Content |
 |---|---|---|---|
-| [#86](https://github.com/MikeSherman/gorillas-port-unattended-prototype/pull/86) | #85 | 3e5ceff | items 1 to 4 |
-| [#88](https://github.com/MikeSherman/gorillas-port-unattended-prototype/pull/88) | #87 | 0c931e9 | item 5 (`gen-matches --frac`, `run-campaign -Frac`) |
+| [#86](https://github.com/MikeSherman/gorillas-port-unattended-prototype/pull/86) | #85 | 31ec912 | items 1 to 4 |
+| [#88](https://github.com/MikeSherman/gorillas-port-unattended-prototype/pull/88) | #87 | 6bb97ff | item 5 (`gen-matches --frac`, `run-campaign -Frac`) |
 
-| [#90](https://github.com/MikeSherman/gorillas-port-unattended-prototype/pull/90) | #89 | dced75d | docs: match count is 20 (I wrote 21 in #86) |
+| [#90](https://github.com/MikeSherman/gorillas-port-unattended-prototype/pull/90) | #89 | 4c23b87 | docs: match count is 20 (I wrote 21 in #86) |
 
 README, BUILD_LOG, RESUME (and tools/oracle README/FRAMES) updated in each PR; `npm run check` green before each merge (245 and 246 tests).
 

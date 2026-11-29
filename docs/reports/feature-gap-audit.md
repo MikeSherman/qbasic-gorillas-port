@@ -1,6 +1,6 @@
 # Feature-gap audit: GORILLA.BAS vs gorillas-port (sound excluded)
 
-Date 2026-11-26. Read-only audit. Port read from `origin/main` 2f5c7b7 (`git show`), original from `C:\Users\email\.kiro\crew\uploads\b4636480b88a4008ad2a5f4627c815fb_GORILLA.BAS.txt`. Line numbers are lines of that file as uploaded (it has blank lines between statements; they match FRAMES.md). Docs read: RESUME.md, BUILD_LOG.md, tools/oracle/FRAMES.md, midgame-compare.md, r2-midgame-fixes.md. The `GorillaCanvas.tsx` / `App.tsx` / `player.ts` switch to `playShot` is in flight elsewhere and is not listed as a gap.
+Date 2026-11-26. Read-only audit. Port read from `origin/main` e09a646 (`git show`), original from `C:\Users\email\.kiro\crew\uploads\b4636480b88a4008ad2a5f4627c815fb_GORILLA.BAS.txt`. Line numbers are lines of that file as uploaded (it has blank lines between statements; they match FRAMES.md). Docs read: RESUME.md, BUILD_LOG.md, tools/oracle/FRAMES.md, midgame-compare.md, r2-midgame-fixes.md. The `GorillaCanvas.tsx` / `App.tsx` / `player.ts` switch to `playShot` is in flight elsewhere and is not listed as a gap.
 
 Status words: **done-verified** = a committed oracle gate or fixture compares it at 0 px / bit-exact; **done-unverified** = implemented from source, no oracle frame or event covers it; **partial**; **missing**. Class: SIM (belongs on main, headless) or UI (text screens and input, for the UI branch).
 
@@ -145,6 +145,6 @@ Wave 3 (UI branch, after U0, depends on G3, G5, G8):
 
 ## Not checked
 
-- Did not run the oracle or the port; claims about the port come from reading `origin/main` 2f5c7b7 source and the existing reports. Finding 1 (scoring) is from reading the original source only; it should be proved with the oracle (G2 match) before changing the port.
+- Did not run the oracle or the port; claims about the port come from reading `origin/main` e09a646 source and the existing reports. Finding 1 (scoring) is from reading the original source only; it should be proved with the oracle (G2 match) before changing the port.
 - Whether QB64's SCREEN 0 can be dumped by the existing `SaveImage` SUB is unknown.
 - `ai-match.ts`, `match.ts`, `ai` player behaviour are port-only, not in the original.

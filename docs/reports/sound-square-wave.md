@@ -12,7 +12,7 @@ The render target now decides the wave shape, like pixels and timing. `qbasic` (
 - Note ends: PR #128's whole-cycle stop is kept for both shapes. A square then switches off after its falling half, from -g to 0, which is half the size of the tone's own edges (2g), so there is no click. The test checks every note of the 7 tunes.
 
 ## Tests (`src/audio/audio.test.ts`)
-- qb64 PCM of all 7 tunes (22050 Hz) has the same sha256 as rendered by origin/main 53774ac (`daea6803...6e8e2`, computed in two worktrees): byte-identical.
+- qb64 PCM of all 7 tunes (22050 Hz) has the same sha256 as rendered by origin/main 92880ee (`daea6803...6e8e2`, computed in two worktrees): byte-identical.
 - default target is square; the square has two levels (+g, -g) and RMS within 10 % of the triangle's, with a lower peak.
 - note ends are on whole cycles for the square; last sample at most one level.
 - oscillator types: qbasic gives `square`, qb64 `triangle`.
