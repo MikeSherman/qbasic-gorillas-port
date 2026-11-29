@@ -110,16 +110,13 @@ On Windows PowerShell, use `npm.cmd` instead of `npm` when passing flags after `
 | `npm test` | `vitest run` | no |
 | `npm run test:watch` | vitest in watch mode | no |
 | `npm run lint` | ESLint | no |
-| `npm run typecheck` | `tsc --noEmit` | no |
+| `npm run typecheck` | `tsc --noEmit` for `src/`, then for `tools/**/*.ts` and `vite.config.ts` (`tsconfig.tools.json`) | no |
 | `npm run check` | typecheck + lint + test | no |
 | `npm run test:runner` | Pester tests of `tools/campaign/run-campaign.ps1` (Windows PowerShell 5.1, built-in Pester 3.4; stub capture and npm, no QB64/DOSBox-X; about 20 s, so not part of `check`) | no (Windows PowerShell 5.1 only) |
-| `npm run demo [-- seed angle velocity]` | headless ASCII picture of one throw (default seed 2024, 45 deg, v55) | no |
 | `npm run timing [-- <move-file>]` | wall time per throw of a scripted match under the original's Rest/PLAY pacing (headless) | no |
 | `npm run sound-wavs` | renders the original's tunes to `evidence/compare/audio/*.wav` (`<tune>-qbasic.wav` square wave and `<tune>-qb64.wav` QB64 triangle) so they can be listened to | no |
 | `npm run ui-screens` | writes a PNG per text screen of the original-style UI (headless) | no |
 | `npm run readme-shots [-- out dir]` | writes the README screenshots to `docs/images/` (headless, qbasic target, names Alice and Bob typed through the real prompts) | no |
-| `npm run match` | full-match replay printed as text | no |
-| `npm run ai-match` | two AIs play a match, printed as text | no |
 | `npm run snapshot [-- seed] [--target qb64\|qbasic]` | headless PNG and `.attr` of the opening scene into `evidence/` (default seed 2024); qbasic writes `scene-qbasic-<seed>.*` | no |
 | `npm run match-frames -- <move-file> [--ban-every k] [--out dir] [--target qb64\|qbasic] [--strict] [--top]` | plays a move file (see `tools/oracle/FRAMES.md`; labels stress values the original cannot produce, `--strict` rejects them) and writes every named frame (`--top` adds the `top-<S>` frames while the banana is above the screen) as `evidence/scene-<match>-<frame>.attr` plus events JSON | no |
 | `npm run ui-frames -- <move-file> [--target qb64\|qbasic] [--ban-every k] [--top] [--out dir]` | same frame files as `match-frames`, but the pixels come from the page's `Flow` driven with typed keys (`src/ui`); refuses a match with velocity above 360; fails if its frame names differ from `match-frames` | no |
@@ -136,7 +133,7 @@ How the layers fit together, the data flow and the gates: [ARCHITECTURE.md](ARCH
 
 - `src/sim/`: pure, deterministic simulation (no DOM). QBasic RNG with the QB64
   constants (`rng.ts`), skyline and gorilla placement (`cityscape.ts`), pixel-buffer
-  collision (`collision.ts`), an early turn API (`game.ts`, used only by the demo tools), `doShot` and the frame hooks (the verified path the page uses)
+  collision (`collision.ts`), game setup and round helpers (`game.ts`), `doShot` and the frame hooks (`play-shot.ts`, the verified path the page uses)
   (`play-shot.ts`), x87 long-double arithmetic (`long-double.ts`), AI players
   (`player.ts`), the `GetNum#` keystroke reducer (`get-num.ts`, used by the UI's number entry).
 - `src/render/`: EGA palette, scene rasteriser, gorilla sprite, sun, banana,
@@ -144,7 +141,7 @@ How the layers fit together, the data flow and the gates: [ARCHITECTURE.md](ARCH
   which replays each throw on the original's Rest/PLAY wait schedule
   (`src/sim/timing.ts`, PLAY grammar in `src/sim/play-music.ts`, report `docs/reports/timing-parity.md`).
 - `src/ui/` and `src/audio/`: the original-style canvas page (`flow.ts` is the whole program flow, headless; `OriginalUi.tsx` draws it; it replaced `GorillaCanvas.tsx`) and the Web Audio player for PLAY.
-- `src/demo/`: command-line tools (`cli`, `match`, `ai-match`, `snapshot`, `match-frames`, `live-frames`,
+- `src/demo/`: command-line tools (`snapshot`, `match-frames`, `live-frames`,
   `ui-frames`, `ui-screens`, `timing-report`, `sound-wavs`, `oracle-hashes`, `dos-crops`, `dos-ratchet`).
 - `src/tools/`: `compare` and `compare-match` (oracle vs port).
 - `src/tools/gen-matches.ts`: random whole-game move-file generator for the campaign.

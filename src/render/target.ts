@@ -32,7 +32,7 @@ const QB64_RULES: TargetRules = {
 
 export const TARGET_RULES: Record<RenderTarget, TargetRules> = {
   qb64: QB64_RULES,
-  // PR A: real-QBasic font and LINE. PR B: CIRCLE with aspect (the QBasic rule includes arcs, so the gorilla mask and sun mouth follow it; PAINT is the same flood fill in both).
+  // Real-QBasic font and LINE, and CIRCLE with aspect (the QBasic rule includes arcs, so the gorilla mask and sun mouth follow it; PAINT is the same flood fill in both).
   qbasic: { glyphs: 'qbasic-ega8x14', line: 'qbasic', circle: 'qbasic', aspect: 'qbasic', gorillaMask: 'qbasic' },
 };
 

@@ -18,7 +18,7 @@ function playMatch(seed: number, p1: Player, p2: Player, maxThrows = 60) {
   return { game: { scores: m.scores, over: m.over } as Pick<GameState, 'scores' | 'over'>, hits, throws };
 }
 
-describe('Player interface + AIs (the agent-vs-agent seam)', () => {
+describe('Player interface + AIs (AI vs AI)', () => {
   it('a Player is a pure function of the view (same view -> same move)', () => {
     const g = createGame({ seed: 2024 });
     const p = aimingPlayer(1);
@@ -68,7 +68,7 @@ describe('Player interface + AIs (the agent-vs-agent seam)', () => {
     // Total-hits is a bad metric: a good aimer ends rounds in one throw, so it
     // takes FEWER throws and can accrue fewer raw hits than a flailing random
     // player over a longer match. Hit RATE (hits/throw) is the real skill
-    // measure. The aimer searches real step() outcomes, so it should roughly
+    // measure. The aimer searches real doShot outcomes, so it should roughly
     // double random's accuracy.
     const seeds = [2024, 777, 13, 55, 909, 101, 250, 404];
     let aH = 0, aT = 0, rH = 0, rT = 0;

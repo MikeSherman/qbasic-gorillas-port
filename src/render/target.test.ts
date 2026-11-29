@@ -10,7 +10,7 @@ import { TARGET_RULES, rule } from './target.ts';
 
 const names = { player1Name: 'Player 1', player2Name: 'Player 2', current: 1 as const };
 
-describe('render target plumbing (PR A: qbasic font and LINE)', () => {
+describe('render target plumbing (qbasic font and LINE)', () => {
   it('qbasic differs from qb64 only in HUD text, the sun box and the gorilla boxes (buildings, windows, wind are shared)', () => {
     const g = createGame({ seed: 2024 });
     const hud = hudTexts(g, names);
@@ -44,7 +44,7 @@ describe('render target plumbing (PR A: qbasic font and LINE)', () => {
   it('masks are cached per target and never shared', () => {
     expect(gorillaMask('down', 'qbasic')).not.toEqual(gorillaMask('down', 'qb64')); // QBasic's arcs differ in 42 px
     expect(gorillaMask('down', 'qbasic')).toBe(gorillaMask('down', 'qbasic'));
-    expect(gorillaMask('down', 'qbasic')).toBe(gorillaMask('down')); // the default is qbasic (#125)
+    expect(gorillaMask('down', 'qbasic')).toBe(gorillaMask('down')); // the default is qbasic
   });
 
   it('the target is part of the replay key: GameConfig carries it (default qbasic), LiveMatch and the AI read it', () => {

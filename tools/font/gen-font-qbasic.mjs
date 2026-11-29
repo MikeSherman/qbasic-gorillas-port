@@ -1,5 +1,5 @@
 /* global process, console */
-// Generate src/render/font8x14-qbasic.ts from the QBasic font probe image (PR #117 fixture IMG7:
+// Generate src/render/font8x14-qbasic.ts from the QBasic font probe image (fixture IMG7:
 // CHR$(32..126) printed in SCREEN 9 by real QBasic 1.1 under DOSBox-X, read back with POINT).
 // No third-party font dump is involved: the glyph bits are what QBasic drew.
 // Usage: node tools/font/gen-font-qbasic.mjs [IMG7.BIN.gz]

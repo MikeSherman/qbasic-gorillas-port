@@ -3,8 +3,27 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
-  "description": "Pixel-perfect JS/TS/React port of IBM QBasic GORILLA.BAS (1991). Faithful translation of GORILLA.BAS, checked against QB64 and real QBasic.",
+  "description": "TypeScript/React port of IBM QBasic GORILLA.BAS (1991), pixel-exact on 20 scripted matches and 645 recorded games against QB64 and real QBasic.",
+  "author": "Mike Sherman",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/MikeSherman/qbasic-gorillas-port.git"
+  },
+  "homepage": "https://github.com/MikeSherman/qbasic-gorillas-port#readme",
+  "bugs": {
+    "url": "https://github.com/MikeSherman/qbasic-gorillas-port/issues"
+  },
+  "keywords": [
+    "qbasic",
+    "gorillas",
+    "gorilla.bas",
+    "retro-games",
+    "port",
+    "typescript",
+    "react",
+    "canvas"
+  ],
   "engines": {
     "node": ">=22.12"
   },
@@ -16,17 +35,14 @@
     "test:runner": "powershell -NoProfile -ExecutionPolicy Bypass -Command \"Invoke-Pester -Path tools/campaign -EnableExit\"",
     "test:watch": "vitest",
     "lint": "eslint .",
-    "typecheck": "tsc --noEmit",
-    "demo": "tsx src/demo/cli.ts",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.tools.json",
     "snapshot": "tsx src/demo/snapshot.ts",
     "sound-wavs": "tsx src/demo/sound-wavs.ts",
     "compare": "tsx src/tools/compare.ts",
     "compare-match": "tsx src/tools/compare.ts --match",
-    "match": "tsx src/demo/match.ts",
     "timing": "tsx src/demo/timing-report.ts",
     "match-frames": "tsx src/demo/match-frames.ts",
     "gen-matches": "tsx src/tools/gen-matches.ts",
-    "ai-match": "tsx src/demo/ai-match.ts",
     "ui-screens": "tsx src/demo/ui-screens.ts",
     "readme-shots": "tsx src/demo/readme-shots.ts",
     "ui-frames": "tsx src/demo/ui-frames.ts",

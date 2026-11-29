@@ -191,7 +191,7 @@ describe('wave shape follows the render target', () => {
   };
 
   it('qb64 output is byte-identical to before the target existed', () => {
-    // sha256 of the 22050 Hz PCM of all seven tunes, rendered by origin/main 92880ee (the PR #128 triangle)
+    // sha256 of the 22050 Hz PCM of all seven tunes, rendered from the QB64 triangle wave before the target setting existed
     const h = createHash('sha256');
     for (const m of tunes) h.update(new Uint8Array(renderPcm(run(m, 'qb64').tones, 22050).buffer));
     expect(h.digest('hex')).toBe('daea68030c93be02b40ae05b5da975833462a3aa2e1279320e20f4541dc6e8e2');
