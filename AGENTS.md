@@ -108,7 +108,7 @@ in an issue and change the gate in its own reviewed PR.
   `git worktree add ..\<name> -b <branch> origin/main`, junction `node_modules` from the main
   checkout, and remove the worktree after the merge.
 - Test first. New logic gets a test; a bug fix gets a test that fails without the fix.
-- Do not add a LICENSE file or change repository settings; the owner decides those.
+- Do not change the LICENSE or repository settings; the owner decides those. The code is MIT; GORILLA.BAS is Microsoft's and must never be committed.
 
 ## PowerShell 5.1 quirks
 

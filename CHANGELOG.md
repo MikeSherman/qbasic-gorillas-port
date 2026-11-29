@@ -12,6 +12,7 @@ numbers refer to
 ## [Unreleased]
 
 ### Added
+- MIT LICENSE (Copyright (c) 2026 Mike Sherman); README, CONTRIBUTING, AGENTS and RESUME now say the port's code is MIT and GORILLA.BAS is not covered.
 - Repository conventions: `AGENTS.md`, `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`,
   `SECURITY.md`, this changelog, issue and pull request templates, a CI workflow and
   `.editorconfig`.

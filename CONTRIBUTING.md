@@ -89,4 +89,4 @@ authoritative. `src/sim/` stays pure and deterministic (no DOM, no clock).
 
 - Be kind: [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md).
 - Security reports go through GitHub private reporting: [`SECURITY.md`](SECURITY.md).
-- The repository has no LICENSE file yet; see the README "Credits and licence" note.
+- The port's code is MIT-licensed ([`LICENSE`](LICENSE)); GORILLA.BAS is Microsoft's and is not covered. By contributing you agree your changes are released under the same licence. See the README "Credits and licence" note.
