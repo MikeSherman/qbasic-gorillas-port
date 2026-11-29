@@ -115,7 +115,7 @@ export function startRound(
     cityscape,
     wind: cityscape.wind,
     rngState: rng.getSeed(),
-    current: lastThrower === undefined ? 1 : otherPlayer(lastThrower), // Player 1 throws first [VS]
+    current: lastThrower === undefined ? 1 : otherPlayer(lastThrower), // Player 1 throws first
     scores: { ...scores },
     round,
     over: false,

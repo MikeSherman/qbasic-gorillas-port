@@ -11,7 +11,7 @@ describe('createGame (deterministic setup)', () => {
     expect(createGame({ seed: 123 })).toEqual(createGame({ seed: 123 }));
   });
 
-  it('Player 1 throws first [VS]', () => {
+  it('Player 1 throws first', () => {
     expect(createGame({ seed: 1 }).current).toBe(1);
   });
 

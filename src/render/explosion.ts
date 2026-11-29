@@ -12,8 +12,6 @@
  *    to animate (pure data, no DOM).
  *  - carveCrater(): permanently set a disc in the attribute buffer to SKY_ATTR,
  *    which is the lasting damage the collision model then reads as open sky.
- *
- * Research source: gorilla-research-findings + DoExplosion (verified).
  */
 
 import type { DenseAttrBuffer } from '../sim/collision.ts';

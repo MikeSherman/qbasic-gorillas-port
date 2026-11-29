@@ -18,7 +18,10 @@
  * rounds (see GameState.rngState) for round 2+ to match the original.
  *
  * Verified against QB64 output for several seeds (src/sim/__fixtures__/qb64-levels.json).
- * Parity with DOS QBasic 1.1's RANDOMIZE-with-double path is ASSUMED, not tested.
+ * Real DOS QBasic 1.1 is checked for the path the game uses, RANDOMIZE with a
+ * single-precision TIMER value (src/sim/__fixtures__/qbasic-timer-edges.txt, run in
+ * timer-seed-edges.test.ts). Other seed types (a double or integer argument) are not
+ * checked against real QBasic.
  */
 
 const MASK24 = 0xffffff;

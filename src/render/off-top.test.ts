@@ -14,7 +14,7 @@ function diff(a: DenseAttrBuffer, b: DenseAttrBuffer): number {
 
 describe('banana above the screen (y <= 0)', () => {
   it('live display erases the last banana on the first off-top step and holds an empty top', () => {
-    // seed 2024, P1 angle 83 velocity 95 (Mike's repro): the banana leaves through the top and comes back down
+    // seed 2024, P1 angle 83 velocity 95 (a reported case): the banana leaves through the top and comes back down
     const m = new LiveMatch(2024);
     const pb = m.throwShot(83, 95);
     const names = pb.frames.map((f) => f.name);

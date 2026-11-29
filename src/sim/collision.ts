@@ -7,16 +7,13 @@
  * port renders the scene to an offscreen buffer whose attributes match the
  * original and samples that buffer, rather than doing geometric hit-tests.
  *
- * Attribute classification [VS] (gorilla-research-findings):
+ * Attribute classification:
  *   BACKATTR     = 0  -> sky, no collision (miss)
  *   OBJECTCOLOR  = 1  -> gorilla -> DIRECT HIT
  *   SUNATTR      = 3  -> sun; passes THROUGH while y < SunHt (sun reacts), else
  *                        treated as a solid impact (defensive; original only
  *                        reads sun colour near the sun)
  *   anything else    -> building / window -> IMPACT
- *
- * Research source: gorilla-research-findings (artifact), verified against
- * GORILLA.BAS.
  */
 
 export const BACKATTR = 0;

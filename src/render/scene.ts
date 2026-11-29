@@ -6,7 +6,7 @@
  * (no DOM): it writes attributes into a DenseAttrBuffer and can emit an
  * RGBA Uint8ClampedArray that a canvas or a test can consume.
  *
- * Render paths reproduced [VS] (gorilla-research-findings):
+ * Render paths reproduced:
  *  - Skyline buildings + lit windows = PRIMITIVE filled rectangles.
  *  - Sun = PRIMITIVE filled disc (attr 3).
  *  - Gorillas = rasterised from a primitive recipe into the buffer (the

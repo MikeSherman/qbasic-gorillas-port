@@ -30,7 +30,9 @@ CLI: `--target qbasic|qb64` on `snapshot`, `match-frames`, `compare` and `compar
 
 The campaign runner takes `-Target qb64` (default, QB64 oracle) or `-Target qbasic` (real QBasic in DOSBox-X) and passes the same value to `--target`.
 
-Committed DOS fixtures: `src/demo/__fixtures__/dos-<match>.hashes` (frame and sha256 prefix, made by `npx tsx src/demo/oracle-hashes.ts --dos <match>...` from `evidence/dos/frames`; the header names QBasic, DOSBox-X 2026.10.01 and the pinned conf) and small crops `src/render/__fixtures__/dos-crop-*.rle` (`src/demo/dos-crops.ts`). `src/demo/dos-gate.test.ts` records the residual per frame kind and per crop as a ratchet (now all 0): it fails only when something gets worse (`npx tsx src/demo/dos-ratchet.ts` rewrites `dos-ratchet.json`).
+Committed DOS fixtures: `src/demo/__fixtures__/dos-<match>.hashes` (frame and sha256 prefix, made by `npx tsx src/demo/oracle-hashes.ts --dos <match>...` from `evidence/dos/frames`; the header names QBasic, DOSBox-X 2026.10.01 and the pinned conf) and small crops `src/render/__fixtures__/dos-crop-*.rle` (`src/demo/dos-crops.ts`).
+
+`src/demo/dos-gate.test.ts` records the residual per frame kind and per crop as a ratchet (now all 0): it fails only when something gets worse (`npx tsx src/demo/dos-ratchet.ts` rewrites `dos-ratchet.json`).
 
 The DOS capture of f_floor uses BanEvery 1 (its qb64 capture uses 4); the DOS fixture header records its own value. Repeat captures of two matches were byte-identical, so the hashes are repeatable.
 
@@ -82,7 +84,9 @@ code not 0, note carries the oracle's error text), `port-error` (`match-frames`)
 exit code not 0 or 1, no compare json, or 0 frames) or `diverged`. Each path was forced once on 2026-11-27
 (`docs/reports/runner-smoke.md`). `-RetryErrors` re-runs the `*-error` rows.
 
-**`-Target qbasic`** (issue #133): the original is real QBasic 1.1 under DOSBox-X (`tools\dos\run-dos-oracle.ps1 -MoveFile`; needs `evidence\dos\QBASIC.EXE` and `evidence\oracle\GORILLA.BAS`, one emulator at a time, about 40 s per game) and the port runs with `--target qbasic`. Output goes to `evidence\campaign\qbasic-<seed>\`; frames land in `evidence\dos\frames`; the failure rules are the same (no events file or no frames = `oracle-error`). `node tools/campaign/analyze-events.mjs evidence/campaign/qbasic-<seed>...` sizes the event differences.
+**`-Target qbasic`** (issue #133): the original is real QBasic 1.1 under DOSBox-X (`tools\dos\run-dos-oracle.ps1 -MoveFile`; needs `evidence\dos\QBASIC.EXE` and `evidence\oracle\GORILLA.BAS`, one emulator at a time, about 40 s per game) and the port runs with `--target qbasic`.
+
+Output goes to `evidence\campaign\qbasic-<seed>\`; frames land in `evidence\dos\frames`; the failure rules are the same (no events file or no frames = `oracle-error`). `node tools/campaign/analyze-events.mjs evidence/campaign/qbasic-<seed>...` sizes the event differences.
 
 The first campaign (159 games) is in `docs/reports/qbasic-whole-game-campaign.md`; run settings and per-game tables are in `docs/campaigns/qbasic/`. `-Target qb64` is unchanged.
 
@@ -91,7 +95,9 @@ angles 0/90/180/270/360 and decimals; `node tools/campaign/coverage.mjs <moves d
 what a set of games covered. Two runners at once need two checkouts (worktrees): the oracle exe
 `evidence\oracle\gorilla_match.exe` is shared inside one checkout. Result: `evidence/compare/whole-game-campaign-2.md`.
 
-Campaign 3 (`-Edge -Frac`, i.e. `gen-matches --edge --frac`; `--frac` has its own random stream, so campaign 1 and 2 files stay byte for byte): fractional, above-2^32 and TIMER-form round seeds and decimal velocities. Leftovers: move files take fractional and large `round seed` values and decimal velocities (QB64 rounds a velocity to the INTEGER half to even, `cint`); `timerSeed()` returns a QB64 TIMER value (1/18.2 s tick stored as a SINGLE); the oracle's `ZmPad`$ no longer wraps frame names at step 1000 (`ban-1000`); the live `LiveMatch.throwShot` and the canvas velocity box accept decimals. `timerSeed()` seeds every round of the live game (`src/ui/flow.ts`).
+Campaign 3 (`-Edge -Frac`, i.e. `gen-matches --edge --frac`; `--frac` has its own random stream, so campaign 1 and 2 files stay byte for byte): fractional, above-2^32 and TIMER-form round seeds and decimal velocities. Leftovers: move files take fractional and large `round seed` values and decimal velocities (QB64 rounds a velocity to the INTEGER half to even, `cint`); `timerSeed()` returns a QB64 TIMER value (1/18.2 s tick stored as a SINGLE); the oracle's `ZmPad`$ no longer wraps frame names at step 1000 (`ban-1000`); the live `LiveMatch.throwShot` and the canvas velocity box accept decimals.
+
+`timerSeed()` seeds every round of the live game (`src/ui/flow.ts`).
 
 ## DOS comparison (real QBasic under DOSBox-X)
 
@@ -99,7 +105,9 @@ DOSBox-X 2026.10.01 is installed outside the repo. The install's settings, the r
 
 Findings (evidence/compare/qbasic-dos-probes.md, gitignored): RND is bit-identical in QBasic, QB64 and the port; real QBasic treats the literal `.1` in `t# = t# + .1` as SINGLE (the port under qb64 and QB64 use the double 0.1, no probe coordinate changed pixel; the qbasic target uses SINGLE, see below); INTEGER assignment overflow raises error 6 in QBasic but wraps in QB64.
 
-See `tools/dos/README.md`. A DOS frame oracle now exists (`tools/dos/make-dos-oracle.ps1`, `run-dos-oracle.ps1`): all 20 scripted matches (10,017 frames at that time) were run on real QBasic and compared with QB64 and the port (`evidence/compare/qbasic-dos-frames.md`, gitignored). First result (2026-11-27, before the qbasic target): the port equalled QB64 on every frame, but real QBasic differed from both on every frame (HUD text, sun rays, gorilla sprite arcs, and every CIRCLE-drawn explosion); banana positions landed on the same pixels.
+See `tools/dos/README.md`. A DOS frame oracle now exists (`tools/dos/make-dos-oracle.ps1`, `run-dos-oracle.ps1`): all 20 scripted matches (10,017 frames at that time) were run on real QBasic and compared with QB64 and the port (`evidence/compare/qbasic-dos-frames.md`, gitignored).
+
+First result (2026-11-27, before the qbasic target): the port equalled QB64 on every frame, but real QBasic differed from both on every frame (HUD text, sun rays, gorilla sprite arcs, and every CIRCLE-drawn explosion); banana positions landed on the same pixels.
 
 That gap is what the `qbasic` target ("Render target" above, in this file) closed. The causes are pinned down in `evidence/compare/qbasic-raster-causes.md`: QBasic uses the IBM 8x14 ROM font (QB64 a cropped 8x16), a LINE rule and a CIRCLE rule that `tools/dos/raster-rules.mjs` and `circle-rules.mjs` reproduce exactly (arc end points exact since the arc-rule PR; PAINT is a plain flood fill; models and fixtures in `tools/dos/qbasic-*.mjs` and `tools/dos/fixtures/qbasic-raster/`), and none of it depends on the DOSBox-X machine or FPU setting.
 

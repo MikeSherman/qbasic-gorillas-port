@@ -72,7 +72,7 @@ Test reports: [ui-oracle-test](docs/reports/ui-oracle-test.md), [ui-oracle-retes
 | ![A banana in flight](docs/images/04-banana-flight.png) | ![The banana reaches Bob](docs/images/05-banana-at-target.png) |
 | ![Bob is hit, Alice dances, the building has a crater](docs/images/06-hit-and-dance.png) | |
 
-All six images come from `npm run readme-shots` (headless, `qbasic` target, seed 2024, Alice and Bob typed through the real prompts). No GIF: nothing installed here writes one and a new dependency was not worth it.
+All six images come from `npm run readme-shots` (headless, `qbasic` target, seed 2024, Alice and Bob typed through the real prompts). No GIF yet: it needs an encoder and a new dependency was not worth it.
 
 > **Attribution and licence:** a faithful TypeScript translation of QBasic's
 > GORILLA.BAS (IBM/Microsoft, 1991), checked pixel by pixel against QB64 and real
@@ -131,10 +131,9 @@ path headlessly (no npm script).
 
 How the layers fit together, the data flow and the gates: [ARCHITECTURE.md](ARCHITECTURE.md). How the port was built and checked, and what is not verified: [docs/how-it-was-built.md](docs/how-it-was-built.md).
 
-- `src/sim/`: pure, deterministic simulation (no DOM). QBasic RNG with the QB64
+- `src/sim/`: deterministic simulation (no DOM, no clock; it imports pure helpers from `src/render/`). QBasic RNG with the QB64
   constants (`rng.ts`), skyline and gorilla placement (`cityscape.ts`), pixel-buffer
-  collision (`collision.ts`), game setup and round helpers (`game.ts`), `doShot` and the frame hooks (`play-shot.ts`, the verified path the page uses)
-  (`play-shot.ts`), x87 long-double arithmetic (`long-double.ts`), AI players
+  collision (`collision.ts`), game setup and round helpers (`game.ts`), `doShot` and the frame hooks (`play-shot.ts`, the verified path the page uses), x87 long-double arithmetic (`long-double.ts`), the aiming AI
   (`player.ts`), the `GetNum#` keystroke reducer (`get-num.ts`, used by the UI's number entry).
 - `src/render/`: EGA palette, scene rasteriser, gorilla sprite, sun, banana,
   explosion, 8x14 HUD font, the live match driver (`live-match.ts`),
