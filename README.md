@@ -8,7 +8,7 @@
 
 - **What:** QBasic Gorillas (GORILLA.BAS, 1991) rebuilt in TypeScript for the browser. It looks, plays and sounds like the original.
 - **How close:** checked against two real originals, QB64 and QBasic 1.1 under DOSBox-X. 20 scripted matches and 645 random full games, every frame at 0 differing pixels.
-- **Play it:** `npm ci` then `npm run dev`. Type the angle and velocity; Tab at the intro starts AI vs AI.
+- **Play it:** `npm ci` then `npm run dev`. Type the angle and velocity; Tab at the intro starts AI vs AI. A GitHub Pages workflow (`.github/workflows/pages.yml`) is ready but inert: to turn it on, open Settings -> Pages -> Source: GitHub Actions, then run the "Pages" workflow by hand (Actions tab). Pages on a private repo needs a paid plan, so this is for when the repo is public.
 - **How it was built:** AI coding agents wrote the code and tests under Mike Sherman's direction. Every change went through an issue, a pull request and a signed squash merge.
 
 A TypeScript/React port of IBM QBasic **GORILLAS** (GORILLA.BAS, 1991) that is checked pixel by pixel against the original binaries.

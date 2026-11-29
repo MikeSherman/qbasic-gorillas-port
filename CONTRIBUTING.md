@@ -13,7 +13,7 @@ You need Node 22 or newer and npm.
 
 ```bash
 npm ci
-npm run check      # typecheck + lint + tests, the gate for every PR
+npm run check      # typecheck + lint + tests, the gate for every PR (CI also runs npm run build)
 npm run dev        # the game at http://127.0.0.1:5173
 ```
 
