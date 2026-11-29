@@ -72,7 +72,11 @@ Test reports: [ui-oracle-test](docs/reports/ui-oracle-test.md), [ui-oracle-retes
 | ![A banana in flight](docs/images/04-banana-flight.png) | ![The banana reaches Bob](docs/images/05-banana-at-target.png) |
 | ![Bob is hit, Alice dances, the building has a crater](docs/images/06-hit-and-dance.png) | |
 
-All six images come from `npm run readme-shots` (headless, `qbasic` target, seed 2024, Alice and Bob typed through the real prompts). No GIF yet: it needs an encoder and a new dependency was not worth it.
+All six images come from `npm run readme-shots` (headless, `qbasic` target, seed 2024, Alice and Bob typed through the real prompts).
+
+![Gameplay: Player 1 throws a banana over the skyline, hits Player 2, and the winner dances](docs/images/gameplay.gif)
+
+The GIF is the first throw of `tools/oracle/matches/c_hit_round2.txt` (seed 2024, `qbasic` target) at the original's pacing, 11.4 s, 640x350, the exact EGA colours. `tools/make-readme-gif.ps1` rebuilds it with any ffmpeg on `PATH`; ffmpeg is not a dependency of the repo.
 
 > **Attribution and licence:** a faithful TypeScript translation of QBasic's
 > GORILLA.BAS (IBM/Microsoft, 1991), checked pixel by pixel against QB64 and real

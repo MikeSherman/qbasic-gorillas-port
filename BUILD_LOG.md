@@ -519,3 +519,6 @@ The reference screenshots were the colour truth while the port was built by eye,
 
 ### Hosted demo (2026-11-29, issue #191)
 - Tag `0.1.0` and its GitHub release were made, then the Pages workflow was run (run 46319308419): the page, favicon and script load with HTTP 200 under `/qbasic-gorillas-port/`. README TL;DR now starts with the Play it link; README, RESUME, ARCHITECTURE, docs/how-it-was-built.md and the pages.yml comment no longer say Pages is off. Nobody played the hosted page in a browser during this check.
+
+### README gameplay GIF (2026-11-29)
+- `docs/images/gameplay.gif`: the first throw of `c_hit_round2` (seed 2024, qbasic target; banana flight, hit, gorilla explosion, winner dance), 640x350, 108 frames, 11.4 s, 16 KB. Frames come from `LiveMatch`, each shown for the original's wait before the next one (`frameTimes`, GIF delays rounded to centiseconds on the running total). `src/demo/gif-frames.ts` writes the PNGs and an ffmpeg concat list; `tools/make-readme-gif.ps1` runs an external ffmpeg (palettegen full stats, paletteuse without dither). ffmpeg is not a dependency and `package.json` is unchanged. The GIF decodes to the same pixels as the source frames and uses 10 EGA colours, all present in the source. This replaces the earlier "No GIF" wording in README, RESUME and the 2026-11-29 entries above.
