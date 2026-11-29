@@ -12,6 +12,7 @@ numbers refer to
 ## [Unreleased]
 
 ### Added
+- Honest method wording (issue #165): the check is differential verification against instrumented copies of the original, not black box; the project is titled qbasic-gorillas-port everywhere; sound and page pacing are recorded as played by Mike by ear.
 - README first screen (pitch, picture, why it is hard, what it demonstrates, who did what, what is and is not verified), a How to play section, six headless screenshots in `docs/images/` (`npm run readme-shots`), `docs/reports/README.md` (reports index) and a "needs oracle files" column in the npm scripts table (issue #163).
 - `NOTICE` and a README Credits section (Microsoft/IBM, QB64 MIT notice, DOSBox-X, Galleon's SaveImage); credit comments in the QB64-derived files.
 - Provenance wording: the port is a faithful translation of GORILLA.BAS, no longer called clean-room (issue #161).
@@ -62,8 +63,8 @@ numbers refer to
 - The banana is erased at once when it leaves the top of the screen (#132).
 
 ### Known limits
-- Sound is built and compared as waveforms; an audible check of the page in a browser
-  is not done.
+- Sound is built and compared as waveforms. Mike played full games in a browser with sound
+  on and says it sounds fine (by ear on his machine, not measured).
 - The original reseeds from `TIMER` every round, so the port derives round seeds.
 - CGA mode is out of scope; the target is EGA `SCREEN 9`, 640x350.
 - `GORILLA.BAS` is Microsoft's and is not in this repository.

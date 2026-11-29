@@ -2,7 +2,7 @@
 
 Instructions for AI coding agents working in this repository. Humans: see `CONTRIBUTING.md`.
 
-gorillas-port is a TypeScript/React port of IBM QBasic **GORILLA.BAS** (1991), checked pixel by
+qbasic-gorillas-port is a TypeScript/React port of IBM QBasic **GORILLA.BAS** (1991), checked pixel by
 pixel against the original. The project state and how to resume a cold session are in
 [`RESUME.md`](RESUME.md); do not copy that state here. Dated history is in
 [`BUILD_LOG.md`](BUILD_LOG.md); the full reference is [`README.md`](README.md).

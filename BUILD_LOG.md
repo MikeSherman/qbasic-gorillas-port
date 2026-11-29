@@ -1,4 +1,4 @@
-# Build Log â€” gorillas-port
+# Build Log — qbasic-gorillas-port
 
 Chronological record of the unattended agentic build, for analysis later.
 Entries are dated snapshots: later entries override earlier ones, and files they name (for example `loop.ts`, `GorillaCanvas.tsx`, the web forms) may no longer exist. Paths under `evidence/` (including `evidence/compare/*.md` and `evidence/reference/`) are gitignored and exist only on the author's machine (local only); a fresh clone does not have them. The reports a resumer needs are copied to `docs/reports/`.
@@ -13,7 +13,7 @@ This run is a **credit-soak prototype + research base** for a later guided v2.
 ## Quick start (test it now, no browser needed)
 
 ```bash
-cd gorillas-port   # your clone
+cd qbasic-gorillas-port   # your clone
 npm install
 npm test            # unit tests (the count is printed; 502 on 2026-11-29); see README.md for all scripts
 npm run demo        # headless ASCII demo: seed 2024, 45deg, v55
@@ -22,7 +22,7 @@ npm run check       # typecheck + lint + test (the green gate)
 ```
 
 The demo generates a seeded skyline, fires one shot, prints the banana arc as
-ASCII, and shows the outcome. Same seed + move always draws the same picture â€”
+ASCII, and shows the outcome. Same seed + move always draws the same picture —
 that determinism is the whole point. (The original-style canvas page is `npm run dev`; it was S3 and was rebuilt in PR #69.)
 
 ---
@@ -37,7 +37,7 @@ that determinism is the whole point. (The original-style canvas page is `npm run
 | Aspect ratio | Square buffer for v1.0 (optional 4:3 display stretch later) |
 | Licensing | Faithful translation of GORILLA.BAS (credits in `NOTICE`); original `.BAS` never committed |
 
-**QB64 oracle scope (clarified):** QB64 is **review-only** for this run â€” a runnable
+**QB64 oracle scope (clarified):** QB64 is **review-only** for this run — a runnable
 original for human comparison. An **agent-controlled, seed-locked QB64 oracle** (edit the
 original to a fixed seed for deterministic side-by-side pixel diffing) is a
 **future-version item, explicitly out of scope now**. See `gorilla-research-findings` artifact.
@@ -48,16 +48,16 @@ against it pixel by pixel (see "Oracle parity" below). QB64 stays the oracle; re
 
 ## Timeline
 
-### 2026-10-30 â€” S1 scaffold
+### 2026-10-30 — S1 scaffold
 - Vite + React + TS + Vitest, strict tsconfig, flat ESLint.
 - Deterministic sim core foundation committed on `main`:
-  - `src/sim/qb-math.ts` â€” `cint` (banker's rounding), `idiv` (truncating).
-  - `src/sim/rng.ts` â€” QuickBASIC LCG `(214013*seed + 2531011) mod 2^24`, `FnRan`.
-  - `src/sim/trajectory.ts` â€” verbatim `PlotShot` physics, fixed `dt=0.1`.
+  - `src/sim/qb-math.ts` — `cint` (banker's rounding), `idiv` (truncating).
+  - `src/sim/rng.ts` — QuickBASIC LCG `(214013*seed + 2531011) mod 2^24`, `FnRan`.
+  - `src/sim/trajectory.ts` — verbatim `PlotShot` physics, fixed `dt=0.1`.
 - Root commit `02db9f8`. 24 tests green.
 
-### 2026-10-30 â€” S2.1 skyline + gorilla generator
-- `src/sim/cityscape.ts` â€” pure seed-deterministic `MakeCityScape` port: buildings,
+### 2026-10-30 — S2.1 skyline + gorilla generator
+- `src/sim/cityscape.ts` — pure seed-deterministic `MakeCityScape` port: buildings,
   lit-window grid, two gorillas. RNG draw order matches the original (slope â†’
   per-building width/height/windows) so **same seed â†’ same scene**.
 - Issue: https://github.com/MikeSherman/qbasic-gorillas-port/issues/1
@@ -66,16 +66,16 @@ against it pixel by pixel (see "Oracle parity" below). QB64 stays the oracle; re
 
 ---
 
-### 2026-10-30 â€” S2.2 pixel-buffer collision
-- `src/sim/collision.ts` â€” `AttrBuffer`/`DenseAttrBuffer` + `classifyPoint` reproducing
+### 2026-10-30 — S2.2 pixel-buffer collision
+- `src/sim/collision.ts` — `AttrBuffer`/`DenseAttrBuffer` + `classifyPoint` reproducing
   the `POINT` colour-read model (0 sky/miss, 1 gorilla-hit, 3 sun passthrough above
   SunHt else impact, else building impact). Out-of-bounds = sky; integer-truncated reads.
 - Issue: https://github.com/MikeSherman/qbasic-gorillas-port/issues/5
 - PR: https://github.com/MikeSherman/qbasic-gorillas-port/pull/6 (merged `c8242d0`)
 - 44 tests green overall (11 new).
 
-### 2026-10-30 â€” S2.3 game state + reducer (step(move) turn API)
-- `src/sim/game.ts` â€” pure deterministic turn engine tying rngâ†’cityscape, trajectory,
+### 2026-10-30 — S2.3 game state + reducer (step(move) turn API)
+- `src/sim/game.ts` — pure deterministic turn engine tying rngâ†’cityscape, trajectory,
   collision behind `step(state, move, buffer) â†’ {state, outcome, path}`. P1 throws first,
   P2 angle mirror (180âˆ’angle), accumulating scores over N rounds, self-hit scores the
   opponent, velocity<2 self-hit, angle>360 invalid. `Player = (view)=>Move` seam for the
@@ -90,14 +90,14 @@ against it pixel by pixel (see "Oracle parity" below). QB64 stays the oracle; re
 - **Kiro CLI harness:** `kiro-cli-chat 2.31.1`.
 - **Kiro Crew version:** no readable version/VERSION file under the Kiro Crew data home; the
   `kirocrew` CLI is not on PATH in this shell, so an exact Crew release number could not
-  be read here. (Known from prior research this session: current line is **0.9.x** â€” the
+  be read here. (Known from prior research this session: current line is **0.9.x** — the
   0.9.0 "Crewmate Profiles, Dynamic Dashboards, Remote Crews" changelog was fetched
   2026-10-29. Treat 0.9.x as the working assumption, not a file-read fact.)
 - **Model under "Auto":** `agent_model_state.json` shows `kirocrew` = `{model_managed: true}`
-  â€” i.e. Auto is **server-managed**; the concrete model chosen per turn is **not exposed**
+  — i.e. Auto is **server-managed**; the concrete model chosen per turn is **not exposed**
   in a readable local file, so it cannot be pinned from here (consistent with the known
   limitation that Auto hides the routed model). Sibling agents in that file use
-  `claude-sonnet-4.6` (`kirocrew-heartbeat`, `kirocrew-lite`) â€” but that is **their** pin,
+  `claude-sonnet-4.6` (`kirocrew-heartbeat`, `kirocrew-lite`) — but that is **their** pin,
   not proof of what served this session's turns. The earlier read-only orchestration
   sub-agent reported **3.02 credits** for its run; per-turn model identity remains
   unavailable under Auto.
@@ -106,18 +106,18 @@ against it pixel by pixel (see "Oracle parity" below). QB64 stays the oracle; re
 
 - (Outdated, written 2026-10-30.) S4 and the comparison harness are done, see "Oracle parity". Next: sound, then the text-mode UI (merged later as PR #69, see "Merge of the original-style UI").
 
-### 2026-10-30 â€” S3 React canvas renderer
+### 2026-10-30 — S3 React canvas renderer
 
-- `src/render/ega-palette.ts` â€” EGA 64-colour 6-bit RGB decode + GORILLA.BAS
+- `src/render/ega-palette.ts` — EGA 64-colour 6-bit RGB decode + GORILLA.BAS
   `SetScreen` remap. Issue #13 / PR #14 (merged `8fd9c21`).
-- `src/render/scene.ts` â€” scene rasterizer stamping cityscape/gorillas/sun into an
+- `src/render/scene.ts` — scene rasterizer stamping cityscape/gorillas/sun into an
   `AttrBuffer` (collision-consistent: gorilla silhouette = OBJECTCOLOR) + `attrBufferToRGBA`.
   Same PR #14. Also fixed ESLint to ignore the gitignored `qb64/` oracle.
-- `src/render/loop.ts` â€” fixed-timestep accumulator with `STEP_HZ` named cadence constant
+- `src/render/loop.ts` — fixed-timestep accumulator with `STEP_HZ` named cadence constant
   (replaces the original `Rest/SPEEDCONST` hardware pacing). Caught + fixed a float-drift
   step-count bug. Issue #15 / PR #16 (merged `34ac2d6`).
 - `src/render/GorillaCanvas.tsx` + `src/App.tsx` + `src/main.tsx` + `index.html` +
-  `vite.config.ts` â€” React canvas renders the EGA scene as ImageData and animates a throw
+  `vite.config.ts` — React canvas renders the EGA scene as ImageData and animates a throw
   along the sim path. `npm run dev` serves it (127.0.0.1); `npm run build` bundles clean.
   Same PR #16.
 - **86 tests green**, `npm run check` + `npm run build` both clean.
@@ -129,14 +129,14 @@ against it pixel by pixel (see "Oracle parity" below). QB64 stays the oracle; re
   `.bas` needs a trailing newline + `SYSTEM` terminator; programs open a graphics window so
   observe via screenshot, not stdout).
 
-## Reference ground truth (added 2026-10-30 â€” should have anchored S3 from the start)
+## Reference ground truth (added 2026-10-30 — should have anchored S3 from the start)
 
 Three real QBasic-Gorillas screenshots saved under `evidence/reference/` (gitignored):
 `ref1-closeup-gorilla-sun.png`, `ref2-full-game-hud.png`, `ref3-lowres-scene.png`. These are
 the authoritative visual target. Key facts they establish (cross-checked vs GORILLA.BAS):
 
 - **Gorilla is TAN/peach** (`PALETTE OBJECTCOLOR, 46` -> rgb(255,170,85)), with raised bent
-  arms as the standing pose. (Fixed a palette bit-order bug that had rendered it magenta â€”
+  arms as the standing pose. (Fixed a palette bit-order bug that had rendered it magenta —
   EGA 6-bit order is R G B r g b with primary bits 2/1/0, secondary 5/4/3.)
 - **Sky is mid-blue** (`PALETTE 0,1` -> rgb(0,0,170)), not near-black.
 - **Buildings** come in three hues: teal/cyan, grey, dark-red. Windows are **bright yellow
@@ -158,7 +158,7 @@ the authoritative visual target. Key facts they establish (cross-checked vs GORI
   now tan (gorilla), master 1 mid-blue (sky). 14 palette tests updated to the verified values.
 
 
-## QB64 live oracle â€” working procedure (review-only, gitignored under evidence/oracle/)
+## QB64 live oracle — working procedure (review-only, gitignored under evidence/oracle/)
 
 Confirmed end-to-end 2026-10-30. Produces a clean seed-locked render of the REAL GORILLA.BAS.
 
@@ -189,18 +189,18 @@ Confirmed end-to-end 2026-10-30. Produces a clean seed-locked render of the REAL
   Tier-2 byte-identical would require replicating QB64's exact RNG seeding (deferred).
 
 
-## Fidelity + gameplay complete (2026-10-30) â€” paused at the SOUND boundary for review
+## Fidelity + gameplay complete (2026-10-30) — paused at the SOUND boundary for review
 
 All visual/gameplay fidelity done *by eye against reference screenshots*; SOUND is the only remaining piece (deferred per user).
 (2026-11-26 note: "done" here meant visually close. Pixel parity was only proven later, see "Oracle parity".)
 
-- Palette bit-order fix (gorilla tan, blue sky) â€” PR #27
-- Per-building colour grey/red/teal + bright-yellow lit windows â€” PR #30
-- Sun with rays + smiling face (DoSun port) â€” PR #32
-- Both-arms-raised standing gorilla pose â€” PR #34
-- HUD overlay (names, Angle/Velocity, n>Score<m) â€” PR #36
-- Explosion frames + destructible crater carve (DoExplosion port) â€” PR #38
-- Live animated match in canvas (banana flight, explosion on hit, Watch AI vs AI) â€” PR #40
+- Palette bit-order fix (gorilla tan, blue sky) — PR #27
+- Per-building colour grey/red/teal + bright-yellow lit windows — PR #30
+- Sun with rays + smiling face (DoSun port) — PR #32
+- Both-arms-raised standing gorilla pose — PR #34
+- HUD overlay (names, Angle/Velocity, n>Score<m) — PR #36
+- Explosion frames + destructible crater carve (DoExplosion port) — PR #38
+- Live animated match in canvas (banana flight, explosion on hit, Watch AI vs AI) — PR #40
 
 Scene now closely matches the reference screenshots (evidence/reference/). Runnable:
 `npm run dev` (play / Watch AI vs AI), `npm run snapshot -- <seed>`, `npm run demo`,
@@ -303,7 +303,7 @@ The reference screenshots were the colour truth while the port was built by eye,
 - `docs/reports/timing-parity.md` now compares the model with the ports survey (`ports-speed-research.md`): same 54.9 ms banana step and about 0.66 s dance pose; the 20 ms step of gorillapy/BrowserGORILLAS is the faster option (`PLAYBACK_SPEED`). Docs only.
 
 ### Original sound (2026-11-27): PLAY tunes through Web Audio
-- All 12 `PLAY` calls of GORILLA.BAS (547, 963, 1289, 1299, 1309, 1319, 1331, 1339, 1391, 1873, 2287, 2293; 2287 and 2293 are the dance) are sounded; there is no `SOUND` call. `src/audio/`: pure scheduler (QB64 queue semantics: MB returns at once, MF blocks until the queue drains, MN/ML/MS silent tail, amplitude 0.5), Web Audio player (triangle wave as QB64's `GenerateWaveform` makes, not square; M mutes; unlock on first key/click; absent in Node), WAV writer (`npm run sound-wavs`). `parsePlay` (timing.ts) gained note events and an optional `PlayState`; `WaitAccumulator` records PLAY calls with their offsets and `playTimes()` places them on the throw timeline, so sound uses the same waits and never changes a frame. Tests: `audio.test.ts`, `live-sound.test.ts`, `timing.test.ts`. Finding: QB64 keeps T/L/O/M in statics, so after the intro's `T160` (1331, 1391) every game tune runs at 160 (dance 0.328 s, not 0.4375 s); the live game has no intro yet so it still plays at T120. Unverified: nobody has listened; octave table and N0 (rest) against DOS QBasic. Report: `docs/reports/sound-parity.md`.
+- All 12 `PLAY` calls of GORILLA.BAS (547, 963, 1289, 1299, 1309, 1319, 1331, 1339, 1391, 1873, 2287, 2293; 2287 and 2293 are the dance) are sounded; there is no `SOUND` call. `src/audio/`: pure scheduler (QB64 queue semantics: MB returns at once, MF blocks until the queue drains, MN/ML/MS silent tail, amplitude 0.5), Web Audio player (triangle wave as QB64's `GenerateWaveform` makes, not square; M mutes; unlock on first key/click; absent in Node), WAV writer (`npm run sound-wavs`). `parsePlay` (timing.ts) gained note events and an optional `PlayState`; `WaitAccumulator` records PLAY calls with their offsets and `playTimes()` places them on the throw timeline, so sound uses the same waits and never changes a frame. Tests: `audio.test.ts`, `live-sound.test.ts`, `timing.test.ts`. Finding: QB64 keeps T/L/O/M in statics, so after the intro's `T160` (1331, 1391) every game tune runs at 160 (dance 0.328 s, not 0.4375 s); the live game has no intro yet so it still plays at T120. Unverified (correction 2026-11-29: Mike has since listened to the WAVs and played full games in a browser, by ear): octave table and N0 (rest) against DOS QBasic. Report: `docs/reports/sound-parity.md`.
 
 ### PLAY grammar in one module (2026-11-27, issue #97 follow-up)
 - `src/sim/play-music.ts` (`parsePlayEvents`, `PlayState`) is now the one PLAY parser; `parsePlay` in `timing.ts` maps its events to the audio layer's `{freq, fullSeconds, soundSeconds}` and keeps its API. It follows QB64 `sub_play` more closely than the first version: T outside 32-255 becomes 120, note length 0 is the current L, V volume, O above 6 and N above 84 rejected, N uses number - 33, a per-event foreground flag for a mid-string MB. Frames, waits and the audio code are unchanged. Tests: `play-music.test.ts`.
@@ -413,7 +413,7 @@ The reference screenshots were the colour truth while the port was built by eye,
 - E: `compare-match` ignores the `file` key of real-QBasic events and compares a banana/impact by its exact `xHex`/`yHex` (decimal x/y rewritten with the port's `num16` rule, as `dos-frames-to-attr.mjs` does for new captures). Under `--target qbasic`: a_crater and q_decimal_velocity events identical; g_negwind_3rounds 4 mismatches, l_gravity5 1, o_names_rounds 1, c_hit_round2 1, all a 1-ULP y of the banana (the known #148 remainder). Frames 0 px on all six.
 
 ### Merge of the original-style UI (2026-11-28, PR #69)
-- Squash-merged at the tested head 77e309f (Mike approved). The UI replaces `GorillaCanvas.tsx` and the web forms: one canvas showing what GORILLA.BAS shows plus Tab = AI vs AI, with `?target=qb64|qbasic` (default qbasic). Independent test: 19 matches x 2 targets, every frame 0 px; qbasic events only a 1 to 4 ULP banana y (the #148 remainder). Committed copies of the reports: `docs/reports/ui-merge-prep.md`, `ui-oracle-test.md`, `ui-oracle-retest.md`, `ui-test-fixes.md`. Not checked: audible sound. README, RESUME and this log were reviewed for the merge; the draft wording is gone.
+- Squash-merged at the tested head 77e309f (Mike approved). The UI replaces `GorillaCanvas.tsx` and the web forms: one canvas showing what GORILLA.BAS shows plus Tab = AI vs AI, with `?target=qb64|qbasic` (default qbasic). Independent test: 19 matches x 2 targets, every frame 0 px; qbasic events only a 1 to 4 ULP banana y (the #148 remainder). Committed copies of the reports: `docs/reports/ui-merge-prep.md`, `ui-oracle-test.md`, `ui-oracle-retest.md`, `ui-test-fixes.md`. Not checked: audible sound. (Correction 2026-11-29: Mike has since played full games in a browser with sound on and says it sounds fine; by ear on his machine, not measured.) README, RESUME and this log were reviewed for the merge; the draft wording is gone.
 
 ### Flights that never come back (2026-11-28, [issue #149](https://github.com/MikeSherman/qbasic-gorillas-port/issues/149), [PR #150](https://github.com/MikeSherman/qbasic-gorillas-port/pull/150))
 - Port bounds a flight above the screen in the live display and in match-frames without --top (constants in src/sim/play-shot.ts, see README). Measured before: gravity 0.001 = 7.2M frames, 1.7 GB, 60 s; 0.0001 would be about 16 GB. After: 0.9 s, about 2000 frames; gravity 1e-300 ends after 2.9 s. QB64 oracle runs 72M steps in 17 s; real QBasic does about 800 steps/s under DOSBox-X (not finishable); real QBasic MOD overflows at 2147483647.5. Cases ofs1/ofs2 (tools/oracle/matches) are 0 px vs QB64 (qb64) and real QBasic (qbasic). Harness: ban/top step names use CLNG (CINT overflowed at 32767 steps); tools/oracle/run-endless.ps1; probe tools/dos/probes/offtop.bas. The original has no top exit, so the banana keeps flying invisibly until it hits, leaves a side or reaches the bottom. Constants: `OFFTOP_FASTFORWARD_AFTER` 2000 steps (fast-forward), `OFFTOP_WAIT_STEPS_CAP` 65536 waits (about 1 hour), `OFFTOP_MAX_STEPS` 250 million (about 5 months at the original pace): a documented deliberate deviation, the flight then ends as if it left a side. QB64 finishes 72M steps; real QBasic's MOD raises Overflow after 2147483647 steps (probe only). `match-frames --top` stays exact. Report: `docs/reports/offscreen-never-returns.md` (README section "Throws that stay above the screen").
@@ -445,7 +445,7 @@ The reference screenshots were the colour truth while the port was built by eye,
 - The GitHub repository was renamed to MikeSherman/qbasic-gorillas-port; every URL in tracked files now uses the new name (resign-sha-map.tsv unchanged).
 
 ### Credits, NOTICE and provenance wording (2026-11-29, issue #161)
-- Source: audience review blocker 1 (local report `evidence/compare/audience-review.md`). Every clean-room claim (8 lines in .gitignore, AGENTS, BUILD_LOG, CONTRIBUTING, README x2, RESUME, package.json) now says the port is a faithful translation of GORILLA.BAS, checked as a black box against QB64 and real QBasic. The author agents did read the original source and QB64's libqb.cpp. GORILLA.BAS is still never committed.
+- Source: audience review blocker 1 (local report `evidence/compare/audience-review.md`). Every clean-room claim (8 lines in .gitignore, AGENTS, BUILD_LOG, CONTRIBUTING, README x2, RESUME, package.json) now says the port is a faithful translation of GORILLA.BAS, checked as a black box against QB64 and real QBasic (correction 2026-11-29, issue #165: "black box" was wrong, see the next entry). The author agents did read the original source and QB64's libqb.cpp. GORILLA.BAS is still never committed.
 - New `NOTICE` and a README Credits section: Microsoft/IBM, QB64 (licence read in the local qb64/licenses/COPYING.TXT: MIT, Copyright 2007-2022 Galleon & The QB64 Team; the notice text is reproduced in NOTICE), DOSBox-X (tool only), Galleon's SaveImage SUB (QB64 wiki page https://qb64.com/wiki/SAVEIMAGE.html, no separate licence stated). Credit comments were added to the QB64-derived files (qb-circle, banana, gorilla-sprite, font8x14, font8x16, rng, play-shot, gen-font8x16.mjs) and to saveimage-sub.bas; comments only, no logic change. The MIT LICENSE covers only the port's own code.
 - GitHub text: 161 issues and PRs, 22 issue comments, 0 review comments and all PR review bodies were scanned for the old repo name; none contained it (PR #160 had already moved the tracked files). No edits were needed.
 
@@ -453,3 +453,10 @@ The reference screenshots were the colour truth while the port was built by eye,
 - Source: audience review ranked suggestions 3, 4, 9, 11 and 12 (local report `evidence/compare/audience-review.md`). The README now opens with a one-line pitch, a picture, "why this is hard", "what this demonstrates", who did what (Mike directed, set the rules, decided and reviewed; AI agents wrote the code and tests) and a table of what `npm run check` reproduces from a clone versus what needs GORILLA.BAS, QB64, DOSBox-X and QBASIC.EXE. The evidence prose moved below it, unchanged.
 - New "How to play" (`npm ci`, `npm run dev`, keys, `?target=`; no hosted demo yet) and six headless screenshots in `docs/images/` from the new `npm run readme-shots` (`src/demo/readme-shots.ts`): the page's own `Flow`, qbasic target, seed 2024, players Alice and Bob typed through the real prompts. No GIF: no installed tool writes one and no dependency was added.
 - `docs/reports/README.md` indexes the 25 reports (what each answers, date). The npm scripts table has a "needs oracle files" column.
+
+### Honest method wording and project title (2026-11-29, issue #165)
+- Mike spotted that "black box" was wrong. The author agents read GORILLA.BAS and QB64's libqb.cpp and translated them. The oracles are edited copies of GORILLA.BAS, so the check is differential, not black box. README (first screen and Credits) now says so.
+- What the oracle edits are (`tools/oracle/make-match-oracle.ps1`, `make-oracle.ps1`, `tools/dos/make-dos-oracle.ps1`, each edit checked against the expected source line first): scripted input (GetInputs and Intro skipped with fixed names and gravity 9.8, GetNum# replaced by the move file's angle and velocity, the end-of-game key wait removed), per-round `RANDOMIZE <seed>` instead of `RANDOMIZE (TIMER)`, every PLAY removed, `CalcDelay` skipped (MachSpeed = 1), `Rest` replaced by EXIT SUB, SLEEP 1 replaced by a final-frame hook, an ON ERROR handler that writes an error file and exits nonzero, plus read-only frame and event dump hooks (ZmDump; the DOS copy dumps VGA bit planes). QB64 also gets FnRan as a FUNCTION because QB64 lacks DEF FN, with the same RND formula.
+- How the edits were guarded: every edit is an in-place line replacement after an Expect check, so original line numbers stay valid. The dump hooks call neither RND nor TIMER; they only read the screen and game variables. The tools prove once per run that the fast frame read equals POINT. Not checked: no run of the unmodified original was compared with an instrumented copy. The edits that could change behaviour in principle are the removed PLAY (in real QBasic PLAY blocks, so only timing changes) and the skipped Rest and CalcDelay (timing only; the physics step is fixed). Seeding is replaced on both sides with the same seed.
+- The port's title is now qbasic-gorillas-port in README, AGENTS, BUILD_LOG, RESUME, `docs/dos/dosbox-x.pinned.conf`, `package.json` and `package-lock.json`; the clone instructions use that folder. Historical reports and `resign-sha-map.tsv` are unchanged. The mojibake em dashes in this file (32 lines) were repaired.
+- Sound: Mike has played full games in a browser with sound on and says it sounds fine. It was his listening on his machine, not a measured comparison. README table and notes, RESUME and CHANGELOG are updated; the older entries above carry dated corrections.

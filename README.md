@@ -1,4 +1,4 @@
-# gorillas-port
+# qbasic-gorillas-port
 
 [![CI](https://github.com/MikeSherman/qbasic-gorillas-port/actions/workflows/ci.yml/badge.svg)](https://github.com/MikeSherman/qbasic-gorillas-port/actions/workflows/ci.yml)
 
@@ -13,7 +13,7 @@ A TypeScript/React port of IBM QBasic **GORILLAS** (GORILLA.BAS, 1991) that is c
 **Why this is hard.** The original has no specification. The port has to match its floating-point maths and its random numbers bit for bit, because the collision test reads the pixels that were drawn, so a one-bit difference changes who wins. The two original runtimes also disagree with each other: QB64 and real QBasic 1.1 draw lines and circles differently and use different fonts, TIMER and sound. So the port is checked against both binaries, and it has a render target for each (`qbasic`, the default, and `qb64`).
 
 **What this demonstrates.**
-- Black-box reverse engineering against an oracle: capture frames from the real programs, commit hashes and fixtures, and make the test suite fail on any drift.
+- Differential verification against an oracle: a source-level translation of the original, checked by running instrumented copies of it in QB64 and real QBasic, capturing frames from the real programs, commit hashes and fixtures, and make the test suite fail on any drift.
 - Deterministic simulation: a pure, headless `src/sim` with a QBasic-compatible RNG and x87 long-double arithmetic.
 - Test design: 20 scripted matches, whole-game campaigns of random matches (159 against real QBasic, 486 against QB64), and event checks on banana positions as hex bits, because pixel equality can hide float drift.
 - An AI-agent workflow with a paper trail: every change has an issue, a branch, a pull request and a signed squash merge, and the build log and resume guide let a cold session continue.
@@ -29,7 +29,7 @@ A TypeScript/React port of IBM QBasic **GORILLAS** (GORILLA.BAS, 1991) that is c
 | Real-QBasic banana arithmetic, TIMER seeds, RNG | yes, against committed numeric fixtures | re-running the probes |
 | UI text screens and page frames | the `src/ui` tests only | the 0 px comparison with real QBasic's text memory (55 frames) |
 | Whole-game campaigns (159 and 486 games) | no, only the summary tables in `docs/campaigns/` | all of it |
-| Sound heard on the page, page pacing in a browser | no | not checked by ear or by a person; WAVs were listened to |
+| Sound heard on the page, page pacing in a browser | no | Mike played full games in a browser with sound on and says it sounds fine; by ear on his machine, not measured |
 
 Details and the known deviations are under "How faithful is it?" below.
 
@@ -90,13 +90,13 @@ Measured against the original compiled with QB64 V2.1 (the "oracle"), not by eye
 
 ### Status, known deviations and what is not done
 
-- **Sound is built; an audible check of the page is not done.** The game's 12 `PLAY` calls (no `SOUND`) play through Web Audio (`src/audio/`) at the times of the wait schedule; M mutes. Mike has listened to the WAVs. Each note now ends after its last whole cycle, as QB64 does, so the notes no longer click at the end (issue #127). Recordings of real QBasic under DOSBox-X confirm the octave and that N0 is a rest. The wave shape follows the render target (issue #129): `qbasic` (default) plays the PC speaker's square wave, as in real QBasic and a YouTube recording of the original; `qb64` keeps QB64's triangle. Timing and note lengths are the same in both. See `docs/reports/sound-parity.md` and `docs/reports/sound-waveform-compare.md`.
+- **Sound is built and has been played by ear.** The game's 12 `PLAY` calls (no `SOUND`) play through Web Audio (`src/audio/`) at the times of the wait schedule; M mutes. Mike has listened to the WAVs and has played full games in a browser with sound on (2026-11-29): by ear on his machine, not a measured comparison. Each note now ends after its last whole cycle, as QB64 does, so the notes no longer click at the end (issue #127). Recordings of real QBasic under DOSBox-X confirm the octave and that N0 is a rest. The wave shape follows the render target (issue #129): `qbasic` (default) plays the PC speaker's square wave, as in real QBasic and a YouTube recording of the original; `qb64` keeps QB64's triangle. Timing and note lengths are the same in both. See `docs/reports/sound-parity.md` and `docs/reports/sound-waveform-compare.md`.
 - **Text-mode UI** (intro screen, SparklePause, name and points prompts, game-over
   screen) is the live game (PR #69, see "Original-style UI" below). Its text screens equal real QBasic's
   text memory at 0 px on 55 frames (`docs/reports/ui-text-qbasic-capture.md`). An independent test of the
   page's board frames (19 of the 20 scripted matches, both targets) found every frame at 0 px, with only a
   1 to 4 ULP banana y remainder in the qbasic events: `docs/reports/ui-oracle-test.md` and the retest after
-  fixes `docs/reports/ui-oracle-retest.md`. A Chromium run in Docker (full-screen keys, nothing extra drawn) is in the same report; not covered: audible sound.
+  fixes `docs/reports/ui-oracle-retest.md`. A Chromium run in Docker (full-screen keys, nothing extra drawn) is in the same report; that report did not cover audible sound (Mike later played full games with sound on, by ear, not measured).
   See `docs/reports/feature-gap-audit.md` for the full gap list (a snapshot from 2026-11-26; most items are closed, see `BUILD_LOG.md`).
 - **Real QBasic is a second target (`qbasic`), matched on the scripted matches.** The port has a render target setting (`qbasic` default since issue #125, `qb64`; see "Render target" below). Real QBasic 1.1 under DOSBox-X differs from QB64 in the HUD font, sloped LINE, CIRCLE (aspect, arcs) and so the gorilla sprite and sun; the `qbasic` target reproduces QBasic's font, LINE and CIRCLE (PAINT is the same flood fill) and equals every DOS frame (10,019 frames of the 20 scripted matches) at 0 px. That is the 20 scripted matches, not the 486-game QB64 campaigns (a DOS capture takes 6 to 130 s per match). `qbasic` is the default; QB64 stays selectable with `--target qb64` (CLI), `target: 'qb64'` (GameConfig, `LiveOptions`) or `DEFAULT_TARGET` in `src/sim/target.ts`.
 - The original calls `RANDOMIZE (TIMER)` every round, so its round seeds cannot be
@@ -296,7 +296,7 @@ DOSBox-X 2026.10.01 is installed outside the repo. The install's settings, the r
 
 ## Credits and licence
 
-The game, its design and its source are Microsoft's: **GORILLA.BAS** shipped with QBasic (IBM/Microsoft, 1991). It is **not in this repository** and must not be committed; the oracle and DOS tooling expect you to supply it (and `QBASIC.EXE`) locally, and both are gitignored. This project is a faithful translation of GORILLA.BAS into TypeScript, not an independent rewrite. The author agents read the original source: the banana DATA, the gorilla sprite routine and the game flow were translated (as new TypeScript, not by copying the file), and its line numbers are cited in comments. The result is checked as a black box, pixel by pixel, against the original compiled with QB64 and run in real QBasic 1.1 under DOSBox-X.
+The game, its design and its source are Microsoft's: **GORILLA.BAS** shipped with QBasic (IBM/Microsoft, 1991). It is **not in this repository** and must not be committed; the oracle and DOS tooling expect you to supply it (and `QBASIC.EXE`) locally, and both are gitignored. This project is a faithful translation of GORILLA.BAS into TypeScript, not an independent rewrite. The author agents read the original source: the banana DATA, the gorilla sprite routine and the game flow were translated (as new TypeScript, not by copying the file), and its line numbers are cited in comments. The translation is verified differentially, not as a black box: instrumented copies of GORILLA.BAS (the harness scripts in `tools/oracle` and `tools/dos` patch a copy of the source to read scripted moves, fix the seed, skip the intro and sound, and dump every frame and banana position) run in QB64 and in real QBasic 1.1 under DOSBox-X, and the port's frames and positions are compared with theirs pixel by pixel. The harness edits only add input, seeding and read-only dump hooks; they were reviewed by reading, and not checked by running the unmodified original side by side (see the Provenance section of `BUILD_LOG.md`, 2026-11-29).
 
 ### Credits
 
