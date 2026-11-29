@@ -6,7 +6,7 @@ This run is a **credit-soak prototype + research base** for a later guided v2.
 
 - Repo: https://github.com/MikeSherman/qbasic-gorillas-port
 - Local: a clone of the repo (any path)
-- Branch model: feature branch â†’ PR (linked to a tracking issue) â†’ merge to `main`
+- Branch model: feature branch → PR (linked to a tracking issue) → merge to `main`
 - Commits: **signed** locally with Mike's GPG key; GitHub signs squash merges. Main was re-signed once on 2026-11-29 (Mike's one-off history rewrite; old-to-new hashes in `docs/reports/resign-sha-map.tsv`). No other force-push or rewrite.
 - Convention: TDD, `main` stays green (typecheck + vitest).
 
@@ -31,9 +31,9 @@ that determinism is the whole point. (The original-style canvas page is `npm run
 
 | Decision | Choice |
 | --- | --- |
-| Target mode | EGA `SCREEN 9`, 640Ã—350, 64-colour 6-bit RGB palette |
+| Target mode | EGA `SCREEN 9`, 640×350, 64-colour 6-bit RGB palette |
 | Fidelity tier | Tier 1 (port-internal determinism) + QB64 as visual oracle |
-| Speed model | Fixed `Î”t = 0.1` pure sim + named display cadence constant |
+| Speed model | Fixed `Δt = 0.1` pure sim + named display cadence constant |
 | Aspect ratio | Square buffer for v1.0 (optional 4:3 display stretch later) |
 | Licensing | Faithful translation of GORILLA.BAS (credits in `NOTICE`); original `.BAS` never committed |
 
@@ -58,8 +58,8 @@ against it pixel by pixel (see "Oracle parity" below). QB64 stays the oracle; re
 
 ### 2026-10-30 — S2.1 skyline + gorilla generator
 - `src/sim/cityscape.ts` — pure seed-deterministic `MakeCityScape` port: buildings,
-  lit-window grid, two gorillas. RNG draw order matches the original (slope â†’
-  per-building width/height/windows) so **same seed â†’ same scene**.
+  lit-window grid, two gorillas. RNG draw order matches the original (slope →
+  per-building width/height/windows) so **same seed → same scene**.
 - Issue: https://github.com/MikeSherman/qbasic-gorillas-port/issues/1
 - PR: https://github.com/MikeSherman/qbasic-gorillas-port/pull/2 (merged `d421970`)
 - 33 tests green overall (9 new). Typecheck clean.
@@ -75,9 +75,9 @@ against it pixel by pixel (see "Oracle parity" below). QB64 stays the oracle; re
 - 44 tests green overall (11 new).
 
 ### 2026-10-30 — S2.3 game state + reducer (step(move) turn API)
-- `src/sim/game.ts` — pure deterministic turn engine tying rngâ†’cityscape, trajectory,
-  collision behind `step(state, move, buffer) â†’ {state, outcome, path}`. P1 throws first,
-  P2 angle mirror (180âˆ’angle), accumulating scores over N rounds, self-hit scores the
+- `src/sim/game.ts` — pure deterministic turn engine tying rng→cityscape, trajectory,
+  collision behind `step(state, move, buffer) → {state, outcome, path}`. P1 throws first,
+  P2 angle mirror (180−angle), accumulating scores over N rounds, self-hit scores the
   opponent, velocity<2 self-hit, angle>360 invalid. `Player = (view)=>Move` seam for the
   future agent-vs-agent extension; whole match replays from (seed, moves[]).
 - Issue/PR: see below.
@@ -460,3 +460,9 @@ The reference screenshots were the colour truth while the port was built by eye,
 - How the edits were guarded: every edit is an in-place line replacement after an Expect check, so original line numbers stay valid. The dump hooks call neither RND nor TIMER; they only read the screen and game variables. The tools prove once per run that the fast frame read equals POINT. Not checked: no run of the unmodified original was compared with an instrumented copy. The edits that could change behaviour in principle are the removed PLAY (in real QBasic PLAY blocks, so only timing changes) and the skipped Rest and CalcDelay (timing only; the physics step is fixed). Seeding is replaced on both sides with the same seed.
 - The port's title is now qbasic-gorillas-port in README, AGENTS, BUILD_LOG, RESUME, `docs/dos/dosbox-x.pinned.conf`, `package.json` and `package-lock.json`; the clone instructions use that folder. Historical reports and `resign-sha-map.tsv` are unchanged. The mojibake em dashes in this file (32 lines) were repaired.
 - Sound: Mike has played full games in a browser with sound on and says it sounds fine. It was his listening on his machine, not a measured comparison. README table and notes, RESUME and CHANGELOG are updated; the older entries above carry dated corrections.
+
+
+### README TL;DR and UI section folded into How to play (2026-11-29, issue #167)
+- Mike approved the wording. The README now has a four-bullet TL;DR under the title and link bar. Numbers checked before writing: 645 = 159 real-QBasic + 486 QB64 campaign games (320 + 120 + 46, `docs/campaigns/README.md`); 20 scripted matches; all 124 commits on `main` show `verified: true` in `gh api repos/MikeSherman/qbasic-gorillas-port/commits`.
+- The "Original-style UI (the live game)" section is gone. Its user-facing content is merged into "How to play" (one key table, which original, a developers paragraph). The facts it dropped are the "UI internals" list under "Project layout". "Quick start" is now `npm ci`, `npm run check` and the `npm.cmd` note.
+- README line 16 reworded. BUILD_LOG.md had 9 broken UTF-8 sequences (6 arrows, a multiplication sign, a Delta, a minus sign), not the 7 counted earlier (7 was the count of the lead character only). All repaired. A scan of all tracked text files found none elsewhere.

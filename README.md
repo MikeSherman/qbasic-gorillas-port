@@ -4,6 +4,13 @@
 
 [Contributing](CONTRIBUTING.md) | [For AI agents](AGENTS.md) | [Changelog](CHANGELOG.md) | [Build log](BUILD_LOG.md) | [Resume guide](RESUME.md) | [Security](SECURITY.md) | [Reports index](docs/reports/README.md)
 
+## TL;DR
+
+- **What:** QBasic Gorillas (GORILLA.BAS, 1991) rebuilt in TypeScript for the browser. It looks, plays and sounds like the original.
+- **How close:** checked against two real originals, QB64 and QBasic 1.1 under DOSBox-X. 20 scripted matches and 645 random full games, every frame at 0 differing pixels.
+- **Play it:** `npm ci` then `npm run dev`. Type the angle and velocity; Tab at the intro starts AI vs AI.
+- **How it was built:** AI coding agents wrote the code and tests under Mike Sherman's direction. Every change went through an issue, a pull request and a signed squash merge.
+
 A TypeScript/React port of IBM QBasic **GORILLAS** (GORILLA.BAS, 1991) that is checked pixel by pixel against the original binaries.
 
 ![The GorillaIntro screen, "STARRING: Alice AND Bob", with the two gorillas](docs/images/02-starring.png)
@@ -13,7 +20,7 @@ A TypeScript/React port of IBM QBasic **GORILLAS** (GORILLA.BAS, 1991) that is c
 **Why this is hard.** The original has no specification. The port has to match its floating-point maths and its random numbers bit for bit, because the collision test reads the pixels that were drawn, so a one-bit difference changes who wins. The two original runtimes also disagree with each other: QB64 and real QBasic 1.1 draw lines and circles differently and use different fonts, TIMER and sound. So the port is checked against both binaries, and it has a render target for each (`qbasic`, the default, and `qb64`).
 
 **What this demonstrates.**
-- Differential verification against an oracle: a source-level translation of the original, checked by running instrumented copies of it in QB64 and real QBasic, capturing frames from the real programs, commit hashes and fixtures, and make the test suite fail on any drift.
+- Differential verification against an oracle: a source-level translation of the original, checked by running instrumented copies of the original in QB64 and real QBasic, capturing every frame, and committing hashes and fixtures so the test suite fails on any drift.
 - Deterministic simulation: a pure, headless `src/sim` with a QBasic-compatible RNG and x87 long-double arithmetic.
 - Test design: 20 scripted matches, whole-game campaigns of random matches (159 against real QBasic, 486 against QB64), and event checks on banana positions as hex bits, because pixel equality can hide float drift.
 - An AI-agent workflow with a paper trail: every change has an issue, a branch, a pull request and a signed squash merge, and the build log and resume guide let a cold session continue.
@@ -42,15 +49,18 @@ npm ci
 npm run dev        # http://127.0.0.1:5173
 ```
 
-The page is one canvas and looks like the original. Type the angle, press Enter, type the velocity, press Enter, as in the original (a name and points prompt come first). Other keys:
+One canvas and nothing else: no forms, hints or overlays. Everything is typed into the canvas as in the original: the intro, names, points and gravity, angle and velocity (type the angle, press Enter, type the velocity, press Enter), GAME OVER and "Would you like to play again?".
 
-| key | does |
+| Differs from the original | Why |
 |---|---|
-| **Tab** at the intro | AI vs AI (the one thing the original does not have) |
-| **F**, **Alt+Enter** or a double-click | full screen (draws nothing) |
-| **M** | mute (draws nothing) |
+| **Tab** at the intro starts AI vs AI | the one visible addition |
+| **F**, **Alt+Enter** or a double-click toggles full screen; **M** mutes | both draw nothing |
+| **n** at "play again" returns to the intro | the original ends the program, which a web page can't |
+| Sound starts on the first key press | browsers block sound until then |
 
-`?target=qbasic` (default) or `?target=qb64` in the URL picks which original to reproduce; it is fixed for the match and has no on-screen control. On Windows PowerShell use `npm.cmd` when you pass flags after `--`.
+**Which original.** `?target=qbasic` (default) copies real QBasic 1.1: EGA 8x14 text, QBasic's line and circle drawing, square-wave sound. `?target=qb64` copies QB64: 8x16 text, its own drawing, triangle-wave sound. The target is fixed for the match and has no on-screen control.
+
+**For developers.** The whole program flow is headless in `src/ui/flow.ts`, and the React page only draws it. `npm run ui-screens` saves a PNG of each screen. `npm run ui-frames -- <move-file>` plays a scripted match through the page's own flow for `compare-match`; 19 of the 20 matches work, because `p_x87_corners` throws faster than the prompt accepts. Test reports: [ui-oracle-test](docs/reports/ui-oracle-test.md), [ui-oracle-retest](docs/reports/ui-oracle-retest.md). The internals are listed under "UI internals" in "Project layout".
 
 | | |
 |---|---|
@@ -92,7 +102,7 @@ Measured against the original compiled with QB64 V2.1 (the "oracle"), not by eye
 
 - **Sound is built and has been played by ear.** The game's 12 `PLAY` calls (no `SOUND`) play through Web Audio (`src/audio/`) at the times of the wait schedule; M mutes. Mike has listened to the WAVs and has played full games in a browser with sound on (2026-11-29): by ear on his machine, not a measured comparison. Each note now ends after its last whole cycle, as QB64 does, so the notes no longer click at the end (issue #127). Recordings of real QBasic under DOSBox-X confirm the octave and that N0 is a rest. The wave shape follows the render target (issue #129): `qbasic` (default) plays the PC speaker's square wave, as in real QBasic and a YouTube recording of the original; `qb64` keeps QB64's triangle. Timing and note lengths are the same in both. See `docs/reports/sound-parity.md` and `docs/reports/sound-waveform-compare.md`.
 - **Text-mode UI** (intro screen, SparklePause, name and points prompts, game-over
-  screen) is the live game (PR #69, see "Original-style UI" below). Its text screens equal real QBasic's
+  screen) is the live game (PR #69, see "How to play" above). Its text screens equal real QBasic's
   text memory at 0 px on 55 frames (`docs/reports/ui-text-qbasic-capture.md`). An independent test of the
   page's board frames (19 of the 20 scripted matches, both targets) found every frame at 0 px, with only a
   1 to 4 ULP banana y remainder in the qbasic events: `docs/reports/ui-oracle-test.md` and the retest after
@@ -107,45 +117,15 @@ Measured against the original compiled with QB64 V2.1 (the "oracle"), not by eye
 
 ## Quick start
 
-Needs Node and npm. No other tools are needed to play or run the tests.
+Needs Node 22 or newer and npm. No other tools are needed to run the tests or work on `src/`. To run the game, see "How to play".
 
 ```bash
-npm install
-npm run dev        # Vite dev server at http://127.0.0.1:5173 (the original-style game; Tab at the intro starts AI vs AI; `?target=qb64` selects the QB64 look)
-npm run check      # typecheck + lint + test (the green gate; it prints the file and test counts)
+npm ci
+npm run check      # typecheck + lint + vitest (the green gate; it prints the file and test counts)
 ```
 
 On Windows PowerShell, use `npm.cmd` instead of `npm` when passing flags after `--`
 (`npm.ps1` drops the `--`).
-
-### Original-style UI (the live game)
-
-The page is one canvas, no form controls. It replaced the old `GorillaCanvas.tsx` and web forms
-(they stay in git history). The target comes from the URL only (`?target=qb64` or
-`?target=qbasic`, default qbasic); there is no on-screen control, and it is fixed for the match. Everything is typed in the canvas as in the
-original: Intro and "Press any key", GetInputs (names, points, gravity), the V/P choice
-and the view-intro animation, `Angle:` / `Velocity:` entry, GAME OVER, "Would you like to
-play again?". Nothing else is on the page: no hints, labels, overlays or forms, and the canvas
-fills the window. Text screens are SCREEN 0 (80x25: the EGA 8x14 font, 640x350, under the default
-qbasic target; QB64's 8x16 font, 640x400, under qb64); the game is SCREEN 9 (640x350, 8x14). The
-only visible addition is **Tab** at the intro, which starts AI vs AI. Keys that draw nothing:
-**F** or **Alt+Enter** (or a double-click) toggles full screen (F is a normal letter while a name
-is typed; on the Intro, V/P and play-again screens it is taken as the shortcut), **M** mutes.
-`npm run ui-screens` writes a PNG per screen. `npm run ui-frames -- <move-file> [--target qb64|qbasic]`
-plays a scripted match through the page's own `Flow` with typed keys and writes its board frames as
-`evidence/scene[-qbasic]-<match>-<frame>.attr` (the names of `tools/oracle/FRAMES.md`), so
-`compare-match` can diff the UI against the QB64 and real-QBasic frames (19 of the 20 matches;
-`p_x87_corners` needs velocities above 360, which GetNum# rejects). Kept differences from the original
-(`docs/reports/ui-merge-prep.md`): Tab = AI vs AI (the one visible addition); F / Alt+Enter / double-click and M draw
-nothing; 'n' at play again returns to the Intro (the original ENDs); typed text is ASCII 32..126. (GetNum# clears any value above 360 on Enter, in the original and the UI alike, so a velocity above 32767 cannot be typed.) Test reports: `docs/reports/ui-oracle-test.md`,
-`ui-oracle-retest.md`; fixes: `ui-test-fixes.md`. Code: `src/ui/` (`flow.ts` is the whole program flow, headless).
-Render target: the default is `qbasic` (real QBasic's look: the game uses QBasic's font, LINE and CIRCLE, the View Intro
-follows QBasic's PLAY queue, and the text screens use the EGA 8x14 font, 80x25 in 640x350, as QBasic's SCREEN 0 on EGA).
-`?target=qb64` in the URL (or `new Flow({ target: 'qb64' })`) selects QB64: its 8x16 text font (640x400) and QB64's raster.
-The setup prompts feed the sim's own APIs: names (`normalizeName`, LEFT$ 10), points (`parseRounds`)
-and gravity go into the match's `GameConfig` (HUD, shot physics and the AI use it), GAME OVER shows
-`finalScores`, and the real game seeds every round from the clock (`timerSeed`, like
-`RANDOMIZE (TIMER)`, under qb64 the TIMER form is a 1/18.2 s tick as a SINGLE, under qbasic DOS time in hundredths); typed velocities are CINT-rounded (half to even); `new Flow({ seed })` keeps a match reproducible for tests and tools. Sound: `new Flow({ sound })` receives every PLAY (Intro 1391, the GorillaIntro tunes 1289-1339, then the game tunes through `playTimes()`); `OriginalUi` passes the Web Audio player from `src/audio/` (M mutes). One `PlayState` runs through the whole program, so the Intro's `MB` and `T160` carry into the game as in QB64.
 
 ### npm scripts
 
@@ -277,6 +257,21 @@ Campaign 3 (`-Edge -Frac`, i.e. `gen-matches --edge --frac`; `--frac` has its ow
   reports of each comparison.
 - `BUILD_LOG.md`: dated record of what was built, with issue and PR links.
   `RESUME.md`: rules and how a cold session picks the work up.
+
+### UI internals
+
+Details of `src/ui/` that the "How to play" section leaves out (a later change moves them into ARCHITECTURE.md):
+
+- The page replaced `GorillaCanvas.tsx` and the old web forms (both stay in git history).
+- Screen sizes: text screens are SCREEN 0, 80x25. Under `qbasic` that is the EGA 8x14 font at 640x350. Under `qb64` it is the 8x16 font at 640x400. The game itself is SCREEN 9, 640x350, 8x14.
+- Setup prompts feed the sim's own APIs: names go through `normalizeName` (`LEFT$` 10), points through `parseRounds`, and gravity into the match's `GameConfig` (HUD, shot physics and the AI use it). GAME OVER shows `finalScores`.
+- Every round is seeded from the clock with `timerSeed`, like `RANDOMIZE (TIMER)`. Under `qb64` the TIMER form is a 1/18.2 s tick as a SINGLE. Under `qbasic` it is DOS time in hundredths.
+- Typed velocities are `CINT`-rounded (half to even). `GetNum#` clears any value above 360 on Enter, in the original and the UI alike, so a velocity above 32767 cannot be typed.
+- Typed text is ASCII 32..126. F is a normal letter while a name is typed. On the Intro, V/P and play-again screens it is the full-screen shortcut.
+- `new Flow({ seed })` keeps a match reproducible for tests and tools. `new Flow({ target: 'qb64' })` selects the QB64 look, the same as `?target=qb64`.
+- Sound: `new Flow({ sound })` receives every `PLAY` (Intro 1391, the GorillaIntro tunes 1289-1339, then the game tunes through `playTimes()`). `OriginalUi` passes the Web Audio player from `src/audio/`; M mutes. One `PlayState` runs through the whole program, so the Intro's `MB` and `T160` carry into the game as in QB64.
+- Under `qbasic` the View Intro follows QBasic's PLAY queue. `ui-frames` writes board frames as `evidence/scene[-qbasic]-<match>-<frame>.attr` (names in `tools/oracle/FRAMES.md`) and fails if its frame names differ from `match-frames`.
+- Reports: `docs/reports/ui-merge-prep.md` (kept differences from the original), `ui-test-fixes.md` (fixes after the independent test), `ui-oracle-test.md`, `ui-oracle-retest.md`.
 
 ## Conventions
 
