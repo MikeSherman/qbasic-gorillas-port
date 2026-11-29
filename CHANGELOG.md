@@ -11,6 +11,9 @@ numbers refer to
 
 ## [Unreleased]
 
+### Changed
+- Tab title is now `qbasic-gorillas-port`. `pages.yml` keeps only `contents: read` at top level; `pages: write` and `id-token: write` moved to the deploy job. `package.json` has `engines.node >=22` and there is a `.nvmrc` (22). Removed `docs/dos/dosbox-x.mike.conf` (only docs mentioned it; `dosbox-x.pinned.conf` and `docs/dos/dosbox-x-settings.md` stay) (issue #173).
+
 ### Added
 - CI now runs `npm run build` after `npm run check`. New `.github/workflows/pages.yml` builds with Vite (base `/qbasic-gorillas-port/`, set only in that workflow) and deploys to GitHub Pages; it is `workflow_dispatch` only, so it does nothing until Pages is enabled and the workflow is run by hand (issue #171).
 - docs/how-it-was-built.md (an account of the method, the oracle edits, the gates, the campaigns, the independent reviewers, signing and what is not verified) and ARCHITECTURE.md (layers, target setting, data flow, tools and gates; the README's UI internals list moved into it), linked from the README and the reports index (issue #169). Docs only.

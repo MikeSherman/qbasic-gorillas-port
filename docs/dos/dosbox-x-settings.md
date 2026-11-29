@@ -6,7 +6,7 @@ Recorded 2026-11-27. DOSBox-X **2026.10.01** (exe file version, read from `dosbo
 
 Files in this folder:
 
-- `dosbox-x.mike.conf`: copy of Mike's active `dosbox-x.conf` (unchanged, never edit the original).
+- (`dosbox-x.mike.conf`, a full copy of Mike's active `dosbox-x.conf`, was removed in issue #173. Section 1 below records the only value that differs from the shipped defaults.)
 - `dosbox-x.pinned.conf`: pinned profile for comparisons (used by `tools/dos/run-dos.ps1`).
 
 ## 1. Mike's install against shipped defaults

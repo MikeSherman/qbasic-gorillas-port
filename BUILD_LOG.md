@@ -473,3 +473,6 @@ The reference screenshots were the colour truth while the port was built by eye,
 
 ### CI build step and inert Pages workflow (2026-11-29, issue #171)
 - ci.yml runs npm run build after npm run check (build passed locally first, no fix needed). New pages.yml: workflow_dispatch only, permissions contents read, pages write, id-token write; actions/configure-pages v6, upload-pages-artifact v5, deploy-pages v5 (latest majors read from GitHub releases); base path /qbasic-gorillas-port/ is passed as --base on the build command in that workflow only. No repo setting changed and Pages is not enabled; Pages on a private repo needs a paid plan.
+
+### Minor readiness fixes (2026-11-29, issue #173)
+- index.html title is qbasic-gorillas-port (no src/ test pins the old title; docs/reports still quote the old title as history). pages.yml: top-level permissions contents read only, pages write and id-token write on the deploy job (the build job's configure-pages step now runs without pages: write; the workflow is inert, so untested on GitHub). package.json engines node >=22, package-lock.json gained the matching engines line, .nvmrc 22. Dependabot not added (later PR). docs/dos/dosbox-x.mike.conf (122,592 bytes) deleted: git grep found it only in README and docs/dos/dosbox-x-settings.md, no script reads it.
