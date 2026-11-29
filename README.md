@@ -6,9 +6,9 @@
 
 ## TL;DR
 
+- **Play it: [https://mikesherman.github.io/qbasic-gorillas-port/](https://mikesherman.github.io/qbasic-gorillas-port/)** (desktop browser and keyboard; type the angle and velocity; Tab at the intro starts AI vs AI). To run it locally: `npm ci` then `npm run dev`.
 - **What:** GORILLAS is a two-player artillery game that shipped with QBasic (the BASIC interpreter that came with MS-DOS) in 1991. Two gorillas stand on a city skyline and throw exploding bananas at each other; you type an angle and a velocity. This project rebuilds the game (GORILLA.BAS) in TypeScript for the browser.
 - **How close:** pixel-exact on 20 scripted matches and 645 recorded full games, checked against two running originals (QB64 and real QBasic 1.1 under DOSBox-X). Banana positions are bit-exact on 5,384 of 5,426 stored real-QBasic positions and within 1 ULP (the smallest possible difference between two floating-point numbers) on the other 42. The sound matches by ear only; it has not been measured.
-- **Play it:** `npm ci` then `npm run dev`. It needs a desktop browser and a keyboard. Type the angle and velocity; Tab at the intro starts AI vs AI. There is no hosted demo.
 - **How it was built:** AI coding agents wrote the code and tests under Mike Sherman's direction, and every change went through an issue, a pull request and a signed squash merge. [How it was built](docs/how-it-was-built.md) says who did what, how the port was checked and what is not verified.
 
 A TypeScript/React port of IBM QBasic **GORILLAS** (GORILLA.BAS, 1991), checked pixel by pixel against the running original.
@@ -44,7 +44,7 @@ Measured results and the known deviations are in [docs/fidelity-and-status.md](d
 
 ## How to play
 
-There is no hosted demo. You need Node 22.12 or newer and npm, a desktop browser and a keyboard (the page has no touch input).
+The game is hosted at [https://mikesherman.github.io/qbasic-gorillas-port/](https://mikesherman.github.io/qbasic-gorillas-port/). To run it locally you need Node 22.12 or newer and npm, a desktop browser and a keyboard (the page has no touch input).
 
 ```bash
 npm ci

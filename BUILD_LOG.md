@@ -516,3 +516,6 @@ The reference screenshots were the colour truth while the port was built by eye,
 ### Release 0.1.0 (2026-11-29, issue #189)
 - CHANGELOG: [Unreleased] stamped as [0.1.0] - 2026-11-29 (the old 2026-11-28 baseline section and the Unreleased section are merged into one), fresh empty [Unreleased], compare and release links. `package.json` and the lockfile were already 0.1.0. The signed bare tag `0.1.0` and the GitHub release follow the merge of this PR.
 - Repaired text damaged by PowerShell backtick escapes in earlier edits (`randomPlayer`, `rng.ts` in CHANGELOG; `randomPlayer`, `timer-seed-edges.test.ts`, `npm run check`, `tools/dos/` in BUILD_LOG).
+
+### Hosted demo (2026-11-29, issue #191)
+- Tag `0.1.0` and its GitHub release were made, then the Pages workflow was run (run 46319308419): the page, favicon and script load with HTTP 200 under `/qbasic-gorillas-port/`. README TL;DR now starts with the Play it link; README, RESUME, ARCHITECTURE, docs/how-it-was-built.md and the pages.yml comment no longer say Pages is off. Nobody played the hosted page in a browser during this check.

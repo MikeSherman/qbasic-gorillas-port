@@ -1,7 +1,6 @@
 name: Pages
 
-# Inert until the owner enables Pages (Settings -> Pages -> Source: GitHub Actions)
-# and runs this workflow by hand. Pages on a private repo needs a paid plan.
+# Run by hand (Actions tab) to publish main. Pages source: GitHub Actions.
 on:
   workflow_dispatch:
 
