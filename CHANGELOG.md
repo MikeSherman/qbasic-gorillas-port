@@ -12,6 +12,7 @@ numbers refer to
 ## [Unreleased]
 
 ### Added
+- CI now runs `npm run build` after `npm run check`. New `.github/workflows/pages.yml` builds with Vite (base `/qbasic-gorillas-port/`, set only in that workflow) and deploys to GitHub Pages; it is `workflow_dispatch` only, so it does nothing until Pages is enabled and the workflow is run by hand (issue #171).
 - docs/how-it-was-built.md (an account of the method, the oracle edits, the gates, the campaigns, the independent reviewers, signing and what is not verified) and ARCHITECTURE.md (layers, target setting, data flow, tools and gates; the README's UI internals list moved into it), linked from the README and the reports index (issue #169). Docs only.
 - README TL;DR, UI section folded into How to play, Quick start shrunk (issue #167): a four-bullet summary under the title, one description of keys and target, the dropped UI facts kept as a UI internals list, README line 16 reworded, and 9 broken UTF-8 sequences in BUILD_LOG.md repaired (none elsewhere in tracked text files). Docs only.
 - Honest method wording (issue #165): the check is differential verification against instrumented copies of the original, not black box; the project is titled qbasic-gorillas-port everywhere; sound and page pacing are recorded as played by Mike by ear.
