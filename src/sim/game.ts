@@ -19,8 +19,8 @@
  *  - Fixed number of ROUNDS (default 3); scores accumulate; NOT first-to-N.
  *  - Self-hit awards the point to the OPPONENT.
  *  - Velocity < 2 is an immediate self-hit.
- *  - Angle input > 360 is rejected (validation lives at the input boundary;
- *    the reducer treats an out-of-range angle as an invalid move).
+ *  - Angle and velocity input > 360 is cleared by GetNum# (src/sim/get-num.ts, used by the UI in
+ *    src/ui/flow.ts); the reducer treats an out-of-range angle as an invalid move.
  */
 
 import { QBasicRng, INITIAL_STATE } from './rng.ts';

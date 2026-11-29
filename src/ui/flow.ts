@@ -590,7 +590,7 @@ export class Flow {
     else {
       const v = toVelocity(a.vel.value);
       if (v > 32767) {
-        // the original dies with runtime error 6 (Overflow: Velocity is an INTEGER); a page must not, so ask again
+        // unreachable guard: GetNum# clears any value above 360 on Enter, so v is 0..360 here (as in the original)
         a.vel = getNumStart();
         this.dirty = true;
         return;

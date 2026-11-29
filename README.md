@@ -83,8 +83,7 @@ plays a scripted match through the page's own `Flow` with typed keys and writes 
 `compare-match` can diff the UI against the QB64 and real-QBasic frames (19 of the 20 matches;
 `p_x87_corners` needs velocities above 360, which GetNum# rejects). Kept differences from the original
 (`docs/reports/ui-merge-prep.md`): Tab = AI vs AI (the one visible addition); F / Alt+Enter / double-click and M draw
-nothing; 'n' at play again returns to the Intro (the original ENDs); a velocity above 32767 asks again (the original
-dies with error 6); typed text is ASCII 32..126. Test reports: `docs/reports/ui-oracle-test.md`,
+nothing; 'n' at play again returns to the Intro (the original ENDs); typed text is ASCII 32..126. (GetNum# clears any value above 360 on Enter, in the original and the UI alike, so a velocity above 32767 cannot be typed.) Test reports: `docs/reports/ui-oracle-test.md`,
 `ui-oracle-retest.md`; fixes: `ui-test-fixes.md`. Code: `src/ui/` (`flow.ts` is the whole program flow, headless).
 Render target: the default is `qbasic` (real QBasic's look: the game uses QBasic's font, LINE and CIRCLE, the View Intro
 follows QBasic's PLAY queue, and the text screens use the EGA 8x14 font, 80x25 in 640x350, as QBasic's SCREEN 0 on EGA).

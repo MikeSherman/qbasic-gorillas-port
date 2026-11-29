@@ -49,7 +49,7 @@ Never hit by the 320 games (confirmed on the move files: no `gravity`, `name1/2`
 2. Velocity 0 and 1 (self-hit path at source 1925): only n_vel01_decimal, 2 throws.
 3. Decimal angles other than x.5; only n_vel01_decimal (30.25, 12.75, 33.333, 71.5, 44.4, 45.5).
 4. Angles 0, 90, 180, >180 (the parser accepts 0..360), negative angles. Only i_extremes has 0 and 90, with velocity 2.
-5. Velocity above 200 (the original allows up to 32767), decimal velocity.
+5. Velocity above 200 (the original allows up to 360, GetNum# clears more), decimal velocity.
 6. Custom names and more than 4 rounds / `NumGames` 1; the game-over text screen; points 1.
 7. A rounds game where the same player is hit/self-hit across rounds in specific score patterns was only hit by chance (self-hits exist, 341, but not controlled).
 8. Real `RANDOMIZE (TIMER)` seeds (explicit seeds only, as the report admits), including seeds with a fractional part or beyond 2^31.
