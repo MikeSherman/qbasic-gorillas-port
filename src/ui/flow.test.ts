@@ -209,7 +209,7 @@ describe('wired to the sim APIs (names, rounds, gravity, game-over data, timer s
     expect(f.text.lineAt(12).slice(49, 52)).toBe(` ${m.scores[2]} `);
   }, 120000);
 
-  it('typed decimal velocity is rounded half to even like QB64 (56.5 plays as 56, 55.5 as 56); an INTEGER overflow asks again', () => {
+  it('typed decimal velocity is rounded half to even like QB64 (56.5 plays as 56, 55.5 as 56); 99999 is cleared and asked again (GetNum# 360 rule)', () => {
     const play = (vel: string): string => {
       const f = new Flow({ seed: () => 2024 });
       type(f, 'x\n\n1\n\np');

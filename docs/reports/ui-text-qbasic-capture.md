@@ -1,4 +1,4 @@
-﻿# Text screens and typed input on real QBasic 1.1 (issue #135)
+# Text screens and typed input on real QBasic 1.1 (issue #135)
 
 Capture tool: `tools/dos/make-text-oracle.ps1` (see `tools/dos/README.md`). It patches a copy of the original GORILLA.BAS
 (never committed) so the REAL `LINE INPUT`, `INPUT` and `GetNum` run with keys stuffed into the BIOS keyboard buffer

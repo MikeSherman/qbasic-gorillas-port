@@ -1,7 +1,9 @@
 # Round review 3: PRs #82, #84, #86, #88, #90 and docs accuracy
 
+> **Snapshot, superseded by the merged state.** Written before PR #69 (original-style UI) was merged on 2026-11-28 (squash `55abfa0`). Where this report calls #69 a draft or unmerged, or names `GorillaCanvas.tsx`, `loop.ts`, `clampGetNum` or head commits that are not on main, that was true on its date. The current state is in `RESUME.md` and `BUILD_LOG.md`. Paths under `evidence/` are local to the author's machine (gitignored).
+
 Reviewer wrote none of this work. Report only: no src/tools edits, no commits, no pushes, feat/original-ui and the main checkout untouched.
-Base: origin/main 4c23b87, clean worktree `gorillas-port-review3` (node_modules junctioned, junction removed first, worktree removed after).
+Base: origin/main 4c23b87, clean temporary worktree (node_modules junctioned, junction removed first, worktree removed after).
 
 `npm run check` on 4c23b87: **28 test files passed, 246 tests passed** (duration 45 s). Matches the 246 in PR #88 and RESUME.md. README.md still says 238 (see D1).
 

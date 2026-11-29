@@ -5,7 +5,7 @@ Both the oracle (`tools/oracle`, original GORILLA.BAS under QB64) and the port e
 Name pattern: `<match>-r<R>-t<T>-<kind>[-<idx>]`, where R = round (1..), T = throw number inside the round (1..), idx = zero-padded counter. Round-level frames have no `t<T>` part (`r<R>-open`, `r<R>-final`).
 
 - The oracle writes `oracle-<match>-<frame>.attr` (640x350 bytes, POINT attribute per pixel, row-major) and `.png`, plus `oracle-<match>-events.json` and `oracle-<match>.pal`.
-- The port writes `scene-<match>-<frame>.attr`; compare pairs them by the part after the prefix.
+- The port writes `scene-<match>-<frame>.attr` under `--target qb64` and `scene-qbasic-<match>-<frame>.attr` under qbasic (the default); compare pairs them by the part after the prefix.
 
 Line numbers are 1-based lines of the ORIGINAL GORILLA.BAS before any oracle edit.
 
@@ -53,7 +53,7 @@ Throws are one global queue in play order; a `round` line starts a new round (th
 
 ## Notes from building the oracle side
 
-(see `evidence/compare/r1a-oracle-match.md` for the run; corrections to the table are listed here as they are found)
+(see `evidence/compare/r1a-oracle-match.md`, local only, for the run; corrections to the table are listed here as they are found)
 
 - `ban-<S>` frames are skipped while the banana is inside the sun (ShotInSun), so S can jump (e.g. ban-021 then ban-103).
 - `ban-<S>` S counts from t = 0: `ban-000` is the first drawn banana, at (gorilla x [+25 for player 2], gorilla y - 7).

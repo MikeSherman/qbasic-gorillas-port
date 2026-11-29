@@ -27,13 +27,13 @@ The exe runs in a scratch subfolder (QB64 programs change to their own folder at
 
 ```
 powershell -File tools\oracle\capture.ps1 -Seed 2024 -Source D:\qbasic\GORILLA.BAS
-npm run snapshot -- 2024
-npm run compare -- 2024
+npm run snapshot -- 2024 --target qb64
+npm run compare -- 2024 --target qb64
 powershell -File tools\oracle\capture.ps1 -Seed 2024 -NoHud
-npm.cmd run compare -- 2024 --nohud
+npm.cmd run compare -- 2024 --nohud --target qb64
 ```
 
-In Windows PowerShell, `npm` resolves to `npm.ps1`, which drops the `--`, so npm swallows `--nohud` as its own flag. Use `npm.cmd` (or `npx tsx src/tools/compare.ts 2024 --nohud`) for flags; a bare seed works either way.
+In Windows PowerShell, `npm` resolves to `npm.ps1`, which drops the `--`, so npm swallows `--nohud` as its own flag. These are QB64 captures, so every command passes `--target qb64` (the default target is qbasic, which compares with real-QBasic frames; `--nohud` has no real-QBasic capture). Use `npm.cmd` (or `npx tsx src/tools/compare.ts 2024 --nohud --target qb64`) for flags; a bare seed works either way.
 
 Outputs: `.attr` = 640x350 bytes, one attribute index per pixel (POINT), row-major. `.pal` = 16 x RGB from `_PALETTECOLOR` after the game's PALETTE remap. `.json` = seed, wind, lastBuilding, gorillas (PUT top-left of each 30x30 sprite box), building top-left corners.
 
@@ -57,8 +57,8 @@ powershell -File tools\oracle\capture-match.ps1 -Match f_floor -BanEvery 4
 Port side and comparison (use the same `--ban-every k` / `-BanEvery k` on both sides; run `match-frames` first or every frame is `missing-port`):
 
 ```
-npm run match-frames -- tools/oracle/matches/a_crater.txt
-npm run compare-match -- a_crater
+npm run match-frames -- tools/oracle/matches/a_crater.txt --target qb64
+npm run compare-match -- a_crater --target qb64
 ```
 
 State on 2026-11-28: 20 matches (all 20 move files a to t are committed, plus the offtop_probe and ofs* cases, in `tools\oracle\matches\`), 0 px, events identical. All 20 are in the drift gate (`src/demo/midgame-oracle-gate.test.ts`, fixtures `src/demo/__fixtures__/oracle-<match>.hashes`, regenerate with `npx tsx src/demo/oracle-hashes.ts <match>...`). `f_floor` was captured with `-BanEvery 4` and the gate runs it with banEvery 4. The whole-game campaign (320 random games, `tools/campaign/`) also matched the oracle with 0 px and identical events. `verify.ps1` is an oracle determinism check (it does not compare the port to the oracle) and exits 1 if the 2024 repeat is not identical or seed 7 does not differ.

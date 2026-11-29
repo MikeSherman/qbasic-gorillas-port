@@ -1,7 +1,9 @@
 # Round review 4: PRs #91 to #95 and RESUME.md cold start
 
+> **Snapshot, superseded by the merged state.** Written before PR #69 (original-style UI) was merged on 2026-11-28 (squash `55abfa0`). Where this report calls #69 a draft or unmerged, or names `GorillaCanvas.tsx`, `loop.ts`, `clampGetNum` or head commits that are not on main, that was true on its date. The current state is in `RESUME.md` and `BUILD_LOG.md`. Paths under `evidence/` are local to the author's machine (gitignored).
+
 Reviewer wrote none of this work. Report only: no src/tools edits, no commits, pushes or PRs; `feat/original-ui` and the main checkout's working tree untouched.
-Base: origin/main `46d8f65` (#95), detached worktree `gp-review4` (node_modules junctioned; junction and worktree removed after).
+Base: origin/main `46d8f65` (#95), detached temporary worktree (node_modules junctioned; junction and worktree removed after).
 
 `npm run check` on 46d8f65: **30 test files passed, 294 tests passed** (50 s). Matches RESUME.md (294) and review-3-low-fixes.md. README.md:53 still says 292 (R4-1).
 Open PRs read live (`gh pr list --state open`): only #69, draft, mergeable CONFLICTING.

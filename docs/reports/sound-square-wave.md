@@ -1,6 +1,6 @@
-﻿# Square wave for the qbasic target
+# Square wave for the qbasic target
 
-Issue: [#129](https://github.com/MikeSherman/gorillas-port-unattended-prototype/issues/129). PR: (pending)
+Issue: [#129](https://github.com/MikeSherman/qbasic-gorillas-port/issues/129). PR: #130 (merged)
 
 ## Change
 The render target now decides the wave shape, like pixels and timing. `qbasic` (the default) plays a square wave, as real QBasic's PC speaker and the YouTube reference recording do. `qb64` keeps the triangle that copies QB64's `GenerateWaveform`.
@@ -32,7 +32,7 @@ The new qbasic wave has the YouTube recording's shape (odd harmonics only, 1/n d
 ## WAVs (`evidence/compare/audio/`, 22050 Hz mono)
 `dance-2287-qbasic.wav`, `dance-2287-qb64.wav`, `throw-1873-*`, `explosion-547-*`, `gorilla-explosion-963-*`, `intro-1289-1319-*`, `intro-dance-1331-*`, `press-key-1391-*` (each as `-qbasic.wav` and `-qb64.wav`). The older unsuffixed files are the previous triangle renders.
 
-## Draft PR #69
-Not touched. It creates its audio player with the default target, which is now qbasic, so it will sound square without edits once it is rebased onto this change; it needs this PR on main. When it gets a target setting it should call `createAudioPlayer(target)`.
+## PR #69
+Not touched by this PR. #69 has since merged and creates its audio player with the default target (qbasic), so the page sounds square. When it gets a target setting it should call `createAudioPlayer(target)`.
 
 Not checked: listening in a browser (no one has heard the square yet; level was matched by RMS, not by ear).

@@ -2,8 +2,8 @@
  * Headless CLI demo — run the deterministic sim core with no browser/UI.
  *
  * Generates a seeded scene, fires a shot, and prints the skyline + banana arc
- * as ASCII plus the outcome. Lets you *see* the engine work before the React
- * renderer (S3) exists. Fully deterministic: same seed + move => same picture.
+ * as ASCII plus the outcome. Lets you *see* the engine work without a
+ * browser. Fully deterministic: same seed + move => same picture.
  *
  * Run:
  *   npm run demo                 # defaults: seed 2024, 45deg, velocity 55

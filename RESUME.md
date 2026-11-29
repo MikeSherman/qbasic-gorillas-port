@@ -2,14 +2,14 @@
 
 **Purpose:** lets a fresh session (no conversation memory) pick up this build if it
 was interrupted, for example when credits ran out. Treat this file, the repo git state
-and the Kiro Crew session ledger as authoritative, not any chat recollection.
+and the Kiro Crew session ledger as authoritative, not any chat recollection. Paths under `evidence/` (including `evidence/compare/*.md` and `evidence/reference/`) are gitignored and exist only on the author's machine (local only); a fresh clone does not have them. The reports a resumer needs are copied to `docs/reports/`.
 
 ## What this project is
 A JS/TS/React port of IBM QBasic **GORILLA.BAS** (1991), compared pixel by pixel with
-the original compiled by QB64. Clean-room reimplementation; the original `.BAS` is never
+the original compiled by QB64 and real QBasic 1.1 under DOSBox-X. Clean-room reimplementation; the original `.BAS` is never
 committed. This run is a credit-soak prototype and research base for a later guided v2.
 
-## State (2026-11-28; run `git log origin/main --oneline -15` for the exact head, no sha is pinned here)
+## State (2026-11-29; run `git log origin/main --oneline -15` for the exact head, no sha is pinned here)
 - Opening screen: 0 differing pixels on 6 seeds. Mid-game: 20 scripted matches (all move
   files committed) at 0 px with identical events, all 20 in the drift gate
   (`src/demo/midgame-oracle-gate.test.ts`, frame hashes plus banana and flight-end impact bits).
@@ -28,8 +28,8 @@ committed. This run is a credit-soak prototype and research base for a later gui
   Low findings L1 (stress labelling), L2, L3 (canvas clamp to 0..360), L6 (verify.ps1 = oracle determinism check), L7 (campaign 1 = ban-every 2) are fixed in the review-3 low PR (`docs/reports/review-3-low-fixes.md`).
 - Merged PR trail: #54 compare hardening, #57 play-shot, #58 oracle match capture, #59 bit-exact banana, #61 live canvas via doShot,
   #70 x87 cos/sin, #74 gravity and decimal angles, #76 names/rounds/game over, #80 campaign runner, #82 gate all matches,
-  #84 campaign 2, #86 fractional seeds and TIMER seed, #88 `--frac`, #91 compare/campaign gates, #92 TIMER fixture and records, #93 docs, #94 runner smoke (run-campaign.ps1 run end to end, coverage.mjs test; `docs/reports/runner-smoke.md`), #95 review-3 low findings, then the review-4 fixes PR (BUILD_LOG "Review-4 fixes"). After that: #98 to #106 timing and sound, #107 to #114 DOSBox-X record and real-QBasic probes, #118 to #126 render target and qbasic default, #128 and #130 sound waveform, #132 off-top banana, #134 qbasic campaign, #136 text screens, #138 intro tunes, #140 and #146 TIMER seed, #142 and #144 runner tests, #148 qbasic banana bits, #69 original-style UI (merged 2026-11-28), #150 off-screen flights. `gh pr list --state merged` is the full list.
-- `npm run check`: 47 files, 502 tests green (2026-11-29, main 6b8c749 plus the getnum cleanup; the count moves, run it). `gen-matches --edge --frac` covers fractional seeds and decimal velocities (46 games, all identical). Move files accept fractional seeds and decimal velocities (rounded half to even).
+  #84 campaign 2, #86 fractional seeds and TIMER seed, #88 `--frac`, #91 compare/campaign gates, #92 TIMER fixture and records, #93 docs, #94 runner smoke (run-campaign.ps1 run end to end, coverage.mjs test; `docs/reports/runner-smoke.md`), #95 review-3 low findings, then the review-4 fixes PR (BUILD_LOG "Review-4 fixes"). After that: #98 to #106 timing and sound, #107 to #114 DOSBox-X record and real-QBasic probes, #118 to #126 render target and qbasic default, #128 and #130 sound waveform, #132 off-top banana, #134 qbasic campaign, #136 text screens, #138 intro tunes, #140 and #146 TIMER seed, #142 and #144 runner tests, #148 qbasic banana bits, #69 original-style UI (merged 2026-11-28), #150 off-screen flights, #151 to #158 docs review, repository conventions, LICENSE, re-sign hash replacement and the velocity cleanup. `gh pr list --state merged` is the full list.
+- `npm run check`: 47 files, 502 tests green (2026-11-29; the count moves, run it). `gen-matches --edge --frac` covers fractional seeds and decimal velocities (46 games, all identical). Move files accept fractional seeds and decimal velocities (rounded half to even).
 - Status: sound is built, and the original-style canvas UI is merged (PR #69; README "Original-style UI"). The page shows only what the original shows plus Tab = AI vs AI (full screen F / Alt+Enter / double-click and M mute draw nothing); target from `?target=qb64|qbasic` (default qbasic); it replaced `GorillaCanvas.tsx` and the web forms. `npm run ui-frames -- <move-file> --target <t>` writes the UI's own board frames for `compare-match`. Independent test and retest: `docs/reports/ui-oracle-test.md`, `ui-oracle-retest.md` (19 matches x 2 targets 0 px; qbasic events only a 1 to 4 ULP banana y). Still open: an audible sound check, and the open items in
   `docs/reports/feature-gap-audit.md`.
 - Repo conventions for humans and AI agents: `CONTRIBUTING.md`, `AGENTS.md`, `CHANGELOG.md` (add an Unreleased entry for user-visible changes), `CODE_OF_CONDUCT.md`, `SECURITY.md`, `.github/` (issue and PR templates, CI). The port's code is MIT (`LICENSE`, added 2026-11-29 on Mike's approval); GORILLA.BAS is Microsoft's, not in the repo and not covered. Repo description and topics were set with `gh repo edit` the same day.
@@ -39,7 +39,7 @@ committed. This run is a credit-soak prototype and research base for a later gui
 - Whole-game campaign (random full matches vs the oracle): `tools/campaign/run-campaign.ps1`, see README; its rules are tested by `npm run test:runner` (Pester, `tools/campaign/run-campaign.Tests.ps1`, run it after changing the runner); the report is `docs/reports/whole-game-campaign.md`.
 
 ## Rules (do not violate)
-- **Write access: this repo only**, `git@github.com:MikeSherman/gorillas-port-unattended-prototype.git`.
+- **Write access: this repo only**, `git@github.com:MikeSherman/qbasic-gorillas-port.git`.
   Everything else is read-only.
 - **Feature branch + issue + PR + squash-merge (`gh pr merge`) only.** Never push to
   `main`, not even docs. Push with an explicit remote and branch name
@@ -52,17 +52,17 @@ committed. This run is a credit-soak prototype and research base for a later gui
   checkout, copy needed gitignored `evidence/oracle/oracle-*` files in, remove the worktree after merge.
 - **Never commit `qb64/`, `GORILLA.BAS`, patched `.BAS` copies, compiled exes or
   `evidence/`.** All are gitignored. The original lives at
-  `evidence\oracle\GORILLA.BAS` (local copy) and in the Kiro uploads folder.
+  `evidence\oracle\GORILLA.BAS` (local copy) and in your own copy of the source file.
 - **Sound:** built and merged. Mike listened to the WAVs (square waves seem good); an audible check of the page in a browser is still open. Change sound only through an issue and PR.
 - PR #69 (original-style UI) is merged; `feat/original-ui` is finished. Any change to the page goes through a new issue and PR.
 - **Tests green:** `npm run check` before merging. CI (`.github/workflows/ci.yml`, `npm ci` + `npm run check` on Ubuntu, Node 22) runs on every PR and on `main`; CI cannot run the oracle or DOS tools, so the local `npm run check` plus any oracle comparison your change needs stays the gate.
-- Commits are unsigned for this repo (local `commit.gpgsign=false`). Do not re-enable.
-- No force-push, no history rewrite of pushed commits.
+- Commits are signed locally with Mike's GPG key (`user.signingkey`, global `commit.gpgsign=true`); there is no repo-local override. GitHub signs the squash merges itself (web-flow key). No commit may be made unsigned. If signing fails (a pinentry prompt cannot show in an unattended session), stop and ask Mike to run `echo test | gpg --clearsign` in a real terminal.
+- No force-push, no history rewrite of pushed commits. The one exception was Mike's re-sign of main on 2026-11-29 (`docs/reports/resign-sha-map.tsv`).
 - Unattended runs must never block on a modal dialog: the QB64 oracle uses an `ON ERROR`
   handler that writes a file and exits nonzero, with a kill timeout.
 
 ## How a cold session resumes
-1. `cd C:\Users\email\code\gorillas-port` and `git fetch origin`. Do not trust the checkout's
+1. `cd` into your clone of the repo and `git fetch origin`. Do not trust the checkout's
    branch; check `git status -sb` and `git worktree list`. If it is dirty or on an old branch,
    work in a new worktree off `origin/main`.
 2. `git log origin/main --oneline -15` and `gh pr list --state open`: see what has landed
@@ -81,31 +81,31 @@ committed. This run is a credit-soak prototype and research base for a later gui
   `kiro-orchestration-methodology`, `gorillas-port-workflow-skeleton`.
 
 ### DOSBox-X record (2026-11-27, issue #105)
-- docs/dos/dosbox-x-settings.md holds the install settings and the pinned conf (docs/dos/dosbox-x.pinned.conf). Next DOS step, once Mike supplies QBASIC.EXE into evidence/dos/: retry the smoke run with commands in [autoexec] and a batch file that logs er, then run the float and RNG probes. Do not edit Mike's C:\Users\email\code\dosbox-x\dosbox-x.conf.
+- docs/dos/dosbox-x-settings.md holds the install settings and the pinned conf (docs/dos/dosbox-x.pinned.conf). Done: QBASIC.EXE was supplied and the pinned conf has been used for every real-QBasic result since 2026-11-27. Do not edit Mike's own dosbox-x.conf outside the repo.
 
 ### Real QBasic probes (2026-11-27, issue #108)
-- `tools/dos/run-probes.ps1` runs floats/rnd/round/timer probes in DOSBox-X QBasic, QB64 and the port twin, then compare-probes.mjs. Needs evidence/dos/QBASIC.EXE (or QBASIC_EXE), DOSBox-X (or DOSBOX_X), QB64. Results: RND identical in all three; QBasic's .1 literal is SINGLE (open: patch the QB64 oracle with .1! and recompare the 20 matches); INTEGER overflow assignment errors in QBasic only. Next step if wanted: DOS r1-open frame oracle for seeds 2024 and 7. Never commit QBASIC.EXE or GORILLA.BAS.
+- `tools/dos/run-probes.ps1` runs floats/rnd/round/timer probes in DOSBox-X QBasic, QB64 and the port twin, then compare-probes.mjs. Needs evidence/dos/QBASIC.EXE (or QBASIC_EXE), DOSBox-X (or DOSBOX_X), QB64. Results: RND identical in all three; QBasic's .1 literal is SINGLE (done under the qbasic target, see "Default target qbasic" and PR #148); INTEGER overflow assignment errors in QBasic only. Done: the DOS frame oracle (next section). Never commit QBASIC.EXE or GORILLA.BAS.
 
 ### DOS frame oracle (2026-11-27, issue #111)
-- `powershell -File tools\dos\run-dos-oracle.ps1 -Match <names> -Base <evidence dir>` (env QBASIC_EXE, GORILLA_BAS, optional DOSBOX_X) writes real-QBasic frames to evidence/dos/frames; compare with `node tools/dos/compare-frames.mjs <evidence> <port scene dir> <matches>` (port scenes from `npm run match-frames -- <moves> --out <dir>`). Open: the port follows QB64 where real QBasic differs (CIRCLE, sun, gorilla arcs, HUD glyph edges); a decision on following QBasic is Mike's. Never commit QBASIC.EXE or GORILLA.BAS.
+- `powershell -File tools\dos\run-dos-oracle.ps1 -Match <names> -Base <evidence dir>` (env QBASIC_EXE, GORILLA_BAS, optional DOSBOX_X) writes real-QBasic frames to evidence/dos/frames; compare with `node tools/dos/compare-frames.mjs <evidence> <port scene dir> <matches>` (port scenes from `npm run match-frames -- <moves> --out <dir>`). Done: the qbasic target follows real QBasic (CIRCLE, sun, gorilla arcs, HUD glyph edges), see the sections below. Never commit QBASIC.EXE or GORILLA.BAS.
 
 ### QBasic raster causes (2026-11-27)
-- evidence/compare/qbasic-raster-causes.md has the LINE/CIRCLE/font rules for a later port to real QBasic (decision is Mike's: QB64 or QBasic target). Rules are executable in tools/dos/raster-rules.mjs and circle-rules.mjs. Open: CIRCLE arc end points.
+- evidence/compare/qbasic-raster-causes.md has the LINE/CIRCLE/font rules for a later port to real QBasic (done: the qbasic target exists and is the default). Rules are executable in tools/dos/raster-rules.mjs and circle-rules.mjs. Done: the arc end rule is exact (next section).
 
 ### QBasic arc rule and fixtures (2026-11-27)
 - Port target 'qbasic' uses tools/dos/qbasic-circle.mjs, qbasic-line.mjs, paint-check.mjs (flood fill) and the fixtures in tools/dos/fixtures/qbasic-raster/ (all at 0 px). Report evidence/compare/qbasic-arc-rule.md.
 
-### Render target (2026-11-27, issue #115, PR 0)
-- The port has a render target setting: `qb64` (default) or `qbasic` (`GameConfig.target`, `src/sim/target.ts`; per-target rules in `src/render/target.ts`; a parameter, never a global). In PR 0 qbasic == qb64. PRs A (font + LINE), B (circles), C (arcs) replace the qbasic rules; the same chat owns src/render and src/sim for them.
+### Render target (2026-11-27, issue #115, PR 0; historical, superseded by "Default target qbasic" below)
+- The port has a render target setting: `qbasic` (default since #125) or `qb64` (`GameConfig.target`, `src/sim/target.ts`; per-target rules in `src/render/target.ts`; a parameter, never a global). In PR 0 qbasic was equal to qb64; it now differs in font, LINE, CIRCLE and the PLAY queue. PRs A (font + LINE), B (circles), C (arcs) replace the qbasic rules; the same chat owns src/render and src/sim for them.
 - Hard rule: the qb64 fixtures (`src/demo/__fixtures__/oracle-*.hashes`, `src/render/__fixtures__/oracle-frame-*.rle`) must stay byte-identical.
 - QBasic gate: `src/demo/dos-gate.test.ts` ratchets against `dos-<match>.hashes` and `dos-crop-*.rle` (fails only on worse). After an improvement lower the numbers: `npx tsx src/demo/dos-ratchet.ts` (frame kinds) and `CROP_BASELINE` in the test. Regenerate DOS fixtures with `npx tsx src/demo/oracle-hashes.ts --dos <match>...` and `npx tsx src/demo/dos-crops.ts` (needs evidence/dos/frames; do not run DOSBox-X while another chat uses it).
 
 ### Render target PR A (2026-11-27, issue #119)
-- qbasic target rules: glyphs `qbasic-ega8x14` and line `qbasic` are real; circle, aspect, gorillaMask are still qb64 (PR B circles/aspect/PAINT, PR C arcs and sprite masks; rules in tools/dos/fixtures/qbasic-raster and evidence/compare/qbasic-arc-rule.md). Next: PR B.
+- qbasic target rules: glyphs `qbasic-ega8x14` and line `qbasic` are real; circle, aspect, gorillaMask are still qb64 (PR B circles/aspect/PAINT, PR C arcs and sprite masks; rules in tools/dos/fixtures/qbasic-raster and evidence/compare/qbasic-arc-rule.md). Done: PR B (next section).
 - The crop baselines in `src/demo/dos-gate.test.ts` (`CROP_BASELINE`) and `dos-ratchet.json` must be lowered when B and C land. Regenerate the QBasic font with `node tools/font/gen-font-qbasic.mjs`.
 
 ### Render target PR B (2026-11-27, issue #121)
-- qbasic rules now: font, LINE and CIRCLE/aspect/arcs are real; the whole qbasic target equals the 20 scripted DOS matches at 0 px (dos-ratchet.json all 0, CROP_BASELINE all 0). Remaining ideas, if wanted: make the qbasic target the default (Mike's decision), add `--target` to ai-match/campaign tools, tiled PAINT and negative angles are not implemented (the game never uses them).
+- qbasic rules now: font, LINE and CIRCLE/aspect/arcs are real; the whole qbasic target equals the 20 scripted DOS matches at 0 px (dos-ratchet.json all 0, CROP_BASELINE all 0). Done later: qbasic is the default (#125) and the campaign tools take a target. Not implemented (the game never uses them): tiled PAINT and negative angles.
 
 ### Render target PR D (2026-11-27, issue #123)
 - qbasic timing: `PlayQueue` in `src/sim/timing.ts` makes MB PLAY block when QBasic's 17+1 note queue is full (intro tunes 1.9-3.2 s). qb64 unchanged. Known gap: MF does not wait for queued background notes under qbasic (affects only the screen after the intro, on #69). Tests: `src/sim/play-queue.test.ts`. Lines 1319/1331 stay 1.4/2.2 ticks off: re-measured and probed (R4, BUILD_LOG "Intro tune timing re-measured"); no tried model fits all QBasic queue data, so the model is unchanged.
@@ -115,7 +115,7 @@ committed. This run is a credit-soak prototype and research base for a later gui
 - The default render target is 'qbasic'. Anything compared with QB64 must pass 'qb64' (`--target qb64`, `target: 'qb64'`, `QB64_TARGET`). To switch the default back: `DEFAULT_TARGET` in `src/sim/target.ts` (one line; every gate is pinned, so tests stay green either way, except the target.test default assertions).
 
 ### qbasic whole-game campaign (2026-11-27, issue #133)
-- `powershell -File tools\campaign\run-campaign.ps1 -Seed <S> -Count <N> -Target qbasic [-Edge] [-Frac]` (needs evidence\dos\QBASIC.EXE, evidence\oracle\GORILLA.BAS, DOSBox-X; never commit them). 159 games, 119,282 frames, all 0 px under qbasic; event bits differ (QBasic's SINGLE `.1` and `9.8`, x87 1-ULP), see `docs/reports/qbasic-whole-game-campaign.md`. Open: port the single constants (`t += fround(0.1)`, gravity `fround(9.8)`) for bit-exact events under qbasic, then re-run `analyze-events.mjs`; campaign not run at the 600-game scale.
+- `powershell -File tools\campaign\run-campaign.ps1 -Seed <S> -Count <N> -Target qbasic [-Edge] [-Frac]` (needs evidence\dos\QBASIC.EXE, evidence\oracle\GORILLA.BAS, DOSBox-X; never commit them). 159 games, 119,282 frames, all 0 px under qbasic; event bits differ (QBasic's SINGLE `.1` and `9.8`, x87 1-ULP), see `docs/reports/qbasic-whole-game-campaign.md`. Done in #148 (single constants ported; 42 of 5,426 stored positions still 1 ULP in y, see the qbasic banana bits item below). The campaign was not re-run after #148.
 
 - Text-screen capture (issue #135): `tools/dos/make-text-oracle.ps1` (-Scenario 1|2) + `run-dos.ps1 -CopyAll` dump real QBasic's text memory and angle/velocity prompts; the compare tool and fixtures came in with PR #69, now merged (`tools/dos/text-compare.ts`, `src/ui/text-qbasic.test.ts`). Result: 0 differing pixels on all 55 frames (`docs/reports/ui-text-qbasic-capture.md`).
 - TIMER seed under qb64 (issue #145): run on real QB64 across midnight and noon (`tools/oracle/timer-edges.bas`, `run-edge.ps1`, per-process TZ); `timerSeed` already matches (86400 at 23:59:59.973, exactly 43200 at noon). Test `src/sim/timer-seed-qb64-edges.test.ts`. Report `evidence/compare/qb64-timer-edges-run.md`.

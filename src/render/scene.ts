@@ -4,15 +4,15 @@
  *
  * This is the bridge between the pure sim and actual pixels. It is itself pure
  * (no DOM): it writes attributes into a DenseAttrBuffer and can emit an
- * RGBA Uint8ClampedArray that a canvas (React, S3) or a test can consume.
+ * RGBA Uint8ClampedArray that a canvas or a test can consume.
  *
  * Render paths reproduced [VS] (gorilla-research-findings):
  *  - Skyline buildings + lit windows = PRIMITIVE filled rectangles.
  *  - Sun = PRIMITIVE filled disc (attr 3).
  *  - Gorillas = rasterised from a primitive recipe into the buffer (the
  *    "drawn once then blitted" hybrid: we stamp the silhouette as OBJECTCOLOR
- *    so POINT-read collision detects it). A detailed sprite is an S3 refinement;
- *    the collision-critical silhouette is here.
+ *    so POINT-read collision detects it). The detailed sprite is in
+ *    gorilla-sprite.ts; the collision-critical silhouette is here.
  *
  * Attribute conventions (match collision.ts): 0 sky, 1 gorilla (OBJECTCOLOR),
  * 3 sun (SUNATTR), 5/6/7 building colours, 8/14 window colours.

@@ -1,18 +1,19 @@
 # Build Log â€” gorillas-port
 
 Chronological record of the unattended agentic build, for analysis later.
+Entries are dated snapshots: later entries override earlier ones, and files they name (for example `loop.ts`, `GorillaCanvas.tsx`, the web forms) may no longer exist. Paths under `evidence/` (including `evidence/compare/*.md` and `evidence/reference/`) are gitignored and exist only on the author's machine (local only); a fresh clone does not have them. The reports a resumer needs are copied to `docs/reports/`.
 This run is a **credit-soak prototype + research base** for a later guided v2.
 
-- Repo: https://github.com/MikeSherman/gorillas-port-unattended-prototype
-- Local: `C:\Users\email\code\gorillas-port`
+- Repo: https://github.com/MikeSherman/qbasic-gorillas-port
+- Local: a clone of the repo (any path)
 - Branch model: feature branch â†’ PR (linked to a tracking issue) â†’ merge to `main`
-- Commits: **unsigned** for this repo only (local `commit.gpgsign=false`)
+- Commits: **signed** locally with Mike's GPG key; GitHub signs squash merges. Main was re-signed once on 2026-11-29 (Mike's one-off history rewrite; old-to-new hashes in `docs/reports/resign-sha-map.tsv`). No other force-push or rewrite.
 - Convention: TDD, `main` stays green (typecheck + vitest).
 
 ## Quick start (test it now, no browser needed)
 
 ```bash
-cd C:\Users\email\code\gorillas-port
+cd gorillas-port   # your clone
 npm install
 npm test            # unit tests (the count is printed; 502 on 2026-11-29); see README.md for all scripts
 npm run demo        # headless ASCII demo: seed 2024, 45deg, v55
@@ -41,7 +42,7 @@ original for human comparison. An **agent-controlled, seed-locked QB64 oracle** 
 original to a fixed seed for deterministic side-by-side pixel diffing) is a
 **future-version item, explicitly out of scope now**. See `gorilla-research-findings` artifact.
 **Correction 2026-11-26:** this was superseded. The seed-locked oracle was built and the port is now compared
-against it pixel by pixel (see "Oracle parity" below). QB64 stays the oracle; real QBasic under DOSBox is untested.
+against it pixel by pixel (see "Oracle parity" below). QB64 stays the oracle; real QBasic under DOSBox is untested. (Superseded 2026-11-27: real QBasic under DOSBox-X is a second oracle and the default target; see "Real QBasic probes" onward.)
 
 ---
 
@@ -59,8 +60,8 @@ against it pixel by pixel (see "Oracle parity" below). QB64 stays the oracle; re
 - `src/sim/cityscape.ts` â€” pure seed-deterministic `MakeCityScape` port: buildings,
   lit-window grid, two gorillas. RNG draw order matches the original (slope â†’
   per-building width/height/windows) so **same seed â†’ same scene**.
-- Issue: https://github.com/MikeSherman/gorillas-port-unattended-prototype/issues/1
-- PR: https://github.com/MikeSherman/gorillas-port-unattended-prototype/pull/2 (merged `d421970`)
+- Issue: https://github.com/MikeSherman/qbasic-gorillas-port/issues/1
+- PR: https://github.com/MikeSherman/qbasic-gorillas-port/pull/2 (merged `d421970`)
 - 33 tests green overall (9 new). Typecheck clean.
 
 ---
@@ -69,8 +70,8 @@ against it pixel by pixel (see "Oracle parity" below). QB64 stays the oracle; re
 - `src/sim/collision.ts` â€” `AttrBuffer`/`DenseAttrBuffer` + `classifyPoint` reproducing
   the `POINT` colour-read model (0 sky/miss, 1 gorilla-hit, 3 sun passthrough above
   SunHt else impact, else building impact). Out-of-bounds = sky; integer-truncated reads.
-- Issue: https://github.com/MikeSherman/gorillas-port-unattended-prototype/issues/5
-- PR: https://github.com/MikeSherman/gorillas-port-unattended-prototype/pull/6 (merged `c8242d0`)
+- Issue: https://github.com/MikeSherman/qbasic-gorillas-port/issues/5
+- PR: https://github.com/MikeSherman/qbasic-gorillas-port/pull/6 (merged `c8242d0`)
 - 44 tests green overall (11 new).
 
 ### 2026-10-30 â€” S2.3 game state + reducer (step(move) turn API)
@@ -87,7 +88,7 @@ against it pixel by pixel (see "Oracle parity" below). QB64 stays the oracle; re
 ## Environment / provenance (recorded 2026-10-30 per request)
 
 - **Kiro CLI harness:** `kiro-cli-chat 2.31.1`.
-- **Kiro Crew version:** no readable version/VERSION file under `~/.kiro/crew`; the
+- **Kiro Crew version:** no readable version/VERSION file under the Kiro Crew data home; the
   `kirocrew` CLI is not on PATH in this shell, so an exact Crew release number could not
   be read here. (Known from prior research this session: current line is **0.9.x** â€” the
   0.9.0 "Crewmate Profiles, Dynamic Dashboards, Remote Crews" changelog was fetched
@@ -211,8 +212,8 @@ Scene now closely matches the reference screenshots (evidence/reference/). Runna
   render, HUD, explosion/crater, AI, match loop) is implemented and tested.
 
 ### G8: GetNum# reducer (2026-11-26)
-- `src/sim/get-num.ts`: pure port of GORILLA.BAS `GetNum#` (lines 1097-1175); 15 new tests, 214 total. Issue [#63](https://github.com/MikeSherman/gorillas-port-unattended-prototype/issues/63), PR [#64](https://github.com/MikeSherman/gorillas-port-unattended-prototype/pull/64). Not wired into the UI yet; no oracle text-mode hook exists, so verified by source reading only.
-- G2 score rule (issue [#62](https://github.com/MikeSherman/gorillas-port-unattended-prototype/issues/62), PR [#65](https://github.com/MikeSherman/gorillas-port-unattended-prototype/pull/65)): the audit's "thrower always scores, even on a self-hit" is WRONG. The oracle match `j_selfhit_2rounds` (P1 self-hit, round 2) prints `0>Score<1` at `r2-open`: DoShot's `PlayerNum = 3 - PlayerNum` (source 667) changes the caller's Tosser (QBasic by-reference), so UpdateScores sees the opponent. Port kept; match added to the mid-game drift gate (296 frames, 0 px).
+- `src/sim/get-num.ts`: pure port of GORILLA.BAS `GetNum#` (lines 1097-1175); 15 new tests, 214 total. Issue [#63](https://github.com/MikeSherman/qbasic-gorillas-port/issues/63), PR [#64](https://github.com/MikeSherman/qbasic-gorillas-port/pull/64). Not wired into the UI yet; no oracle text-mode hook exists, so verified by source reading only.
+- G2 score rule (issue [#62](https://github.com/MikeSherman/qbasic-gorillas-port/issues/62), PR [#65](https://github.com/MikeSherman/qbasic-gorillas-port/pull/65)): the audit's "thrower always scores, even on a self-hit" is WRONG. The oracle match `j_selfhit_2rounds` (P1 self-hit, round 2) prints `0>Score<1` at `r2-open`: DoShot's `PlayerNum = 3 - PlayerNum` (source 667) changes the caller's Tosser (QBasic by-reference), so UpdateScores sees the opponent. Port kept; match added to the mid-game drift gate (296 frames, 0 px).
 
 ---
 
@@ -220,24 +221,24 @@ Scene now closely matches the reference screenshots (evidence/reference/). Runna
 
 Goal: prove the port equals the original, pixel by pixel, using GORILLA.BAS compiled with QB64 V2.1. Reports for each step are in `evidence/compare/` (gitignored, local).
 
-- Pixel-diff tool: [issue #42](https://github.com/MikeSherman/gorillas-port-unattended-prototype/issues/42), [PR #43](https://github.com/MikeSherman/gorillas-port-unattended-prototype/pull/43). First measurement, seed 2024: 90501 differing pixels (40.40%); seed 7: 40.32%.
-- Gorilla sprite: [issue #44](https://github.com/MikeSherman/gorillas-port-unattended-prototype/issues/44), [PR #45](https://github.com/MikeSherman/gorillas-port-unattended-prototype/pull/45). `DrawGorilla` plus QB64's `CIRCLE` rasteriser ported; arms-down mask 0 differing pixels.
-- Level parity: [issue #46](https://github.com/MikeSherman/gorillas-port-unattended-prototype/issues/46), [PR #47](https://github.com/MikeSherman/gorillas-port-unattended-prototype/pull/47). QB64 RNG constants, `MakeCityScape`, `PlaceGorillas` and wind arrow; 11 seeds deep-equal; 40.4% -> 0.68% differing.
-- Standing pose: [PR #48](https://github.com/MikeSherman/gorillas-port-unattended-prototype/pull/48). Gorillas are stamped in the original's `GorD` (arms down) pose explicitly.
-- Sun: [issue #49](https://github.com/MikeSherman/gorillas-port-unattended-prototype/issues/49), [PR #50](https://github.com/MikeSherman/gorillas-port-unattended-prototype/pull/50). `DoSun` ported, shared circle code in `src/render/qb-circle.ts`; sun region 118 -> 0 px (seeds 2024, 7, 42).
-- HUD glyphs: [issue #51](https://github.com/MikeSherman/gorillas-port-unattended-prototype/issues/51), PR #52 (merge 5ac84c3). Original 8x14 font; 1530 px (0.68%) -> 0 px on whole frame.
-- Compare hardening: [issue #53](https://github.com/MikeSherman/gorillas-port-unattended-prototype/issues/53), [PR #54](https://github.com/MikeSherman/gorillas-port-unattended-prototype/pull/54). Seed 0 no longer becomes 2024, gorilla boxes use x as left edge, per-region provenance, committed RLE oracle fixtures and `oracle-frame-gate.test.ts`.
-- Oracle error handler: [PR #55](https://github.com/MikeSherman/gorillas-port-unattended-prototype/pull/55). `ON ERROR` re-armed inside `PlayGame`. Independent check of 6 seeds (0, -5, 1, 31337, 123456, 2024): 0 px, 0 bytes differ.
-- `compare-match` batch mode: [PR #56](https://github.com/MikeSherman/gorillas-port-unattended-prototype/pull/56). Pairs frames by name, per-frame table, events diff.
-- `playShot` layer and `match-frames` CLI: [PR #57](https://github.com/MikeSherman/gorillas-port-unattended-prototype/pull/57). PlotShot, banana PUT, explosions, dance.
-- Scripted-match oracle: [PR #58](https://github.com/MikeSherman/gorillas-port-unattended-prototype/pull/58). `make-match-oracle.ps1` / `capture-match.ps1`, named frame hooks (`tools/oracle/FRAMES.md`).
-- Mid-game fixes: [PR #59](https://github.com/MikeSherman/gorillas-port-unattended-prototype/pull/59). Banana path bit-exact (x87 long double), frame selection, events fields; 2533 frames in 6 matches at 0 px, then an independent run of 9 matches / 4960 frames at 0 px.
-- Live canvas through `doShot`: [issue #60](https://github.com/MikeSherman/gorillas-port-unattended-prototype/issues/60), [PR #61](https://github.com/MikeSherman/gorillas-port-unattended-prototype/pull/61). Browser plays what was compared; integer AI moves; 199 tests.
+- Pixel-diff tool: [issue #42](https://github.com/MikeSherman/qbasic-gorillas-port/issues/42), [PR #43](https://github.com/MikeSherman/qbasic-gorillas-port/pull/43). First measurement, seed 2024: 90501 differing pixels (40.40%); seed 7: 40.32%.
+- Gorilla sprite: [issue #44](https://github.com/MikeSherman/qbasic-gorillas-port/issues/44), [PR #45](https://github.com/MikeSherman/qbasic-gorillas-port/pull/45). `DrawGorilla` plus QB64's `CIRCLE` rasteriser ported; arms-down mask 0 differing pixels.
+- Level parity: [issue #46](https://github.com/MikeSherman/qbasic-gorillas-port/issues/46), [PR #47](https://github.com/MikeSherman/qbasic-gorillas-port/pull/47). QB64 RNG constants, `MakeCityScape`, `PlaceGorillas` and wind arrow; 11 seeds deep-equal; 40.4% -> 0.68% differing.
+- Standing pose: [PR #48](https://github.com/MikeSherman/qbasic-gorillas-port/pull/48). Gorillas are stamped in the original's `GorD` (arms down) pose explicitly.
+- Sun: [issue #49](https://github.com/MikeSherman/qbasic-gorillas-port/issues/49), [PR #50](https://github.com/MikeSherman/qbasic-gorillas-port/pull/50). `DoSun` ported, shared circle code in `src/render/qb-circle.ts`; sun region 118 -> 0 px (seeds 2024, 7, 42).
+- HUD glyphs: [issue #51](https://github.com/MikeSherman/qbasic-gorillas-port/issues/51), PR #52 (merge 5ac84c3). Original 8x14 font; 1530 px (0.68%) -> 0 px on whole frame.
+- Compare hardening: [issue #53](https://github.com/MikeSherman/qbasic-gorillas-port/issues/53), [PR #54](https://github.com/MikeSherman/qbasic-gorillas-port/pull/54). Seed 0 no longer becomes 2024, gorilla boxes use x as left edge, per-region provenance, committed RLE oracle fixtures and `oracle-frame-gate.test.ts`.
+- Oracle error handler: [PR #55](https://github.com/MikeSherman/qbasic-gorillas-port/pull/55). `ON ERROR` re-armed inside `PlayGame`. Independent check of 6 seeds (0, -5, 1, 31337, 123456, 2024): 0 px, 0 bytes differ.
+- `compare-match` batch mode: [PR #56](https://github.com/MikeSherman/qbasic-gorillas-port/pull/56). Pairs frames by name, per-frame table, events diff.
+- `playShot` layer and `match-frames` CLI: [PR #57](https://github.com/MikeSherman/qbasic-gorillas-port/pull/57). PlotShot, banana PUT, explosions, dance.
+- Scripted-match oracle: [PR #58](https://github.com/MikeSherman/qbasic-gorillas-port/pull/58). `make-match-oracle.ps1` / `capture-match.ps1`, named frame hooks (`tools/oracle/FRAMES.md`).
+- Mid-game fixes: [PR #59](https://github.com/MikeSherman/qbasic-gorillas-port/pull/59). Banana path bit-exact (x87 long double), frame selection, events fields; 2533 frames in 6 matches at 0 px, then an independent run of 9 matches / 4960 frames at 0 px.
+- Live canvas through `doShot`: [issue #60](https://github.com/MikeSherman/qbasic-gorillas-port/issues/60), [PR #61](https://github.com/MikeSherman/qbasic-gorillas-port/pull/61). Browser plays what was compared; integer AI moves; 199 tests.
 
 ### Oracle findings
 
 - **GorillaIntro / SetScreen:** the first oracle skipped `GorillaIntro`, which holds the only `SetScreen` call (palette remap) and builds the gorilla sprites. It also skipped `Intro`, which sets `MaxCol = 80`. Restoring those inits (dropping only the key wait) fixed the palette and sprites. Do not recolour output to hide a missing init.
-- **ON ERROR re-arm:** `SetScreen` runs `ON ERROR GOTO 0`, disarming the harness handler, so it is re-armed at the `RANDOMIZE` line in `PlayGame` ([PR #55](https://github.com/MikeSherman/gorillas-port-unattended-prototype/pull/55)). A runtime error then logs err and line to a file and exits nonzero with no dialog.
+- **ON ERROR re-arm:** `SetScreen` runs `ON ERROR GOTO 0`, disarming the harness handler, so it is re-armed at the `RANDOMIZE` line in `PlayGame` ([PR #55](https://github.com/MikeSherman/qbasic-gorillas-port/pull/55)). A runtime error then logs err and line to a file and exits nonzero with no dialog.
 - **QB64 RNG:** `RND` is `seed = (seed * 16598013 + 12820163) mod 2^24` (`libqb.cpp`). `RANDOMIZE n` sets bits 8..23 from the high word of the double and keeps the low byte of the previous state. The port's old LCG (214013, 2531011) was a different generator.
 - **Gravity:** the oracle sets `gravity# = 9.8` itself, because `GetInputs` (which sets it) is skipped.
 - **Round-2 RNG carry:** `RANDOMIZE (TIMER)` runs once per round and the low byte carries over, so round 2 of seed 7 is not the same scene as round 1 of seed 7 (match `c_hit_round2`). Oracle matches use explicit per-round seeds.
@@ -253,13 +254,13 @@ The reference screenshots were the colour truth while the port was built by eye,
 
 "Fidelity + gameplay complete" and the Tier-1/Tier-2 finding above were true only as far as the checks of that day went. Pixel parity of the opening screen (6 seeds) and of 9 mid-game matches was reached on 2026-11-26.
 
-- G9 1-ULP banana x (issue [#68](https://github.com/MikeSherman/gorillas-port-unattended-prototype/issues/68), PR [#70](https://github.com/MikeSherman/gorillas-port-unattended-prototype/pull/70)): `initXVel = COS(angle) * v` with the angle 125 deg (P2 mirror) / 55 deg differs by 1 ULP between V8's `Math.cos` and QB64's x87 libm. New `cosSin` in `src/sim/long-double.ts` (300-bit Taylor, rounded to 64 then 53 bits) is used by `plotShot`. `g_negwind_3rounds` (643 frames) is now bit-exact (0 event mismatches, was 61); `g_negwind_3rounds`, `h_p2_sun_lob`, `i_extremes` joined the drift gate. All 9 captured matches stay identical.
-- G7 top exit and return (issue [#71](https://github.com/MikeSherman/gorillas-port-unattended-prototype/issues/71), PR [#72](https://github.com/MikeSherman/gorillas-port-unattended-prototype/pull/72)): new oracle match `k_top_return` (seed 2024; throws 1 and 3 leave through y <= 0 and come back, the ban steps jump 31->84 and 30->85; throw 3 hits P2). 437 frames, 0 px, events bit-exact, no port change needed; added to the drift gate.
-- G1+G4 gravity, velocity 0/1, decimal angles (issue [#73](https://github.com/MikeSherman/gorillas-port-unattended-prototype/issues/73), PR [#74](https://github.com/MikeSherman/gorillas-port-unattended-prototype/pull/74)): move-file line `gravity <n>` in `match-frames` and `make-match-oracle.ps1`. Oracle matches `l_gravity5` (663 frames), `m_gravity20` (383), `n_vel01_decimal` (480): 0 px and bit-exact events, no port physics change needed; all three joined the drift gate.
-- G3+G5+G6 names, rounds, game over, startRound (issue [#75](https://github.com/MikeSherman/gorillas-port-unattended-prototype/issues/75), PR [#76](https://github.com/MikeSherman/gorillas-port-unattended-prototype/pull/76)): `GameConfig` has `player1Name`/`player2Name` (`normalizeName`: LEFT$ 10, default) and `rounds` (`parseRounds` ports the GetInputs loop); `startRound` (RANDOMIZE + level + RNG carry + J carry) is used by `createGame`, `finishThrow` (a hit now opens the next round for the opponent of the thrower), `runMatch` and `LiveMatch.openRound` (minimal change, same behaviour). `GameConfig.roundSeed` is the injectable seed source, `timerSeed()` a TIMER-like one; `nextRoundSeed` stays as the reproducible default. Oracle: move-file lines `name1`/`name2`/`rounds`, new frame `r<R>-gameover` with a `final` event (scores, names); all 15 matches re-captured, 0 px and events identical, `o_names_rounds` added to the gate. Not wired into the UI (GorillaCanvas/App belong to the UI branch).
-- hud P2 prompt column (issue [#77](https://github.com/MikeSherman/gorillas-port-unattended-prototype/issues/77), PR [#78](https://github.com/MikeSherman/gorillas-port-unattended-prototype/pull/78)): the Player 2 `Angle:`/`Velocity:` prompt is at column 66 (`LocateCol = 66`, DoShot 603), not 67. `P2_PROMPT_COL` in `hud.ts`, test pins 66. No oracle frame shows the prompt (the hook is after the input erase), so this rests on the source only.
+- G9 1-ULP banana x (issue [#68](https://github.com/MikeSherman/qbasic-gorillas-port/issues/68), PR [#70](https://github.com/MikeSherman/qbasic-gorillas-port/pull/70)): `initXVel = COS(angle) * v` with the angle 125 deg (P2 mirror) / 55 deg differs by 1 ULP between V8's `Math.cos` and QB64's x87 libm. New `cosSin` in `src/sim/long-double.ts` (300-bit Taylor, rounded to 64 then 53 bits) is used by `plotShot`. `g_negwind_3rounds` (643 frames) is now bit-exact (0 event mismatches, was 61); `g_negwind_3rounds`, `h_p2_sun_lob`, `i_extremes` joined the drift gate. All 9 captured matches stay identical.
+- G7 top exit and return (issue [#71](https://github.com/MikeSherman/qbasic-gorillas-port/issues/71), PR [#72](https://github.com/MikeSherman/qbasic-gorillas-port/pull/72)): new oracle match `k_top_return` (seed 2024; throws 1 and 3 leave through y <= 0 and come back, the ban steps jump 31->84 and 30->85; throw 3 hits P2). 437 frames, 0 px, events bit-exact, no port change needed; added to the drift gate.
+- G1+G4 gravity, velocity 0/1, decimal angles (issue [#73](https://github.com/MikeSherman/qbasic-gorillas-port/issues/73), PR [#74](https://github.com/MikeSherman/qbasic-gorillas-port/pull/74)): move-file line `gravity <n>` in `match-frames` and `make-match-oracle.ps1`. Oracle matches `l_gravity5` (663 frames), `m_gravity20` (383), `n_vel01_decimal` (480): 0 px and bit-exact events, no port physics change needed; all three joined the drift gate.
+- G3+G5+G6 names, rounds, game over, startRound (issue [#75](https://github.com/MikeSherman/qbasic-gorillas-port/issues/75), PR [#76](https://github.com/MikeSherman/qbasic-gorillas-port/pull/76)): `GameConfig` has `player1Name`/`player2Name` (`normalizeName`: LEFT$ 10, default) and `rounds` (`parseRounds` ports the GetInputs loop); `startRound` (RANDOMIZE + level + RNG carry + J carry) is used by `createGame`, `finishThrow` (a hit now opens the next round for the opponent of the thrower), `runMatch` and `LiveMatch.openRound` (minimal change, same behaviour). `GameConfig.roundSeed` is the injectable seed source, `timerSeed()` a TIMER-like one; `nextRoundSeed` stays as the reproducible default. Oracle: move-file lines `name1`/`name2`/`rounds`, new frame `r<R>-gameover` with a `final` event (scores, names); all 15 matches re-captured, 0 px and events identical, `o_names_rounds` added to the gate. Not wired into the UI (GorillaCanvas/App belong to the UI branch).
+- hud P2 prompt column (issue [#77](https://github.com/MikeSherman/qbasic-gorillas-port/issues/77), PR [#78](https://github.com/MikeSherman/qbasic-gorillas-port/pull/78)): the Player 2 `Angle:`/`Velocity:` prompt is at column 66 (`LocateCol = 66`, DoShot 603), not 67. `P2_PROMPT_COL` in `hud.ts`, test pins 66. No oracle frame shows the prompt (the hook is after the input erase), so this rests on the source only.
 
-### Whole-game campaign (2026-11-27): [issue #79](https://github.com/MikeSherman/gorillas-port-unattended-prototype/issues/79)
+### Whole-game campaign (2026-11-27): [issue #79](https://github.com/MikeSherman/qbasic-gorillas-port/issues/79)
 - `src/tools/gen-matches.ts` (`npm run gen-matches`) writes random whole games (2 to 4 rounds, seeds positive, negative, 0, large; throws picked by trial through `doShot` for hits, self-hits, sun shots, off-screen and building misses). `tools/campaign/run-campaign.ps1` runs each game through the QB64 oracle, `match-frames` and `compare-match`, resumable, with a summary table; `analyze.mjs` classifies event mismatches.
 - Campaign on the code before the G9 fix (base e36b4a2): 320 games, 194357 frames. 203 identical, 117 with event mismatches (banana x/y or impact off by 1 to ~1000 ULP), and 1 game (cg2_019) with pixel differences (6 explosion frames, 2 px each). It showed the ULP drift was not limited to negative wind or round 2.
 - Same 320 games after the G9 x87 cos/sin fix (origin/main fcf42d2): 320 of 320 identical, 0 differing pixels, 0 event mismatches (about 194000 frames).
@@ -268,7 +269,7 @@ The reference screenshots were the colour truth while the port was built by eye,
 ### Docs and gates fix (2026-11-27): from the independent overnight review
 - Drift gate now covers all 15 matches (added `a_crater`, `d_selfhit`, `e_offscreen`, `f_floor`; the last with banEvery 4 as captured) and hashes the flight-end impact x/y bits as well as the banana's; all fixtures regenerated from fresh oracle captures (existing frame hashes unchanged, only impact columns added). `tools/oracle/verify.ps1` exits 1 when the 2024 repeat differs or seed 7 does not. README, RESUME and `tools/oracle/README.md` state refreshed (15 matches, 6356 frames, 238 tests, PR #69 is a draft on origin). `npm run check`: 28 files, 238 tests.
 
-### Whole-game campaign 2 (2026-11-27): [issue #83](https://github.com/MikeSherman/gorillas-port-unattended-prototype/issues/83)
+### Whole-game campaign 2 (2026-11-27): [issue #83](https://github.com/MikeSherman/qbasic-gorillas-port/issues/83)
 - `gen-matches --edge` / `run-campaign.ps1 -Edge` add gravity (0.5..100), custom names, 1 to 8 rounds, velocity 0/1/>200, angles 0/90/180/270/360 and .25/.333/.75 decimals; `tools/campaign/coverage.mjs` tallies coverage; new hand-written match `p_x87_corners` (841 frames, 0 px, events identical). 120 edge games (ban-every 1, 3, 5), about 111800 frames in all: 119 identical; 1 flagged game is an oracle frame-name artifact (steps >= 1000 wrap to 3 digits in `ZmPad$`), not a port difference. Report: `evidence/compare/whole-game-campaign-2.md` (local).
 
 ### Campaign 3 leftovers 1 (2026-11-27): fractional seeds, decimal velocity, frame-name wrap, gate
@@ -319,7 +320,7 @@ The reference screenshots were the colour truth while the port was built by eye,
 - Mike's DOSBox-X 2026.10.01 conf equals the shipped reference.conf except output=ttf. Copy, settings table and a pinned profile (machine=ega, output=surface, core=normal, fixed cycles, fpu on) are in docs/dos/. Headless smoke run: exit code 0, no window, but no output file was written, so the DOS version printed is unconfirmed; -version hung and was killed. Still needs QBASIC.EXE. Report: evidence/compare/dosbox-x-settings.md (gitignored).
 
 ### Real QBasic probes (2026-11-27, issue #108)
-- QBASIC.EXE (194,309 bytes, gitignored) runs headless in DOSBox-X with the pinned conf (marker files, kill on timeout). 	ools/dos/ has floats/RND/rounding/TIMER probes for QBasic, QB64 and the port. RND matches in all three; the literal .1 is SINGLE in QBasic (t# differs, no probe pixel changed); INTEGER overflow by assignment is error 6 in QBasic, silent wrap in QB64. QBasic version string not found in memory, copyright 1987-1992 only. Report: evidence/compare/qbasic-dos-probes.md (gitignored). No game code changed.
+- QBASIC.EXE (194,309 bytes, gitignored) runs headless in DOSBox-X with the pinned conf (marker files, kill on timeout). 	tools/dos/ has floats/RND/rounding/TIMER probes for QBasic, QB64 and the port. RND matches in all three; the literal .1 is SINGLE in QBasic (t# differs, no probe pixel changed); INTEGER overflow by assignment is error 6 in QBasic, silent wrap in QB64. QBasic version string not found in memory, copyright 1987-1992 only. Report: evidence/compare/qbasic-dos-probes.md (gitignored). No game code changed.
 
 ### DOS frame oracle on real QBasic (2026-11-27, issue #111)
 - tools/dos/make-dos-oracle.ps1 patches GORILLA.BAS for QBasic (BSAVE bit-plane dump, planes = POINT on r1-open). All 20 scripted matches (10,017 frames) run in 6-130 s each under DOSBox-X. Port = QB64 on all frames; QBasic differs from both on every frame: HUD text (306 px), sun rays (56), gorilla sprite arcs (42 each), CIRCLE explosions, gorilla explosion/dance. Banana x#/y# differ only in the last bits (single .1) and no step rounds to another pixel. fpu on/off gives identical frames. Report: evidence/compare/qbasic-dos-frames.md (gitignored). No game code changed.
@@ -414,16 +415,14 @@ The reference screenshots were the colour truth while the port was built by eye,
 ### Merge of the original-style UI (2026-11-28, PR #69)
 - Squash-merged at the tested head 77e309f (Mike approved). The UI replaces `GorillaCanvas.tsx` and the web forms: one canvas showing what GORILLA.BAS shows plus Tab = AI vs AI, with `?target=qb64|qbasic` (default qbasic). Independent test: 19 matches x 2 targets, every frame 0 px; qbasic events only a 1 to 4 ULP banana y (the #148 remainder). Committed copies of the reports: `docs/reports/ui-merge-prep.md`, `ui-oracle-test.md`, `ui-oracle-retest.md`, `ui-test-fixes.md`. Not checked: audible sound. README, RESUME and this log were reviewed for the merge; the draft wording is gone.
 
-### Flights that never come back (2026-11-28, [issue #149](https://github.com/MikeSherman/gorillas-port-unattended-prototype/issues/149), [PR #150](https://github.com/MikeSherman/gorillas-port-unattended-prototype/pull/150))
+### Flights that never come back (2026-11-28, [issue #149](https://github.com/MikeSherman/qbasic-gorillas-port/issues/149), [PR #150](https://github.com/MikeSherman/qbasic-gorillas-port/pull/150))
 - Port bounds a flight above the screen in the live display and in match-frames without --top (constants in src/sim/play-shot.ts, see README). Measured before: gravity 0.001 = 7.2M frames, 1.7 GB, 60 s; 0.0001 would be about 16 GB. After: 0.9 s, about 2000 frames; gravity 1e-300 ends after 2.9 s. QB64 oracle runs 72M steps in 17 s; real QBasic does about 800 steps/s under DOSBox-X (not finishable); real QBasic MOD overflows at 2147483647.5. Cases ofs1/ofs2 (tools/oracle/matches) are 0 px vs QB64 (qb64) and real QBasic (qbasic). Harness: ban/top step names use CLNG (CINT overflowed at 32767 steps); tools/oracle/run-endless.ps1; probe tools/dos/probes/offtop.bas. The original has no top exit, so the banana keeps flying invisibly until it hits, leaves a side or reaches the bottom. Constants: `OFFTOP_FASTFORWARD_AFTER` 2000 steps (fast-forward), `OFFTOP_WAIT_STEPS_CAP` 65536 waits (about 1 hour), `OFFTOP_MAX_STEPS` 250 million (about 5 months at the original pace): a documented deliberate deviation, the flight then ends as if it left a side. QB64 finishes 72M steps; real QBasic's MOD raises Overflow after 2147483647 steps (probe only). `match-frames --top` stays exact. Report: `docs/reports/offscreen-never-returns.md` (README section "Throws that stay above the screen").
 
 ### Docs review (2026-11-28)
 - Review of README, BUILD_LOG, RESUME and docs/ against main 6669b4b and the merged PRs: counts (47 test files, 503 tests), the off-screen flight notes of PR #150 (README known deviations, RESUME, this log), the draft-PR and web-form wording that was left over, pipes in README table cells, two lines whose backslash-t and backslash-r had become control characters, and links to gitignored report paths (now docs/reports). Issues were read, not edited; the proposed edits are in `evidence/compare/docs-issues-review.md` (gitignored, main checkout).
 
 ### Repository conventions (2026-11-28)
-- One PR adds AGENTS.md, CONTRIBUTING.md, CODE_OF_CONDUCT.md (Contributor Covenant 2.1, contact is the owner via GitHub), SECURITY.md (GitHub private reporting), CHANGELOG.md (Keep a Changelog, unversioned, 0.1.0 baseline), issue templates (bug, parity difference, feature), a PR template with the docs-update rule and parity gates, .editorconfig, and a CI workflow (
-pm ci + 
-pm run check on pull requests and pushes to main). README gains the CI badge, links and a Credits and licence note (GORILLA.BAS is Microsoft's and is not in the repo; no LICENSE file yet, Mike chooses). Report: evidence/compare/repo-conventions.md (gitignored, main checkout).
+- One PR adds AGENTS.md, CONTRIBUTING.md, CODE_OF_CONDUCT.md (Contributor Covenant 2.1, contact is the owner via GitHub), SECURITY.md (GitHub private reporting), CHANGELOG.md (Keep a Changelog, unversioned, 0.1.0 baseline), issue templates (bug, parity difference, feature), a PR template with the docs-update rule and parity gates, .editorconfig, and a CI workflow (`npm ci` + `npm run check` on pull requests and pushes to main). README gains the CI badge, links and a Credits and licence note (GORILLA.BAS is Microsoft's and is not in the repo; no LICENSE file yet, Mike chooses). Report: evidence/compare/repo-conventions.md (gitignored, main checkout).
 
 ### Licence and repository metadata (2026-11-29)
 - Mike approved the MIT licence: LICENSE added (Copyright (c) 2026 Mike Sherman), package.json keeps license: MIT. README Credits and licence, CONTRIBUTING, AGENTS, RESUME and CHANGELOG updated; the entry above that says 'no LICENSE file yet' is history and is superseded by this one.
@@ -436,5 +435,11 @@ pm run check on pull requests and pushes to main). README gains the CI badge, li
 - Old hashes still appear in archived PR pages and in GitHub's own "merged commit" lines. They still point at the old commits. Look them up in the map.
 
 ### Velocity above 32767: stale claim removed, dead clampGetNum deleted (2026-11-29)
-- The entries above that say a velocity above 32767 asks again because the original dies with runtime error 6 (UI merge prep) were wrong: GetNum# (GORILLA.BAS 1135) clears any value above 360 on Enter, in the original and the UI alike, so such a velocity cannot be typed. README, ui-merge-prep.md, campaign-3-leftovers.md and overnight-review.md now say so. The check in src/ui/flow.ts and 	oIntegerVelocity's throw stay as unreachable guards with accurate comments.
+- The entries above that say a velocity above 32767 asks again because the original dies with runtime error 6 (UI merge prep) were wrong: GetNum# (GORILLA.BAS 1135) clears any value above 360 on Enter, in the original and the UI alike, so such a velocity cannot be typed. README, ui-merge-prep.md, campaign-3-leftovers.md and overnight-review.md now say so. The check in src/ui/flow.ts and toIntegerVelocity's throw stay as unreachable guards with accurate comments.
 - Deleted the dead `clampGetNum` and `GETNUM_MAX` (their only user, GorillaCanvas.tsx, went with the UI merge) and its test; fixed the src/sim/game.ts header. feature-gap-audit.md row 52 notes the 360 check now lives in src/sim/get-num.ts.
+
+### Stale-information fixes, signing policy, home paths (2026-11-29, issue #159)
+- All 50 findings of the stale-information review were handled (local report `evidence/compare/stale-info-review.md`; per-finding table in `evidence/compare/fixes-1-stale.md`, local only): default-target comments, dated RESUME sections marked done or historical, control characters from eaten escapes retyped, `--target qb64` added to the QB64 oracle recipes, DOSBox-X record updated, historical reports got a dated snapshot banner.
+- Signing: commits are signed locally with Mike's key, GitHub signs squash merges; the repo-local `commit.gpgsign=false` is gone. RESUME, AGENTS, CONTRIBUTING and the header of this file say so. Mike's re-sign of 2026-11-29 stays the only history rewrite.
+- Home paths and sibling worktree names are out of the tracked files; `tools/dos/run-dos.ps1` needs `DOSBOX_X` (no built-in path). Markdown files are LF now (`.editorconfig`), except the generated `docs/campaigns` summaries.
+- The GitHub repository was renamed to MikeSherman/qbasic-gorillas-port; every URL in tracked files now uses the new name (resign-sha-map.tsv unchanged).

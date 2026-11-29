@@ -1,6 +1,6 @@
 /**
- * `npm run live-frames -- [seed] [out dir]`: headless stand-in for a browser check of the live canvas.
- * Drives the AI through LiveMatch (the exact path GorillaCanvas replays) until a throw hits, and writes
+ * `npx tsx src/demo/live-frames.ts [seed] [out dir]` (no npm script): headless stand-in for a browser check of the live canvas.
+ * Drives the AI through LiveMatch (the path `Flow` and `LiveMatch` replay) until a throw hits, and writes
  * PNGs of the board at: the middle of the hit throw's flight, the first banana frame after, and the end
  * of the throw (gorilla hit, crater, dance). Palette and rendering are the canvas's.
  */

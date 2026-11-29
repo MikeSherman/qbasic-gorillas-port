@@ -1,5 +1,7 @@
 # UI fixes from the independent oracle test (PR #69)
 
+> **Snapshot, superseded by the merged state.** Written before PR #69 (original-style UI) was merged on 2026-11-28 (squash `55abfa0`). Where this report calls #69 a draft or unmerged, or names `GorillaCanvas.tsx`, `loop.ts`, `clampGetNum` or head commits that are not on main, that was true on its date. The current state is in `RESUME.md` and `BUILD_LOG.md`. Paths under `evidence/` are local to the author's machine (gitignored).
+
 New head on origin feat/original-ui: **77e309f21fd87c2c11ce29379694ed67a844197b** (was fba17a6). Draft, not merged. `npm run check`: 47 files, 500 tests green.
 
 ## D1 qb64 page played square waves

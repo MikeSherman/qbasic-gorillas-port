@@ -129,9 +129,9 @@ function snapshot(buf: DenseAttrBuffer): Uint8Array {
 export interface RunOptions {
   /** capture banana steps whose number (CINT(t * 10)) is a multiple of k, like the oracle's BanEvery */
   banEvery?: number;
-  /** also emit the 	op-<S> frames (banana above the screen); the oracle only has them when captured with the 	op option */
+  /** also emit the top-<S> frames (banana above the screen); the oracle only has them when captured with the top option */
   top?: boolean;
-  /** raster target (default qb64) */
+  /** raster target (default qbasic) */
   target?: RenderTarget;
 }
 

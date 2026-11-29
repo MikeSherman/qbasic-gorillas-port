@@ -1,6 +1,8 @@
-﻿# UI oracle test of PR #69 (head fba17a6)
+# UI oracle test of PR #69 (head fba17a6)
 
-Tester: independent worker (no code changes, no commit/push to feat/original-ui). PR #69 head checked with gh at start: `fba17a6850ecdd3fd4031d40ee176977197f38cf` (draft, open), unchanged. Own worktree `C:\Users\email\code\gorillas-port-uitest` (detached at fba17a6; only node_modules, evidence/oracle, evidence/dos junctioned; removed at the end). Browser: Docker `playwright-attach` only, dist copied into the container and served there with `python3 -m http.server 8099 --bind 127.0.0.1` (the container cannot reach the host loopback). Container stopped at the end.
+> **Snapshot, superseded by the merged state.** Written before PR #69 (original-style UI) was merged on 2026-11-28 (squash `55abfa0`). Where this report calls #69 a draft or unmerged, or names `GorillaCanvas.tsx`, `loop.ts`, `clampGetNum` or head commits that are not on main, that was true on its date. The current state is in `RESUME.md` and `BUILD_LOG.md`. Paths under `evidence/` are local to the author's machine (gitignored).
+
+Tester: independent worker (no code changes, no commit/push to feat/original-ui). PR #69 head checked with gh at start: `fba17a6850ecdd3fd4031d40ee176977197f38cf` (draft, open), unchanged. Own temporary worktree (detached at fba17a6; only node_modules, evidence/oracle, evidence/dos junctioned; removed at the end). Browser: Docker `playwright-attach` only, dist copied into the container and served there with `python3 -m http.server 8099 --bind 127.0.0.1` (the container cannot reach the host loopback). Container stopped at the end.
 
 ## Summary
 

@@ -3,8 +3,8 @@
  * rule up here from a `target` PARAMETER. No module-level current target, env var or
  * singleton: vitest runs both targets in one process and caches must be keyed by target.
  *
- * PR 0: 'qbasic' names the same rules as 'qb64', so nothing changes. PRs A-C replace
- * entries of the 'qbasic' row (font, LINE, CIRCLE, arcs) and add the matching code.
+ * The 'qbasic' row differs from 'qb64' in the font, LINE, CIRCLE and arc rules (PRs A-C, all
+ * merged); the other entries are shared. 'qbasic' is the default target.
  */
 
 import type { RenderTarget } from '../sim/target.ts';

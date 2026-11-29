@@ -1,5 +1,5 @@
-﻿/**
- * Real QBasic text screens vs the UI branch (qbasic target), pixel by pixel.
+/**
+ * Real QBasic text screens vs the page's `Flow` (qbasic target), pixel by pixel.
  *   npx tsx tools/dos/text-compare.ts <run dir from run-dos.ps1 on GORILLA_TEXT.BAS> <font 8x14 .bin> [out dir] [1|2]
  * (scenario 2 = the run dir of GORILLA_TEXT2.BAS, see make-text-oracle.ps1)
  * Real side: T<nnnn>.BIN (B800:0000 text memory, char+attribute; glyphs from the DOSBox-X EGA ROM font dump) and

@@ -1,11 +1,13 @@
-﻿# DOSBox-X settings record
+# DOSBox-X settings record
 
-Recorded 2026-11-27. DOSBox-X **2026.10.01** (exe file version, read from `dosbox-x.exe`; the `-version` flag did not return headless, see smoke runs). Install: `C:\Users\email\code\dosbox-x`, default/suggested DOS version and text options chosen in the installer. QBASIC.EXE is not supplied yet, so nothing here has been run against QBasic.
+Recorded 2026-11-27. DOSBox-X **2026.10.01** (exe file version, read from `dosbox-x.exe`; the `-version` flag did not return headless, see smoke runs). Install: a local DOSBox-X folder (set `DOSBOX_X` to its `dosbox-x.exe`), default/suggested DOS version and text options chosen in the installer.
+
+> **Update 2026-11-27:** QBASIC.EXE has since been supplied. The pinned conf (`dosbox-x.pinned.conf`) is in use by `tools/dos/run-dos.ps1` and produced every real-QBasic result since (10,019 frames, 159 games). The "not supplied yet", "proposed" and "unproven" wording below is the state at the time of the first record.
 
 Files in this folder:
 
 - `dosbox-x.mike.conf`: copy of Mike's active `dosbox-x.conf` (unchanged, never edit the original).
-- `dosbox-x.pinned.conf`: proposed profile for comparisons.
+- `dosbox-x.pinned.conf`: pinned profile for comparisons (used by `tools/dos/run-dos.ps1`).
 
 ## 1. Mike's install against shipped defaults
 
@@ -58,7 +60,7 @@ Source for "default" and meaning: the comments in `dosbox-x.reference.full.conf`
 | `[mixer] rate/blocksize/prebuffer` | 48000/1024/25 | same | sound | Only audio output quality and latency. |
 | `[midi]` | `intelligent`, `default` | same | none for QBasic | Not used. |
 | `[capture] format`, `[dosbox] captures` | default | default | capture files | Video capture format and directory. `-silent` + capture behaviour not tested. |
-| PIT / timer | no key set | n/a | timing | `TIMER` in QBasic reads the BIOS 18.2 Hz tick, driven by the emulated PIT, so it follows emulated time (cycles), not host time, when `synchronize time=false` (A). |
+| PIT / timer | no key set | n/a | timing | `TIMER` in QBasic is derived from the BIOS 18.2 Hz tick count and reported as DOS time in hundredths (measured later, `timerSeed` in `src/sim/game.ts`), driven by the emulated PIT, so it follows emulated time (cycles), not host time, when `synchronize time=false` (A). |
 | `[dos] lfn`, `ems`, `umb`, `xms` | defaults | defaults | none for QBasic | Memory managers, no effect on drawing. |
 
 Settings with "A" are assumptions, not tested here.

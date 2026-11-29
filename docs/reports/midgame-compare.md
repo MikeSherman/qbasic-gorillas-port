@@ -1,7 +1,7 @@
 # Mid-game independent compare (R3)
 
 Run 2026-11-26, 21:30 to 22:40 GMT. Checked by a session that wrote none of the port or oracle code.
-Source: origin/main e09a646 (PR #59), clean detached worktree `C:\Users\email\code\gp-midgame-r3` (node_modules junctioned, `evidence/oracle/GORILLA.BAS` copied in, never committed). The worktree has been removed. No changes to src/ or tools/, no commits, no pushes.
+Source: origin/main e09a646 (PR #59), clean detached temporary worktree (node_modules junctioned, `evidence/oracle/GORILLA.BAS` copied in, never committed). The worktree has been removed. No changes to src/ or tools/, no commits, no pushes.
 
 ## Result
 
@@ -53,7 +53,7 @@ Palette is the oracle `.pal` (post-PALETTE remap) for both halves.
 ## Commands
 
 ```
-$env:QB64_EXE="C:\Users\email\code\gorillas-port\qb64\qb64.exe"
+$env:QB64_EXE="<repo>\qb64\qb64.exe"
 powershell -NoProfile -File tools\oracle\capture-match.ps1 -Match <m>          # existing six
 powershell -NoProfile -File tools\oracle\capture-match.ps1 -MoveFile <file>   # new three
 npm.cmd run match-frames -- <move-file>

@@ -213,7 +213,7 @@ export interface PlotShotArgs {
   gorillas: readonly [GorillaBox, GorillaBox];
   /** receives the original's Rest/PLAY waits at their source points; never changes a frame */
   pace?: Pace;
-  /** raster rules; part of gameplay because collision reads the drawn pixels (default qb64) */
+  /** raster rules; part of gameplay because collision reads the drawn pixels (default qbasic) */
   target?: RenderTarget;
   /** bound a flight above the screen (OFFTOP_* above); leave unset where every top-<S> frame is wanted */
   fastTop?: boolean;

@@ -30,7 +30,7 @@ export interface CircleOptions {
   start?: number;
   end?: number;
   aspect?: number;
-  /** raster rules to use (default qb64); see ./target.ts */
+  /** raster rules to use (default qbasic); see ./target.ts */
   target?: RenderTarget;
 }
 

@@ -1,7 +1,7 @@
 # Run one QBasic program under DOSBox-X with the pinned conf, judge success by marker file (not exit code).
 # Usage: powershell -File tools\dos\run-dos.ps1 -Bas tools\dos\probes\hello.bas [-Work <dir>] [-Out <dir>: copies each result as <name>.qbasic.txt] [-Moves <file>: copied to MOVES.TXT] [-CopyAll: copy every result file to -Out unchanged] [-Timeout 120] [-Fpu true|false] [-Cycles "fixed 30000"|max] [-Pre "<DOS command run before qbasic, e.g. TIME 23:59:59>"]
 # Needs QBASIC.EXE (gitignored; never commit): $env:QBASIC_EXE or <repo>\evidence\dos\QBASIC.EXE.
-# DOSBox-X: $env:DOSBOX_X or C:\Users\email\code\dosbox-x\dosbox-x.exe. Mike's dosbox-x.conf is never touched.
+# DOSBox-X: $env:DOSBOX_X (full path of dosbox-x.exe) or -DosBox; no default, the script stops when neither is set. Mike's dosbox-x.conf is never touched.
 # The work folder is mounted as C:; the .bas is copied in as PROBE.BAS together with QBASIC.EXE; DOS runs
 #   ver > VER.TXT, qbasic /run probe.bas, exit.
 # The probe must end with SYSTEM and write its own results (and a DONE.TXT marker). The process is killed on timeout.
@@ -22,7 +22,8 @@ param(
 $ErrorActionPreference = 'Stop'
 $root = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
 if (-not $QBasic) { $QBasic = if ($env:QBASIC_EXE) { $env:QBASIC_EXE } else { Join-Path $root 'evidence\dos\QBASIC.EXE' } }
-if (-not $DosBox) { $DosBox = if ($env:DOSBOX_X) { $env:DOSBOX_X } else { 'C:\Users\email\code\dosbox-x\dosbox-x.exe' } }
+if (-not $DosBox) { $DosBox = $env:DOSBOX_X }
+if (-not $DosBox) { throw "DOSBox-X not configured: set DOSBOX_X to the full path of dosbox-x.exe (or pass -DosBox)" }
 if (-not (Test-Path $QBasic)) { throw "QBASIC.EXE not found: $QBasic (set QBASIC_EXE)" }
 if (-not (Test-Path $DosBox)) { throw "dosbox-x.exe not found: $DosBox (set DOSBOX_X)" }
 if (-not $Work) { $Work = Join-Path $root 'evidence\dos\work' }

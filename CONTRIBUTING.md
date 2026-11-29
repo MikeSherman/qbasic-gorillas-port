@@ -31,7 +31,7 @@ PowerShell use `npm.cmd` when you pass flags after `--`.
 
 The original is treated as an oracle, not as a reference to read. The port is a clean-room
 reimplementation: the original `GORILLA.BAS` is Microsoft's and is **not** in this repository
-(`*.BAS` is gitignored). Please never commit it, a patched copy or a compiled exe.
+(`*.BAS` is gitignored). Please never commit it, a patched copy or a compiled exe. The project's own probe and harness `.bas` files under `tools/` are force-added and belong in the repository.
 
 1. The original is compiled with QB64 V2.1 (`tools/oracle/`) or run in real QBasic 1.1 under
    DOSBox-X (`tools/dos/`). A scripted match (a move file in `tools/oracle/matches/`) is
@@ -78,7 +78,7 @@ docs(dos): re-measure intro tunes 1319/1331 in real QBasic, add PLAY queue probe
 
 Types in use: `feat`, `fix`, `test`, `docs`, `chore`. Scopes: `sim`, `ui`, `audio`, `dos`,
 `campaign`, `live`, `render`. The subject is imperative and lower-case. The body says what
-was measured, not only what changed. Commits in this repository are unsigned.
+was measured, not only what changed. Older subjects have no type (for example "Whole-game campaign under the qbasic target (#133)"). Commits are signed locally with Mike's GPG key and GitHub signs the squash merges; a commit made unsigned will not match the rest of `main`. No force-push or history rewrite (Mike's one-off re-sign of 2026-11-29 excepted).
 
 ## Code style
 
