@@ -13,9 +13,9 @@
 
 A TypeScript/React port of IBM QBasic **GORILLAS** (GORILLA.BAS, 1991), checked pixel by pixel against the running original.
 
-![The GorillaIntro screen, "STARRING: Alice AND Bob", with the two gorillas](docs/images/02-starring.png)
+![Gameplay: a banana passes through the sun and its face turns surprised, then the next throw hits a gorilla and the winner dances](docs/images/gameplay.gif)
 
-*Rendered headlessly by the port's own code under the `qbasic` target, with the names typed through the real prompts.*
+*The GIF is a whole short game played through the page's own `Flow` (`qbasic` target, seed 2024, 26 s, 640x350, the exact EGA colours): the names Alice and Bob, the points and gravity prompts typed key by key, then two throws with Angle and Velocity typed before each. Throw 1 (55, 57) crosses the sun's face (surprised face at about 8 s) and craters a building; throw 2 (45, 70, Bob) hits Alice (explosion at about 20 s) and Bob dances. Typing speed (170 ms a key) is an assumption; the play frames keep the original's pacing. It is the `b_sun` match with throw 1 changed, so it is the port's own rendering with no oracle capture. `tools/make-readme-gif.ps1 -Ui -Match <move-file>` rebuilds it with any ffmpeg on `PATH`; ffmpeg is not a dependency of the repo.*
 
 **Why this is hard.** The original has no specification. The port has to match its floating-point maths and its random numbers bit for bit, because the collision test reads the pixels that were drawn, so a one-bit difference changes who wins.
 
@@ -68,15 +68,12 @@ Test reports: [ui-oracle-test](docs/reports/ui-oracle-test.md), [ui-oracle-retes
 
 | | |
 |---|---|
-| ![Intro screen](docs/images/01-intro.png) | ![Opening scene, Alice's turn](docs/images/03-opening-scene.png) |
-| ![A banana in flight](docs/images/04-banana-flight.png) | ![The banana reaches Bob](docs/images/05-banana-at-target.png) |
-| ![Bob is hit, Alice dances, the building has a crater](docs/images/06-hit-and-dance.png) | |
+| ![Intro screen](docs/images/01-intro.png) | ![The GorillaIntro screen, "STARRING: Alice AND Bob", with the two gorillas](docs/images/02-starring.png) |
+| ![Opening scene, Alice's turn](docs/images/03-opening-scene.png) | ![A banana in flight](docs/images/04-banana-flight.png) |
+| ![The banana reaches Bob](docs/images/05-banana-at-target.png) | ![Bob is hit, Alice dances, the building has a crater](docs/images/06-hit-and-dance.png) |
 
 All six images come from `npm run readme-shots` (headless, `qbasic` target, seed 2024, Alice and Bob typed through the real prompts).
 
-![Gameplay: a banana passes through the sun and its face turns surprised, then the next throw hits a gorilla and the winner dances](docs/images/gameplay.gif)
-
-The GIF is a whole short game played through the page's own `Flow` (`qbasic` target, seed 2024, 26 s, 640x350, the exact EGA colours): the names Alice and Bob, the points and gravity prompts typed key by key, then two throws with Angle and Velocity typed before each. Throw 1 (55, 57) crosses the sun's face (surprised face at about 8 s) and craters a building; throw 2 (45, 70, Bob) hits Alice (explosion at about 20 s) and Bob dances. Typing speed (170 ms a key) is an assumption; the play frames keep the original's pacing. It is the `b_sun` match with throw 1 changed, so it is the port's own rendering with no oracle capture. `tools/make-readme-gif.ps1 -Ui -Match <move-file>` rebuilds it with any ffmpeg on `PATH`; ffmpeg is not a dependency of the repo.
 
 > **Attribution and licence:** a faithful TypeScript translation of QBasic's
 > GORILLA.BAS (IBM/Microsoft, 1991), checked pixel by pixel against QB64 and real
