@@ -4,6 +4,8 @@ One line per report in this folder: the question it answers and the date it was 
 
 These are dated snapshots. Reports marked *superseded* were written before the original-style UI (PR #69) was merged on 2026-11-28 and still call it a draft; the current state is in [`BUILD_LOG.md`](../../BUILD_LOG.md) and [`RESUME.md`](../../RESUME.md). The `evidence/` folder they cite is gitignored, so numbers in them that came from oracle captures are not reproducible from a clone (see the README table "What is and is not verified").
 
+For the story around these reports (who wrote and who checked what, and what is not verified) see [how-it-was-built.md](../how-it-was-built.md); for the code layout see [ARCHITECTURE.md](../../ARCHITECTURE.md).
+
 ## Start here
 
 | report | question it answers | date |

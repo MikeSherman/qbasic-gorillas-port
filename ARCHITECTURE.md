@@ -1,0 +1,107 @@
+# Architecture
+
+How the code of qbasic-gorillas-port is laid out and how a keystroke becomes pixels, timing and sound. For how the project was built and checked, see [`docs/how-it-was-built.md`](docs/how-it-was-built.md). For the commands, see the [README](README.md).
+
+The port is a TypeScript translation of IBM QBasic GORILLA.BAS (1991). Its design follows from one constraint: the original decides hits by reading the pixels it drew, so the port has to draw the same pixels, and everything that touches those pixels has to be deterministic.
+
+## Layers
+
+The layers are separated by what they may touch (DOM, clock, browser APIs), not by a strict import order. `src/sim` has no DOM and reads the clock only as the default argument of `timerSeed`, but the shot layer (`play-shot.ts`) and the AI (`player.ts`) import the drawing routines from `src/render`, because the original draws and tests on the same pixels. Nothing in `src/sim`, `src/render` or `src/audio/scheduler.ts` imports `src/ui`.
+
+| layer | directory | rule | what is in it |
+|---|---|---|---|
+| simulation | `src/sim/` | pure and deterministic: no DOM, no global RNG; the clock enters only as the `now` argument of `timerSeed` (default: the current time) | QBasic RNG (`rng.ts`), skyline and gorilla placement (`cityscape.ts`), pixel-buffer collision (`collision.ts`), turn reducer (`game.ts`), the shot layer `doShot` and its frame hooks (`play-shot.ts`), x87 long-double arithmetic (`long-double.ts`, `qb-math.ts`), AI players (`player.ts`, `trajectory.ts`), the `GetNum#` keystroke reducer (`get-num.ts`), the pacing model (`timing.ts`), the PLAY grammar (`play-music.ts`), the target type (`target.ts`) |
+| rendering | `src/render/` | draws into an attribute buffer (one EGA colour index per pixel, 640x350) | palette, scene rasteriser, gorilla sprite, sun, banana, explosion, HUD fonts, CIRCLE rasterisers, per-target rules (`target.ts`), and the live match driver (`live-match.ts`) |
+| audio | `src/audio/` | a pure scheduler plus a thin Web Audio player | `scheduler.ts` turns PLAY note events into timed tones; `player.ts` plays them and returns `null` outside a browser, so headless tools are silent; `wav.ts` renders WAV files for listening |
+| UI | `src/ui/` | `flow.ts` is headless; only `OriginalUi.tsx` touches the DOM | the whole program flow as a state machine, the SCREEN 0 text console, the original's pauses, and the one React component |
+| tools | `src/demo/`, `src/tools/` | command-line only | the scripts behind the `npm run` commands, and the compare and move-file generator libraries |
+
+`src/main.tsx` renders `App`, which renders `OriginalUi` and nothing else.
+
+## The target setting
+
+The port reproduces one of two originals, chosen once per match and recorded with it:
+
+- `qbasic` (the default): real QBasic 1.1 under DOSBox-X.
+- `qb64`: QB64 V2.1, the first oracle.
+
+It is `GameConfig.target` (`src/sim/target.ts`) and a plain parameter through the renderer, the shot layer and the AI. There is no global, because the tests run both targets in one process. The per-target rules (HUD font, LINE, CIRCLE, gorilla mask) are one record per target in `src/render/target.ts`. On the page the target comes from `?target=qb64|qbasic` in the URL and has no on-screen control. The CLI takes `--target`.
+
+**Why it changes gameplay and not only pixels.** The original finds a hit by reading the colour at the banana's sample points (`POINT`). The two originals draw lines and circles differently, so the gorilla sprite and the sun cover different pixels, so the same throw can hit in one and miss in the other. The AI aims by searching through the raster too. The target therefore belongs in every replay and campaign key. Other things that differ by target: the text font and screen size (qbasic 8x14 at 640x350, qb64 8x16 at 640x400), the banana's constants (SINGLE `.1` and `9.8` under qbasic), the `TIMER` form used for seeds, the shape of the sound wave, and whether background `PLAY` blocks once QBasic's queue is full (`PlayQueue` in `src/sim/timing.ts`).
+
+Every QB64 gate pins `qb64` explicitly, so changing the default never changes what a gate means.
+
+## Data flow
+
+### From a key to a frame
+
+```
+key / time  ->  Flow (src/ui/flow.ts)  ->  LiveMatch (src/render/live-match.ts)  ->  doShot (src/sim/play-shot.ts)
+                                                                                         |
+                                       OriginalUi paints  <-  Playback: start buffer + write journal + named markers
+```
+
+1. `OriginalUi` forwards key presses to `Flow.key`, and elapsed time to `Flow.advance`, and paints whatever `Flow.frame()` returns onto one canvas. It adds nothing of its own.
+2. `Flow` is GORILLA.BAS's main program (Intro, GetInputs, GorillaIntro, PlayGame, GAME OVER, play again?) as one state machine. Text screens go through the SCREEN 0 console in `console.ts`. Typed numbers go through the `GetNum#` reducer in the sim, so entry behaves like the original's.
+3. When a throw is entered, `LiveMatch.throwShot` calls `doShot`, the line-for-line port of PlotShot, on the same attribute buffer that the collision test reads. The banana is drawn and erased on that buffer, as in the original, so craters persist and the sun is redrawn in place.
+4. `doShot` calls frame hooks with the names in `tools/oracle/FRAMES.md`. `LiveMatch` records the buffer writes as a journal instead of copying the buffer, and returns a `Playback`: the buffer before the throw, the journal and one marker per named hook. Applying the journal up to a marker reproduces the frame that `npm run match-frames` writes for that name. That equality is what makes the page testable against the oracle.
+5. Each round is seeded from the clock with `timerSeed(now, target)`, like `RANDOMIZE (TIMER)`. `new Flow({ seed })` pins the seed for tests and tools.
+
+### Timing
+
+The original paces itself with `Rest` (a busy wait on `TIMER`) and blocking `PLAY`. The port models this in `src/sim/timing.ts` without a machine: `Rest t` waits `t` seconds, quantised to the 18.2 Hz BIOS tick. A `WaitAccumulator` records the waits and `PLAY` calls during a shot. `frameTimes(playback)` gives the time of each frame and `playTimes(playback)` the start of each `PLAY`. `PLAYBACK_SPEED` is the one knob. `OriginalUi` replays the journal on those times with `requestAnimationFrame`.
+
+### Sound
+
+`parsePlay` (`src/sim/play-music.ts`) turns a `PLAY` string into note events and keeps the persistent state (tempo, length, octave, mode) in a `PlayState` that lasts the whole program, so the intro's `MB` and `T160` carry into the game as in the original. Tools never play sound. The page passes a Web Audio player to `new Flow({ sound })`, which receives every `PLAY` call. `src/audio/scheduler.ts` turns them into timed tones, ending each after its last whole cycle as QB64 does. The wave follows the target: square under `qbasic`, triangle under `qb64`. Audio never affects frames or waits. It unlocks on the first key or click, and M mutes.
+
+### Keys and full screen
+
+Everything is typed into the canvas. Tab at the intro starts AI vs AI. F, Alt+Enter and a double click toggle full screen and M mutes; none of them draws anything.
+
+## UI internals
+
+Details of `src/ui/` that the README's "How to play" leaves out:
+
+- The page replaced `GorillaCanvas.tsx` and the old web forms (both stay in git history).
+- Screen sizes: text screens are SCREEN 0, 80x25. Under `qbasic` that is the EGA 8x14 font at 640x350. Under `qb64` it is the 8x16 font at 640x400. The game itself is SCREEN 9, 640x350, 8x14.
+- Setup prompts feed the sim's own APIs: names go through `normalizeName` (`LEFT$` 10), points through `parseRounds`, and gravity into the match's `GameConfig` (HUD, shot physics and the AI use it). GAME OVER shows `finalScores`.
+- Every round is seeded from the clock with `timerSeed`, like `RANDOMIZE (TIMER)`. Under `qb64` the TIMER form is a 1/18.2 s tick as a SINGLE. Under `qbasic` it is DOS time in hundredths.
+- Typed velocities are `CINT`-rounded (half to even). `GetNum#` clears any value above 360 on Enter, in the original and the UI alike, so a velocity above 32767 cannot be typed.
+- Typed text is ASCII 32..126. F is a normal letter while a name is typed. On the Intro, V/P and play-again screens it is the full-screen shortcut.
+- `new Flow({ seed })` keeps a match reproducible for tests and tools. `new Flow({ target: 'qb64' })` selects the QB64 look, the same as `?target=qb64`.
+- Sound: `new Flow({ sound })` receives every `PLAY` (Intro 1391, the GorillaIntro tunes 1289-1339, then the game tunes through `playTimes()`). `OriginalUi` passes the Web Audio player from `src/audio/`; M mutes. One `PlayState` runs through the whole program, so the Intro's `MB` and `T160` carry into the game as in QB64.
+- Under `qbasic` the View Intro follows QBasic's PLAY queue. `ui-frames` writes board frames as `evidence/scene[-qbasic]-<match>-<frame>.attr` (names in `tools/oracle/FRAMES.md`) and fails if its frame names differ from `match-frames`.
+- Reports: `docs/reports/ui-merge-prep.md` (kept differences from the original), `ui-test-fixes.md` (fixes after the independent test), `ui-oracle-test.md`, `ui-oracle-retest.md`.
+
+## The oracle and DOS pipelines (`tools/`)
+
+None of this runs in CI. It needs the original `GORILLA.BAS`, QB64, DOSBox-X and `QBASIC.EXE`, which are not in the repository (all gitignored, and so is `evidence/`, where every output goes).
+
+| directory | what it does |
+|---|---|
+| `tools/oracle/` | `make-oracle.ps1` and `make-match-oracle.ps1` patch a copy of GORILLA.BAS (scripted input, fixed seed, intro and sound skipped, frame and event dump hooks, an `ON ERROR` handler and a kill timeout); `capture.ps1` and `capture-match.ps1` compile it with QB64 and run it; `matches/` holds the move files; `FRAMES.md` is the frame-name contract |
+| `tools/dos/` | the same idea for real QBasic under DOSBox-X: `make-dos-oracle.ps1`, `run-dos-oracle.ps1`, `make-text-oracle.ps1` (text memory of the intro and prompts), probes in `probes/` (floats, RND, rounding, TIMER), and the executable raster rules (`raster-rules.mjs`, `qbasic-circle.mjs`, `qbasic-line.mjs`) with fixtures in `fixtures/`. DOSBox-X settings are recorded in `docs/dos/` |
+| `tools/campaign/` | `run-campaign.ps1` plays random whole games through an oracle and the port, one at a time, resumable, with a memory check; `analyze*.mjs` and `coverage.mjs` classify differences; `run-campaign.Tests.ps1` is its Pester test |
+| `tools/font/` | generators for the font tables (the qbasic 8x14 table is generated from real QBasic's own output) |
+
+The comparison loop, for one scripted match:
+
+1. `capture-match.ps1` (QB64) or `run-dos-oracle.ps1` (real QBasic) runs the edited original on a move file and writes one `.attr` pixel dump per named frame plus an events JSON (banana positions, impact points).
+2. `npm run match-frames -- <move-file> --target <t>` writes the port's frames with the same names, or `npm run ui-frames` does it through the page's own `Flow`.
+3. `npm run compare-match -- <match> --target <t>` pairs the frames, prints a per-frame table and an events diff, and exits 1 on any difference, on a frame missing on one side, or on a frame that is one flat colour on both.
+
+The oracle's edits to GORILLA.BAS are described in [`docs/how-it-was-built.md`](docs/how-it-was-built.md#the-oracles-are-edited-copies-of-the-original).
+
+## Tests and gates
+
+`npm run check` runs `tsc --noEmit`, ESLint and vitest. CI runs it on every PR and on `main` (Ubuntu, Node 22). `npm run test:runner` (Pester, Windows only) tests the campaign runner and is not part of `check`.
+
+Committed fixtures let a plain clone run the parity gates without any original:
+
+- `src/render/oracle-frame-gate.test.ts`: opening frames at 0 differing pixels.
+- `src/demo/midgame-oracle-gate.test.ts`: frame hashes and banana and flight-end impact bits of the 20 scripted matches (QB64). `src/demo/dos-gate.test.ts`: the real-QBasic frame hashes and crops, as a ratchet that fails only when a number gets worse.
+- `src/sim/qbasic-banana.test.ts`, `src/sim/timer-seed-edges.test.ts`, `src/sim/timer-seed-qb64-edges.test.ts`: numeric fixtures from real QBasic and QB64.
+- `src/ui/` tests: the page draws only what the original draws, plus Tab for AI vs AI.
+
+[`AGENTS.md`](AGENTS.md) says a change that turns one of these red is wrong until proven otherwise: no fixture or hash is updated to make a gate pass, and `src/` is not changed to fix the oracle.
