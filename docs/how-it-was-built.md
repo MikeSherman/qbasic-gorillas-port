@@ -105,7 +105,7 @@ Commits are signed locally with Mike's GPG key, and GitHub signs the squash merg
 - **Round seeds.** The original reseeds from `TIMER` each round, so its round seeds cannot be reproduced; the port derives them and the oracle matches use explicit seeds ([`docs/fidelity-and-status.md`](fidelity-and-status.md)).
 - **A deliberate deviation.** Throws that stay above the screen are bounded ([`docs/oracle-and-targets.md`](oracle-and-targets.md), "Throws that stay above the screen").
 - **Which model.** The Kiro Crew `Auto` setting hides the model that served each turn, so no per-turn model is recorded ([`BUILD_LOG.md`](../BUILD_LOG.md), "Environment / provenance").
-- **No hosted demo yet.**
+- **The hosted demo** is the GitHub Pages build of `main` ([https://mikesherman.github.io/qbasic-gorillas-port/](https://mikesherman.github.io/qbasic-gorillas-port/)); it was checked only to the point that the page and its script load, not by a person playing it there.
 
 ## Where to look next
 

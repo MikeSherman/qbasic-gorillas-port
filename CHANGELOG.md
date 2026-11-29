@@ -11,6 +11,9 @@ numbers refer to
 
 ## [Unreleased]
 
+### Changed
+- README links to the hosted demo (GitHub Pages) first; docs no longer say Pages is off (issue #191).
+
 ## [0.1.0] - 2026-11-29
 
 ### Changed

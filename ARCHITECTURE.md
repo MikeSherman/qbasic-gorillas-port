@@ -116,4 +116,4 @@ Committed fixtures let a plain clone run the parity gates without any original:
 
 ## Publishing a demo (GitHub Pages)
 
-`.github/workflows/pages.yml` builds the page with `--base=/qbasic-gorillas-port/` and deploys it to GitHub Pages. It runs only by hand (`workflow_dispatch`), so nothing is published yet. To turn it on, the repository owner opens Settings, Pages, Source: GitHub Actions, then runs the "Pages" workflow from the Actions tab. GitHub Pages on a private repository needs a paid plan, so this waits until the repository is public. Once a demo is live, the README should link to it first.
+`.github/workflows/pages.yml` builds the page with `--base=/qbasic-gorillas-port/` and deploys it to GitHub Pages. It runs only by hand (`workflow_dispatch`): open the Actions tab and run the "Pages" workflow on `main`. The repository's Pages source is set to GitHub Actions. The demo is at [https://mikesherman.github.io/qbasic-gorillas-port/](https://mikesherman.github.io/qbasic-gorillas-port/), and the README links to it first.
