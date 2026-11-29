@@ -35,7 +35,7 @@ that determinism is the whole point. (The original-style canvas page is `npm run
 | Fidelity tier | Tier 1 (port-internal determinism) + QB64 as visual oracle |
 | Speed model | Fixed `Î”t = 0.1` pure sim + named display cadence constant |
 | Aspect ratio | Square buffer for v1.0 (optional 4:3 display stretch later) |
-| Licensing | Clean-room reimplementation; original `.BAS` never committed |
+| Licensing | Faithful translation of GORILLA.BAS (credits in `NOTICE`); original `.BAS` never committed |
 
 **QB64 oracle scope (clarified):** QB64 is **review-only** for this run â€” a runnable
 original for human comparison. An **agent-controlled, seed-locked QB64 oracle** (edit the
@@ -443,3 +443,8 @@ The reference screenshots were the colour truth while the port was built by eye,
 - Signing: commits are signed locally with Mike's key, GitHub signs squash merges; the repo-local `commit.gpgsign=false` is gone. RESUME, AGENTS, CONTRIBUTING and the header of this file say so. Mike's re-sign of 2026-11-29 stays the only history rewrite.
 - Home paths and sibling worktree names are out of the tracked files; `tools/dos/run-dos.ps1` needs `DOSBOX_X` (no built-in path). Markdown files are LF now (`.editorconfig`), except the generated `docs/campaigns` summaries.
 - The GitHub repository was renamed to MikeSherman/qbasic-gorillas-port; every URL in tracked files now uses the new name (resign-sha-map.tsv unchanged).
+
+### Credits, NOTICE and provenance wording (2026-11-29, issue #161)
+- Source: audience review blocker 1 (local report `evidence/compare/audience-review.md`). Every clean-room claim (8 lines in .gitignore, AGENTS, BUILD_LOG, CONTRIBUTING, README x2, RESUME, package.json) now says the port is a faithful translation of GORILLA.BAS, checked as a black box against QB64 and real QBasic. The author agents did read the original source and QB64's libqb.cpp. GORILLA.BAS is still never committed.
+- New `NOTICE` and a README Credits section: Microsoft/IBM, QB64 (licence read in the local qb64/licenses/COPYING.TXT: MIT, Copyright 2007-2022 Galleon & The QB64 Team; the notice text is reproduced in NOTICE), DOSBox-X (tool only), Galleon's SaveImage SUB (QB64 wiki page https://qb64.com/wiki/SAVEIMAGE.html, no separate licence stated). Credit comments were added to the QB64-derived files (qb-circle, banana, gorilla-sprite, font8x14, font8x16, rng, play-shot, gen-font8x16.mjs) and to saveimage-sub.bas; comments only, no logic change. The MIT LICENSE covers only the port's own code.
+- GitHub text: 161 issues and PRs, 22 issue comments, 0 review comments and all PR review bodies were scanned for the old repo name; none contained it (PR #160 had already moved the tracked files). No edits were needed.

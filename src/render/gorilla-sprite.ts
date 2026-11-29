@@ -1,4 +1,6 @@
 /**
+ * Credit: translated from GORILLA.BAS (IBM/Microsoft, 1991), which is not in this repo. See NOTICE.
+ * Credit: derived from QB64 V2.1 (MIT, Copyright 2007-2022 Galleon & The QB64 Team). See NOTICE.
  * Gorilla sprite, ported from GORILLA.BAS SUB DrawGorilla (SCREEN 9 branch).
  *
  * The original draws the gorilla with LINE/BF, CIRCLE arcs and PSETs, then GETs

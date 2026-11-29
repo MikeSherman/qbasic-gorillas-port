@@ -1,4 +1,6 @@
 /**
+ * Credit: translated from GORILLA.BAS (IBM/Microsoft, 1991), which is not in this repo. See NOTICE.
+ * Credit: derived from QB64 V2.1 (MIT, Copyright 2007-2022 Galleon & The QB64 Team). See NOTICE.
  * Mutable shot layer: a line-for-line port of GORILLA.BAS PlotShot (1835-2071),
  * DoShot's input erase and victory dance, DoExplosion and ExplodeGorilla, on the
  * SAME attribute buffer the shot reads. Unlike the pure step() reducer, the

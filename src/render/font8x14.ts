@@ -1,4 +1,5 @@
 /**
+ * Credit: derived from QB64 V2.1 (MIT, Copyright 2007-2022 Galleon & The QB64 Team). See NOTICE.
  * SCREEN 9 text font: 8x14 bitmap glyphs for printable ASCII 32..126, as
  * QB64 shows them (rows 1..14 of QB64's built-in 8x16 VGA font). This is the QB64 target's
  * table. It is NOT the IBM 8x14 EGA ROM font that real QBasic uses: the two differ in 81 of 95

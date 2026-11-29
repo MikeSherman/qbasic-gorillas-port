@@ -29,8 +29,9 @@ PowerShell use `npm.cmd` when you pass flags after `--`.
 
 ## How the oracle comparisons work
 
-The original is treated as an oracle, not as a reference to read. The port is a clean-room
-reimplementation: the original `GORILLA.BAS` is Microsoft's and is **not** in this repository
+The original is the oracle: the port is checked against it pixel by pixel. The port is a
+faithful translation of GORILLA.BAS (parts were ported from its source, see `NOTICE`), not an
+independent rewrite. The original `GORILLA.BAS` is Microsoft's and is **not** in this repository
 (`*.BAS` is gitignored). Please never commit it, a patched copy or a compiled exe. The project's own probe and harness `.bas` files under `tools/` are force-added and belong in the repository.
 
 1. The original is compiled with QB64 V2.1 (`tools/oracle/`) or run in real QBasic 1.1 under

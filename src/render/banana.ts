@@ -1,4 +1,6 @@
 /**
+ * Credit: translated from GORILLA.BAS (IBM/Microsoft, 1991), which is not in this repo. See NOTICE.
+ * Credit: derived from QB64 V2.1 (MIT, Copyright 2007-2022 Galleon & The QB64 Team). See NOTICE.
  * Banana sprites, ported from GORILLA.BAS EGABanana (DATA, lines 297-309) and
  * SUB DrawBan, with the QB64 PUT semantics of sub_graphics_put (libqb.cpp:14919).
  *

@@ -36,7 +36,7 @@ On Windows PowerShell, use `npm.cmd` when you pass flags after `--` (`npm.ps1` d
 
 | path | what | why it is not in git |
 |---|---|---|
-| `GORILLA.BAS`, any `*.BAS` copy | the original source, Microsoft's | clean-room rule; `*.BAS` and `*.bas` are in `.gitignore`. The project's own probe and harness `.bas` files under `tools/` are force-added and stay |
+| `GORILLA.BAS`, any `*.BAS` copy | the original source, Microsoft's | Microsoft's source is never committed; `*.BAS` and `*.bas` are in `.gitignore`. The project's own probe and harness `.bas` files under `tools/` are force-added and stay |
 | `QBASIC.EXE` | real QBasic 1.1, supplied by the owner | not redistributable |
 | `qb64/` | QB64 V2.1 checkout used to compile the oracle | review-only tooling |
 | `evidence/` | oracle frames, snapshots, reports, DOS captures | generated and large |

@@ -1,3 +1,5 @@
+' SaveImage SUB by Galleon, from the QB64 wiki: https://qb64.com/wiki/SAVEIMAGE.html
+' (QB64 is MIT, Copyright 2007-2022 Galleon & The QB64 Team; the page states no separate licence). See NOTICE.
 
 SUB SaveImage (image AS LONG, filename AS STRING)
 bytesperpixel& = _PIXELSIZE(image&)
