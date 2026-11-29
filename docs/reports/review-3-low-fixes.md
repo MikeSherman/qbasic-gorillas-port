@@ -1,5 +1,7 @@
 # Review-3 low findings: L1, L2, L3, L6, L7
 
+> **Snapshot, superseded by the merged state.** Written before PR #69 (original-style UI) was merged on 2026-11-28 (squash `55abfa0`). Where this report calls #69 a draft or unmerged, or names `GorillaCanvas.tsx`, `loop.ts`, `clampGetNum` or head commits that are not on main, that was true on its date. The current state is in `RESUME.md` and `BUILD_LOG.md`. Paths under `evidence/` are local to the author's machine (gitignored).
+
 Fixed in one PR to main (branch fix/review-3-low). `npm run check`: 30 files, 294 tests (was 292; +2: clampGetNum, parseMoveFile stress, plus a coverage.mjs assertion).
 
 | finding | status | what |

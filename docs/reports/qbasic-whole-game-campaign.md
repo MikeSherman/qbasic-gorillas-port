@@ -48,7 +48,7 @@ Run settings are in the table in `docs/campaigns/README.md` and the per-game row
 
 ## Not covered
 
-- The 600-game scale of the QB64 campaigns (159 here; the queue was stopped at the time budget, the last run has 12 of 16 games).
+- The 486-game scale of the QB64 campaigns (320 + 120 + 46) (159 here; the queue was stopped at the time budget, the last run has 12 of 16 games).
 - Typed input handling and the front screens (the harness feeds throws from a move file).
 - Anything with sound or timing; the browser UI.
 - Stress values (velocity above 360, seeds outside 0..86400) are physics stress, not real play, as in the QB64 campaigns.

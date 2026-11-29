@@ -1,6 +1,6 @@
 # gorillas-port
 
-[![CI](https://github.com/MikeSherman/gorillas-port-unattended-prototype/actions/workflows/ci.yml/badge.svg)](https://github.com/MikeSherman/gorillas-port-unattended-prototype/actions/workflows/ci.yml)
+[![CI](https://github.com/MikeSherman/qbasic-gorillas-port/actions/workflows/ci.yml/badge.svg)](https://github.com/MikeSherman/qbasic-gorillas-port/actions/workflows/ci.yml)
 
 [Contributing](CONTRIBUTING.md) | [For AI agents](AGENTS.md) | [Changelog](CHANGELOG.md) | [Build log](BUILD_LOG.md) | [Resume guide](RESUME.md) | [Security](SECURITY.md)
 
@@ -32,7 +32,7 @@ Measured against the original compiled with QB64 V2.1 (the "oracle"), not by eye
   (frame hashes of the mid-game matches, each fixture with a capture header).
 - Whole-game campaigns (320 + 120 + 46 random games, identical to the oracle; campaign 1's 320 games ran at ban-every 2, so odd banana steps were not compared there; some games use stress values outside the original's input range (velocity > 360, seeds outside 0..86400), see `docs/campaigns/README.md`; one campaign-2 game was flagged by an oracle name-wrap artifact, fixed and re-run clean): run arguments and
   tables in `docs/campaigns/README.md`; the reports that back these numbers are copied to `docs/reports/`
-  (`evidence/` itself is gitignored). `timerSeed(now, target)` is tested against 40 committed QB64 TIMER readings (qb64) and against real QBasic TIMER values across midnight and noon (qbasic: DOS time in hundredths, `src/sim/timer-seed-edges.test.ts`).
+  (`evidence/` itself is gitignored). `timerSeed(now, target)` is tested against 80 committed QB64 TIMER readings (qb64) and against real QBasic TIMER values across midnight and noon (qbasic: DOS time in hundredths, `src/sim/timer-seed-edges.test.ts`).
 
 ### Status, known deviations and what is not done
 
@@ -44,7 +44,7 @@ Measured against the original compiled with QB64 V2.1 (the "oracle"), not by eye
   1 to 4 ULP banana y remainder in the qbasic events: `docs/reports/ui-oracle-test.md` and the retest after
   fixes `docs/reports/ui-oracle-retest.md`. A Chromium run in Docker (full-screen keys, nothing extra drawn) is in the same report; not covered: audible sound.
   See `docs/reports/feature-gap-audit.md` for the full gap list (a snapshot from 2026-11-26; most items are closed, see `BUILD_LOG.md`).
-- **Real QBasic is a second target (`qbasic`), matched on the scripted matches.** The port has a render target setting (`qbasic` default since issue #125, `qb64`; see "Render target" below). Real QBasic 1.1 under DOSBox-X differs from QB64 in the HUD font, sloped LINE, CIRCLE (aspect, arcs) and so the gorilla sprite and sun; the `qbasic` target reproduces QBasic's font, LINE and CIRCLE (PAINT is the same flood fill) and equals every DOS frame (10,019 frames of the 20 scripted matches) at 0 px. That is the 20 scripted matches, not the 600-game campaign (a DOS capture takes 6 to 130 s per match). `qbasic` is the default; QB64 stays selectable with `--target qb64` (CLI), `target: 'qb64'` (GameConfig, `LiveOptions`) or `DEFAULT_TARGET` in `src/sim/target.ts`.
+- **Real QBasic is a second target (`qbasic`), matched on the scripted matches.** The port has a render target setting (`qbasic` default since issue #125, `qb64`; see "Render target" below). Real QBasic 1.1 under DOSBox-X differs from QB64 in the HUD font, sloped LINE, CIRCLE (aspect, arcs) and so the gorilla sprite and sun; the `qbasic` target reproduces QBasic's font, LINE and CIRCLE (PAINT is the same flood fill) and equals every DOS frame (10,019 frames of the 20 scripted matches) at 0 px. That is the 20 scripted matches, not the 486-game QB64 campaigns (a DOS capture takes 6 to 130 s per match). `qbasic` is the default; QB64 stays selectable with `--target qb64` (CLI), `target: 'qb64'` (GameConfig, `LiveOptions`) or `DEFAULT_TARGET` in `src/sim/target.ts`.
 - The original calls `RANDOMIZE (TIMER)` every round, so its round seeds cannot be
   reproduced. The port derives them (`nextRoundSeed`); the oracle matches use explicit
   per-round seeds. Other gaps are listed in `docs/reports/feature-gap-audit.md` (one of its findings, the scoring rule, was disproved by the oracle in PR #65; the port was right).
@@ -91,7 +91,7 @@ follows QBasic's PLAY queue, and the text screens use the EGA 8x14 font, 80x25 i
 The setup prompts feed the sim's own APIs: names (`normalizeName`, LEFT$ 10), points (`parseRounds`)
 and gravity go into the match's `GameConfig` (HUD, shot physics and the AI use it), GAME OVER shows
 `finalScores`, and the real game seeds every round from the clock (`timerSeed`, like
-`RANDOMIZE (TIMER)`, under qb64 the TIMER form is a 1/18.2 s tick as a SINGLE, under qbasic DOS time in hundredths); typed velocities are CINT-rounded (half to even) and an INTEGER overflow asks again; `new Flow({ seed })` keeps a match reproducible for tests and tools. Sound: `new Flow({ sound })` receives every PLAY (Intro 1391, the GorillaIntro tunes 1289-1339, then the game tunes through `playTimes()`); `OriginalUi` passes the Web Audio player from `src/audio/` (M mutes). One `PlayState` runs through the whole program, so the Intro's `MB` and `T160` carry into the game as in QB64.
+`RANDOMIZE (TIMER)`, under qb64 the TIMER form is a 1/18.2 s tick as a SINGLE, under qbasic DOS time in hundredths); typed velocities are CINT-rounded (half to even); `new Flow({ seed })` keeps a match reproducible for tests and tools. Sound: `new Flow({ sound })` receives every PLAY (Intro 1391, the GorillaIntro tunes 1289-1339, then the game tunes through `playTimes()`); `OriginalUi` passes the Web Audio player from `src/audio/` (M mutes). One `PlayState` runs through the whole program, so the Intro's `MB` and `T160` carry into the game as in QB64.
 
 ### npm scripts
 
@@ -208,15 +208,16 @@ Campaign 3 (`-Edge -Frac`, i.e. `gen-matches --edge --frac`; `--frac` has its ow
   (`player.ts`), the `GetNum#` keystroke reducer (`get-num.ts`, used by the UI's number entry).
 - `src/render/`: EGA palette, scene rasteriser, gorilla sprite, sun, banana,
   explosion, 8x14 HUD font, the live match driver (`live-match.ts`), the React canvas
-  (`src/ui/OriginalUi.tsx` and `flow.ts`, which replaced `GorillaCanvas.tsx`), which replays each throw on the original's Rest/PLAY wait schedule
+  which replays each throw on the original's Rest/PLAY wait schedule
   (`src/sim/timing.ts`, PLAY grammar in `src/sim/play-music.ts`, report `docs/reports/timing-parity.md`).
-- `src/ui/` and `src/audio/`: the original-style canvas page (`flow.ts` is the whole program flow, headless; `OriginalUi.tsx` draws it) and the Web Audio player for PLAY.
-- `src/demo/`: command-line tools (`cli`, `match`, `ai-match`, `snapshot`,
-  `match-frames`, `live-frames`).
+- `src/ui/` and `src/audio/`: the original-style canvas page (`flow.ts` is the whole program flow, headless; `OriginalUi.tsx` draws it; it replaced `GorillaCanvas.tsx`) and the Web Audio player for PLAY.
+- `src/demo/`: command-line tools (`cli`, `match`, `ai-match`, `snapshot`, `match-frames`, `live-frames`,
+  `ui-frames`, `ui-screens`, `timing-report`, `sound-wavs`, `oracle-hashes`, `dos-crops`, `dos-ratchet`).
 - `src/tools/`: `compare` and `compare-match` (oracle vs port).
 - `src/tools/gen-matches.ts`: random whole-game move-file generator for the campaign.
 - `tools/oracle/`: PowerShell and node scripts that build and run the QB64 oracle,
-  the frame-name contract `FRAMES.md`, and the match move files.
+  the frame-name contract `FRAMES.md`, and the match move files. `tools/dos/`: real QBasic under DOSBox-X (probes, frame and text oracles, raster rules; set `DOSBOX_X`, `QBASIC_EXE`). `tools/campaign/`: whole-game campaign runner and analysers. `tools/font/`: font table generators. The `.bas` sources under `tools/` are the project's own probe and harness programs and are force-added despite the `*.bas` ignore rule; only `GORILLA.BAS` and copies of it are forbidden.
+- `docs/`: `docs/reports/` (committed copies of the reports a resumer needs), `docs/campaigns/`, `docs/dos/` (DOSBox-X record). `.github/`: CI, issue and PR templates. `LICENSE`: MIT.
 - `evidence/` (gitignored): oracle captures, port snapshots, and `evidence/compare/*.md`
   reports of each comparison.
 - `BUILD_LOG.md`: dated record of what was built, with issue and PR links.
@@ -233,7 +234,7 @@ Campaign 3 (`-Edge -Frac`, i.e. `gen-matches --edge --frac`; `--frac` has its ow
 
 ## DOS comparison (real QBasic under DOSBox-X)
 
-DOSBox-X 2026.10.01 is installed outside the repo. The install's settings, the render-affecting ones and a pinned comparison profile are recorded in docs/dos/dosbox-x-settings.md (with docs/dos/dosbox-x.mike.conf and docs/dos/dosbox-x.pinned.conf). Real QBasic (QBASIC.EXE, supplied by the owner, gitignored, never committed) now runs under DOSBox-X: `tools/dos/` holds four probe programs (floats, RND, rounding, TIMER) that run in QBasic and QB64 and a TypeScript twin for the port, a runner (`powershell -File tools\dos\run-probes.ps1`) and a comparer. Findings (evidence/compare/qbasic-dos-probes.md, gitignored): RND is bit-identical in QBasic, QB64 and the port; real QBasic treats the literal `.1` in `t# = t# + .1` as SINGLE (the port and QB64 use the double 0.1; no probe coordinate changed pixel); INTEGER assignment overflow raises error 6 in QBasic but wraps in QB64. See `tools/dos/README.md`. A DOS frame oracle now exists (`tools/dos/make-dos-oracle.ps1`, `run-dos-oracle.ps1`): all 20 scripted matches (10,017 frames at that time) were run on real QBasic and compared with QB64 and the port (`evidence/compare/qbasic-dos-frames.md`, gitignored). First result (2026-11-27, before the qbasic target): the port equalled QB64 on every frame, but real QBasic differed from both on every frame (HUD text, sun rays, gorilla sprite arcs, and every CIRCLE-drawn explosion); banana positions landed on the same pixels. That gap is what the `qbasic` target ("Render target" above) closed. The causes are pinned down in `evidence/compare/qbasic-raster-causes.md`: QBasic uses the IBM 8x14 ROM font (QB64 a cropped 8x16), a LINE rule and a CIRCLE rule that `tools/dos/raster-rules.mjs` and `circle-rules.mjs` reproduce exactly (arc end points exact since the arc-rule PR; PAINT is a plain flood fill; models and fixtures in `tools/dos/qbasic-*.mjs` and `tools/dos/fixtures/qbasic-raster/`), and none of it depends on the DOSBox-X machine or FPU setting.
+DOSBox-X 2026.10.01 is installed outside the repo. The install's settings, the render-affecting ones and a pinned comparison profile are recorded in docs/dos/dosbox-x-settings.md (with docs/dos/dosbox-x.mike.conf and docs/dos/dosbox-x.pinned.conf). Real QBasic (QBASIC.EXE, supplied by the owner, gitignored, never committed) now runs under DOSBox-X: the probe programs in `tools/dos/probes/` (floats, RND, rounding, TIMER and more) run in QBasic and QB64 and a TypeScript twin for the port, a runner (`powershell -File tools\dos\run-probes.ps1`) and a comparer. Findings (evidence/compare/qbasic-dos-probes.md, gitignored): RND is bit-identical in QBasic, QB64 and the port; real QBasic treats the literal `.1` in `t# = t# + .1` as SINGLE (the port under qb64 and QB64 use the double 0.1, no probe coordinate changed pixel; the qbasic target uses SINGLE, see below); INTEGER assignment overflow raises error 6 in QBasic but wraps in QB64. See `tools/dos/README.md`. A DOS frame oracle now exists (`tools/dos/make-dos-oracle.ps1`, `run-dos-oracle.ps1`): all 20 scripted matches (10,017 frames at that time) were run on real QBasic and compared with QB64 and the port (`evidence/compare/qbasic-dos-frames.md`, gitignored). First result (2026-11-27, before the qbasic target): the port equalled QB64 on every frame, but real QBasic differed from both on every frame (HUD text, sun rays, gorilla sprite arcs, and every CIRCLE-drawn explosion); banana positions landed on the same pixels. That gap is what the `qbasic` target ("Render target" above) closed. The causes are pinned down in `evidence/compare/qbasic-raster-causes.md`: QBasic uses the IBM 8x14 ROM font (QB64 a cropped 8x16), a LINE rule and a CIRCLE rule that `tools/dos/raster-rules.mjs` and `circle-rules.mjs` reproduce exactly (arc end points exact since the arc-rule PR; PAINT is a plain flood fill; models and fixtures in `tools/dos/qbasic-*.mjs` and `tools/dos/fixtures/qbasic-raster/`), and none of it depends on the DOSBox-X machine or FPU setting.
 
 
 **qbasic banana arithmetic.** Under the qbasic target the banana path uses SINGLE `.1` and `9.8` and 64-bit intermediates like real QBasic; 5,384 of 5,426 stored real-QBasic banana positions match bit for bit (the rest are 1 ULP in y). `node tools/campaign/banana-hex.mjs` counts them; pinned by `src/sim/qbasic-banana.test.ts`.

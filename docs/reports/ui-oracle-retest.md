@@ -1,6 +1,8 @@
-﻿# UI oracle retest of PR #69 at 77e309f
+# UI oracle retest of PR #69 at 77e309f
 
-Tester (no code changes, nothing committed or pushed to feat/original-ui). Head from gh at start: `77e309f21fd87c2c11ce29379694ed67a844197b` (draft, open), matches the head named in the brief. Own worktree `C:\Users\email\code\gorillas-port-uitest` (only node_modules, evidence/oracle, evidence/dos junctioned), removed at the end. Browser: Docker `playwright-attach` only, dist copied in and served on 127.0.0.1:8098 inside the container; container stopped at the end. Fix notes read: `evidence/compare/ui-test-fixes.md`.
+> **Snapshot, superseded by the merged state.** Written before PR #69 (original-style UI) was merged on 2026-11-28 (squash `55abfa0`). Where this report calls #69 a draft or unmerged, or names `GorillaCanvas.tsx`, `loop.ts`, `clampGetNum` or head commits that are not on main, that was true on its date. The current state is in `RESUME.md` and `BUILD_LOG.md`. Paths under `evidence/` are local to the author's machine (gitignored).
+
+Tester (no code changes, nothing committed or pushed to feat/original-ui). Head from gh at start: `77e309f21fd87c2c11ce29379694ed67a844197b` (draft, open), matches the head named in the brief. Own temporary worktree (only node_modules, evidence/oracle, evidence/dos junctioned), removed at the end. Browser: Docker `playwright-attach` only, dist copied in and served on 127.0.0.1:8098 inside the container; container stopped at the end. Fix notes read: `evidence/compare/ui-test-fixes.md`.
 
 ## Summary
 

@@ -116,7 +116,7 @@ export function cosSin(x: number): { cos: number; sin: number } {
   return { cos: toDouble(r.cos), sin: toDouble(r.sin) };
 }
 
-/** a / b for a double and an integer, rounded to its (sticky bit keeps it exact). */
+/** a / b for a double and an integer, rounded to `bits` bits (sticky bit keeps it exact). */
 export function divDoubleInt(a: number, b: number, bits: number): Bin {
   const x = fromDouble(a);
   const n = x.m << 300n;

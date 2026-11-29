@@ -1,6 +1,8 @@
 # Feature-gap audit: GORILLA.BAS vs gorillas-port (sound excluded)
 
-Date 2026-11-26. Read-only audit. Port read from `origin/main` e09a646 (`git show`), original from `C:\Users\email\.kiro\crew\uploads\b4636480b88a4008ad2a5f4627c815fb_GORILLA.BAS.txt`. Line numbers are lines of that file as uploaded (it has blank lines between statements; they match FRAMES.md). Docs read: RESUME.md, BUILD_LOG.md, tools/oracle/FRAMES.md, midgame-compare.md, r2-midgame-fixes.md. The `GorillaCanvas.tsx` / `App.tsx` / `player.ts` switch to `playShot` is in flight elsewhere and is not listed as a gap.
+> **Snapshot of 2026-11-26, superseded by `BUILD_LOG.md` and `RESUME.md`.** Most rows marked missing here (names, rounds, game over, in-canvas input, the intro screens) are done: gaps G1 to G9 closed and the original-style UI is merged (PR #69). Read it as the gap list at that date, not as the current state.
+
+Date 2026-11-26. Read-only audit. Port read from `origin/main` e09a646 (`git show`), original from a local copy of GORILLA.BAS (not committed). Line numbers are lines of that file as uploaded (it has blank lines between statements; they match FRAMES.md). Docs read: RESUME.md, BUILD_LOG.md, tools/oracle/FRAMES.md, midgame-compare.md, r2-midgame-fixes.md. The `GorillaCanvas.tsx` / `App.tsx` / `player.ts` switch to `playShot` is in flight elsewhere and is not listed as a gap.
 
 Status words: **done-verified** = a committed oracle gate or fixture compares it at 0 px / bit-exact; **done-unverified** = implemented from source, no oracle frame or event covers it; **partial**; **missing**. Class: SIM (belongs on main, headless) or UI (text screens and input, for the UI branch).
 

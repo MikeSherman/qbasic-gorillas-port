@@ -7,7 +7,7 @@ The project is **unversioned**. No release has been tagged. `0.1.0` below is the
 in `package.json`, used as a single baseline for everything on `main` up to the date shown.
 The detailed, dated record (with measurements) is [`BUILD_LOG.md`](BUILD_LOG.md); the PR
 numbers refer to
-[MikeSherman/gorillas-port-unattended-prototype](https://github.com/MikeSherman/gorillas-port-unattended-prototype).
+[MikeSherman/qbasic-gorillas-port](https://github.com/MikeSherman/qbasic-gorillas-port).
 
 ## [Unreleased]
 
@@ -29,8 +29,8 @@ numbers refer to
   with the 8x14 font, banana flight, explosions and craters (#47 to #57).
 - Full game rules: gravity, names, rounds, game over, scoring, fractional seeds and the
   TIMER seed (#64 to #86).
-- Whole-game campaigns that play random full matches against the oracle, 486 games with
-  identical results (#80, #84, #88; `docs/campaigns/README.md`).
+- Whole-game campaigns that play random full matches against the oracle, 486 QB64 games with
+  identical results (#80, #84, #88; `docs/campaigns/README.md`) and 159 real-QBasic games (#134).
 - Original pacing on the Rest/PLAY wait schedule and the original's 12 `PLAY` tunes through
   Web Audio (#98, #100, #128, #130).
 - Real QBasic 1.1 under DOSBox-X as a second oracle: probes, a DOS frame oracle, exact
@@ -65,4 +65,4 @@ numbers refer to
 - CGA mode is out of scope; the target is EGA `SCREEN 9`, 640x350.
 - `GORILLA.BAS` is Microsoft's and is not in this repository.
 
-[Unreleased]: https://github.com/MikeSherman/gorillas-port-unattended-prototype/commits/main
+[Unreleased]: https://github.com/MikeSherman/qbasic-gorillas-port/commits/main

@@ -36,7 +36,7 @@ On Windows PowerShell, use `npm.cmd` when you pass flags after `--` (`npm.ps1` d
 
 | path | what | why it is not in git |
 |---|---|---|
-| `GORILLA.BAS`, any `*.BAS` copy | the original source, Microsoft's | clean-room rule; `*.BAS` and `*.bas` are in `.gitignore` |
+| `GORILLA.BAS`, any `*.BAS` copy | the original source, Microsoft's | clean-room rule; `*.BAS` and `*.bas` are in `.gitignore`. The project's own probe and harness `.bas` files under `tools/` are force-added and stay |
 | `QBASIC.EXE` | real QBasic 1.1, supplied by the owner | not redistributable |
 | `qb64/` | QB64 V2.1 checkout used to compile the oracle | review-only tooling |
 | `evidence/` | oracle frames, snapshots, reports, DOS captures | generated and large |
@@ -46,7 +46,7 @@ A fresh clone or worktree has none of these. Tests that need them are gated on t
 committed fixtures instead (see "Parity gates"). To run an oracle comparison you need the
 local files; copy the needed `evidence/oracle/oracle-<seed>.*` files from the main checkout
 into the worktree's `evidence/oracle/`, run `npm run snapshot -- <seed>`, then
-`npm run compare -- <seed>`. Do not commit them. If the files or tools are missing, say so in
+`npm run compare -- <seed>`. The copied `oracle-<seed>.*` files are QB64 captures, so add `--target qb64` to both commands (the default target is qbasic, which compares with `evidence/dos/frames`). Do not commit them. If the files or tools are missing, say so in
 the PR; do not substitute your own data.
 
 ## Oracle and DOS tooling
@@ -102,8 +102,8 @@ in an issue and change the gate in its own reviewed PR.
 - Commit with `git commit -F <file>` (write the message to a file first). Do not chain a
   commit and a push in one command.
 - Push with the remote and branch named: `git push origin <branch>`. Never a bare `git push`.
-- Commits are unsigned in this repo (local `commit.gpgsign=false`). Do not change it.
-- No force-push and no history rewrite of pushed commits.
+- Commits are signed locally with Mike's GPG key (global `commit.gpgsign=true`; there is no repo-local override), and GitHub signs the squash merges. Never commit unsigned. If signing fails because the passphrase prompt cannot show (unattended session), stop and ask Mike to run `echo test | gpg --clearsign` in a real terminal.
+- No force-push and no history rewrite of pushed commits (Mike made one exception, the re-sign of main on 2026-11-29; old-to-new hashes in `docs/reports/resign-sha-map.tsv`).
 - When the main checkout is dirty or on another branch, work in a clean worktree:
   `git worktree add ..\<name> -b <branch> origin/main`, junction `node_modules` from the main
   checkout, and remove the worktree after the merge.

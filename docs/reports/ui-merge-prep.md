@@ -1,8 +1,10 @@
 # UI merge prep for draft PR #69 (feat/original-ui)
 
-Date 2026-11-27/28. Worker item it_ef8edc3f. Original: GORILLA.BAS (Kiro uploads copy, 2300 lines).
+> **Snapshot, superseded by the merged state.** Written before PR #69 (original-style UI) was merged on 2026-11-28 (squash `55abfa0`). Where this report calls #69 a draft or unmerged, or names `GorillaCanvas.tsx`, `loop.ts`, `clampGetNum` or head commits that are not on main, that was true on its date. The current state is in `RESUME.md` and `BUILD_LOG.md`. Paths under `evidence/` are local to the author's machine (gitignored).
 
-**Head pushed: `e240c54c7285f923a14008eae81715a00359511f`** on origin feat/original-ui (was da0c695). Rebased on origin/main `013a0bf` (includes #144, #146, #148). Draft, `mergeable: MERGEABLE`, not merged. `npm run check`: 46 files, 494 tests green. `npm run build` ok. Worktree `C:\Users\email\code\gorillas-port-ui2` (junctioned node_modules, evidence/oracle, evidence/dos; branch `tmp/ui-merge`), left in place for the next chat.
+Date 2026-11-27/28. Worker item it_ef8edc3f. Original: GORILLA.BAS (local copy, 2300 lines).
+
+**Head pushed: `e240c54c7285f923a14008eae81715a00359511f`** on origin feat/original-ui (was da0c695). Rebased on origin/main `013a0bf` (includes #144, #146, #148). Draft, `mergeable: MERGEABLE`, not merged. `npm run check`: 46 files, 494 tests green. `npm run build` ok. A temporary worktree (junctioned node_modules, evidence/oracle, evidence/dos; branch `tmp/ui-merge`), left in place for the next chat.
 
 Rebase note: 17 commits replayed; only BUILD_LOG/README/RESUME conflicted (took main's text, then re-applied the UI notes in the last commit). No code conflicts.
 

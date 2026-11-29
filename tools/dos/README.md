@@ -1,6 +1,6 @@
-﻿# DOS probes (real QBasic 1.1 under DOSBox-X)
+# DOS probes (real QBasic 1.1 under DOSBox-X)
 
-Not in the repo (bring your own): `QBASIC.EXE` (`evidence\dos\QBASIC.EXE` or `QBASIC_EXE`), DOSBox-X (`DOSBOX_X`, default `C:\Users\email\code\dosbox-x\dosbox-x.exe`), QB64 (`QB64_EXE` or `qb64\qb64.exe`). QBASIC.EXE and the original GORILLA.BAS must never be committed.
+Not in the repo (bring your own): `QBASIC.EXE` (`evidence\dos\QBASIC.EXE` or `QBASIC_EXE`), DOSBox-X (set `DOSBOX_X` to the full path of `dosbox-x.exe`; there is no default and the scripts stop with an error when it is unset), QB64 (`QB64_EXE` or `qb64\qb64.exe`). QBASIC.EXE and the original GORILLA.BAS must never be committed.
 
 | file | does |
 |---|---|
@@ -10,10 +10,10 @@ Not in the repo (bring your own): `QBASIC.EXE` (`evidence\dos\QBASIC.EXE` or `QB
 | `compare-probes.mjs <dir>` | per-group match table and the mismatching lines, plus how far apart the banana positions are |
 | `run-probes.ps1` | all of the above, one emulator at a time |
 | `scan-dosbox-mem.ps1` | scans the memory of a running DOSBox-X for text (used to read QBasic's banner) |
-| `probes/*.bas` | `hello` (sanity), `floats`, `rnd`, `round`, `timer`, plus `verscan`, `wait` (version hunt, not needed again) |
+| `probes/*.bas` | 19 programs: `hello` (sanity), `floats`, `rnd`, `round`, `timer`, `verscan`, `wait` (version hunt, not needed again) and the raster, font, arc, PAINT, PLAY and off-top probes described in the tables below |
 
 The probes write `<NAME>.TXT` lines of hex (MKD$/MKS$) and a `DONE.TXT` marker; an `ON ERROR` handler writes `ERROR.TXT` instead. Keep BASIC loops small: A 655k-iteration PEEK loop did not finish in 150 s at the pinned cycles.
-Results go to `evidence/dos/probes/` (gitignored). Findings: `evidence/compare/qbasic-dos-probes.md`.
+Results go to `evidence/dos/probes/` (gitignored). Findings: `evidence/compare/qbasic-dos-probes.md` (local only; every `evidence/compare/*.md` named in this file is local only).
 
 ## DOS frame oracle (real QBasic frames)
 
@@ -54,8 +54,6 @@ Move files are the ones in `tools/oracle/matches` plus `banevery <k>` and `point
 | `probes/arcs.bas`, `paint.bas`, `playq.bas` | arc sweeps and game arcs; PAINT; PLAY queue size |
 | `probes/tedge.bas` | TIMER and RANDOMIZE TIMER across midnight and noon; run with `run-dos.ps1 -Pre "TIME 23:59:59"` (or 11:59:59); fixture `src/sim/__fixtures__/qbasic-timer-edges.txt` |
 | `probes/plays.bas`, `playt.bas`, `playu.bas`, `playfg.bas` | PLAY(0) per element kind; 1319 variants behind a full queue; n notes behind a full queue; foreground note lengths (`evidence/compare/intro-tunes-timing.md`) |
-
-`run-dos-oracle.ps1 -MoveFile <path>` runs one move file from anywhere under the name on its `match` line (used by `run-campaign.ps1 -Target qbasic`).
 
 **Text screens:** `make-text-oracle.ps1 [-Scenario 1|2]` patches a COPY of the original for real QBasic to capture the TEXT (SCREEN 0) screens and the typed-input screens: keys are stuffed into the BIOS keyboard buffer (0040:001E) before each real INPUT, LINE INPUT and GetNum, then B800:0000 (4000 bytes, char+attribute) or the four bit planes are dumped; SparklePause is cut to one pass that dumps its 5 phases. Run with `run-dos.ps1 -Bas evidence\dos\oracle\GORILLA_TEXT.BAS -CopyAll -Out <dir>` (about 4 s). Scenario 1 = intro, names, points, gravity, V/P, P1 and P2 angle/velocity mid-typing, GAME OVER, play again; scenario 2 = long name, 2 rounds, gravity 5, angle 400 rejected, 3.5.2a, backspace past empty, empty Enter. Text frames carry no cursor (hardware cursor). Fonts: the glyph pixels come from the DOSBox-X ROM font dump `evidence/dos/fonts/ibm-ega__8x14.bin` (B800 text mode hides the font plane). Findings: `docs/reports/ui-text-qbasic-capture.md`.
 

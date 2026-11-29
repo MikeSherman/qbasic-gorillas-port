@@ -116,7 +116,7 @@ export interface LiveOptions {
   names?: readonly [string, string];
   /** GetInputs gravity, default 9.8 */
   gravity?: number;
-  /** raster target, fixed for the whole match (buffer and sprites are built with it); default qb64 */
+  /** raster target, fixed for the whole match (buffer and sprites are built with it); default qbasic */
   target?: RenderTarget;
   /** PLAY state shared with the screens before the match (Intro, GorillaIntro), so T/L/O/M carry over like the original */
   playState?: PlayState;

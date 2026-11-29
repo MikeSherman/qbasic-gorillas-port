@@ -1,6 +1,6 @@
-﻿# Whole-game campaign
+# Whole-game campaign
 
-PR: https://github.com/MikeSherman/gorillas-port-unattended-prototype/pull/80 (squash-merged, sha e93a7147cf9ca767103a1c93263c274187c09a8d), issue #79.
+PR: https://github.com/MikeSherman/qbasic-gorillas-port/pull/80 (squash-merged, sha e93a7147cf9ca767103a1c93263c274187c09a8d), issue #79.
 
 ## Result in one paragraph
 320 random whole games (4 campaign seeds, 984 rounds, 2507 throws, about 194,000 compared frames per pass) were played in the QB64 oracle and the port and compared frame by frame.
@@ -34,8 +34,8 @@ Per-seed tables are next to this file: summary-before-fix-seed<N>.md (all 320 ga
 ## Divergences before the G9 fix (tree e36b4a2)
 Classes (117 games):
 1. **Banana x/y off by ULPs, pixels identical: 116 games.** Max ULP distance: <=1 in 39, 2 to 4 in 42, 5 to 64 in 20, over 64 in 16 (error grows along the flight to about 1e-13, up to 1024 ULP). Not tied to wind sign (neg 48, pos 64, zero 5 for the first mismatching throw), round (1: 52, 2: 29, 3: 24, 4: 12) or player (P1 71, P2 46). One throw per game usually mismatches, so it depends on (angle, velocity, wind) values, not on game state. This is what G9 (PR #70, x87-style cos/sin) fixed: the same 320 games are 0 mismatches after it. Best guess for cause (confirmed by the fix): QB64 COS/SIN of the angle in x87 extended precision vs the port's double math.
-2. **lightend impact point differs: 9 games** (cg2_018, cg3_012, cg3_033, cg3_034, cg3_097, cg4_040, cg4_041, cg4_066, cg4_097). The impact reads the last banana position, so it is the same ULP cause on a shot that ends in a hit or a leave.
-3. **Pixel difference: 1 game, cg2_019** (seed 2087617318, throw 1: 39 25, wind -1, P1). First diverging frame 1-t1-exp-e09; frames exp-e09, e11, e13, c13, c11, c09 each differ by 2 px in region "other" (explosion circle edge). The banana already differs by 1 to 4 ULP from 1-t1-ban-006, so the explosion centre/radius rounding landed on the other side of a pixel. Same root cause as class 1; passes on current main.
+2. **flightend impact point differs: 9 games** (cg2_018, cg3_012, cg3_033, cg3_034, cg3_097, cg4_040, cg4_041, cg4_066, cg4_097). The impact reads the last banana position, so it is the same ULP cause on a shot that ends in a hit or a leave.
+3. **Pixel difference: 1 game, cg2_019** (seed 2087617318, throw 1: 39 25, wind -1, P1). First diverging frame r1-t1-exp-e09; frames exp-e09, e11, e13, c13, c11, c09 each differ by 2 px in region "other" (explosion circle edge). The banana already differs by 1 to 4 ULP from r1-t1-ban-006, so the explosion centre/radius rounding landed on the other side of a pixel. Same root cause as class 1; passes on current main.
 
 | match | first mismatch frame | event mismatches | max ULP | wind | thrower | frames with pixel diffs |
 |---|---|---|---|---|---|---|
@@ -157,7 +157,7 @@ Classes (117 games):
 | cg4_099 | r1-t2-ban-036 | 18 | 2 | 12 | P2 | 0 |
 | cg4_100 | r1-t3-ban-008 | 2 | 1 | 3 | P1 | 0 |
 
-Repro move files for every game of the first pass are in moves-<seed>\ (same names). nalysis-before-fix.jsonl has the classification data.
+Repro move files for every game of the first pass are in moves-<seed>\ (same names). analysis-before-fix.jsonl has the classification data.
 
 ## One oracle failure
 cg1_045: oracle-error (the oracle exe produced no output and hit capture-match's 15 min timeout, cost 15 min). Retrying it passed (468 frames, 0 px), and running its exact move file by hand twice (banevery 2 and 4) also passed, so it is not reproducible. It happened while a second runner was active. Not diagnosed; use -RetryErrors.

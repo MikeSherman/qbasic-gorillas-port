@@ -1,6 +1,6 @@
 /**
  * Print the wall time of every throw of a scripted match under the original's
- * pacing model, next to the old live pacing (one frame per 1/50 s, loop.ts STEP_HZ).
+ * pacing model, next to the old 50 Hz pacing (one frame per 1/50 s; the removed `loop.ts` STEP_HZ).
  * Usage: npm run timing -- tools/oracle/matches/c_hit_round2.txt
  */
 import { readFileSync } from 'node:fs';

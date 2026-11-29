@@ -327,7 +327,7 @@ export function finalScores(
 /**
  * What `RANDOMIZE (TIMER)` seeds with, as QB64 computes TIMER (libqb.cpp func_timer, no accuracy argument):
  * seconds since local midnight rounded to a tick of 1/18.2 s (round half even, as fistp does), stored as a
- * SINGLE. Checked against 40 readings of a real QB64 TIMER. RANDOMIZE mixes the double's high word, so a
+ * SINGLE. Checked against 80 readings of a real QB64 TIMER (plus the edge values of qb64-timer-edges.txt). RANDOMIZE mixes the double's high word, so a
  * plain milliseconds value would give another level. Pass it as GameConfig.roundSeed for a real game.
  * QB64 wraps before rounding, so from 23:59:59.973 it reads 86400 (libqb.cpp; kept). Run on real QB64 across both edges
  * (src/sim/__fixtures__/qb64-timer-edges.txt): 86400 at 23:59:59.973, 0 next, exactly 43200 at 11:59:59.973. QB64 waits for a second tick

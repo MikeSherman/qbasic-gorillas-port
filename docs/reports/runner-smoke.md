@@ -1,6 +1,6 @@
 # Runner smoke: run-campaign.ps1 end to end (2026-11-27)
 
-Base: origin/main fa325b1, clean worktree `gorillas-port-smoke` (node_modules and qb64 junctioned, `GORILLA.BAS` copied). PR: #94. Windows PowerShell 5.1.
+Base: origin/main fa325b1, clean temporary worktree (node_modules and qb64 junctioned, `GORILLA.BAS` copied). PR: #94. Windows PowerShell 5.1.
 
 ## 1. Real campaign
 `powershell -NoProfile -File tools\campaign\run-campaign.ps1 -Seed 901 -Count 10 -BanEvery 1 -Frac -MinFreeMB 500` (2.5 min).

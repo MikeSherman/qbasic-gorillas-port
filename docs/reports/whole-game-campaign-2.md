@@ -1,6 +1,6 @@
 # Whole-game campaign 2 (edge values): QB64 oracle vs port
 
-Issue [#83](https://github.com/MikeSherman/gorillas-port-unattended-prototype/issues/83), PR [#84](https://github.com/MikeSherman/gorillas-port-unattended-prototype/pull/84). Base: origin/main e93a714 (rebased on 9116a41 for the PR). Run in clean worktrees; two runners in parallel (two checkouts, because `gorilla_match.exe` is shared inside one checkout); free memory stayed above 3 GB.
+Issue [#83](https://github.com/MikeSherman/qbasic-gorillas-port/issues/83), PR [#84](https://github.com/MikeSherman/qbasic-gorillas-port/pull/84). Base: origin/main e93a714 (rebased on 9116a41 for the PR). Run in clean worktrees; two runners in parallel (two checkouts, because `gorilla_match.exe` is shared inside one checkout); free memory stayed above 3 GB.
 
 ## Result
 

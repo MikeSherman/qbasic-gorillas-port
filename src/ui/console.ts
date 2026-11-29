@@ -4,8 +4,8 @@
  * show). Models only what GORILLA.BAS uses: LOCATE, PRINT (with the 80-column wrap and the
  * scroll at row 25), CLS, COLOR foreground (background is always 0).
  *
- * Target qb64 (default) is QB64's text screen: 8x16 font, 640x400. Target qbasic is QBasic on EGA:
- * the generated EGA 8x14 font (font8x14-qbasic.ts), 80x25 cells in 640x350.
+ * Target qbasic (default) is QBasic on EGA: the generated EGA 8x14 font (font8x14-qbasic.ts),
+ * 80x25 cells in 640x350. Target qb64 is QB64's text screen: 8x16 font, 640x400.
  */
 
 import { DenseAttrBuffer } from '../sim/collision.ts';

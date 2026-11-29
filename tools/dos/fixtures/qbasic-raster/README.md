@@ -29,5 +29,5 @@ node tools/dos/raster-rules.mjs  tools/dos/fixtures/qbasic-raster   # IMG2 (576/
 node tools/dos/paint-check.mjs   tools/dos/fixtures/qbasic-raster   # PNT1
 ```
 
-The rules are written out in `evidence/compare/qbasic-arc-rule.md` (gitignored report) and in the comments of
+The rules are written out in `evidence/compare/qbasic-arc-rule.md` (gitignored report, local only) and in the comments of
 `tools/dos/qbasic-circle.mjs` and `tools/dos/qbasic-line.mjs`.

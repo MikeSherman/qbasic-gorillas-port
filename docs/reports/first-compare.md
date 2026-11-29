@@ -1,6 +1,6 @@
 # First independent compare: QB64 oracle vs TS port, opening frame
 
-Date 2026-11-26. Base: origin/main 34227b2 (PR #54), checked in a clean worktree (`gorillas-port-fc`, node_modules junctioned, removed afterwards). Written by a chat that did not author the port or compare code.
+Date 2026-11-26. Base: origin/main 34227b2 (PR #54), checked in a clean worktree (a temporary worktree, node_modules junctioned, removed afterwards). Written by a chat that did not author the port or compare code.
 
 ## Result
 
@@ -28,13 +28,13 @@ Seeds: 0, -5 (negative), 1 and 31337 and 123456 (never used before), 2024 (regre
 ## Oracle error handler
 
 Finding: **not correctly ordered**. `ON ERROR GOTO OracleErr` was installed only at program start (oracle line 230, before GorillaIntro). GorillaIntro calls SetScreen, which executes `ON ERROR GOTO 0` (original line 335), disarming it. A runtime error inside PlayGame would therefore not have reached OracleErr.
-Fix (tools/oracle/make-oracle.ps1 only): also emit `ON ERROR GOTO OracleErr` at the RANDOMIZE line in PlayGame (oracle line 1749). Merged as [PR #55](https://github.com/MikeSherman/gorillas-port-unattended-prototype/pull/55). The patched oracle compiles and the 6 captures above come from it. Not tested: the handler firing on a forced error.
+Fix (tools/oracle/make-oracle.ps1 only): also emit `ON ERROR GOTO OracleErr` at the RANDOMIZE line in PlayGame (oracle line 1749). Merged as [PR #55](https://github.com/MikeSherman/qbasic-gorillas-port/pull/55). The patched oracle compiles and the 6 captures above come from it. Not tested: the handler firing on a forced error.
 
 ## Commands (repo root of the worktree, Windows PowerShell 5.1)
 
 ```
 Copy-Item <main>\evidence\oracle\GORILLA.BAS evidence\oracle\
-powershell -NoProfile -File tools\oracle\capture.ps1 -Seed N -Qb64 C:\Users\email\code\gorillas-port\qb64\qb64.exe
+powershell -NoProfile -File tools\oracle\capture.ps1 -Seed N -Qb64 <repo>\qb64\qb64.exe
 npm.cmd run snapshot -- N
 npm.cmd run compare -- N
 ```

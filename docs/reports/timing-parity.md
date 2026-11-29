@@ -1,5 +1,7 @@
 # Timing parity: the live game paces itself like the original
 
+> **Snapshot, superseded by the merged state.** Written before PR #69 (original-style UI) was merged on 2026-11-28 (squash `55abfa0`). Where this report calls #69 a draft or unmerged, or names `GorillaCanvas.tsx`, `loop.ts`, `clampGetNum` or head commits that are not on main, that was true on its date. The current state is in `RESUME.md` and `BUILD_LOG.md`. Paths under `evidence/` are local to the author's machine (gitignored).
+
 Branch `feat/original-timing`. Frames are untouched (the drift gate, `live-match.test.ts` and
 compare-match are unchanged and green); only when each frame is shown changed.
 

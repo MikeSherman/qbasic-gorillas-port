@@ -1,5 +1,7 @@
 # Sound parity: GORILLA.BAS PLAY tunes in the port
 
+> **Snapshot, superseded by the merged state.** Written before PR #69 (original-style UI) was merged on 2026-11-28 (squash `55abfa0`). Where this report calls #69 a draft or unmerged, or names `GorillaCanvas.tsx`, `loop.ts`, `clampGetNum` or head commits that are not on main, that was true on its date. The current state is in `RESUME.md` and `BUILD_LOG.md`. Paths under `evidence/` are local to the author's machine (gitignored).
+
 Branch `feat/original-sound`. Nobody has listened to this: there is no browser or speaker in the build environment. What is proved is timing and pitch arithmetic, by tests. (Update, #127: Mike has now listened. `sound-waveform-compare.md` compares recordings of real QBasic, QB64 and the port. It settles the octave and N0, and it fixes the click at the end of each note.)
 
 ## 1. Call sites in GORILLA.BAS (12 `PLAY`, 0 `SOUND`)
@@ -12,7 +14,7 @@ Branch `feat/original-sound`. Nobody has listened to this: there is no browser o
 | 963 | `MBO0L16EFGEFDC` | ExplodeGorilla | background | live game |
 | 1873 | `MBo0L32A-L64CL16BL64A+` | DoShot, throw sound | background | live game |
 | 2287, 2293 | `MFO0L32EFGEFDC` | VictoryDance, 4 x 2 poses | foreground | live game |
-| 1289 | `t120o1l16b9n0baan0bn0bn0baaan0b9n0baan0b` | GorillaIntro / intro tune, part 1 | inherits mode | draft #69 screens (not on main) |
+| 1289 | `t120o1l16b9n0baan0bn0bn0baaan0b9n0baan0b` | GorillaIntro / intro tune, part 1 | inherits mode | the UI screens (PR #69, since merged) |
 | 1299, 1309, 1319 | `o2l16e-9n0e-...`, `o2l16g-9...`, `o2l16b9...` | intro tune parts 2 to 4 | inherits mode | #69 |
 | 1331, 1339 | `T160O0L32EFGEFDC` | intro dance poses | inherits mode | #69 |
 | 1391 | `MBT160O1L8CDEDCDL4ECC` | "Press any key" | background | #69 |
@@ -71,8 +73,8 @@ Tests: `src/audio/audio.test.ts` (8: note frequencies, MN tail, MF block time, M
 - Nobody has listened. Octave (section 3), N0 as rest, triangle vs square timbre, loudness.
 - Browser autoplay unlock and the M key were not run in a browser.
 - Real DOS speaker timing (the original also waits on the PC speaker); QB64 `Sleep(remaining*950-250)` is approximated by exact tune length.
-- Queue backlog after the intro: on draft #69 the Intro (1391) and GorillaIntro tunes are background and queue about 12 s of audio. The scheduler queues later tunes behind it, as QB64 does. QB64 also makes the first foreground PLAY wait for that backlog (the timing chat measured 15.5 s, PR #104). The wait schedule does not model that, so on #69 the first dance pose would not wait for the backlog. This applies only when the view intro was watched.
+- Queue backlog after the intro: on the UI (PR #69, now merged) the Intro (1391) and GorillaIntro tunes are background and queue about 12 s of audio. The scheduler queues later tunes behind it, as QB64 does. QB64 also makes the first foreground PLAY wait for that backlog (the timing chat measured 15.5 s, PR #104). The wait schedule does not model that, so on #69 the first dance pose would not wait for the backlog. This applies only when the view intro was watched.
 
-## 8. Draft PR #69 (feat/original-ui, never merged)
+## 8. PR #69 (feat/original-ui; merged 2026-11-28 as 55abfa0; text below is as of head 7a3481c)
 
 Rebased on main 2b0b2c2, head 7a3481c. `Flow` takes an optional `sound` sink and holds one `PlayState`, which it passes to `LiveMatch` as `playState`. It sounds the Intro tune (1391) when the intro screen is drawn, a pose tune on each of the four GorillaIntro pose steps (1289-1319) and the dance tune on each of the eight dance steps (1331, 1339). Each throw's calls go through `playTimes()`. `OriginalUi` passes the Web Audio player, unlocks it on the first key or pointer down, and M toggles mute when no text, angle or velocity is being typed. Tests: two in `src/ui/flow.test.ts` (call order and modes, frames the same with and without a sink). `npm run check` (383 tests), `build` and `ui-screens` pass.

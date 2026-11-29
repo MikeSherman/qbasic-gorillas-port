@@ -150,7 +150,7 @@ export class PlayQueue {
  * A Pace that adds every wait to `total` (read and reset by the caller) and records each PLAY call.
  * Pass one PlayState per match to carry T/L/O/M between statements like the original; without it
  * every statement starts from the defaults. Target 'qbasic' adds QBasic's background-queue blocking
- * (PlayQueue); 'qb64' (default) keeps MB at 0 s, exactly as before.
+ * (PlayQueue); 'qb64' keeps MB at 0 s, exactly as before.
  */
 export class WaitAccumulator implements Pace {
   total = 0;
