@@ -14,7 +14,7 @@ All runs used the same PLAY strings, taken from GORILLA.BAS: throw 1873, explosi
 |---|---|---|
 | Real QBasic 1.1 | `PROBE.BAS` (the 7 PLAY calls with TIMER waits between them) run by `qbasic /run` under DOSBox-X 2026.10.01 with `docs/dos/dosbox-x.pinned.conf` (PC speaker on, `sbtype=none`, mixer 48000 Hz). The audio was captured with DOSBox-X's own `DX-CAPTURE /A /-D qbasic /run probe.bas` in `[autoexec]`. That needs no speaker and no hotkey: the WAV goes to the `capture` folder. Sending Ctrl+F6 to the window did not record anything. | 48 kHz stereo WAV, 17.8 s |
 | QB64 | `ptest.bas` (one tune per run, chosen by `COMMAND$`) compiled with a scratch copy of `qb64/` whose `audio.cpp` writes every buffer `SendWaveformToQueue` receives to `qbaudio.raw`. These are the exact samples QB64 queues for playback, before the device. The repo's `qb64/` was not changed. | int16 stereo, 48 kHz (frequency check: E0 = 82.40 Hz at 48000) |
-| Port, before | the `src/audio` scheduler + `renderPcm` at 22050 Hz, as `npm run sound-wavs` renders, origin/main 369bb3e | 22050 Hz mono WAV |
+| Port, before | the `src/audio` scheduler + `renderPcm` at 22050 Hz, as `npm run sound-wavs` renders, origin/main 1379f5f | 22050 Hz mono WAV |
 | Port, after | the same with the fix | 22050 Hz mono WAV |
 
 Tunes were aligned on their own first sample (QB64, port) or on the first speaker edge of the first note (QBasic). The measurement scripts and all recordings are in `evidence/compare/sound-waveform/` (gitignored): `wav/qbasic-dosbox-x.wav`, `wav/qb64-<tune>.wav` (+ `.raw`), `wav/port-before/`, `wav/port-after/`, plus `compare.mjs`, `wavlib.mjs`, `port-render.mts`, `ptest.bas`, `PROBE.BAS`.

@@ -53,14 +53,14 @@ against it pixel by pixel (see "Oracle parity" below). QB64 stays the oracle; re
   - `src/sim/qb-math.ts` â€” `cint` (banker's rounding), `idiv` (truncating).
   - `src/sim/rng.ts` â€” QuickBASIC LCG `(214013*seed + 2531011) mod 2^24`, `FnRan`.
   - `src/sim/trajectory.ts` â€” verbatim `PlotShot` physics, fixed `dt=0.1`.
-- Root commit `2645f46`. 24 tests green.
+- Root commit `02db9f8`. 24 tests green.
 
 ### 2026-10-30 â€” S2.1 skyline + gorilla generator
 - `src/sim/cityscape.ts` â€” pure seed-deterministic `MakeCityScape` port: buildings,
   lit-window grid, two gorillas. RNG draw order matches the original (slope â†’
   per-building width/height/windows) so **same seed â†’ same scene**.
 - Issue: https://github.com/MikeSherman/gorillas-port-unattended-prototype/issues/1
-- PR: https://github.com/MikeSherman/gorillas-port-unattended-prototype/pull/2 (merged `f06eaa7`)
+- PR: https://github.com/MikeSherman/gorillas-port-unattended-prototype/pull/2 (merged `d421970`)
 - 33 tests green overall (9 new). Typecheck clean.
 
 ---
@@ -70,7 +70,7 @@ against it pixel by pixel (see "Oracle parity" below). QB64 stays the oracle; re
   the `POINT` colour-read model (0 sky/miss, 1 gorilla-hit, 3 sun passthrough above
   SunHt else impact, else building impact). Out-of-bounds = sky; integer-truncated reads.
 - Issue: https://github.com/MikeSherman/gorillas-port-unattended-prototype/issues/5
-- PR: https://github.com/MikeSherman/gorillas-port-unattended-prototype/pull/6 (merged `901b03e`)
+- PR: https://github.com/MikeSherman/gorillas-port-unattended-prototype/pull/6 (merged `c8242d0`)
 - 44 tests green overall (11 new).
 
 ### 2026-10-30 â€” S2.3 game state + reducer (step(move) turn API)
@@ -108,13 +108,13 @@ against it pixel by pixel (see "Oracle parity" below). QB64 stays the oracle; re
 ### 2026-10-30 â€” S3 React canvas renderer
 
 - `src/render/ega-palette.ts` â€” EGA 64-colour 6-bit RGB decode + GORILLA.BAS
-  `SetScreen` remap. Issue #13 / PR #14 (merged `ba4d640`).
+  `SetScreen` remap. Issue #13 / PR #14 (merged `8fd9c21`).
 - `src/render/scene.ts` â€” scene rasterizer stamping cityscape/gorillas/sun into an
   `AttrBuffer` (collision-consistent: gorilla silhouette = OBJECTCOLOR) + `attrBufferToRGBA`.
   Same PR #14. Also fixed ESLint to ignore the gitignored `qb64/` oracle.
 - `src/render/loop.ts` â€” fixed-timestep accumulator with `STEP_HZ` named cadence constant
   (replaces the original `Rest/SPEEDCONST` hardware pacing). Caught + fixed a float-drift
-  step-count bug. Issue #15 / PR #16 (merged `4e1f7e8`).
+  step-count bug. Issue #15 / PR #16 (merged `34ac2d6`).
 - `src/render/GorillaCanvas.tsx` + `src/App.tsx` + `src/main.tsx` + `index.html` +
   `vite.config.ts` â€” React canvas renders the EGA scene as ImageData and animates a throw
   along the sim path. `npm run dev` serves it (127.0.0.1); `npm run build` bundles clean.
@@ -225,7 +225,7 @@ Goal: prove the port equals the original, pixel by pixel, using GORILLA.BAS comp
 - Level parity: [issue #46](https://github.com/MikeSherman/gorillas-port-unattended-prototype/issues/46), [PR #47](https://github.com/MikeSherman/gorillas-port-unattended-prototype/pull/47). QB64 RNG constants, `MakeCityScape`, `PlaceGorillas` and wind arrow; 11 seeds deep-equal; 40.4% -> 0.68% differing.
 - Standing pose: [PR #48](https://github.com/MikeSherman/gorillas-port-unattended-prototype/pull/48). Gorillas are stamped in the original's `GorD` (arms down) pose explicitly.
 - Sun: [issue #49](https://github.com/MikeSherman/gorillas-port-unattended-prototype/issues/49), [PR #50](https://github.com/MikeSherman/gorillas-port-unattended-prototype/pull/50). `DoSun` ported, shared circle code in `src/render/qb-circle.ts`; sun region 118 -> 0 px (seeds 2024, 7, 42).
-- HUD glyphs: [issue #51](https://github.com/MikeSherman/gorillas-port-unattended-prototype/issues/51), PR #52 (merge de489ea). Original 8x14 font; 1530 px (0.68%) -> 0 px on whole frame.
+- HUD glyphs: [issue #51](https://github.com/MikeSherman/gorillas-port-unattended-prototype/issues/51), PR #52 (merge 5ac84c3). Original 8x14 font; 1530 px (0.68%) -> 0 px on whole frame.
 - Compare hardening: [issue #53](https://github.com/MikeSherman/gorillas-port-unattended-prototype/issues/53), [PR #54](https://github.com/MikeSherman/gorillas-port-unattended-prototype/pull/54). Seed 0 no longer becomes 2024, gorilla boxes use x as left edge, per-region provenance, committed RLE oracle fixtures and `oracle-frame-gate.test.ts`.
 - Oracle error handler: [PR #55](https://github.com/MikeSherman/gorillas-port-unattended-prototype/pull/55). `ON ERROR` re-armed inside `PlayGame`. Independent check of 6 seeds (0, -5, 1, 31337, 123456, 2024): 0 px, 0 bytes differ.
 - `compare-match` batch mode: [PR #56](https://github.com/MikeSherman/gorillas-port-unattended-prototype/pull/56). Pairs frames by name, per-frame table, events diff.
@@ -261,8 +261,8 @@ The reference screenshots were the colour truth while the port was built by eye,
 
 ### Whole-game campaign (2026-11-27): [issue #79](https://github.com/MikeSherman/gorillas-port-unattended-prototype/issues/79)
 - `src/tools/gen-matches.ts` (`npm run gen-matches`) writes random whole games (2 to 4 rounds, seeds positive, negative, 0, large; throws picked by trial through `doShot` for hits, self-hits, sun shots, off-screen and building misses). `tools/campaign/run-campaign.ps1` runs each game through the QB64 oracle, `match-frames` and `compare-match`, resumable, with a summary table; `analyze.mjs` classifies event mismatches.
-- Campaign on the code before the G9 fix (base 2fc626d): 320 games, 194357 frames. 203 identical, 117 with event mismatches (banana x/y or impact off by 1 to ~1000 ULP), and 1 game (cg2_019) with pixel differences (6 explosion frames, 2 px each). It showed the ULP drift was not limited to negative wind or round 2.
-- Same 320 games after the G9 x87 cos/sin fix (origin/main fdff7ca): 320 of 320 identical, 0 differing pixels, 0 event mismatches (about 194000 frames).
+- Campaign on the code before the G9 fix (base e36b4a2): 320 games, 194357 frames. 203 identical, 117 with event mismatches (banana x/y or impact off by 1 to ~1000 ULP), and 1 game (cg2_019) with pixel differences (6 explosion frames, 2 px each). It showed the ULP drift was not limited to negative wind or round 2.
+- Same 320 games after the G9 x87 cos/sin fix (origin/main fcf42d2): 320 of 320 identical, 0 differing pixels, 0 event mismatches (about 194000 frames).
 - One oracle run hung once with no output (cg1_045, 15 min timeout) and passed on retry; not reproducible by hand. Runner records it as `oracle-error` and `-RetryErrors` reruns it.
 
 ### Docs and gates fix (2026-11-27): from the independent overnight review
@@ -366,7 +366,7 @@ The reference screenshots were the colour truth while the port was built by eye,
 ### Sound: square wave for the qbasic target (2026-11-27, issue #129)
 - A YouTube recording of the original (emulator capture, odd harmonics only) showed a square wave; the port played QB64's triangle. Mike's decision: the render target decides the wave too. `qbasic` (default) = square, `qb64` = triangle.
 - `scheduleCall(call, now, queueEnd, target = DEFAULT_TARGET)` puts `wave` on each `Tone`; the square uses `SQUARE_GAIN = NOTE_GAIN / sqrt(3)` (same RMS as the triangle, lower peak). `createPlayer(ctx, target)` / `createAudioPlayer(target)` set `osc.type`; `renderPcm` renders the square (+g first half cycle, -g second). Notes still end on whole cycles (#128), so a square switches off after its falling half. Timing is identical in both targets (test).
-- Tests (`src/audio/audio.test.ts`): qb64 PCM of all 7 tunes hashes to the value rendered by 53774ac (byte-identical); default is square; two-level square at about the triangle's RMS; whole-cycle ends; player oscillator types; timing equal across targets. `npm run check` green (397 tests, all 0 px gates).
+- Tests (`src/audio/audio.test.ts`): qb64 PCM of all 7 tunes hashes to the value rendered by 92880ee (byte-identical); default is square; two-level square at about the triangle's RMS; whole-cycle ends; player oscillator types; timing equal across targets. `npm run check` green (397 tests, all 0 px gates).
 - `npm run sound-wavs` now writes `<tune>-qbasic.wav` and `<tune>-qb64.wav`. Report: `docs/reports/sound-square-wave.md`. Draft PR #69 needs this change (it creates its player with the default, which is now qbasic).
 
 ### Banana off the top stays drawn (2026-11-27, issue #131)
@@ -400,7 +400,7 @@ The reference screenshots were the colour truth while the port was built by eye,
 
 
 ### UI merge prep for PR #69 (2026-11-28)
-- Rebased `feat/original-ui` on main cecfd42 (docs conflicts took main's text and the UI notes were re-applied). Audit of every screen against GORILLA.BAS: the page already drew nothing the original does not (one canvas, no forms); this pass hid the mouse pointer and text selection over the canvas, fixed stale font comments, and made the target a URL parameter only (`?target=qb64|qbasic`, default qbasic; no control). Differences kept on purpose: Tab = AI vs AI (allowed), F / Alt+Enter / double-click full screen and M mute (draw nothing), 'n' at play-again returns to the Intro (the original ENDs), velocity above 32767 asks again (the original dies with error 6). Table: `evidence/compare/ui-merge-prep.md` (gitignored, main checkout).
+- Rebased `feat/original-ui` on main 013a0bf (docs conflicts took main's text and the UI notes were re-applied). Audit of every screen against GORILLA.BAS: the page already drew nothing the original does not (one canvas, no forms); this pass hid the mouse pointer and text selection over the canvas, fixed stale font comments, and made the target a URL parameter only (`?target=qb64|qbasic`, default qbasic; no control). Differences kept on purpose: Tab = AI vs AI (allowed), F / Alt+Enter / double-click full screen and M mute (draw nothing), 'n' at play-again returns to the Intro (the original ENDs), velocity above 32767 asks again (the original dies with error 6). Table: `evidence/compare/ui-merge-prep.md` (gitignored, main checkout).
 - New `npm run ui-frames -- <move-file> [--target t]` (`src/demo/ui-frames.ts`): types a scripted match into the page's `Flow` (names, points, gravity, P, each throw) and writes the board frames in the `match-frames` format via `Flow.onFrame`; events come from `runMatch`, and the tool fails if the UI's frame names differ. Test `src/demo/ui-frames.test.ts`: a_crater and o_names_rounds, both targets, byte-equal to `match-frames`. Smoke `compare-match`: 0 px on both targets (qb64 and real-QBasic references); 19 of the 20 matches run (`p_x87_corners` has velocities above 360, which GetNum# rejects).
 
 ### Play again takes lower-case y/n only (2026-11-28, PR #69)
@@ -418,7 +418,7 @@ The reference screenshots were the colour truth while the port was built by eye,
 - Port bounds a flight above the screen in the live display and in match-frames without --top (constants in src/sim/play-shot.ts, see README). Measured before: gravity 0.001 = 7.2M frames, 1.7 GB, 60 s; 0.0001 would be about 16 GB. After: 0.9 s, about 2000 frames; gravity 1e-300 ends after 2.9 s. QB64 oracle runs 72M steps in 17 s; real QBasic does about 800 steps/s under DOSBox-X (not finishable); real QBasic MOD overflows at 2147483647.5. Cases ofs1/ofs2 (tools/oracle/matches) are 0 px vs QB64 (qb64) and real QBasic (qbasic). Harness: ban/top step names use CLNG (CINT overflowed at 32767 steps); tools/oracle/run-endless.ps1; probe tools/dos/probes/offtop.bas. The original has no top exit, so the banana keeps flying invisibly until it hits, leaves a side or reaches the bottom. Constants: `OFFTOP_FASTFORWARD_AFTER` 2000 steps (fast-forward), `OFFTOP_WAIT_STEPS_CAP` 65536 waits (about 1 hour), `OFFTOP_MAX_STEPS` 250 million (about 5 months at the original pace): a documented deliberate deviation, the flight then ends as if it left a side. QB64 finishes 72M steps; real QBasic's MOD raises Overflow after 2147483647 steps (probe only). `match-frames --top` stays exact. Report: `docs/reports/offscreen-never-returns.md` (README section "Throws that stay above the screen").
 
 ### Docs review (2026-11-28)
-- Review of README, BUILD_LOG, RESUME and docs/ against main 8fafb7e and the merged PRs: counts (47 test files, 503 tests), the off-screen flight notes of PR #150 (README known deviations, RESUME, this log), the draft-PR and web-form wording that was left over, pipes in README table cells, two lines whose backslash-t and backslash-r had become control characters, and links to gitignored report paths (now docs/reports). Issues were read, not edited; the proposed edits are in `evidence/compare/docs-issues-review.md` (gitignored, main checkout).
+- Review of README, BUILD_LOG, RESUME and docs/ against main 6669b4b and the merged PRs: counts (47 test files, 503 tests), the off-screen flight notes of PR #150 (README known deviations, RESUME, this log), the draft-PR and web-form wording that was left over, pipes in README table cells, two lines whose backslash-t and backslash-r had become control characters, and links to gitignored report paths (now docs/reports). Issues were read, not edited; the proposed edits are in `evidence/compare/docs-issues-review.md` (gitignored, main checkout).
 
 ### Repository conventions (2026-11-28)
 - One PR adds AGENTS.md, CONTRIBUTING.md, CODE_OF_CONDUCT.md (Contributor Covenant 2.1, contact is the owner via GitHub), SECURITY.md (GitHub private reporting), CHANGELOG.md (Keep a Changelog, unversioned, 0.1.0 baseline), issue templates (bug, parity difference, feature), a PR template with the docs-update rule and parity gates, .editorconfig, and a CI workflow (
@@ -429,3 +429,8 @@ pm run check on pull requests and pushes to main). README gains the CI badge, li
 - Mike approved the MIT licence: LICENSE added (Copyright (c) 2026 Mike Sherman), package.json keeps license: MIT. README Credits and licence, CONTRIBUTING, AGENTS, RESUME and CHANGELOG updated; the entry above that says 'no LICENSE file yet' is history and is superseded by this one.
 - GORILLA.BAS stays Microsoft's, outside the repo and outside the licence.
 - Repository description and topics set with gh repo edit (visibility, merge settings and branch protection untouched). Approved issue comments from docs-issues-review.md section 2 were posted. Report: evidence/compare/licence-meta-issues.md (gitignored, main checkout).
+
+### Re-signed history and commit hash references (2026-11-29, issue #155)
+- Mike force-pushed a re-signed main: all 118 commits now verify, new main is 356d929. Every commit hash changed; trees, authors and dates are the same. The old-to-new map is [docs/reports/resign-sha-map.tsv](docs/reports/resign-sha-map.tsv) (old full, new full, old short, new short, subject).
+- Every old hash in tracked docs and comments (BUILD_LOG, RESUME, docs/reports, one test comment) was replaced by its new hash, same length. Mike's own PR bodies #102 and #151 were edited the same way. Hex strings that are not in the map (oracle and fixture hashes) were left alone.
+- Old hashes still appear in archived PR pages and in GitHub's own "merged commit" lines. They still point at the old commits. Look them up in the map.

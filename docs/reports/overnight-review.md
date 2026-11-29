@@ -1,15 +1,15 @@
 # Overnight review: PRs #61-#80 and draft #69 (reviewer only)
 
-Base: origin/main 7d4e7b3 (#80). Clean detached worktree off origin/main (node_modules junctioned, removed afterwards). No commits, pushes, PR comments or repo edits. Main checkout branch untouched (still feat/hud-glyph-parity).
-`npm run check` on 7d4e7b3: typecheck + lint + 28 test files, **234 tests passed** (40 s).
+Base: origin/main e93a714 (#80). Clean detached worktree off origin/main (node_modules junctioned, removed afterwards). No commits, pushes, PR comments or repo edits. Main checkout branch untouched (still feat/hud-glyph-parity).
+`npm run check` on e93a714: typecheck + lint + 28 test files, **234 tests passed** (40 s).
 Coverage numbers below come from the 320 move files in `evidence/compare/whole-game-campaign/moves-*` replayed through `runMatch` (my own scripts in %TEMP%, deleted).
 
 ## Summary
 
 | # | Sev | Finding |
 |---|---|---|
-| 1 | HIGH | `RESUME.md` is stale and wrong in places (says origin/main 7d0a40c, `feat/original-ui` "local, not on origin", 9 matches). The cold-start doc is the one thing a credit-out recovery relies on. |
-| 2 | HIGH | PR #69 is no longer mergeable: GitHub says `CONFLICTING/DIRTY` against main 7d4e7b3. Only `BUILD_LOG.md` conflicts (trial merge), so it is cheap, but `ui-wiring.md` says "rebased on fdff7ca" and main moved with #80. |
+| 1 | HIGH | `RESUME.md` is stale and wrong in places (says origin/main 17152a4, `feat/original-ui` "local, not on origin", 9 matches). The cold-start doc is the one thing a credit-out recovery relies on. |
+| 2 | HIGH | PR #69 is no longer mergeable: GitHub says `CONFLICTING/DIRTY` against main e93a714. Only `BUILD_LOG.md` conflicts (trial merge), so it is cheap, but `ui-wiring.md` says "rebased on fcf42d2" and main moved with #80. |
 | 3 | MED | The campaign never exercises gravity, names, rounds, velocity 0/1, decimal angles other than `.5`, angle 0/90/180, or velocity 200+. Those are only covered by the 15 hand-written matches (one throw set each). |
 | 4 | MED | x87 `cosSin` is a model (correctly rounded cos to 64 bits, then 53), tuned and validated on ~2500 throws, but it is not proven to be what the CPU does, and the angle values that would discriminate (90, 180) are not discriminated by any capture. |
 | 5 | MED | 4 of the 15 committed matches (a_crater, d_selfhit, e_offscreen, f_floor) are not in the drift gate; README/oracle README counts are inconsistent. |
@@ -78,12 +78,12 @@ Risk on other inputs: low for integer and .5 angles from 1..179 (empirically all
 - Code read: `finishThrow` now opens the next round for the opponent of the thrower (was "reset current to 1"), which matches source 1753 (`J = 1 - J`) and is checked by `live-match.test.ts:59-66`. `LiveMatch` and `doShot` use `startRound`; `LiveMatch` rejects fractional velocity (original INTEGER) with a clear error.
 - On main the live canvas (`src/App.tsx`, `GorillaCanvas.tsx`) still uses a fixed seed 2024 and `nextRoundSeed` (deterministic scenes, 3 rounds, gravity 9.8, default names). That is by design (README "RANDOMIZE (TIMER)" note) but the real game must be passed `roundSeed: () => timerSeed()`; only the UI branch does this. Nothing is wired for names, rounds or gravity on main.
 - No browser run was done by any PR (README admits this). rAF pacing, keyboard and buttons remain unverified. I also did not open a browser (Docker closed).
-- Nothing in the diffs 2fc626d..7d4e7b3 touched pixels outside the gated paths except `hud.ts` (col 66, source only).
+- Nothing in the diffs e36b4a2..e93a714 touched pixels outside the gated paths except `hud.ts` (col 66, source only).
 - No regression found.
 
-## 5. Docs vs main (7d4e7b3)
+## 5. Docs vs main (e93a714)
 
-- **RESUME.md (HIGH)**: header "State (as of origin/main 7d0a40c, PR #65, 2026-11-26)" (main is 7d4e7b3, 16 PRs later); says "4960 frames over 9 matches ... plus j_selfhit_2rounds" (README says 15 matches); says text UI is "local branch `feat/original-ui`, worktree `gorillas-port-ui`, not on origin" (it is on origin: PR #69 draft, head 5147780; the worktree list also still has `gorillas-port-ui` at 39718b2, an older head); mentions `feature-gap-audit.md` as the to-do list though G1-G9 are done; no mention of G9/cosSin, GetNum, startRound or the campaign beyond one line. `npm run check` count (234) is right.
+- **RESUME.md (HIGH)**: header "State (as of origin/main 17152a4, PR #65, 2026-11-26)" (main is e93a714, 16 PRs later); says "4960 frames over 9 matches ... plus j_selfhit_2rounds" (README says 15 matches); says text UI is "local branch `feat/original-ui`, worktree `gorillas-port-ui`, not on origin" (it is on origin: PR #69 draft, head 5147780; the worktree list also still has `gorillas-port-ui` at 39718b2, an older head); mentions `feature-gap-audit.md` as the to-do list though G1-G9 are done; no mention of G9/cosSin, GetNum, startRound or the campaign beyond one line. `npm run check` count (234) is right.
 - **README.md**: line 20-21 "15 scripted matches ... 5256 frames ... (9 matches and 4960 frames by an independent run, plus j_selfhit_2rounds ...)". 5256 = 4960 + 296 is the count of 10 matches, not 15; the sentence mixes two bases. Line 35: UI branch "lives on the local branch" (it is pushed). Counts of tests (234) correct. Campaign section present and correct.
 - **BUILD_LOG.md**: entries for #61..#80 exist with links; the "Correction" paragraph says "9 mid-game matches" (older base). The #70 entry says angle "125 deg (P2 mirror) / 55 deg"; fine. No entry for PR #64 (GetNum) found in the tail I read; check the earlier part.
 - **tools/oracle/README.md**: "State on 2026-11-26: 9 matches, 4960 frames, 0 px. Only the 7 move files ... are committed" but 15 are committed.
@@ -92,7 +92,7 @@ Risk on other inputs: low for integer and .5 angles from 1..179 (empirically all
 
 ## 6. UI branch #69 (must stay unmerged)
 
-- Head 5147780, 3 commits over fdff7ca (main is now 7d4e7b3). `gh pr view 69`: `mergeable: CONFLICTING`, `mergeStateStatus: DIRTY`, draft. Trial merge in the review worktree (`git merge --no-commit`, aborted): only `BUILD_LOG.md` conflicts; `README.md`, `package.json` auto-merge. Code merges clean (#79/#80 touched tools/ and src/tools only).
+- Head 5147780, 3 commits over fcf42d2 (main is now e93a714). `gh pr view 69`: `mergeable: CONFLICTING`, `mergeStateStatus: DIRTY`, draft. Trial merge in the review worktree (`git merge --no-commit`, aborted): only `BUILD_LOG.md` conflicts; `README.md`, `package.json` auto-merge. Code merges clean (#79/#80 touched tools/ and src/tools only).
 - Duplicated sim logic: none found. `flow.ts` imports `DEFAULT_CONFIG, finalScores, normalizeName, parseRounds, timerSeed` (line 10), `P2_PROMPT_COL`, `runGetNum` etc. from `src/sim/get-num.ts`, and `LiveMatch` for play (line 472); no local copy of gravity/rounds/names rules. Only the VAL parse (`src/ui/qb-val.ts`, 4 lines) is local, which is fine.
 - Hard-to-merge items: (a) it deletes `src/render/GorillaCanvas.tsx` and replaces App.tsx; main's GorillaCanvas.tsx was modified by #61 before the branch point so no conflict, but anything landing on GorillaCanvas.tsx before the merge will conflict. (b) `src/render/live-match.ts` is edited on both sides (auto-merged now; it is the file most likely to conflict). (c) It adds `font8x16.ts` generated by `tools/font/gen-font8x16.mjs` and eslint.config.js changes; check the lint rule changes do not loosen rules for src/sim.
 - UI check evidence is only headless PNGs (ui-wiring.md "Not checked": browser, full screen, canvas scaling, keyboard; no oracle text dump; gravity and rounds UI path not oracle-compared).

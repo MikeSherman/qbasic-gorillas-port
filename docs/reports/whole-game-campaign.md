@@ -1,11 +1,11 @@
 ﻿# Whole-game campaign
 
-PR: https://github.com/MikeSherman/gorillas-port-unattended-prototype/pull/80 (squash-merged, sha 7d4e7b31d00ad3b55183eb6490c9d58dd36632eb), issue #79.
+PR: https://github.com/MikeSherman/gorillas-port-unattended-prototype/pull/80 (squash-merged, sha e93a7147cf9ca767103a1c93263c274187c09a8d), issue #79.
 
 ## Result in one paragraph
 320 random whole games (4 campaign seeds, 984 rounds, 2507 throws, about 194,000 compared frames per pass) were played in the QB64 oracle and the port and compared frame by frame.
-- **Before the G9 fix** (tree at 2fc626d): 203 identical, 117 with event mismatches, 1 with pixel differences.
-- **On current main** (fdff7ca, includes G9 PR #70): all 320 identical (about 194,000 frames at 0 px, 0 event mismatches, 0 oracle errors after one retry in the first pass).
+- **Before the G9 fix** (tree at e36b4a2): 203 identical, 117 with event mismatches, 1 with pixel differences.
+- **On current main** (fcf42d2, includes G9 PR #70): all 320 identical (about 194,000 frames at 0 px, 0 event mismatches, 0 oracle errors after one retry in the first pass).
 No open divergence remains from this campaign.
 
 ## How to run
@@ -31,7 +31,7 @@ Per-seed tables are next to this file: summary-before-fix-seed<N>.md (all 320 ga
 | after | 3 | 100 | 100 | 60119 | 60119 |
 | after | 4 | 100 | 100 | 60966 | 60966 |
 
-## Divergences before the G9 fix (tree 2fc626d)
+## Divergences before the G9 fix (tree e36b4a2)
 Classes (117 games):
 1. **Banana x/y off by ULPs, pixels identical: 116 games.** Max ULP distance: <=1 in 39, 2 to 4 in 42, 5 to 64 in 20, over 64 in 16 (error grows along the flight to about 1e-13, up to 1024 ULP). Not tied to wind sign (neg 48, pos 64, zero 5 for the first mismatching throw), round (1: 52, 2: 29, 3: 24, 4: 12) or player (P1 71, P2 46). One throw per game usually mismatches, so it depends on (angle, velocity, wind) values, not on game state. This is what G9 (PR #70, x87-style cos/sin) fixed: the same 320 games are 0 mismatches after it. Best guess for cause (confirmed by the fix): QB64 COS/SIN of the angle in x87 extended precision vs the port's double math.
 2. **lightend impact point differs: 9 games** (cg2_018, cg3_012, cg3_033, cg3_034, cg3_097, cg4_040, cg4_041, cg4_066, cg4_097). The impact reads the last banana position, so it is the same ULP cause on a shot that ends in a hit or a leave.

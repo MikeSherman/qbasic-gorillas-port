@@ -1,6 +1,6 @@
 # Review-3 fixes
 
-Source: `evidence/compare/round-review-3.md`. Three PRs squash-merged to main (final head 780d972). PR #69 untouched (still open, draft). No UI files changed.
+Source: `evidence/compare/round-review-3.md`. Three PRs squash-merged to main (final head fa325b1). PR #69 untouched (still open, draft). No UI files changed.
 `npm run check` after the last PR: 29 test files, 291 tests (was 28 files, 246 tests).
 
 | finding | status | PR | what |

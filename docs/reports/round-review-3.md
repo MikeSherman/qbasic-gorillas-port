@@ -1,9 +1,9 @@
 # Round review 3: PRs #82, #84, #86, #88, #90 and docs accuracy
 
 Reviewer wrote none of this work. Report only: no src/tools edits, no commits, no pushes, feat/original-ui and the main checkout untouched.
-Base: origin/main dced75d, clean worktree `gorillas-port-review3` (node_modules junctioned, junction removed first, worktree removed after).
+Base: origin/main 4c23b87, clean worktree `gorillas-port-review3` (node_modules junctioned, junction removed first, worktree removed after).
 
-`npm run check` on dced75d: **28 test files passed, 246 tests passed** (duration 45 s). Matches the 246 in PR #88 and RESUME.md. README.md still says 238 (see D1).
+`npm run check` on 4c23b87: **28 test files passed, 246 tests passed** (duration 45 s). Matches the 246 in PR #88 and RESUME.md. README.md still says 238 (see D1).
 
 Method: gh pr view for each PR, read the diffs of #86 (qb-math, game, match-frames, make-match-oracle), the whole of run-campaign.ps1, summarize.mjs, compare-match.ts, oracle-hashes.ts, the gate test, verify.ps1, coverage.mjs, gen-matches.ts; read both evidence reports; checked claims against GORILLA.BAS and `qb64/internal/c/libqb.cpp`; ran one probe of compare-match.
 
@@ -40,7 +40,7 @@ PR #86 says "14 fractional/large seeds ... identical". campaign-3-leftovers.md s
 README.md:18-20 still says "15 scripted matches (15 move files ...) 6356 frames ... all 15 are in the drift gate"; README.md:50 says "28 files, 238 tests". origin/main has 20 matches and 246 tests. PR #90 ("README, BUILD_LOG, RESUME reviewed") fixed the match count only in RESUME.md and tools/oracle/README.md. The standing docs rule (README/BUILD_LOG/RESUME reviewed before merge) was therefore not met for README in #86, #88 and #90. Fix: update README lines 18-20 and 50 (20 matches, 246 tests, frame total from the new fixtures).
 
 **M6. RESUME.md cannot fully serve as a cold-start document.**
-- Line 12 "State (as of origin/main d378d6d plus the campaign-3 leftovers PRs ...)" names a stale sha; origin/main is dced75d. Give a sha-free statement ("run `git log origin/main`") or update it.
+- Line 12 "State (as of origin/main 22033e3 plus the campaign-3 leftovers PRs ...)" names a stale sha; origin/main is 4c23b87. Give a sha-free statement ("run `git log origin/main`") or update it.
 - Line 22 says PR #69 is "rebased onto main after this PR". Live state read today: PR #69 is OPEN, draft, `mergeable: CONFLICTING`, head 824db62. Another chat is rebasing it now, so this may already be changing; RESUME should say "draft, may need a rebase after any merge to main; do not merge".
 - No list of merged PRs or open issues. A cold session gets "see BUILD_LOG" only. BUILD_LOG itself has the campaign entries out of order (BUILD_LOG.md: "Campaign 3 leftovers 2", "Campaign 3 leftovers 1", then "Whole-game campaign 2"), while RESUME step 2 says "newest entries last". Fix: reorder or say "newest is not guaranteed last".
 - The reports RESUME points to (`evidence/compare/*.md`) are gitignored, so they exist only on this host. RESUME says "local reports" but nothing says what to do if they are gone. Fix: move the 5 or 6 reports a resumer needs (whole-game-campaign*.md, campaign-3-leftovers.md, feature-gap-audit.md) into `docs/` and commit them.
