@@ -76,7 +76,7 @@ All six images come from `npm run readme-shots` (headless, `qbasic` target, seed
 
 ![Gameplay: a banana passes through the sun and its face turns surprised, then the next throw hits a gorilla and the winner dances](docs/images/gameplay.gif)
 
-The GIF plays both throws of `tools/oracle/matches/b_sun.txt` (seed 2024, `qbasic` target) at the original's pacing, 17 s, 640x350, the exact EGA colours: the first throw flies through the sun (surprised face at about 3 s) and craters a building, the second hits the other gorilla (explosion at about 11 s) and the winner dances. `tools/make-readme-gif.ps1` rebuilds it with any ffmpeg on `PATH`; ffmpeg is not a dependency of the repo.
+The GIF plays two throws on seed 2024 (`qbasic` target) at the original's pacing, 18 s, 640x350, the exact EGA colours: the first throw (angle 55, velocity 57) crosses the sun's face (the surprised face shows from about 2.4 s) and craters a building, the second (45, 70, player 2) hits the other gorilla (explosion at about 12.3 s) and the winner dances. It is the `b_sun` match with throw 1 changed, so it is the port's own rendering with no oracle capture. `tools/make-readme-gif.ps1 -Match <move-file>` rebuilds it with any ffmpeg on `PATH`; ffmpeg is not a dependency of the repo.
 
 > **Attribution and licence:** a faithful TypeScript translation of QBasic's
 > GORILLA.BAS (IBM/Microsoft, 1991), checked pixel by pixel against QB64 and real
