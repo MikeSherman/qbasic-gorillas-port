@@ -19,7 +19,7 @@ Thumbs.db
 .env.local
 .env.*.local
 
-# Original QBasic source MUST NOT be committed (clean-room reimplementation)
+# Original QBasic source MUST NOT be committed (the port is a translation of it; see NOTICE)
 *.BAS
 *.bas
 GORILLA.BAS.txt

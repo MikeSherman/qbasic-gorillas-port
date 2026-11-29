@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
-  "description": "Pixel-perfect JS/TS/React port of IBM QBasic GORILLA.BAS (1991). Clean-room reimplementation; inspired by QBasic Gorillas.",
+  "description": "Pixel-perfect JS/TS/React port of IBM QBasic GORILLA.BAS (1991). Faithful translation of GORILLA.BAS, checked against QB64 and real QBasic.",
   "license": "MIT",
   "scripts": {
     "dev": "vite",

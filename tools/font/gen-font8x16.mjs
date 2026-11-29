@@ -1,4 +1,5 @@
 /* global process */
+// Credit: reads QB64 V2.1 data (MIT, Copyright 2007-2022 Galleon & The QB64 Team). See NOTICE.
 // Generates src/render/font8x16.ts from QB64's built-in 8x16 charset (libqb.cpp, file_chrset16_raw:
 // 256 chars x 16 rows x 8 pixels, one byte per pixel).
 // Usage: node tools/font/gen-font8x16.mjs <path to libqb.cpp>
@@ -27,6 +28,7 @@ for (let ch = 32; ch <= 126; ch++) {
   rows.push('  [' + r.join(', ') + '], // ' + ch + ' ' + (ch === 92 ? 'backslash' : String.fromCharCode(ch)));
 }
 const out = `/**
+ * Credit: derived from QB64 V2.1 (MIT, Copyright 2007-2022 Galleon & The QB64 Team). See NOTICE.
  * SCREEN 0 text font: 8x16 bitmap glyphs for printable ASCII 32..126 (the 80x25 text mode
  * the original's Intro, GetInputs and GAME OVER screens use; 640x400 pixels).
  *

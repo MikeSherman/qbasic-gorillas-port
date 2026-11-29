@@ -1,4 +1,5 @@
 /**
+ * Credit: derived from QB64 V2.1 (MIT, Copyright 2007-2022 Galleon & The QB64 Team). See NOTICE.
  * Port of QB64's CIRCLE rasteriser (libqb.cpp sub_circle), shared by the
  * gorilla and sun sprites and the explosions. Not a textbook midpoint circle:
  * SCREEN 9 default aspect 4*(350/640)/3, step-and-skip plotting over four

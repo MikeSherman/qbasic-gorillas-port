@@ -6,10 +6,11 @@ and the Kiro Crew session ledger as authoritative, not any chat recollection. Pa
 
 ## What this project is
 A JS/TS/React port of IBM QBasic **GORILLA.BAS** (1991), compared pixel by pixel with
-the original compiled by QB64 and real QBasic 1.1 under DOSBox-X. Clean-room reimplementation; the original `.BAS` is never
+the original compiled by QB64 and real QBasic 1.1 under DOSBox-X. A faithful translation of GORILLA.BAS (credits in `NOTICE`); the original `.BAS` is never
 committed. This run is a credit-soak prototype and research base for a later guided v2.
 
 ## State (2026-11-29; run `git log origin/main --oneline -15` for the exact head, no sha is pinned here)
+- Credits and provenance (issue #161): the word clean-room is gone; the port is described as a faithful translation of GORILLA.BAS. `NOTICE` lists Microsoft/IBM, QB64 (MIT, notice text included), DOSBox-X and Galleon's SaveImage; QB64-derived files carry a credit header. The MIT LICENSE covers only the port's own code. No GitHub issue, PR or comment text had the old repo name (checked 161 issues and PRs, 22 comments, 0 review comments).
 - Opening screen: 0 differing pixels on 6 seeds. Mid-game: 20 scripted matches (all move
   files committed) at 0 px with identical events, all 20 in the drift gate
   (`src/demo/midgame-oracle-gate.test.ts`, frame hashes plus banana and flight-end impact bits).

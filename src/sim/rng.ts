@@ -1,4 +1,5 @@
 /**
+ * Credit: derived from QB64 V2.1 (MIT, Copyright 2007-2022 Galleon & The QB64 Team). See NOTICE.
  * QB64-compatible seeded PRNG: RANDOMIZE n / RND(1) / FnRan, bit for bit.
  *
  * GORILLA.BAS calls `RANDOMIZE (TIMER)` once per round, then draws everything

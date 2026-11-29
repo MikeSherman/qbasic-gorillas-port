@@ -1,4 +1,5 @@
 /**
+ * Credit: derived from QB64 V2.1 (MIT, Copyright 2007-2022 Galleon & The QB64 Team). See NOTICE.
  * SCREEN 0 text font: 8x16 bitmap glyphs for printable ASCII 32..126 (the 80x25 text mode
  * the original's Intro, GetInputs and GAME OVER screens use; 640x400 pixels).
  *

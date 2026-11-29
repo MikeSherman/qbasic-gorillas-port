@@ -8,10 +8,12 @@ A JS/TS/React port of IBM QBasic **GORILLA.BAS** (1991), checked pixel by pixel
 against the original running under QB64 and under real QBasic 1.1 (DOSBox-X). Built as a showcase of agentic,
 test-driven development.
 
-> **Attribution and licence:** inspired by QBasic Gorillas (IBM, 1991). This is a
-> clean-room TypeScript reimplementation. The original `.BAS` source is **not** in
-> this repository and must never be committed (`*.BAS`, `*.bas` and `qb64/` are
-> gitignored, as is `evidence/`). See "Credits and licence" at the end of this file.
+> **Attribution and licence:** a faithful TypeScript translation of QBasic's
+> GORILLA.BAS (IBM/Microsoft, 1991), checked pixel by pixel against QB64 and real
+> QBasic. The original `.BAS` source is **not** in this repository and must never be
+> committed (`*.BAS`, `*.bas` and `qb64/` are gitignored, as is `evidence/`). Some
+> code was ported from QB64's source. See [NOTICE](NOTICE) and "Credits and licence"
+> at the end of this file.
 
 ## How faithful is it?
 
@@ -241,6 +243,18 @@ DOSBox-X 2026.10.01 is installed outside the repo. The install's settings, the r
 
 ## Credits and licence
 
-The game, its design and its source are Microsoft's: **GORILLA.BAS** shipped with QBasic (IBM/Microsoft, 1991). It is **not in this repository** and must not be committed; the oracle and DOS tooling expect you to supply it (and `QBASIC.EXE`) locally, and both are gitignored. This project is an independent, clean-room TypeScript reimplementation that is compared with the original's behaviour, not derived from its text. QB64 and DOSBox-X are separate projects used as local tools.
+The game, its design and its source are Microsoft's: **GORILLA.BAS** shipped with QBasic (IBM/Microsoft, 1991). It is **not in this repository** and must not be committed; the oracle and DOS tooling expect you to supply it (and `QBASIC.EXE`) locally, and both are gitignored. This project is a faithful translation of GORILLA.BAS into TypeScript, not an independent rewrite. The author agents read the original source: the banana DATA, the gorilla sprite routine and the game flow were translated (as new TypeScript, not by copying the file), and its line numbers are cited in comments. The result is checked as a black box, pixel by pixel, against the original compiled with QB64 and run in real QBasic 1.1 under DOSBox-X.
 
-The port's own code is released under the MIT licence: see [LICENSE](LICENSE) (Copyright (c) 2026 Mike Sherman), matching the `license` field in `package.json`. **GORILLA.BAS is Microsoft's, is not in this repository and is not covered by this licence.** The MIT licence does not extend to QB64, DOSBox-X or QBasic, which remain under their own terms. See [CONTRIBUTING.md](CONTRIBUTING.md) before sending changes.
+### Credits
+
+Full detail and licence texts are in [NOTICE](NOTICE).
+
+- **Microsoft / IBM**: GORILLA.BAS (QBasic, 1991): game design, DATA and sprite routine. Translated, never committed. Not covered by this repo's licence.
+- **QB64** (Galleon and the QB64 Team, MIT licence): the CIRCLE rasteriser, PUT behaviour and RNG constants were ported from QB64 V2.1 `libqb.cpp`; the 8x16 font table (and the 8x14 table derived from it) comes from QB64's built-in charset. Notice text is reproduced in NOTICE.
+- **DOSBox-X**: used as a local tool to run real QBasic. Not distributed or modified here.
+- **Galleon's `SaveImage` SUB** (QB64 wiki, https://qb64.com/wiki/SAVEIMAGE.html): kept in `tools/oracle/saveimage-sub.bas`. No licence is stated on that page.
+- **Kiro Crew** (AI coding agents) wrote the code under Mike Sherman's direction; see [BUILD_LOG.md](BUILD_LOG.md).
+
+### Licence
+
+The port's own code is released under the MIT licence: see [LICENSE](LICENSE) (Copyright (c) 2026 Mike Sherman), matching the `license` field in `package.json`. **That licence covers only the port's own code.** **GORILLA.BAS is Microsoft's, is not in this repository and is not covered by this licence.** The QB64-derived parts remain under QB64's MIT licence (see NOTICE), and the MIT licence does not extend to DOSBox-X or QBasic, which remain under their own terms. See [CONTRIBUTING.md](CONTRIBUTING.md) before sending changes.
