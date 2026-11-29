@@ -5,6 +5,9 @@
   "type": "module",
   "description": "Pixel-perfect JS/TS/React port of IBM QBasic GORILLA.BAS (1991). Faithful translation of GORILLA.BAS, checked against QB64 and real QBasic.",
   "license": "MIT",
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
