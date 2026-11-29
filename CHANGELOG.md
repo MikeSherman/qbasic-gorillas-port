@@ -11,6 +11,9 @@ numbers refer to
 
 ## [Unreleased]
 
+### Added
+- README gameplay GIF (`docs/images/gameplay.gif`), built by `src/demo/gif-frames.ts` and `tools/make-readme-gif.ps1` with an external ffmpeg (not a dependency).
+
 ### Changed
 - README links to the hosted demo (GitHub Pages) first; docs no longer say Pages is off (issue #191).
 
