@@ -7,7 +7,7 @@ import {
   SUNATTR,
 } from './collision.ts';
 
-const SUN_HT = 39; // EGA SunHt [VS]
+const SUN_HT = 39; // EGA SunHt
 
 describe('DenseAttrBuffer', () => {
   it('defaults to sky (BACKATTR) everywhere', () => {

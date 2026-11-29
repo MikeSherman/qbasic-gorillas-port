@@ -1,7 +1,7 @@
 /**
  * HUD layout, ported from the GORILLA.BAS PlayGame text output.
  *
- * Source [VS]:
+ * Source:
  *   LOCATE 1, 1: PRINT Player1$                         ' top-left
  *   LOCATE 1, (MaxCol - 1 - LEN(Player2$)): PRINT ...   ' top-right
  *   Center 23, n + ">Score<" + m                        ' centre, row 23
@@ -50,11 +50,11 @@ export interface HudInput {
 /** Build the HUD text elements for the current frame. */
 export function hudTexts(state: GameState, input: HudInput): HudText[] {
   const out: HudText[] = [];
-  // Player names, top corners [VS]
+  // Player names, top corners
   out.push({ row: 1, col: 1, text: input.player1Name, align: 'left' });
   out.push({ row: 1, col: TEXT_COLS - 1 - input.player2Name.length, text: input.player2Name, align: 'left' });
 
-  // Angle / Velocity under the ACTIVE player [VS] (left prompts for P1, right for P2)
+  // Angle / Velocity under the ACTIVE player (left prompts for P1, right for P2)
   const activeLeft = input.current === 1;
   const promptCol = activeLeft ? 1 : P2_PROMPT_COL;
   if (input.angle !== undefined) {
@@ -64,7 +64,7 @@ export function hudTexts(state: GameState, input: HudInput): HudText[] {
     out.push({ row: 3, col: promptCol, text: `Velocity: ${input.velocity}`, align: 'left' });
   }
 
-  // Score, centred, row 23 [VS]: "n>Score<m"
+  // Score, centred, row 23: "n>Score<m"
   const score = `${state.scores[1]}>Score<${state.scores[2]}`;
   out.push({ row: 23, col: 1, text: score, align: 'center' });
 

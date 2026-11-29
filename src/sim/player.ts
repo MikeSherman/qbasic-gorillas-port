@@ -4,11 +4,9 @@
  * A Player is a pure function from an observable GameView to a Move, so a
  * human input and an AI are interchangeable.
  *
- * Two AIs ship here:
- *  - randomPlayer: a baseline (uniform angle/velocity) for smoke/variety.
- *  - aimingPlayer: searches candidate shots through the real shot layer
- *    (doShot) against the actual scene and picks one that genuinely lands a
- *    hit, verifying against reality, not an idealized physics model.
+ * One AI ships here. aimingPlayer searches candidate shots through the real
+ * shot layer (doShot) against the actual scene and picks one that genuinely
+ * lands a hit, verifying against reality, not an idealized physics model.
  */
 
 import type { GameState, Move, PlayerId } from './game.ts';
@@ -23,26 +21,6 @@ export type GameView = Readonly<GameState>;
 export interface Player {
   readonly name: string;
   decide(view: GameView): Move;
-}
-
-/** Deterministic tiny PRNG so AI choices are reproducible per match. */
-function mulberry32(seed: number): () => number {
-  let a = seed >>> 0;
-  return () => {
-    a |= 0;
-    a = (a + 0x6d2b79f5) | 0;
-    let t = Math.imul(a ^ (a >>> 15), 1 | a);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-
-export function randomPlayer(seed = 1): Player {
-  const rnd = mulberry32(seed);
-  return {
-    name: 'random',
-    decide: () => ({ angleDeg: 20 + Math.floor(rnd() * 60), velocity: 40 + Math.floor(rnd() * 60) }),
-  };
 }
 
 /**

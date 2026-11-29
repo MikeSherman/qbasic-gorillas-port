@@ -4,9 +4,6 @@
  * These reproduce QBasic numeric behaviour that JavaScript does NOT match
  * out of the box. Getting these wrong produces off-by-one pixel errors that
  * break pixel-perfect fidelity, so they are the foundation of the sim core.
- *
- * Research source: gorilla-research-findings (artifact), verified against
- * GORILLA.BAS.
  */
 
 /**

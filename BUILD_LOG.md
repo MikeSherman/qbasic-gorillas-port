@@ -2,7 +2,7 @@
 
 Chronological record of the agent-built port, for analysis later. Most entries were written while AI coding agents worked largely without supervision, so later entries correct earlier ones.
 Entries are dated snapshots: later entries override earlier ones, and files they name (for example `loop.ts`, `GorillaCanvas.tsx`, the web forms) may no longer exist. Paths under `evidence/` (including `evidence/compare/*.md` and `evidence/reference/`) are gitignored and exist only on the author's machine (local only); a fresh clone does not have them. The reports a resumer needs are copied to `docs/reports/`.
-Correction (2026-11-29, issue #183): this line used to call the project a "credit-soak prototype + research base for a later guided v2". That described the first plan and is out of date. The project is now a finished faithful port with a documented verification method; see `README.md` and `docs/how-it-was-built.md`.
+Correction (2026-11-29, issue #183): this line used to describe the project as a prototype and research base for a later rewrite. That described the first plan and is out of date. The project is now a finished faithful port with a documented verification method; see `README.md` and `docs/how-it-was-built.md`.
 
 - Repo: https://github.com/MikeSherman/qbasic-gorillas-port
 - Local: a clone of the repo (any path)
@@ -486,12 +486,12 @@ The reference screenshots were the colour truth while the port was built by eye,
 ### Pre-public docs and provenance fixes, PR A (2026-11-29, issue #183)
 - Source: a read-only pre-public review of main at 20a8564 (the report is local, `evidence/compare/pre-public-review.md`, gitignored). Docs only; no `src/` change.
 - NOTICE and the README credits now say the on-screen text (including the IBM copyright line), the tune strings and the sprite and banana DATA reproduce the original's (finding N-1).
-- Removed "credit-soak prototype" and "when credits ran out" wording from this file, `RESUME.md` and `docs/reports/overnight-review.md`, in dated-correction style (D-2). The older entries that mention overnight or unattended runs are left as written.
+- Removed the early prototype wording and the remark about running out of credits from this file, `RESUME.md` and `docs/reports/overnight-review.md`, in dated-correction style (D-2). The older entries that mention overnight or unattended runs are left as written.
 - README: the first screen now has a plain sentence for readers who do not know QBasic, a measured claim instead of "pixel-perfect" and "every frame" (pixel-exact on 20 scripted matches and 645 recorded games; 5,384 of 5,426 stored real-QBasic banana positions bit-exact, the other 42 within 1 ULP), "sounds like" qualified as by ear, a keyboard and desktop note, and plain glosses for oracle, x87, ULP, conductor session, Kiro Crew and chat. The GitHub Pages steps moved to ARCHITECTURE.md ("Publishing a demo").
 - README nav cut to Architecture, How it was built, Contributing and Project history. New `docs/project-history.md` links BUILD_LOG, RESUME, the reports index and the rest. The sections "How faithful is it?" and "Status, known deviations" moved verbatim to `docs/fidelity-and-status.md`; "Throws that stay above the screen", "Render target", "Comparing against the QB64 oracle", the campaign runner and "DOS comparison" moved to `docs/oracle-and-targets.md`. Long paragraphs were split at sentence ends; no fact was dropped. Links that named the old README sections were updated.
 - CONTRIBUTING: outside contributors are exempt from the three-docs rule; new list "What you can change without the oracle files". CONTRIBUTING and AGENTS.md add an `Assisted-by:` trailer convention for AI-assisted commits (forward only, no history rewrite).
 - Counts refreshed on 2026-11-29: 129 commits on main, 107 pull requests (101 merged), 77 issues (2 open).
-- Not done here: the one-sentence first-person role statement and the reason a Symfony developer built this are Mike's to write; nothing was invented.
+- Left out on purpose: the owner chose not to add a first-person role sentence or a statement of why the project was built; nothing was invented.
 
 ### Pre-public code tidy, PR B (2026-11-29, issue #184)
 - Source: the same pre-public review as PR A. All parity gates stayed green and no fixture or hash changed. `npm run check`: 46 files, 476 tests (was 47 files, 502): the 26 removed tests were the `step()` reducer, `effectiveAngleDeg`, `isGameOver`, the trajectory generator and the seed-matrix throw checks, which tested an engine the page never used.
@@ -502,3 +502,14 @@ The reference screenshots were the colour truth while the port was built by eye,
 - C-9, N-2, D-4: `package.json` description no longer says "Pixel-perfect"; added `author`, `repository`, `homepage`, `bugs`, `keywords`. `.github/dependabot.yml` points to this file instead of a gitignored report.
 - H-5: page title "QBasic Gorillas port" and `public/favicon.svg` (a hand-written yellow crescent on black).
 - Item 17 (GIF): skipped. No encoder is installed (`convert.exe` on this host is the Windows disk tool) and a new dependency was not added.
+
+### Pre-public review 2 fixes (issue #187)
+
+- Source: evidence/compare/pre-public-review-2.md (local). Parity gates and fixtures unchanged.
+- M-1/G-1: the lines saying the owner must write a role sentence and a reason were replaced by a statement that he left them out on purpose, in RESUME and in the PR B entry above. M-2/G-2: duplicated README fragment removed.
+- F-1: research tags ([VS], [VW], the private research artifact) deleted from 11 source files; the original's line numbers were not looked up, since GORILLA.BAS is not in the clone.
+- F-2: src/sim/rng.ts said real-QBasic RANDOMIZE was "assumed, not tested". 	imer-seed-edges.test.ts checks RND values after RANDOMIZE with single-precision TIMER values against real QBasic (qbasic-timer-edges.txt), so the comment now says that and that other seed types are unchecked. The README claim stands.
+- F-3: CONTRIBUTING, AGENTS and README say src/sim has no DOM and no clock but imports pure helpers from src/render. No files moved.
+- F-4/F-5: andomPlayer was used only by its tests and is deleted. The test that compared the aimer with it now checks the aimer's own hit rate (above 0.8; measured 12 hits in 13 throws on 4 seeds). player.test.ts runs in about 19 s, was 51 s. The comparison with a random baseline is gone. 
+pm run check: 46 files, 474 tests (was 476).
+- D-1, G-7, F-6, F-8: the longest paragraphs in RESUME and docs/oracle-and-targets.md were split at sentence ends (four in each file are still over 500 characters). "nothing installed here", the quoted old phrase and "Mike's repro" were reworded.

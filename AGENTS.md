@@ -126,6 +126,6 @@ in an issue and change the gate in its own reviewed PR.
 ## Style
 
 TypeScript, 2-space indent, LF in source files (`.editorconfig`). ESLint config is in
-`eslint.config.js`; `npm run lint` must pass. `src/sim/` is pure and deterministic (no DOM);
+`eslint.config.js`; `npm run lint` must pass. `src/sim/` is deterministic (no DOM, no clock) but imports pure helpers from `src/render/`;
 UI code lives in `src/ui/`, audio in `src/audio/`, drawing in `src/render/`. See "Project
 layout" in `README.md`.

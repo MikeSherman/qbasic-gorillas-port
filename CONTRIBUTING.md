@@ -109,7 +109,7 @@ older agent-written commits have no trailer.
 ## Code style
 
 TypeScript, 2-space indent, LF. `.editorconfig` has the details; ESLint (`npm run lint`) is
-authoritative. `src/sim/` stays pure and deterministic (no DOM, no clock).
+authoritative. `src/sim/` stays deterministic: no DOM and no clock. It does import pure helpers from `src/render/`, so it is not free of other layers.
 
 ## Conduct, security and licence
 

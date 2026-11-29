@@ -5,14 +5,12 @@
  * master palette. A palette entry is a 6-bit number: 2 bits per channel in the
  * bit order rgbRGB (low RGB = the three "low-intensity" bits, high rgb = the
  * three "high-intensity" bits). Each channel's 2-bit value {0,1,2,3} maps to an
- * 8-bit level. [VW] gorilla-research-findings: EGA 64-colour 6-bit RGB.
+ * 8-bit level. EGA 64-colour 6-bit RGB.
  *
- * GORILLA.BAS SUB SetScreen remaps attributes [VS]:
+ * GORILLA.BAS SUB SetScreen remaps attributes:
  *   PALETTE 0,1; 1,46; 2,44; 3,54; 5,7; 6,4; 7,3; 9,63
  * i.e. attribute 0 -> master colour 1, attr 1 -> 46, etc. Attributes not listed
  * keep the EGA default palette entry for that index.
- *
- * Research source: gorilla-research-findings (artifact).
  */
 
 export interface RGB {
@@ -61,7 +59,7 @@ export const DEFAULT_EGA_ATTR_TO_MASTER: readonly number[] = [
   0, 1, 2, 3, 4, 5, 20, 7, 56, 57, 58, 59, 60, 61, 62, 63,
 ];
 
-/** The GORILLA.BAS SetScreen remap [VS]: attribute -> master colour number. */
+/** The GORILLA.BAS SetScreen remap: attribute -> master colour number. */
 export const GORILLA_PALETTE_REMAP: Readonly<Record<number, number>> = {
   0: 1,
   1: 46,

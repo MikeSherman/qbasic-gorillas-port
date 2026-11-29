@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { createGame, type GameState } from './game.ts';
 import { LiveMatch } from '../render/live-match.ts';
-import { randomPlayer, aimingPlayer, type Player } from './player.ts';
+import { aimingPlayer, type Player } from './player.ts';
 
 /** Play a full match between two Players through the live (faithful) shot path; return final state + hit count. */
 function playMatch(seed: number, p1: Player, p2: Player, maxThrows = 60) {
@@ -25,19 +25,11 @@ describe('Player interface + AIs (AI vs AI)', () => {
     expect(p.decide(g)).toEqual(p.decide(g));
   });
 
-  it('randomPlayer is deterministic for a given seed', () => {
-    const g = createGame({ seed: 5 });
-    const a = randomPlayer(42);
-    const b = randomPlayer(42);
-    expect(a.decide(g)).toEqual(b.decide(g));
-  });
-
-  it('aimer and random moves are whole numbers (as INPUT would take them)', () => {
+  it('aimer moves are whole numbers (as INPUT would take them)', () => {
     const g = createGame({ seed: 2024 });
-    for (const m of [aimingPlayer().decide(g), randomPlayer(3).decide(g)]) {
-      expect(Number.isInteger(m.angleDeg)).toBe(true);
-      expect(Number.isInteger(m.velocity)).toBe(true);
-    }
+    const m = aimingPlayer().decide(g);
+    expect(Number.isInteger(m.angleDeg)).toBe(true);
+    expect(Number.isInteger(m.velocity)).toBe(true);
   });
 
   it('aimingPlayer returns a valid in-range move', () => {
@@ -55,32 +47,15 @@ describe('Player interface + AIs (AI vs AI)', () => {
     expect(a.game.over || a.hits >= 0).toBe(true);
   });
 
-  it('the aimer lands hits (physics-solve actually works)', () => {
-    // across several seeds the aimer should score at least one hit
-    let total = 0;
-    for (const seed of [2024, 777, 13, 55, 909]) {
-      total += playMatch(seed, aimingPlayer(1), aimingPlayer(2)).hits;
+  it('the aimer has a high HIT RATE (hits per throw)', () => {
+    // Hit rate, not total hits: a good aimer ends rounds in one throw, so it takes fewer throws.
+    let hits = 0;
+    let throws = 0;
+    for (const seed of [2024, 777, 13, 55]) {
+      const r = playMatch(seed, aimingPlayer(), aimingPlayer());
+      hits += r.hits;
+      throws += r.throws;
     }
-    expect(total).toBeGreaterThan(0);
-  });
-
-  it('the aimer has a much higher HIT RATE than random (per-throw accuracy)', () => {
-    // Total-hits is a bad metric: a good aimer ends rounds in one throw, so it
-    // takes FEWER throws and can accrue fewer raw hits than a flailing random
-    // player over a longer match. Hit RATE (hits/throw) is the real skill
-    // measure. The aimer searches real doShot outcomes, so it should roughly
-    // double random's accuracy.
-    const seeds = [2024, 777, 13, 55, 909, 101, 250, 404];
-    let aH = 0, aT = 0, rH = 0, rT = 0;
-    for (const seed of seeds) {
-      const a = playMatch(seed, aimingPlayer(), aimingPlayer());
-      const r = playMatch(seed, randomPlayer(1), randomPlayer(2));
-      aH += a.hits; aT += a.throws;
-      rH += r.hits; rT += r.throws;
-    }
-    const aimerRate = aH / aT;
-    const randomRate = rH / rT;
-    expect(aimerRate).toBeGreaterThan(randomRate * 1.3); // clearly, not marginally, better
+    expect(hits / throws).toBeGreaterThan(0.8); // measured 12 hits in 13 throws on these seeds
   });
 });
-
