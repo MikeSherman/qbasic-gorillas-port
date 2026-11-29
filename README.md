@@ -42,7 +42,7 @@ Details and the known deviations are under "How faithful is it?" below.
 
 ## How to play
 
-There is no hosted demo yet. You need Node 22 or newer and npm.
+There is no hosted demo yet. You need Node 22.12 or newer and npm.
 
 ```bash
 npm ci
@@ -117,7 +117,7 @@ Measured against the original compiled with QB64 V2.1 (the "oracle"), not by eye
 
 ## Quick start
 
-Needs Node 22 or newer and npm. No other tools are needed to run the tests or work on `src/`. To run the game, see "How to play".
+Needs Node 22.12 or newer and npm. No other tools are needed to run the tests or work on `src/`. To run the game, see "How to play".
 
 ```bash
 npm ci

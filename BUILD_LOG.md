@@ -476,3 +476,9 @@ The reference screenshots were the colour truth while the port was built by eye,
 
 ### Minor readiness fixes (2026-11-29, issue #173)
 - index.html title is qbasic-gorillas-port (no src/ test pins the old title; docs/reports still quote the old title as history). pages.yml: top-level permissions contents read only, pages write and id-token write on the deploy job (the build job's configure-pages step now runs without pages: write; the workflow is inert, so untested on GitHub). package.json engines node >=22, package-lock.json gained the matching engines line, .nvmrc 22. Dependabot not added (later PR). docs/dos/dosbox-x.mike.conf (122,592 bytes) deleted: git grep found it only in README and docs/dos/dosbox-x-settings.md, no script reads it.
+
+### Dependabot, audit and dependency updates (2026-11-29, issue #175)
+- npm audit before: 12 vulnerabilities (9 moderate, 1 high, 2 critical), all dev-only (`--omit=dev` was already 0). After: 0. In-range updates first (12 -> 6), then vitest 5.1.2 cleared the rest. vite 8.4.0 and plugin-react 6.3.0 followed. All 502 tests and every parity gate stayed green with no fixture or hash change; build passes.
+- vitest 5 failed 6 long synchronous tests on its 5 s default timeout (vitest 2 did not enforce it); fixed with testTimeout 120 s in vite.config.ts, not by editing tests. engines.node raised to >=22.12 to match vite 8 / vitest 5.
+- Skipped: eslint 10 (6 -> 4 errors from the new no-useless-assignment rule in src/sim/play-shot.ts, tools/dos/qbasic-line.mjs, raster-rules.mjs; fixing means touching sim code for lint) and typescript 7 (typescript-eslint throws that it does not support TS 7.0). Dependabot ignores those two majors.
+- Dependabot alerts and security updates enabled with gh api (both 204).

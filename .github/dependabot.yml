@@ -1,0 +1,17 @@
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    ignore:
+      # Left out on purpose, see evidence/compare/fixes-7-deps.md (BUILD_LOG, issue #175):
+      # eslint 10 flags no-useless-assignment in src/sim, typescript 7 is not supported by typescript-eslint.
+      - dependency-name: eslint
+        update-types: ["version-update:semver-major"]
+      - dependency-name: typescript
+        update-types: ["version-update:semver-major"]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
