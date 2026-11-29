@@ -12,6 +12,7 @@ numbers refer to
 ## [Unreleased]
 
 ### Added
+- README first screen (pitch, picture, why it is hard, what it demonstrates, who did what, what is and is not verified), a How to play section, six headless screenshots in `docs/images/` (`npm run readme-shots`), `docs/reports/README.md` (reports index) and a "needs oracle files" column in the npm scripts table (issue #163).
 - `NOTICE` and a README Credits section (Microsoft/IBM, QB64 MIT notice, DOSBox-X, Galleon's SaveImage); credit comments in the QB64-derived files.
 - Provenance wording: the port is a faithful translation of GORILLA.BAS, no longer called clean-room (issue #161).
 - MIT LICENSE (Copyright (c) 2026 Mike Sherman); README, CONTRIBUTING, AGENTS and RESUME now say the port's code is MIT and GORILLA.BAS is not covered.
