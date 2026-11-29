@@ -60,6 +60,6 @@ None. Port and oracle matched on every pixel and event in every capture above.
 
 ## Not covered / limits
 
-- Exponent seeds (`1E+308`) rejected by the parser; velocity overflow (> 32767) throws in the port instead of reproducing the original's runtime error (not tested against the oracle).
+- Exponent seeds (`1E+308`) rejected by the parser; velocity overflow (> 32767) throws in the port as a guard (move files only; GetNum# clears anything above 360, so the original cannot reach it).
 - `timerSeed()` form was verified on 40 readings of QB64's TIMER, not against a DOS QBasic TIMER; the original on DOS also uses 1/18.2 s ticks as SINGLE (not run).
 - Frame hashes (gate) instead of frames are committed, as before.

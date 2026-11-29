@@ -14,7 +14,7 @@ This run is a **credit-soak prototype + research base** for a later guided v2.
 ```bash
 cd C:\Users\email\code\gorillas-port
 npm install
-npm test            # unit tests (the count is printed; 503 on 2026-11-28); see README.md for all scripts
+npm test            # unit tests (the count is printed; 502 on 2026-11-29); see README.md for all scripts
 npm run demo        # headless ASCII demo: seed 2024, 45deg, v55
 npm run demo -- 777 60 70   # custom: seed angle velocity
 npm run check       # typecheck + lint + test (the green gate)
@@ -434,3 +434,7 @@ pm run check on pull requests and pushes to main). README gains the CI badge, li
 - Mike force-pushed a re-signed main: all 118 commits now verify, new main is 356d929. Every commit hash changed; trees, authors and dates are the same. The old-to-new map is [docs/reports/resign-sha-map.tsv](docs/reports/resign-sha-map.tsv) (old full, new full, old short, new short, subject).
 - Every old hash in tracked docs and comments (BUILD_LOG, RESUME, docs/reports, one test comment) was replaced by its new hash, same length. Mike's own PR bodies #102 and #151 were edited the same way. Hex strings that are not in the map (oracle and fixture hashes) were left alone.
 - Old hashes still appear in archived PR pages and in GitHub's own "merged commit" lines. They still point at the old commits. Look them up in the map.
+
+### Velocity above 32767: stale claim removed, dead clampGetNum deleted (2026-11-29)
+- The entries above that say a velocity above 32767 asks again because the original dies with runtime error 6 (UI merge prep) were wrong: GetNum# (GORILLA.BAS 1135) clears any value above 360 on Enter, in the original and the UI alike, so such a velocity cannot be typed. README, ui-merge-prep.md, campaign-3-leftovers.md and overnight-review.md now say so. The check in src/ui/flow.ts and 	oIntegerVelocity's throw stay as unreachable guards with accurate comments.
+- Deleted the dead `clampGetNum` and `GETNUM_MAX` (their only user, GorillaCanvas.tsx, went with the UI merge) and its test; fixed the src/sim/game.ts header. feature-gap-audit.md row 52 notes the 360 check now lives in src/sim/get-num.ts.

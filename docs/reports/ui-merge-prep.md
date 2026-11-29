@@ -23,7 +23,7 @@ Method: read the source flow (lines 226-262 main, 1015-1085 GetInputs, 1190-1345
 | GorillaIntro | V/P prompt block (rows 16,18,19,21) | Same as source. Kept: the brief flash of gorillas being drawn into the view port and cleared (1241-1255) is not drawn; it is gone before the next screen in the original too. |
 | View Intro | Title rows 2,5,7, poses, tunes, Rest timing | Same as source (timing from the PLAY queue under qbasic). |
 | Play | HUD names row 1, score row 23 each turn, Angle:/Velocity: at col 1 / 66 (mode 9: 66; P2 prompt), echo with `_` cursor, erase before the shot | Same as source; board frames compare at 0 px. |
-| Play | Velocity above 32767 | Kept: the original dies with runtime error 6; the page clears the field and asks again (a page cannot crash into a dialog). |
+| Play | Velocity above 360 | Same as the original: GetNum# (source 1135) clears any value above 360 on Enter, so a velocity above 32767 cannot be typed in either. (An earlier version of this row claimed the original dies with error 6; that was wrong.) |
 | Play | AI vs AI echoes the AI's angle and velocity in the prompt | Kept (part of the allowed AI vs AI addition). |
 | Round 2+ | New city, wind, score line, J turn order, RNG carry | Same as source and tested (c_hit_round2, o_names_rounds via ui-frames). |
 | GAME OVER | Names, scores, "Press any key", sparkle | Same as source. |

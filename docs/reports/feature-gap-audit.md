@@ -67,7 +67,7 @@ Status words: **done-verified** = a committed oracle gate or fixture compares it
 | 49 | Restore NumLock, END | 226-230 | n/a | | |
 | 50 | CGA mode (Mode 1) | 332-367, Scl | out of scope | | |
 | 51 | Edge: velocity 0/1 | 1925 | see 37 | | |
-| 52 | Edge: angle > 360 rejected at input; 0..360 accepted, decimals accepted | 1135 | **missing** at the input boundary (HTML input has min 0 max 360 but no enforcement); `step()` treats out-of-range as invalid | `game.ts` comment | no hook. U3 |
+| 52 | Edge: angle > 360 rejected at input; 0..360 accepted, decimals accepted | 1135 | **missing** at the input boundary (HTML input has min 0 max 360 but no enforcement); `step()` treats out-of-range as invalid | `game.ts` comment | no hook. U3. **Later:** the 360 check is implemented in `src/sim/get-num.ts` (used by the UI); this report is historical. |
 | 53 | Edge: banana off the sides/bottom | 1963 | done-verified | see 35 | yes |
 | 54 | Edge: banana off the top | 1973 | done-verified (flies on until it comes back or leaves) | `play-shot.ts` | yes (i_extremes, partly; no frame shows a return from above) |
 | 55 | Edge: invalid intermediate (x in sun box, shot passes through the sun) | 1993 | done-verified | | yes |

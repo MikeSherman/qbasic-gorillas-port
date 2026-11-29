@@ -27,21 +27,14 @@ export function cint(value: number): number {
 /**
  * `Velocity = GetNum#(...)` (source 627): a DOUBLE assigned to an INTEGER. QB64 does that with
  * the x87 `fistp` (qbr_double_to_long, libqb.cpp), round-to-nearest-even, so it is cint().
- * An INTEGER holds -32768..32767; the throw below is only a guard. Unverified: whether QB64 raises
- * an overflow error for this assignment (its fistp returns 0x80000000 on overflow), and GetNum# caps
- * input at 360, so the original cannot reach it.
+ * An INTEGER holds -32768..32767; the throw below is only a guard. GetNum# (source 1135) clears any
+ * value above 360 on Enter, so typed input never gets here; only move files can. Unverified: whether
+ * QB64 raises an overflow error for this assignment (its fistp returns 0x80000000 on overflow).
  */
 export function toIntegerVelocity(value: number): number {
   const n = cint(value);
   if (!(n >= -32768 && n <= 32767)) throw new RangeError(`velocity ${value} overflows an INTEGER`);
   return n;
-}
-
-/** GetNum# (source ~1135) rejects values above 360 and has no minus key: clamp typed angle/velocity to 0..360 (NaN -> 0). */
-// Clamp for the canvas inputs only: the original GetNum# rejects (clears) a value above 360, it does not clamp. Not parity.
-export const GETNUM_MAX = 360;
-export function clampGetNum(value: number): number {
-  return Number.isNaN(value) ? 0 : Math.min(GETNUM_MAX, Math.max(0, value));
 }
 
 /**
