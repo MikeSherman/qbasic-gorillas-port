@@ -132,7 +132,7 @@ path headlessly (no npm script).
 
 ## Verify this release
 
-From 0.2.0, each GitHub release has `qbasic-gorillas-port-<version>.zip` (the built page, `dist/`), a detached GPG signature `qbasic-gorillas-port-<version>.zip.asc`, and a build-provenance attestation bundle `qbasic-gorillas-port-<version>.sigstore.json`. 0.1.0 predates this and has none of them. Check the zip either way:
+From 0.2.0, each GitHub release has `qbasic-gorillas-port-<version>.zip` (the built page, `dist/`), a detached GPG signature `qbasic-gorillas-port-<version>.zip.asc`, and a build-provenance attestation bundle `qbasic-gorillas-port-<version>.sigstore.json`. 0.1.0 predates the release workflow; its zip, signature and bundle were added afterwards (the zip is built from the 0.1.0 tag, but its attestation names the workflow run on `main`, not the tag). Check the zip either way. Download the assets with `gh release download <version> -R MikeSherman/qbasic-gorillas-port -p "qbasic-gorillas-port-<version>.zip*"` into an empty folder. Do not use the browser's "Source code (zip)" link: it has the same file name but is a different, larger file and fails both checks.
 
 ```bash
 # GPG signature, made by hand by the maintainer

@@ -119,7 +119,7 @@ older agent-written commits have no trailer.
    gh release upload X.Y.Z qbasic-gorillas-port-X.Y.Z.zip.asc -R MikeSherman/qbasic-gorillas-port
    ```
 
-5. Check both Verify commands from the README against the draft's files, then publish the draft. Publishing runs `pages.yml`, which deploys the tagged version to the demo.
+5. Check both Verify commands from the README against the draft's files, then publish the draft. Download with `gh release download X.Y.Z -R MikeSherman/qbasic-gorillas-port -p "qbasic-gorillas-port-X.Y.Z.zip*"` into an empty folder, not the browser's "Source code (zip)", which has the same file name but a different file and gives a BAD signature. Publishing runs `pages.yml`, which deploys the tagged version to the demo.
 
 For a release that already exists and is published, run the workflow by hand with the `tag` input (Actions, Release, Run workflow). It builds that tag and uploads the zip and the bundle to the release; sign and upload the `.asc` as in step 4.
 
