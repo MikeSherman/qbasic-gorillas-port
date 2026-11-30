@@ -12,6 +12,7 @@ numbers refer to
 ## [Unreleased]
 
 ### Added
+- OpenSSF Best Practices badge (passing, bestpractices.dev project 17313) in the README.
 - `.github/workflows/scorecard.yml` (OpenSSF Scorecard, results to code scanning and the public Scorecard API), `.github/workflows/psscriptanalyzer.yml` and `PSScriptAnalyzerSettings.psd1` (lint of `tools/**/*.ps1`), and a Scorecard badge in the README.
 - README gameplay GIF (`docs/images/gameplay.gif`), built by `src/demo/gif-frames.ts` and `tools/make-readme-gif.ps1` with an external ffmpeg (not a dependency).
 
@@ -37,6 +38,7 @@ numbers refer to
   deviation (#150).
 
 ### Added
+- OpenSSF Best Practices badge (passing, bestpractices.dev project 17313) in the README.
 - CI now runs `npm run build` after `npm run check`. New `.github/workflows/pages.yml` builds with Vite (base `/qbasic-gorillas-port/`, set only in that workflow) and deploys to GitHub Pages; it is `workflow_dispatch` only, so it does nothing until Pages is enabled and the workflow is run by hand (issue #171).
 - docs/how-it-was-built.md (an account of the method, the oracle edits, the gates, the campaigns, the independent reviewers, signing and what is not verified) and ARCHITECTURE.md (layers, target setting, data flow, tools and gates; the README's UI internals list moved into it), linked from the README and the reports index (issue #169). Docs only.
 - README TL;DR, UI section folded into How to play, Quick start shrunk (issue #167): a four-bullet summary under the title, one description of keys and target, the dropped UI facts kept as a UI internals list, README line 16 reworded, and 9 broken UTF-8 sequences in BUILD_LOG.md repaired (none elsewhere in tracked text files). Docs only.
