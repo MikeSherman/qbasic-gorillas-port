@@ -106,6 +106,23 @@ message body, naming the tool, for example `Assisted-by: Kiro Crew (agent sessio
 name, not a person. Human-only commits need no trailer. Existing history is not rewritten, so
 older agent-written commits have no trailer.
 
+## Cutting a release (maintainer)
+
+1. Stamp `CHANGELOG.md` (`[Unreleased]` becomes `[X.Y.Z] - date`, fresh empty `[Unreleased]`, update the compare links) in a normal signed PR and merge it.
+2. Make a signed bare tag on the merge commit and push it by name: `git tag -s X.Y.Z -u 4CB884C4E7AF3B14`, `git tag -v X.Y.Z`, `git push origin X.Y.Z`. No `v` prefix.
+3. `.github/workflows/release.yml` runs on the tag: `npm ci`, `npm run check`, `npm run build`, zips `dist/` as `qbasic-gorillas-port-X.Y.Z.zip`, attests it, and creates a **draft** release with the zip and `qbasic-gorillas-port-X.Y.Z.sigstore.json`. Short notes come from the CHANGELOG section.
+4. Sign the zip locally and add the signature to the draft. `gpg` must be the Gpg4win one (`C:\Program Files (x86)\GnuPG\bin\gpg.exe`), primed from Windows PowerShell with `echo test | & "C:\Program Files (x86)\GnuPG\bin\gpg.exe" --clearsign`, not the UCRT64 copy:
+
+   ```powershell
+   gh release download X.Y.Z -R MikeSherman/qbasic-gorillas-port -p "*.zip"
+   gpg --armor --detach-sign --local-user 4CB884C4E7AF3B14 qbasic-gorillas-port-X.Y.Z.zip
+   gh release upload X.Y.Z qbasic-gorillas-port-X.Y.Z.zip.asc -R MikeSherman/qbasic-gorillas-port
+   ```
+
+5. Check both Verify commands from the README against the draft's files, then publish the draft. Publishing runs `pages.yml`, which deploys the tagged version to the demo.
+
+The private key is never put in CI. The workflow cannot sign with GPG, which is why the `.asc` is a manual step.
+
 ## Code style
 
 TypeScript, 2-space indent, LF. `.editorconfig` has the details; ESLint (`npm run lint`) is

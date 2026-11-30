@@ -1,7 +1,10 @@
 name: Pages
 
-# Run by hand (Actions tab) to publish main. Pages source: GitHub Actions.
+# Runs when a release is published (the hosted demo is then the tagged version), or by hand
+# (Actions tab) to publish the chosen ref. Pages source: GitHub Actions.
 on:
+  release:
+    types: [published]
   workflow_dispatch:
 
 permissions:

@@ -12,6 +12,7 @@ numbers refer to
 ## [Unreleased]
 
 ### Added
+- `.github/workflows/release.yml`: a bare semver tag builds, zips `dist/`, attests the zip (build provenance, `.sigstore.json` bundle) and creates a draft release; the maintainer adds the `.asc` signature and publishes. README gets "Verify this release", CONTRIBUTING gets "Cutting a release" (issue #207).
 - Page metadata in `index.html` (description, Open Graph, `twitter:card`, a `noscript` line) and an `aria-label` on the game canvas. Nothing extra is drawn with JavaScript on (issue #205).
 - `docs/stability.md`: what 1.x promises and what it does not, and how a break is handled. `SECURITY.md` now says the latest release and `main` get fixes, older 0.x releases do not, and links to it (issue #203).
 - OpenSSF Best Practices badge (passing, bestpractices.dev project 17313) in the README.
@@ -19,6 +20,7 @@ numbers refer to
 - README gameplay GIF (`docs/images/gameplay.gif`), built by `src/demo/gif-frames.ts` and `tools/make-readme-gif.ps1` with an external ffmpeg (not a dependency).
 
 ### Changed
+- `pages.yml` also runs when a release is published, so the hosted demo is the tagged version (issue #207).
 - `@types/node` is `^22.20.7` (was `^26.6.6`) to match the `engines` floor of Node 22.12 (issue #205).
 - GitHub Actions in `ci.yml` and `pages.yml` are pinned to full commit SHAs with the version as a trailing comment (OpenSSF Scorecard Pinned-Dependencies); Dependabot keeps them current.
 - `tools/oracle/verify.ps1` writes its failure line with `Write-Output`, and `tools/oracle/run-endless.ps1` no longer has an empty `catch` (PSScriptAnalyzer findings).
