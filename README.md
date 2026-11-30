@@ -39,7 +39,7 @@ The two original runtimes also disagree with each other: QB64 and real QBasic 1.
 | Real-QBasic banana arithmetic, TIMER seeds, RNG | yes, against committed numeric fixtures | re-running the probes |
 | UI text screens and page frames | the `src/ui` tests only | the 0 px comparison with real QBasic's text memory (55 frames) |
 | Whole-game campaigns (159 and 486 games) | no, only the summary tables in `docs/campaigns/` | all of it |
-| Sound heard on the page, page pacing in a browser | no | Mike played full games in a browser with sound on and says it sounds fine; by ear on his machine, not measured |
+| Sound heard on the page, page pacing in a browser | no | Mike played full games in a browser with sound on and says it sounds fine; by ear on his machine, not measured. On 2026-11-30 he also played the hosted demo by hand under `?target=qbasic` and `?target=qb64`; a play-through, not a measured comparison |
 
 Measured results and the known deviations are in [docs/fidelity-and-status.md](docs/fidelity-and-status.md).
 

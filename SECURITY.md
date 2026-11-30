@@ -23,5 +23,11 @@ untrusted input, and secrets or private files committed by mistake.
 
 ## Supported versions
 
-Only the current `main` branch is supported. The project is unversioned apart from the
-`0.1.0` in `package.json`.
+| Version | Supported |
+|---|---|
+| `main` (unreleased changes after 0.1.0) | yes |
+| `0.1.0` (first release, signed tag `0.1.0`, 2026-11-29) | yes, it is the latest release |
+
+Fixes land on `main` first. Until there is a second release, 0.1.0 and `main` are the only
+versions; there are no older ones to back-port to. Release history is in
+[`CHANGELOG.md`](CHANGELOG.md).
