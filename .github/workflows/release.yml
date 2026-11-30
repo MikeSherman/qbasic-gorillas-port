@@ -8,11 +8,20 @@ on:
   push:
     tags:
       - '[0-9]+.[0-9]+.[0-9]+'
+  # By hand, for a release that already exists and is published (0.1.0 predates
+  # this workflow): builds the existing tag and uploads the zip and the bundle to
+  # that release. It never creates a release and never touches the tag.
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing bare semver tag whose published release gets the files (for example 0.1.0)
+        required: true
+        type: string
 
 permissions: read-all
 
 concurrency:
-  group: release-${{ github.ref_name }}
+  group: release-${{ inputs.tag || github.ref_name }}
   cancel-in-progress: false
 
 jobs:
@@ -24,11 +33,24 @@ jobs:
       id-token: write # sigstore signing for the attestation
       attestations: write # store the attestation
     env:
-      TAG: ${{ github.ref_name }}
+      TAG: ${{ inputs.tag || github.ref_name }}
       GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
     steps:
+      - name: Check the tag name
+        run: |
+          set -euo pipefail
+          [[ "${TAG}" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "not a bare semver tag: ${TAG}"; exit 1; }
+      - name: Check the release exists and is published
+        if: github.event_name == 'workflow_dispatch'
+        run: |
+          set -euo pipefail
+          draft=$(gh release view "${TAG}" --json isDraft --jq .isDraft)
+          [ "${draft}" = false ] || { echo "release ${TAG} is a draft"; exit 1; }
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          # Push: the tag that triggered the run. Dispatch: the named tag, never a branch.
+          ref: ${{ github.event_name == 'workflow_dispatch' && format('refs/tags/{0}', inputs.tag) || github.ref }}
           persist-credentials: false
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
@@ -59,6 +81,7 @@ jobs:
           cp "${BUNDLE_PATH}" "qbasic-gorillas-port-${TAG}.sigstore.json"
 
       - name: Write release notes
+        if: github.event_name == 'push'
         run: |
           set -euo pipefail
           {
@@ -87,6 +110,7 @@ jobs:
           } > release-notes.md
 
       - name: Create the draft release
+        if: github.event_name == 'push'
         run: |
           set -euo pipefail
           gh release create "${TAG}" \
@@ -94,3 +118,11 @@ jobs:
             --draft --verify-tag \
             --title "${TAG}" \
             --notes-file release-notes.md
+
+      - name: Upload to the existing release
+        if: github.event_name == 'workflow_dispatch'
+        run: |
+          set -euo pipefail
+          draft=$(gh release view "${TAG}" --json isDraft --jq .isDraft)
+          [ "${draft}" = false ] || { echo "release ${TAG} is a draft"; exit 1; }
+          gh release upload "${TAG}" "${ZIP}" "qbasic-gorillas-port-${TAG}.sigstore.json" --clobber

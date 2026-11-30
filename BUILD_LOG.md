@@ -547,3 +547,6 @@ The reference screenshots were the colour truth while the port was built by eye,
 
 ### Release 0.2.0 (2026-11-30, issue #209)
 - CHANGELOG [Unreleased] stamped as [0.2.0] - 2026-11-30 with a fresh empty [Unreleased] and compare links; package.json and lockfile 0.1.0 -> 0.2.0; SECURITY.md supported versions now 0.2.0 and main (0.1.0 no longer supported). The signed tag and draft release (first run of release.yml) follow the merge; results go in the local evidence/compare/release-0.2.0.md. README unchanged (its Verify section already says from 0.2.0). Full check run once before the PR.
+
+### Release workflow: dispatch for an existing release (2026-11-30, issue #211)
+- release.yml gets workflow_dispatch with a required tag input: validates the name, requires the release to exist and not be a draft, checks out refs/tags/<tag>, runs check and build, zips, attests, and runs gh release upload --clobber. Release-notes and draft-creation steps run only on push. Checked: YAML parses (js-yaml), diff read. Not run: actionlint (Docker was down), and the dispatch itself (not to be run until the PR is merged). The attestation names main's workflow run, not the tag ref.

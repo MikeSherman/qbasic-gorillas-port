@@ -121,6 +121,8 @@ older agent-written commits have no trailer.
 
 5. Check both Verify commands from the README against the draft's files, then publish the draft. Publishing runs `pages.yml`, which deploys the tagged version to the demo.
 
+For a release that already exists and is published, run the workflow by hand with the `tag` input (Actions, Release, Run workflow). It builds that tag and uploads the zip and the bundle to the release; sign and upload the `.asc` as in step 4.
+
 The private key is never put in CI. The workflow cannot sign with GPG, which is why the `.asc` is a manual step.
 
 ## Code style
