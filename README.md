@@ -130,6 +130,21 @@ On Windows PowerShell, use `npm.cmd` instead of `npm` when passing flags after `
 `npx tsx src/demo/live-frames.ts [seed] [out dir]` renders PNGs of the live canvas
 path headlessly (no npm script).
 
+## Verify this release
+
+From 0.2.0, each GitHub release has `qbasic-gorillas-port-<version>.zip` (the built page, `dist/`), a detached GPG signature `qbasic-gorillas-port-<version>.zip.asc`, and a build-provenance attestation bundle `qbasic-gorillas-port-<version>.sigstore.json`. 0.1.0 predates this and has none of them. Check the zip either way:
+
+```bash
+# GPG signature, made by hand by the maintainer
+curl -sL https://github.com/MikeSherman.gpg | gpg --import
+gpg --verify qbasic-gorillas-port-<version>.zip.asc qbasic-gorillas-port-<version>.zip
+
+# Build attestation: proves the zip was built by this repo's release workflow from the tag
+gh attestation verify qbasic-gorillas-port-<version>.zip -R MikeSherman/qbasic-gorillas-port
+```
+
+The signing key fingerprint is `4CB884C4E7AF3B14` (public key: https://github.com/MikeSherman.gpg). `gpg --verify` should say `Good signature` and show that key. The zip is built with the default Vite base, so serve it from a site root. The hosted demo is built separately with base `/qbasic-gorillas-port/` and redeploys when a release is published.
+
 ## Project layout
 
 How the layers fit together, the data flow and the gates: [ARCHITECTURE.md](ARCHITECTURE.md). How the port was built and checked, and what is not verified: [docs/how-it-was-built.md](docs/how-it-was-built.md).

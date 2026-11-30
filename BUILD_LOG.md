@@ -541,3 +541,6 @@ The reference screenshots were the colour truth while the port was built by eye,
 ### Page metadata and @types/node (2026-11-30, issue #205)
 - index.html gets a meta description, Open Graph tags (og:image is docs/images/02-starring.png on raw.githubusercontent.com, main; HEAD returned 200), twitter:card summary_large_image and a noscript line. The canvas in src/ui/OriginalUi.tsx gets role=img and aria-label. None of it draws with JS on. @types/node moved from ^26.6.6 to ^22.20.7 to match the engines floor (>=22.12). npm run check (46 files, 474 tests) and npm run build passed; no fixture or hash changed.
 
+
+### Release workflow (2026-11-30, issue #207)
+- Added .github/workflows/release.yml: tag push (bare semver) -> npm ci, check, build -> zip dist/ -> actions/attest-build-provenance (v4.2.2, pinned by SHA 4d101475) -> bundle copied to qbasic-gorillas-port-<tag>.sigstore.json -> gh release create --draft --verify-tag with short notes (first 8 CHANGELOG bullets, link, Verify). Top-level permissions read-all; only the release job has contents, id-token and attestations write. pages.yml also runs on release published. README Verify section and CONTRIBUTING maintainer steps added. Dependabot's github-actions entry (directory /) already covers the new file. Not run: the workflow itself (no tag pushed, no release made); the 0.2.0 rehearsal is the first run.

@@ -1,0 +1,96 @@
+name: Release
+
+# Push a bare semver tag (for example 0.2.0, no "v") to build a DRAFT release:
+# the dist/ zip plus a build-provenance attestation bundle. Mike signs the zip
+# locally (.asc) and publishes the draft by hand; publishing triggers pages.yml.
+# See CONTRIBUTING.md, "Cutting a release".
+on:
+  push:
+    tags:
+      - '[0-9]+.[0-9]+.[0-9]+'
+
+permissions: read-all
+
+concurrency:
+  group: release-${{ github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write # create the draft release and upload assets
+      id-token: write # sigstore signing for the attestation
+      attestations: write # store the attestation
+    env:
+      TAG: ${{ github.ref_name }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+      - run: npm run build
+
+      - name: Zip dist/
+        run: |
+          set -euo pipefail
+          zip_name="qbasic-gorillas-port-${TAG}.zip"
+          (cd dist && zip -r -X "../${zip_name}" .)
+          echo "ZIP=${zip_name}" >> "$GITHUB_ENV"
+
+      - name: Attest build provenance
+        id: attest
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: ${{ env.ZIP }}
+
+      - name: Name the attestation bundle
+        env:
+          BUNDLE_PATH: ${{ steps.attest.outputs.bundle-path }}
+        run: |
+          set -euo pipefail
+          cp "${BUNDLE_PATH}" "qbasic-gorillas-port-${TAG}.sigstore.json"
+
+      - name: Write release notes
+        run: |
+          set -euo pipefail
+          {
+            # Short summary: the first 8 bullets of this version's CHANGELOG
+            # section, each cut to 160 characters.
+            echo "## What changed"
+            echo
+            awk -v tag="${TAG}" '
+              index($0, "## [" tag "]") == 1 { on = 1; next }
+              on && /^## / { exit }
+              on && /^- / { n++; if (n <= 8) print substr($0, 1, 160) }
+            ' CHANGELOG.md
+            echo
+            echo "Full list: [CHANGELOG.md](https://github.com/${GITHUB_REPOSITORY}/blob/${TAG}/CHANGELOG.md)."
+            echo
+            echo "## Verify"
+            echo
+            echo "Download the zip, then check it one or both ways."
+            echo
+            echo '```'
+            echo "gpg --verify qbasic-gorillas-port-${TAG}.zip.asc qbasic-gorillas-port-${TAG}.zip"
+            echo "gh attestation verify qbasic-gorillas-port-${TAG}.zip -R ${GITHUB_REPOSITORY}"
+            echo '```'
+            echo
+            echo "The signing key is 4CB884C4E7AF3B14 (https://github.com/MikeSherman.gpg). Details: [README, Verify this release](https://github.com/${GITHUB_REPOSITORY}#verify-this-release)."
+          } > release-notes.md
+
+      - name: Create the draft release
+        run: |
+          set -euo pipefail
+          gh release create "${TAG}" \
+            "${ZIP}" "qbasic-gorillas-port-${TAG}.sigstore.json" \
+            --draft --verify-tag \
+            --title "${TAG}" \
+            --notes-file release-notes.md
