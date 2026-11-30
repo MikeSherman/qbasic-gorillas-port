@@ -544,3 +544,6 @@ The reference screenshots were the colour truth while the port was built by eye,
 
 ### Release workflow (2026-11-30, issue #207)
 - Added .github/workflows/release.yml: tag push (bare semver) -> npm ci, check, build -> zip dist/ -> actions/attest-build-provenance (v4.2.2, pinned by SHA 4d101475) -> bundle copied to qbasic-gorillas-port-<tag>.sigstore.json -> gh release create --draft --verify-tag with short notes (first 8 CHANGELOG bullets, link, Verify). Top-level permissions read-all; only the release job has contents, id-token and attestations write. pages.yml also runs on release published. README Verify section and CONTRIBUTING maintainer steps added. Dependabot's github-actions entry (directory /) already covers the new file. Not run: the workflow itself (no tag pushed, no release made); the 0.2.0 rehearsal is the first run.
+
+### Release 0.2.0 (2026-11-30, issue #209)
+- CHANGELOG [Unreleased] stamped as [0.2.0] - 2026-11-30 with a fresh empty [Unreleased] and compare links; package.json and lockfile 0.1.0 -> 0.2.0; SECURITY.md supported versions now 0.2.0 and main (0.1.0 no longer supported). The signed tag and draft release (first run of release.yml) follow the merge; results go in the local evidence/compare/release-0.2.0.md. README unchanged (its Verify section already says from 0.2.0). Full check run once before the PR.

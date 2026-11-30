@@ -11,6 +11,10 @@ numbers refer to
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-11-30
+
+First release made with the release workflow: signed tag, zip of the built page, build-provenance attestation, and a GPG signature added by the maintainer (issue #209).
+
 ### Added
 - `.github/workflows/release.yml`: a bare semver tag builds, zips `dist/`, attests the zip (build provenance, `.sigstore.json` bundle) and creates a draft release; the maintainer adds the `.asc` signature and publishes. README gets "Verify this release", CONTRIBUTING gets "Cutting a release" (issue #207).
 - Page metadata in `index.html` (description, Open Graph, `twitter:card`, a `noscript` line) and an `aria-label` on the game canvas. Nothing extra is drawn with JavaScript on (issue #205).
@@ -92,5 +96,6 @@ numbers refer to
 - CGA mode is out of scope; the target is EGA `SCREEN 9`, 640x350.
 - `GORILLA.BAS` is Microsoft's and is not in this repository.
 
-[Unreleased]: https://github.com/MikeSherman/qbasic-gorillas-port/compare/0.1.0...main
+[Unreleased]: https://github.com/MikeSherman/qbasic-gorillas-port/compare/0.2.0...main
+[0.2.0]: https://github.com/MikeSherman/qbasic-gorillas-port/compare/0.1.0...0.2.0
 [0.1.0]: https://github.com/MikeSherman/qbasic-gorillas-port/releases/tag/0.1.0
