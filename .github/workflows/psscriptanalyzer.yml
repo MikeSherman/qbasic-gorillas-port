@@ -1,0 +1,36 @@
+name: PSScriptAnalyzer
+
+# Lints tools/**/*.ps1 with PSScriptAnalyzerSettings.psd1 and uploads the findings to code scanning.
+on:
+  pull_request:
+    paths: ['tools/**/*.ps1', 'PSScriptAnalyzerSettings.psd1', '.github/workflows/psscriptanalyzer.yml']
+  push:
+    branches: [main]
+    paths: ['tools/**/*.ps1', 'PSScriptAnalyzerSettings.psd1', '.github/workflows/psscriptanalyzer.yml']
+  schedule:
+    - cron: '41 5 * * 1'
+  workflow_dispatch:
+
+permissions: read-all
+
+jobs:
+  analyze:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      security-events: write # upload SARIF to code scanning
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: microsoft/psscriptanalyzer-action@6b2948b1944407914a58661c49941824d149734f # v1.1
+        with:
+          path: ./tools
+          recurse: true
+          settings: ./PSScriptAnalyzerSettings.psd1
+          output: psscriptanalyzer.sarif
+      - uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        with:
+          sarif_file: psscriptanalyzer.sarif

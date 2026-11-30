@@ -525,3 +525,7 @@ The reference screenshots were the colour truth while the port was built by eye,
 
 ### README layout (2026-11-29, issue #195)
 - The gameplay GIF and its italic description moved to the top, directly under the intro line, and the GorillaIntro image ( 2-starring.png) moved into the screenshot grid as the second image (it was not in the grid before, so the grid now holds six and nothing was dropped). The GIF appears once. No code or image changed.
+
+### Scorecard and PSScriptAnalyzer (2026-11-29, local branch ci/scorecard-psscriptanalyzer, not pushed)
+- Baseline OpenSSF Scorecard 5.7.0 run against the public repo: 5.6 of 10. Weak checks: Pinned-Dependencies 2, SAST 1, Fuzzing 0, Branch-Protection 0, Code-Review 0, CII-Best-Practices 0, Maintained 0 (repo under 90 days old), Contributors 3. Token-Permissions was already 10.
+- Changes: every action in ci.yml and pages.yml pinned to a commit SHA; new scorecard.yml and psscriptanalyzer.yml (both permissions: read-all at the top, write scopes on the job only); PSScriptAnalyzerSettings.psd1 excludes five style-only rules with reasons; two real findings fixed in 	ools/oracle. The detailed report is evidence/compare/scorecard-prep.md (local only).
