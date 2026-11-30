@@ -27,9 +27,10 @@ The latest release and `main` get fixes. Older 0.x releases do not. This section
 
 | Version | Supported |
 |---|---|
-| `main` (unreleased changes after 0.1.0) | yes |
-| `0.1.0` (first release, signed tag `0.1.0`, 2026-11-29) | yes, it is the latest release |
+| `main` (unreleased changes after 0.2.0) | yes |
+| `0.2.0` (signed tag `0.2.0`, 2026-11-30) | yes, it is the latest release |
+| `0.1.0` (first release, signed tag `0.1.0`, 2026-11-29) | no, upgrade to 0.2.0 |
 
-Fixes land on `main` first. Until there is a second release, 0.1.0 and `main` are the only
-versions; there are no older ones to back-port to. Release history is in
+Fixes land on `main` first and go into the next release. Older 0.x releases are not
+back-ported. Release history is in
 [`CHANGELOG.md`](CHANGELOG.md).
