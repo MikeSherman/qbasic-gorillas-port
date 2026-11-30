@@ -11,6 +11,9 @@ numbers refer to
 
 ## [Unreleased]
 
+### Changed
+- `release.yml` also has a manual `workflow_dispatch` trigger with a required `tag` input. It builds that existing tag and uploads the zip and the `.sigstore.json` bundle to its published (non-draft) release with `--clobber`; it never creates a release and never moves a tag. The tag-push path is unchanged. Meant for 0.1.0, which predates the workflow (issue #211).
+
 ## [0.2.0] - 2026-11-30
 
 First release made with the release workflow: signed tag, zip of the built page, build-provenance attestation, and a GPG signature added by the maintainer (issue #209).
