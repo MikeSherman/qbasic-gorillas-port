@@ -98,6 +98,8 @@ export function OriginalUi() {
     >
       <canvas
         ref={canvasRef}
+        role="img"
+        aria-label="QBasic Gorillas game screen"
         width={640}
         height={350}
         style={{ width: 'min(100vw, calc(100vh * 640 / 350))', aspectRatio: '640 / 350', imageRendering: 'pixelated', background: '#000' }}
