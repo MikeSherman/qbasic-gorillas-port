@@ -2,6 +2,7 @@
 
 [![CI](https://github.com/MikeSherman/qbasic-gorillas-port/actions/workflows/ci.yml/badge.svg)](https://github.com/MikeSherman/qbasic-gorillas-port/actions/workflows/ci.yml)
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/MikeSherman/qbasic-gorillas-port/badge)](https://scorecard.dev/viewer/?uri=github.com/MikeSherman/qbasic-gorillas-port)
+[![OpenSSF Best Practices](https://www.bestpractices.dev/projects/17313/badge)](https://www.bestpractices.dev/projects/17313)
 
 [Architecture](ARCHITECTURE.md) | [How it was built](docs/how-it-was-built.md) | [Contributing](CONTRIBUTING.md) | [Project history](docs/project-history.md)
 
