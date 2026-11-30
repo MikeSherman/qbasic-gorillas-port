@@ -10,7 +10,8 @@ the original compiled by QB64 and real QBasic 1.1 under DOSBox-X. A faithful tra
 committed. (The "credit-soak prototype" description of the first plan was removed on 2026-11-29, issue #183; the project is a finished port.)
 
 ## State (2026-11-29; run `git log origin/main --oneline -15` for the exact head, no sha is pinned here)
-- Stability promise (issue #203, PR open for Mike's review): `docs/stability.md` says what 1.x promises and does not; `SECURITY.md` says the latest release and `main` get fixes and is updated at each release.
+- Page metadata (issue #205): `index.html` has a description, Open Graph and Twitter card tags and a noscript line; the canvas has an aria-label; `@types/node` is `^22` to match the Node floor. Nothing is drawn with JS on. Next in the v1 list: the release workflow PR.
+- Stability promise (issue #203, merged as PR #204): `docs/stability.md` says what 1.x promises and does not; `SECURITY.md` says the latest release and `main` get fixes and is updated at each release.
 - Release 0.1.0 (issue #189): CHANGELOG stamped 2026-11-29; the signed bare tag `0.1.0` and the GitHub release are made after the release PR merges (see `git tag -l` and the Releases page for the result).
 - Pre-public fixes (issues #183 and #184, review in the local `evidence/compare/pre-public-review.md`): PR A (docs and provenance) and PR B (code tidy) are merged. PR B deleted the `step()` engine in `src/sim/game.ts`, `trajectory.ts` and the demos `npm run demo`, `match` and `ai-match`; moved `eslint.config.js` to the flat `defineConfig` form; added `tsconfig.tools.json` so `npm run typecheck` also covers `tools/**/*.ts` and `vite.config.ts`; stripped PR and issue numbers from code comments; filled in package.json metadata; set the page title to "QBasic Gorillas port" and added `public/favicon.svg`.
 

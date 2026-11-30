@@ -537,3 +537,7 @@ The reference screenshots were the colour truth while the port was built by eye,
 
 ### Stability promise (2026-11-30, issue #203)
 - Added docs/stability.md (what 1.x promises: same frames and results for a given target, seed and input; the ?target option and README keys; the page draws only what the original draws plus AI vs AI; npm ci, check, build, dev on the Node floor in package.json; signed tags and release files from 0.2.0. Not promised: src/ as a library, the Windows-only tools, touch, CGA, sound beyond checking by ear. A break means a major version and a changelog entry). SECURITY.md supported-versions rule reworded and linked to it. README (header link and docs list), CHANGELOG, docs/reports/README.md and RESUME updated. Based on the draft in the local evidence/compare/v1-readiness-review.md. Docs only, no src change; the wording is for Mike to review. Test counts unchanged (not re-run: docs only).
+
+### Page metadata and @types/node (2026-11-30, issue #205)
+- index.html gets a meta description, Open Graph tags (og:image is docs/images/02-starring.png on raw.githubusercontent.com, main; HEAD returned 200), twitter:card summary_large_image and a noscript line. The canvas in src/ui/OriginalUi.tsx gets role=img and aria-label. None of it draws with JS on. @types/node moved from ^26.6.6 to ^22.20.7 to match the engines floor (>=22.12). npm run check (46 files, 474 tests) and npm run build passed; no fixture or hash changed.
+
