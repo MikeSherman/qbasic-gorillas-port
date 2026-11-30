@@ -23,6 +23,8 @@ untrusted input, and secrets or private files committed by mistake.
 
 ## Supported versions
 
+The latest release and `main` get fixes. Older 0.x releases do not. This section is updated at each release. What 1.x promises, and what it does not, is in [docs/stability.md](docs/stability.md).
+
 | Version | Supported |
 |---|---|
 | `main` (unreleased changes after 0.1.0) | yes |

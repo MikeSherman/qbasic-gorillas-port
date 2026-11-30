@@ -12,6 +12,7 @@ numbers refer to
 ## [Unreleased]
 
 ### Added
+- `docs/stability.md`: what 1.x promises and what it does not, and how a break is handled. `SECURITY.md` now says the latest release and `main` get fixes, older 0.x releases do not, and links to it (issue #203).
 - OpenSSF Best Practices badge (passing, bestpractices.dev project 17313) in the README.
 - `.github/workflows/scorecard.yml` (OpenSSF Scorecard, results to code scanning and the public Scorecard API), `.github/workflows/psscriptanalyzer.yml` and `PSScriptAnalyzerSettings.psd1` (lint of `tools/**/*.ps1`), and a Scorecard badge in the README.
 - README gameplay GIF (`docs/images/gameplay.gif`), built by `src/demo/gif-frames.ts` and `tools/make-readme-gif.ps1` with an external ffmpeg (not a dependency).

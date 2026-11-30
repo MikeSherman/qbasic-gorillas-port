@@ -4,7 +4,7 @@
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/MikeSherman/qbasic-gorillas-port/badge)](https://scorecard.dev/viewer/?uri=github.com/MikeSherman/qbasic-gorillas-port)
 [![OpenSSF Best Practices](https://www.bestpractices.dev/projects/17313/badge)](https://www.bestpractices.dev/projects/17313)
 
-[Architecture](ARCHITECTURE.md) | [How it was built](docs/how-it-was-built.md) | [Contributing](CONTRIBUTING.md) | [Project history](docs/project-history.md)
+[Architecture](ARCHITECTURE.md) | [How it was built](docs/how-it-was-built.md) | [Contributing](CONTRIBUTING.md) | [Project history](docs/project-history.md) | [Stability](docs/stability.md)
 
 ## TL;DR
 
@@ -152,6 +152,7 @@ How the layers fit together, the data flow and the gates: [ARCHITECTURE.md](ARCH
 - `docs/`: `docs/reports/` (committed copies of the reports a resumer needs), `docs/campaigns/`, `docs/dos/` (DOSBox-X record). `.github/`: CI, issue and PR templates. `LICENSE`: MIT.
 - `evidence/` (gitignored): oracle captures, port snapshots, and `evidence/compare/*.md`
   reports of each comparison.
+- Stability ([docs/stability.md](docs/stability.md)): what 1.x promises (frames and results for a given target, seed and input; the URL option and keys; the npm commands) and what it does not (`src/` as a library, the Windows-only tools, touch, CGA, sound beyond checking by ear).
 - Project history ([docs/project-history.md](docs/project-history.md)): `BUILD_LOG.md` (dated record of what was built, with issue and PR links), `RESUME.md` (rules and how a new agent session picks the work up) and the reports index.
 
 ### UI internals
