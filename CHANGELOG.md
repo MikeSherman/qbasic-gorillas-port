@@ -19,6 +19,7 @@ numbers refer to
 - GitHub Actions in `ci.yml` and `pages.yml` are pinned to full commit SHAs with the version as a trailing comment (OpenSSF Scorecard Pinned-Dependencies); Dependabot keeps them current.
 - `tools/oracle/verify.ps1` writes its failure line with `Write-Output`, and `tools/oracle/run-endless.ps1` no longer has an empty `catch` (PSScriptAnalyzer findings).
 - README links to the hosted demo (GitHub Pages) first; docs no longer say Pages is off (issue #191).
+- `SECURITY.md` lists the supported versions (0.1.0 and `main`) instead of calling the project unversioned. Docs now record that Mike Sherman played the hosted demo by hand under `?target=qbasic` and `?target=qb64` on 2026-11-30 (not a measured comparison) (issue #199).
 
 ## [0.1.0] - 2026-11-29
 

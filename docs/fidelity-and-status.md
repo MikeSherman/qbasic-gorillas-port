@@ -12,8 +12,10 @@ Measured against the original compiled with QB64 V2.1 (the "oracle"), not by eye
   See `docs/reports/midgame-compare.md`.
 - **Live game:** the canvas plays throws through the same verified `doShot` path
   (`src/sim/play-shot.ts`) that the mid-game comparison uses, so what you see in the
-  browser is what was compared. The page itself (rAF pacing, keys) has not been
-  checked by a person; an automated Chromium run (Docker) is in section 3 of docs/reports/ui-oracle-test.md.
+  browser is what was compared. The page itself (rAF pacing, keys) has no measured
+  comparison; an automated Chromium run (Docker) is in section 3 of docs/reports/ui-oracle-test.md.
+  Mike Sherman played the hosted demo by hand under `?target=qbasic` and `?target=qb64` on
+  2026-11-30 (a play-through, not a measurement).
 - Committed regression gates: `src/render/oracle-frame-gate.test.ts` (opening frames,
   seeds 2024 and 7, with and without HUD) and `src/demo/midgame-oracle-gate.test.ts`
   (frame hashes of the mid-game matches, each fixture with a capture header).
