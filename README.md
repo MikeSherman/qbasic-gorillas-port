@@ -53,7 +53,7 @@ npm ci
 npm run dev        # http://127.0.0.1:5173
 ```
 
-One canvas and nothing else: no forms, hints or overlays. Everything is typed into the canvas as in the original: the intro, names, points and gravity, angle and velocity (type the angle, press Enter, type the velocity, press Enter), GAME OVER and "Would you like to play again?".
+One canvas and nothing else: no forms, hints or overlays. (The page head carries a description and links to the author and this repo for readers that do not run JavaScript; the `noscript` line links the repo and [how it was built](docs/how-it-was-built.md). None of it is drawn.) Everything is typed into the canvas as in the original: the intro, names, points and gravity, angle and velocity (type the angle, press Enter, type the velocity, press Enter), GAME OVER and "Would you like to play again?".
 
 | Differs from the original | Why |
 |---|---|
