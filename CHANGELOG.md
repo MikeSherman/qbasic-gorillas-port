@@ -12,6 +12,7 @@ numbers refer to
 ## [Unreleased]
 
 ### Changed
+- `index.html` description and `og:description` now say the port is a source-level translation written by AI coding agents in Kiro Crew under Mike Sherman's direction and verified frame by frame against QB64 and real QBasic, with the repo address. The head gets `rel="author"` and `rel="code-repository"` links, and the `noscript` line links the repo and `docs/how-it-was-built.md`. Nothing new is drawn with JavaScript on; `src/ui/index-html.test.ts` checks it (issue #219).
 - README "Verify this release" and CONTRIBUTING say to download release files with `gh release download -p` into an empty folder, not the browser's "Source code (zip)", which has the same file name but fails both checks. README notes that 0.1.0 now has the zip, signature and bundle (issue #213).
 - `release.yml` also has a manual `workflow_dispatch` trigger with a required `tag` input. It builds that existing tag and uploads the zip and the `.sigstore.json` bundle to its published (non-draft) release with `--clobber`; it never creates a release and never moves a tag. The tag-push path is unchanged. Meant for 0.1.0, which predates the workflow (issue #211).
 
