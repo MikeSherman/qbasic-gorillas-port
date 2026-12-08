@@ -95,7 +95,8 @@ run pr pass '' ''
 
 # 2. negative controls on the same build
 SMOKE='smoke (qbasic|qb64)'
-# name ; playwright -g ; an error must match ; no error may match (fields split on ';', regexes may hold '|')
+# name ; playwright -g ; an error must contain ; no error may contain (fields split on ';'; the last two are
+# plain substrings for e2e/report-check.mjs, '|' separates alternatives)
 NEGS=(
   "target;$SMOKE;every flight picture is a ui-frames frame;"
   "first;$SMOKE;every flight picture is a ui-frames frame;"
