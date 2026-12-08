@@ -40,7 +40,8 @@ The two original runtimes also disagree with each other: QB64 and real QBasic 1.
 | Real-QBasic banana arithmetic, TIMER seeds, RNG | yes, against committed numeric fixtures | re-running the probes |
 | UI text screens and page frames | the `src/ui` tests only | the 0 px comparison with real QBasic's text memory (55 frames) |
 | Whole-game campaigns (159 and 486 games) | no, only the summary tables in `docs/campaigns/` | all of it |
-| Sound heard on the page, page pacing in a browser | no | Mike played full games in a browser with sound on and says it sounds fine; by ear on his machine, not measured. On 2026-11-30 he also played the hosted demo by hand under `?target=qbasic` and `?target=qb64`; a play-through, not a measured comparison |
+| The built page in a browser: typed names and one throw paint the same frames as `ui-frames` on both targets, F, Alt+Enter, double-click and M draw nothing, sound starts on the first key with the target's wave | no; `npm run test:browser` in the Playwright Linux image (CI job `browser`, and the Pages build before upload), or `npm run test:browser:local` in Docker | the browser canvas against the QB64 and real-QBasic oracle frames (`npm run test:browser:local` with `evidence/`; never in CI) |
+| Sound heard on the page, page pacing in a browser | no (the browser tests use a fake clock and check the wave type only) | Mike played full games in a browser with sound on and says it sounds fine; by ear on his machine, not measured. On 2026-11-30 he also played the hosted demo by hand under `?target=qbasic` and `?target=qb64`; a play-through, not a measured comparison |
 
 Measured results and the known deviations are in [docs/fidelity-and-status.md](docs/fidelity-and-status.md).
 
@@ -64,7 +65,7 @@ One canvas and nothing else: no forms, hints or overlays. (The page head carries
 
 **Which original.** `?target=qbasic` (default) copies real QBasic 1.1: EGA 8x14 text, QBasic's line and circle drawing, square-wave sound. `?target=qb64` copies QB64: 8x16 text, its own drawing, triangle-wave sound. The target is fixed for the match and has no on-screen control.
 
-**For developers.** The whole program flow is headless in `src/ui/flow.ts`, and the React page only draws it. `npm run ui-screens` saves a PNG of each screen. `npm run ui-frames -- <move-file>` plays a scripted match through the page's own flow for `compare-match`; 19 of the 20 matches work, because `p_x87_corners` throws faster than the prompt accepts.
+**For developers.** The whole program flow is headless in `src/ui/flow.ts`, and the React page only draws it. `npm run ui-screens` saves a PNG of each screen. `npm run ui-frames -- <move-file>` plays a scripted match through the page's own flow for `compare-match`; 19 of the 20 matches work, because `p_x87_corners` throws faster than the prompt accepts. The browser tests (`e2e/`, issue #221) load the built page in Chromium inside the pinned Playwright image, type the same keys and compare the canvas pixels with `ui-frames`; they run in CI, in the Pages build before upload, and locally with `npm run test:browser:local` (Docker only).
 
 Test reports: [ui-oracle-test](docs/reports/ui-oracle-test.md), [ui-oracle-retest](docs/reports/ui-oracle-retest.md). The internals are in [ARCHITECTURE.md](ARCHITECTURE.md#ui-internals).
 
@@ -113,9 +114,11 @@ On Windows PowerShell, use `npm.cmd` instead of `npm` when passing flags after `
 | `npm test` | `vitest run` | no |
 | `npm run test:watch` | vitest in watch mode | no |
 | `npm run lint` | ESLint | no |
-| `npm run typecheck` | `tsc --noEmit` for `src/`, then for `tools/**/*.ts` and `vite.config.ts` (`tsconfig.tools.json`) | no |
+| `npm run typecheck` | `tsc --noEmit` for `src/`, then for `tools/**/*.ts`, `vite.config.ts`, `e2e/**/*.ts` and `playwright.config.ts` (`tsconfig.tools.json`) | no |
 | `npm run check` | typecheck + lint + test | no |
 | `npm run test:runner` | Pester tests of `tools/campaign/run-campaign.ps1` (Windows PowerShell 5.1, built-in Pester 3.4; stub capture and npm, no QB64/DOSBox-X; about 20 s, so not part of `check`) | no (Windows PowerShell 5.1 only) |
+| `npm run test:browser` | Playwright Test (`e2e/*.pw.ts`, `playwright.config.ts`) against `vite preview` of `dist/` (run `npm run build` first; `PW_BASE=/qbasic-gorillas-port/` for the Pages base path). Linux only: CI and the pinned `mcr.microsoft.com/playwright` image; never on the Windows host. The oracle tests run only with `ORACLE_DIR` set | no (Linux, Playwright image) |
+| `npm run test:browser:local` | every browser-test mode in one container of the pinned Playwright image (`e2e/run-local.ps1` starts `e2e/run-local.sh`), on the `.nvmrc` Node: the image-pin check, `npm run check`, the PR smoke, the negative controls, the oracle mode when `evidence/` exists (mounted read-only, else skipped with a message) and the Pages base-path build with `dist/` hashed before and after; writes `e2e-out/local/summary.md`. Flags after `--`: `-Out <folder>`, `-Evidence <folder>` (use `npm.cmd`) | the oracle steps only (Docker Desktop and Windows PowerShell 5.1) |
 | `npm run timing [-- <move-file>]` | wall time per throw of a scripted match under the original's Rest/PLAY pacing (headless) | no |
 | `npm run sound-wavs` | renders the original's tunes to `evidence/compare/audio/*.wav` (`<tune>-qbasic.wav` square wave and `<tune>-qb64.wav` QB64 triangle) so they can be listened to | no |
 | `npm run ui-screens` | writes a PNG per text screen of the original-style UI (headless) | no |

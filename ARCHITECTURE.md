@@ -82,7 +82,7 @@ Developer tooling lives in three places, for historical reasons. They are kept a
 - `src/tools/`: the TypeScript compare tools (`compare`, `compare-match`) and the whole-game move-file generator (`gen-matches`), with their tests.
 - `tools/` (repository root): the PowerShell and Node scripts that build and run the oracles and campaigns, plus two TypeScript probes (`tools/dos/port-probes.ts`, `tools/dos/text-compare.ts`).
 
-`npm run typecheck` checks `src/` with `tsconfig.json` and `tools/**/*.ts` and `vite.config.ts` with `tsconfig.tools.json`. The `.mjs` scripts under `tools/` are linted by ESLint but not type-checked.
+`npm run typecheck` checks `src/` with `tsconfig.json`, and `tools/**/*.ts`, `vite.config.ts`, `e2e/**/*.ts` and `playwright.config.ts` with `tsconfig.tools.json`. The `.mjs` scripts under `tools/` are linted by ESLint but not type-checked.
 
 The oracle pipelines do not run in CI. They need the original `GORILLA.BAS`, QB64, DOSBox-X and `QBASIC.EXE`, which are not in the repository (all gitignored, and so is `evidence/`, where every output goes).
 
@@ -103,7 +103,14 @@ The oracle's edits to GORILLA.BAS are described in [`docs/how-it-was-built.md`](
 
 ## Tests and gates
 
-`npm run check` runs `tsc --noEmit`, ESLint and vitest. CI runs it on every PR and on `main` (Ubuntu, Node 22). `npm run test:runner` (Pester, Windows only) tests the campaign runner and is not part of `check`.
+`npm run check` runs `tsc --noEmit`, ESLint and vitest. CI runs it on every PR and on `main` (Ubuntu, Node from `.nvmrc`). `npm run test:runner` (Pester, Windows only) tests the campaign runner and is not part of `check`.
+
+Browser tests (issue #221) are an addition, not part of `check`. `npm run test:browser` runs Playwright Test (`e2e/*.pw.ts`; vitest never picks them up) against `vite preview` of `dist/` in Chromium, inside `mcr.microsoft.com/playwright` pinned by digest. A fake clock fixes the round seed and steps the animation 16 ms at a time; `e2e/make-expected.ts` hashes the `ui-frames` frames as the page paints them, and the test hashes `getImageData` of the one canvas, so no screenshot is compared and the page has no test hook.
+
+- `e2e/smoke.pw.ts`: on `?target=qbasic` and `?target=qb64`, typed names and one throw: the canvas changes and every flight picture is a `ui-frames` frame, in order, from the first frame to the last; F, Alt+Enter, double-click and M draw nothing; the one `AudioContext` starts on the first key and makes square (qbasic) or triangle (qb64) tones.
+- `e2e/oracle.pw.ts`: the same comparison against the QB64 and real-QBasic oracle frames (`a_crater`, `t_timer_seed`), only with `ORACLE_DIR`; never in CI.
+- CI job `browser` (`ci.yml`) runs them on every PR. The Pages `build` job runs them on its own base-path `dist/` before `upload-pages-artifact` and compares the sha256 of every `dist/` file before and after the test, so a red smoke stops the deploy and the uploaded files are the tested files.
+- `e2e/check-image-pin.mjs` fails both jobs when the image tag and `@playwright/test` in `package-lock.json` differ. `npm run test:browser:local` runs every mode, the negative controls (each check shown to fail on its own message) and the oracle mode in one local container.
 
 Committed fixtures let a plain clone run the parity gates without any original:
 
@@ -116,4 +123,4 @@ Committed fixtures let a plain clone run the parity gates without any original:
 
 ## Publishing a demo (GitHub Pages)
 
-`.github/workflows/pages.yml` builds the page with `--base=/qbasic-gorillas-port/` and deploys it to GitHub Pages. It runs only by hand (`workflow_dispatch`): open the Actions tab and run the "Pages" workflow on `main`. The repository's Pages source is set to GitHub Actions. The demo is at [https://mikesherman.github.io/qbasic-gorillas-port/](https://mikesherman.github.io/qbasic-gorillas-port/), and the README links to it first.
+`.github/workflows/pages.yml` builds the page with `--base=/qbasic-gorillas-port/` and deploys it to GitHub Pages. It runs when a release is published (`release: published`), or by hand (`workflow_dispatch`: open the Actions tab and run the "Pages" workflow on the chosen ref). Before the upload, the build job runs the browser smoke on that same `dist/` (see "Tests and gates"). The repository's Pages source is set to GitHub Actions. The demo is at [https://mikesherman.github.io/qbasic-gorillas-port/](https://mikesherman.github.io/qbasic-gorillas-port/), and the README links to it first.
