@@ -6,9 +6,11 @@
 # Linux container only, never the Windows host.
 #   0. image-pin   the image tag equals @playwright/test in package-lock.json (e2e/check-image-pin.mjs)
 #      check       npm ci, then npm run check (typecheck, lint, vitest and the parity gates) on the .nvmrc Node
-#   1. pr          npm run build, then all tests (oracle tests skip without ORACLE_DIR)
+#   1. pr          npm run build, the one-canvas guard on dist/ (e2e/check-dist-hooks.mjs), then all tests
+#                  (oracle match tests skip without ORACLE_DIR)
 #   2. negatives   one run per NEG_CONTROL; each must fail, on its target check and (extra-first) on no other
-#   3. oracle      ORACLE_DIR=/evidence, oracle tests and the oracle extra-first control; skipped if /evidence is missing
+#   3. oracle      ORACLE_DIR=/evidence, the 9 oracle matches, then the oracle extra-first control on a_crater and
+#                  t_timer_seed; skipped if /evidence is missing
 #   4. postdeploy  npm run build -- --base=/qbasic-gorillas-port/ (as pages.yml builds it), PW_BASE set;
 #                  sha256 of every dist/ file before and after the tests must be equal
 # Writes /out/summary.tsv and /out/summary.md, and per step a folder with the log and the JSON report.
@@ -87,10 +89,18 @@ run() {
   row "$step" "$expect" "$rc" "$result" "$secs" "$note"
 }
 
+# hooks <step>: the one-canvas guard on the dist/ just built (e2e/check-dist-hooks.mjs)
+hooks() {
+  node e2e/check-dist-hooks.mjs >"$OUT/$1.log" 2>&1
+  local rc=$?
+  row "$1" pass "$rc" "$([ $rc = 0 ] && echo ok || echo FAIL)" 0 "$(tail -n 1 "$OUT/$1.log")"
+}
+
 # 1. pr
 S=$(now)
 npm run build >"$OUT/build-pr.log" 2>&1 || { row build-pr pass 1 FAIL "$(awk "BEGIN{print $(now)-$S}")" ''; exit 1; }
 row build-pr pass 0 ok "$(awk "BEGIN{print $(now)-$S}")" "npm run build"
+hooks dist-hooks-pr
 run pr pass '' ''
 
 # 2. negative controls on the same build
@@ -115,7 +125,7 @@ done
 # 3. oracle (local evidence only)
 if [ -d /evidence/oracle ] && [ -d /evidence/dos/frames ]; then
   ORACLE_DIR=/evidence run oracle pass '' '' -g oracle
-  ORACLE_DIR=/evidence NEG_CONTROL=extra-first run neg-oracle-extra-first fail "starts on the oracle's first frame" "every picture is an oracle frame|ends on the oracle's last frame" -g oracle
+  ORACLE_DIR=/evidence NEG_CONTROL=extra-first run neg-oracle-extra-first fail "starts on the oracle's first frame" "every picture is an oracle frame|ends on the oracle's last frame" -g "oracle (coverage|qbasic a_crater|qb64 t_timer_seed)"
 else
   echo "SKIPPED oracle: /evidence/oracle or /evidence/dos/frames is missing (mount the local evidence/ folder read-only)" | tee "$OUT/oracle-skipped.txt"
   row oracle pass - skipped 0 "no /evidence mount"
@@ -126,6 +136,7 @@ fi
 S=$(now)
 npm run build -- --base=/qbasic-gorillas-port/ >"$OUT/build-postdeploy.log" 2>&1 || { row build-postdeploy pass 1 FAIL 0 ''; exit 1; }
 row build-postdeploy pass 0 ok "$(awk "BEGIN{print $(now)-$S}")" "npm run build -- --base=/qbasic-gorillas-port/"
+hooks dist-hooks-postdeploy
 (cd dist && find . -type f -print0 | sort -z | xargs -0 sha256sum) >"$OUT/dist-before.sha256"
 PW_BASE=/qbasic-gorillas-port/ run postdeploy pass '' ''
 (cd dist && find . -type f -print0 | sort -z | xargs -0 sha256sum) >"$OUT/dist-after.sha256"

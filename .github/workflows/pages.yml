@@ -40,6 +40,8 @@ jobs:
         run: test "$(node -p 'process.versions.node.split(".")[0]')" = "$(cut -d. -f1 .nvmrc | tr -d ' \r\n')"
       - run: npm ci
       - run: npm run build -- --base=/qbasic-gorillas-port/
+      - name: No test-hook name in the production build (one-canvas guard)
+        run: node e2e/check-dist-hooks.mjs
       - run: (cd dist && find . -type f -print0 | sort -z | xargs -0 sha256sum) > dist-tested.sha256
       - run: npm run test:browser
         env:

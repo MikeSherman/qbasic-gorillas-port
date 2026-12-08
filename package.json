@@ -47,6 +47,7 @@
     "readme-shots": "tsx src/demo/readme-shots.ts",
     "ui-frames": "tsx src/demo/ui-frames.ts",
     "check": "npm run typecheck && npm run lint && npm run test",
+    "test:coverage": "vitest run --coverage",
     "test:browser": "playwright test",
     "test:browser:local": "powershell -NoProfile -ExecutionPolicy Bypass -File e2e/run-local.ps1"
   },
@@ -62,6 +63,7 @@
     "@typescript-eslint/eslint-plugin": "^8.18.0",
     "@typescript-eslint/parser": "^8.18.0",
     "@vitejs/plugin-react": "^6.3.0",
+    "@vitest/coverage-v8": "^5.1.2",
     "eslint": "^9.17.0",
     "tsx": "^4.19.2",
     "typescript": "^5.7.2",

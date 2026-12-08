@@ -17,7 +17,8 @@ export default defineConfig({
   workers: 1,
   retries: 0,
   timeout: 120_000,
-  globalTimeout: 10 * 60_000, // a hung run fails the CI job long before its 15-minute limit
+  // a hung run fails the CI job long before its 15-minute limit; the local oracle mode (9 matches) needs longer
+  globalTimeout: (process.env.ORACLE_DIR ? 25 : 10) * 60_000,
   reporter: [['list'], ['json', { outputFile: 'e2e-out/report.json' }]],
   globalSetup: './e2e/global-setup.ts',
   use: {

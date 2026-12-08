@@ -26,6 +26,27 @@ jobs:
       - run: npm run check
       - run: npm run build
 
+  # Unit-test coverage of src/ (vitest + @vitest/coverage-v8), published as the job summary and an artifact.
+  # Report only: no threshold, and `check` above is unchanged.
+  coverage:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run test:coverage
+      - name: Coverage figures in the job summary
+        run: node tools/coverage-summary.mjs >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: coverage
+          path: coverage/
+          retention-days: 14
+
   # Browser tests (e2e/*.pw.ts) against `vite preview` of dist/, inside the official Playwright image.
   # The oracle tests skip here (no ORACLE_DIR); they run only locally with npm run test:browser:local.
   browser:
@@ -49,6 +70,8 @@ jobs:
         run: test "$(node -p 'process.versions.node.split(".")[0]')" = "$(cut -d. -f1 .nvmrc | tr -d ' \r\n')"
       - run: npm ci
       - run: npm run build
+      - name: No test-hook name in the production build (one-canvas guard)
+        run: node e2e/check-dist-hooks.mjs
       - run: npm run test:browser # smoke, keys draw nothing, audio; the oracle tests skip without ORACLE_DIR
       - if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
