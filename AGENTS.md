@@ -23,6 +23,7 @@ pixel against the original. The project state and how to resume a cold session a
 | `npm run check` | typecheck + lint + vitest. The gate before every merge. |
 | `npm test` / `npm run test:watch` | vitest only |
 | `npm run test:runner` | Pester tests of `tools/campaign/run-campaign.ps1` (Windows only, about 20 s, not part of `check`; run it after changing the runner) |
+| `npm run test:coverage` | vitest with V8 coverage of `src/` into `coverage/`; report only (no threshold), not part of `check`; CI job `coverage` publishes it |
 | `npm run test:browser` | Playwright browser tests (`e2e/*.pw.ts`) against `vite preview` of `dist/`. Linux only (CI job `browser`, Pages build); never on the Windows host |
 | `npm run test:browser:local` | every browser-test mode, the negative controls and (with `evidence/`, read-only) the oracle mode, in one container of the pinned Playwright image, Node from `.nvmrc`; summary in `e2e-out/local/summary.md`. Needs Docker Desktop; run nothing heavy beside it. Flags: `npm.cmd run test:browser:local -- -Out <folder> -Evidence <folder>` |
 | `npm run dev` | Vite dev server, the original-style canvas game (`?target=qb64\|qbasic`) |

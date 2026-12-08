@@ -42,6 +42,8 @@ could alter pixels or banana positions, say so in the PR; a maintainer can run t
 - `npm run check` also runs `tsc --noEmit` and ESLint. It must pass before you open a PR.
 - `npm run test:runner` runs Pester tests of the campaign runner. Windows PowerShell 5.1 only;
   run it if you change `tools/campaign/run-campaign.ps1`.
+- `npm run test:coverage` runs vitest with V8 coverage of `src/` and writes `coverage/` (HTML
+  report included). It is a report, not a gate: no threshold, and `check` does not run it.
 - `npm run test:browser` runs the Playwright browser tests (`e2e/*.pw.ts`) against the built
   page (`npm run build` first). Linux only: CI runs it in the job `browser`. Do not run Playwright
   on a Windows host.

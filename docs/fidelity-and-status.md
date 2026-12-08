@@ -12,8 +12,11 @@ Measured against the original compiled with QB64 V2.1 (the "oracle"), not by eye
   See `docs/reports/midgame-compare.md`.
 - **Live game:** the canvas plays throws through the same verified `doShot` path
   (`src/sim/play-shot.ts`) that the mid-game comparison uses, so what you see in the
-  browser is what was compared. The page itself (rAF pacing, keys) has no measured
-  comparison; an automated Chromium run (Docker) is in section 3 of docs/reports/ui-oracle-test.md.
+  browser is what was compared. Since issue #221 the built page is tested in Chromium (Playwright, in CI and
+  before each Pages upload) against the `ui-frames` pixels, and locally against the oracle frames of the
+  9 scripted matches the browser can reproduce (8 under qbasic, `t_timer_seed` under qb64; see ARCHITECTURE.md,
+  "Tests and gates"). Real-time rAF pacing is still not measured (the tests use a fake clock); an earlier
+  one-off Chromium run (Docker) is in section 3 of docs/reports/ui-oracle-test.md.
   Mike Sherman played the hosted demo by hand under `?target=qbasic` and `?target=qb64` on
   2026-11-30 (a play-through, not a measurement).
 - Committed regression gates: `src/render/oracle-frame-gate.test.ts` (opening frames,
@@ -22,6 +25,7 @@ Measured against the original compiled with QB64 V2.1 (the "oracle"), not by eye
 - Whole-game campaigns (320 + 120 + 46 random games, identical to the oracle; campaign 1's 320 games ran at ban-every 2, so odd banana steps were not compared there; some games use stress values outside the original's input range (velocity > 360, seeds outside 0..86400), see `docs/campaigns/README.md`; one campaign-2 game was flagged by an oracle name-wrap artifact, fixed and re-run clean): run arguments and
   tables in `docs/campaigns/README.md`; the reports that back these numbers are copied to `docs/reports/`
   (`evidence/` itself is gitignored). `timerSeed(now, target)` is tested against 80 committed QB64 TIMER readings (qb64) and against real QBasic TIMER values across midnight and noon (qbasic: DOS time in hundredths, `src/sim/timer-seed-edges.test.ts`).
+- **Unit-test coverage of `src/`** (`npm run test:coverage`, vitest with `@vitest/coverage-v8`, 2026-12-08, 47 files and 478 tests): lines 75.77% (2,090 of 2,758), branches 70.95% (1,246 of 1,756), functions 80.96% (336 of 415), statements 73.97% (2,425 of 3,278). Report only, no threshold; CI job `coverage` publishes the figures on every PR as the job summary and an artifact. The figures count only the vitest run: the browser tests and the oracle tooling are not included.
 
 ## Status, known deviations and what is not done
 
