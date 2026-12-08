@@ -46,13 +46,16 @@
     "ui-screens": "tsx src/demo/ui-screens.ts",
     "readme-shots": "tsx src/demo/readme-shots.ts",
     "ui-frames": "tsx src/demo/ui-frames.ts",
-    "check": "npm run typecheck && npm run lint && npm run test"
+    "check": "npm run typecheck && npm run lint && npm run test",
+    "test:browser": "playwright test",
+    "test:browser:local": "powershell -NoProfile -ExecutionPolicy Bypass -File e2e/run-local.ps1"
   },
   "dependencies": {
     "react": "^19.1.0",
     "react-dom": "^19.1.0"
   },
   "devDependencies": {
+    "@playwright/test": "1.65.2",
     "@types/node": "^22.20.7",
     "@types/react": "^19.1.0",
     "@types/react-dom": "^19.1.0",

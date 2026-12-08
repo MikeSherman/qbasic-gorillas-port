@@ -15,21 +15,49 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # One build, then the browser smoke on that same base-path dist/ (served by `vite preview` on 127.0.0.1
+  # inside the job), then the upload. dist/ is hashed after the build and again after the tests, and the
+  # two listings must be equal, so the uploaded files are exactly the files tested. A red smoke stops the
+  # deploy. No test loads the live site.
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    container:
+      # tag must equal @playwright/test in package-lock.json (checked by the first step)
+      image: mcr.microsoft.com/playwright:v1.65.2-noble@sha256:d25b33f3d4d72b7cdc149823ebe8ced8df5d9cd2ceb543cfc92e1bfac071d2e5
+      options: --init --ipc=host # Playwright docs recommend both; --init also reaps the preview server
+    env:
+      TZ: UTC # timerSeed reads local hours; the browser context also runs with timezoneId UTC
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Image tag must equal @playwright/test in package-lock.json
+        run: node e2e/check-image-pin.mjs
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
-          node-version: 22
+          node-version-file: .nvmrc
           cache: npm
+      - name: Node must be the .nvmrc major, not the image's own Node
+        run: test "$(node -p 'process.versions.node.split(".")[0]')" = "$(cut -d. -f1 .nvmrc | tr -d ' \r\n')"
       - run: npm ci
       - run: npm run build -- --base=/qbasic-gorillas-port/
+      - run: (cd dist && find . -type f -print0 | sort -z | xargs -0 sha256sum) > dist-tested.sha256
+      - run: npm run test:browser
+        env:
+          PW_BASE: /qbasic-gorillas-port/ # playwright.config.ts serves dist/ under the Pages base path
+      - name: dist/ is unchanged since it was tested (no file changed, added or removed)
+        run: (cd dist && find . -type f -print0 | sort -z | xargs -0 sha256sum) > dist-after.sha256 && cmp dist-tested.sha256 dist-after.sha256
       - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
           path: dist
+      - if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: playwright-report-pages
+          path: |
+            test-results/
+            e2e-out/report.json
+          retention-days: 7
 
   deploy:
     needs: build

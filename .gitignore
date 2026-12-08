@@ -29,3 +29,9 @@ qb64/
 
 # Generated visual-snapshot output
 evidence/
+
+# Browser test output (npm run test:browser, test:browser:local)
+e2e-out/
+test-results/
+dist-tested.sha256
+dist-after.sha256
