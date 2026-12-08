@@ -1,0 +1,2 @@
+# Shell scripts run with bash inside Linux containers: keep LF on every checkout (core.autocrlf=true included)
+*.sh text eol=lf

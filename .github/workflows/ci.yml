@@ -20,8 +20,64 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
-          node-version: 22
+          node-version-file: .nvmrc
           cache: npm
       - run: npm ci
       - run: npm run check
       - run: npm run build
+
+  # Unit-test coverage of src/ (vitest + @vitest/coverage-v8), published as the job summary and an artifact.
+  # Report only: no threshold, and `check` above is unchanged.
+  coverage:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run test:coverage
+      - name: Coverage figures in the job summary
+        run: node tools/coverage-summary.mjs >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: coverage
+          path: coverage/
+          retention-days: 14
+
+  # Browser tests (e2e/*.pw.ts) against `vite preview` of dist/, inside the official Playwright image.
+  # The oracle tests skip here (no ORACLE_DIR); they run only locally with npm run test:browser:local.
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    container:
+      # tag must equal @playwright/test in package-lock.json (checked by the first step)
+      image: mcr.microsoft.com/playwright:v1.65.2-noble@sha256:d25b33f3d4d72b7cdc149823ebe8ced8df5d9cd2ceb543cfc92e1bfac071d2e5
+      options: --init --ipc=host # Playwright docs recommend both; --init reaps the preview server
+    env:
+      TZ: UTC # timerSeed reads local hours; the browser context also runs with timezoneId UTC
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Image tag must equal @playwright/test in package-lock.json
+        run: node e2e/check-image-pin.mjs
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - name: Node must be the .nvmrc major, not the image's own Node
+        run: test "$(node -p 'process.versions.node.split(".")[0]')" = "$(cut -d. -f1 .nvmrc | tr -d ' \r\n')"
+      - run: npm ci
+      - run: npm run build
+      - name: No test-hook name in the production build (one-canvas guard)
+        run: node e2e/check-dist-hooks.mjs
+      - run: npm run test:browser # smoke, keys draw nothing, audio; the oracle tests skip without ORACLE_DIR
+      - if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: playwright-report
+          path: |
+            test-results/
+            e2e-out/report.json
+          retention-days: 7

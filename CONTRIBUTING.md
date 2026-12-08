@@ -42,6 +42,19 @@ could alter pixels or banana positions, say so in the PR; a maintainer can run t
 - `npm run check` also runs `tsc --noEmit` and ESLint. It must pass before you open a PR.
 - `npm run test:runner` runs Pester tests of the campaign runner. Windows PowerShell 5.1 only;
   run it if you change `tools/campaign/run-campaign.ps1`.
+- `npm run test:coverage` runs vitest with V8 coverage of `src/` and writes `coverage/` (HTML
+  report included). It is a report, not a gate: no threshold, and `check` does not run it.
+- `npm run test:browser` runs the Playwright browser tests (`e2e/*.pw.ts`) against the built
+  page (`npm run build` first). Linux only: CI runs it in the job `browser`. Do not run Playwright
+  on a Windows host.
+- To run the browser tests locally on Windows, start Docker Desktop and run
+  `npm run test:browser:local` (or `npm.cmd run test:browser:local -- -Out <folder> -Evidence <folder>`).
+  It runs every mode in one container of the pinned Playwright image, with Node from `.nvmrc`,
+  and writes `e2e-out/local/summary.md`; exit 0 means every step met its expectation. Without
+  `evidence/` the oracle steps are skipped with a message. On Linux or macOS, the
+  `docker run` line at the top of `e2e/run-local.sh` does the same.
+- When you bump `@playwright/test`, change the image tag and digest in `ci.yml`, `pages.yml` and
+  `e2e/run-local.ps1` in the same PR; `e2e/check-image-pin.mjs` fails otherwise.
 
 ## How the oracle comparisons work
 

@@ -23,6 +23,9 @@ pixel against the original. The project state and how to resume a cold session a
 | `npm run check` | typecheck + lint + vitest. The gate before every merge. |
 | `npm test` / `npm run test:watch` | vitest only |
 | `npm run test:runner` | Pester tests of `tools/campaign/run-campaign.ps1` (Windows only, about 20 s, not part of `check`; run it after changing the runner) |
+| `npm run test:coverage` | vitest with V8 coverage of `src/` into `coverage/`; report only (no threshold), not part of `check`; CI job `coverage` publishes it |
+| `npm run test:browser` | Playwright browser tests (`e2e/*.pw.ts`) against `vite preview` of `dist/`. Linux only (CI job `browser`, Pages build); never on the Windows host |
+| `npm run test:browser:local` | every browser-test mode, the negative controls and (with `evidence/`, read-only) the oracle mode, in one container of the pinned Playwright image, Node from `.nvmrc`; summary in `e2e-out/local/summary.md`. Needs Docker Desktop; run nothing heavy beside it. Flags: `npm.cmd run test:browser:local -- -Out <folder> -Evidence <folder>` |
 | `npm run dev` | Vite dev server, the original-style canvas game (`?target=qb64\|qbasic`) |
 | `npm run snapshot -- <seed> [--target t]` | headless opening scene into `evidence/` |
 | `npm run compare -- <seed> [--target t]` | pixel diff of an opening frame against the oracle |
@@ -121,7 +124,10 @@ in an issue and change the gate in its own reviewed PR.
   or smart quotes) and check with
   `[System.Management.Automation.Language.Parser]::ParseFile(...)` before running.
 - Use `npm.cmd` when passing flags after `--`.
-- Do not run Playwright directly on the Windows host; use the Docker container.
+- Do not run Playwright directly on the Windows host; use the Docker container
+  (`npm run test:browser:local`, one container at a time, `--memory=2g`).
+- A bump of `@playwright/test` must change the image tag and digest in `ci.yml`, `pages.yml`
+  and `e2e/run-local.ps1` in the same PR (`e2e/check-image-pin.mjs` fails otherwise).
 
 ## Style
 
