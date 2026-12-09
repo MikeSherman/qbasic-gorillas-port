@@ -1,0 +1,31 @@
+name: Fixture guard
+
+# Fails a pull request that changes a parity-gate fixture or gate test (list in
+# tools/check-fixture-change.mjs) unless the PR has the label `fixture-change`.
+# AGENTS.md "Parity gates": never update a fixture or hash to make a gate pass; a real gate
+# change goes in its own reviewed PR. Its own workflow, so adding or removing the label
+# re-runs only this check, not the CI jobs.
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, labeled, unlabeled]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fixture-guard-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  fixture-guard:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      # The PR merge commit and its first parent (the base), so the diff is exactly the PR's change.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2
+      - name: Parity-gate fixtures change only with the fixture-change label
+        env:
+          FIXTURE_CHANGE_LABEL: ${{ contains(github.event.pull_request.labels.*.name, 'fixture-change') }}
+        run: git diff --name-only --no-renames HEAD^1 HEAD | node tools/check-fixture-change.mjs
