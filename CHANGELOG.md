@@ -11,7 +11,17 @@ numbers refer to
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-09
+
+Browser tests for the page and the dependency updates they checked. No change to play or frames (issue #231).
+
+### Added
+- Playwright browser tests in the pinned `mcr.microsoft.com/playwright` image (`@playwright/test` 1.65.2): `e2e/smoke.pw.ts` plays a seeded opening and one throw on `qbasic` and `qb64` and checks every flight picture against the port's own frames, that F, Alt+Enter, double-click and M draw nothing, and that sound starts on the first key with the target's wave. `e2e/oracle.pw.ts` compares the canvas with the oracle frames of the 9 scripted matches the page's clock can seed, only when `ORACLE_DIR` is set. CI job `browser`; `pages.yml` runs the smoke on the built `dist/` before upload, so a red smoke stops the deploy. `npm run test:browser:local` runs every mode and the negative controls in one container. `e2e/check-image-pin.mjs` keeps the image tag and the package version together, and `e2e/check-dist-hooks.mjs` fails a `dist/` that contains a test hook (issue #221).
+- `npm run test:coverage` (`@vitest/coverage-v8`, report only, no threshold) and CI job `coverage`, which writes the `src/` figures to the job summary (issue #221).
+
 ### Changed
+- Dependencies: `actions/setup-node` 7.1.0 -> 7.2.0 (#215), `vite` 8.4.0 -> 8.4.1 (#216), `@vitejs/plugin-react` 6.3.0 -> 6.3.1 (#218), `minimatch` 11.0.9 -> 11.0.12 (transitive, Dependabot alert 17, #222). Each was checked by CI and by the browser tests before its merge. `@types/node` 26 (#217) waits for the Node 26 move (#223).
+- `ci.yml` and `pages.yml` take Node from `.nvmrc` (still 22) (issue #221).
 - `index.html` description and `og:description` now say the port is a source-level translation written by AI coding agents in Kiro Crew under Mike Sherman's direction and verified frame by frame against QB64 and real QBasic, with the repo address. The head gets `rel="author"` and `rel="code-repository"` links, and the `noscript` line links the repo and `docs/how-it-was-built.md`. Nothing new is drawn with JavaScript on; `src/ui/index-html.test.ts` checks it (issue #219).
 - README "Verify this release" and CONTRIBUTING say to download release files with `gh release download -p` into an empty folder, not the browser's "Source code (zip)", which has the same file name but fails both checks. README notes that 0.1.0 now has the zip, signature and bundle (issue #213).
 - `release.yml` also has a manual `workflow_dispatch` trigger with a required `tag` input. It builds that existing tag and uploads the zip and the `.sigstore.json` bundle to its published (non-draft) release with `--clobber`; it never creates a release and never moves a tag. The tag-push path is unchanged. Meant for 0.1.0, which predates the workflow (issue #211).
@@ -101,6 +111,7 @@ First release made with the release workflow: signed tag, zip of the built page,
 - CGA mode is out of scope; the target is EGA `SCREEN 9`, 640x350.
 - `GORILLA.BAS` is Microsoft's and is not in this repository.
 
-[Unreleased]: https://github.com/MikeSherman/qbasic-gorillas-port/compare/0.2.0...main
+[Unreleased]: https://github.com/MikeSherman/qbasic-gorillas-port/compare/0.3.0...main
+[0.3.0]: https://github.com/MikeSherman/qbasic-gorillas-port/compare/0.2.0...0.3.0
 [0.2.0]: https://github.com/MikeSherman/qbasic-gorillas-port/compare/0.1.0...0.2.0
 [0.1.0]: https://github.com/MikeSherman/qbasic-gorillas-port/releases/tag/0.1.0
