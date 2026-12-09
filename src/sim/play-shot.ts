@@ -319,10 +319,7 @@ export function plotShot(buf: DenseAttrBuffer, a: PlotShotArgs, hook?: FrameHook
       }
       for (let i = 0; i < n && topWaits < OFFTOP_WAIT_STEPS_CAP; i++, topWaits++) a.pace?.rest(0.02);
       topRun += n;
-      if (topRun >= OFFTOP_MAX_STEPS) {
-        onScreen = false;
-        break;
-      }
+      if (topRun >= OFFTOP_MAX_STEPS) break; // ends the flight as off screen; nothing after the loop reads onScreen
     }
     a.pace?.rest(0.02); // 1941, every iteration
     topWaits++;
