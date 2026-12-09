@@ -11,6 +11,10 @@ numbers refer to
 
 ## [Unreleased]
 
+## [0.4.1] - 2026-12-09
+
+Tooling and docs only: ESLint 10, lint and CI checks for the determinism and fixture rules, a lint fix for working checkouts, and more precise docs. No change to play or frames: the four `src/` edits are mechanical lint fixes, and every parity gate gives the same result (issue #244).
+
 ### Added
 - Rules that used to be prose only now fail a check. ESLint bans clock, randomness, DOM and host APIs (`Date`, `performance`, timers, `requestAnimationFrame`, `window`, `document`, `globalThis`, `Math.random` and more) and imports of the page, audio, CLI, `node:*` and React modules in `src/sim` and `src/render` (tests exempt; `Date` stays allowed in `src/sim/game.ts` for the `timerSeed` default), with `tools/lint-determinism.test.ts` proving each ban. The new `fixture-guard` workflow fails a PR that changes a parity-gate fixture or gate test unless it has the `fixture-change` label (`tools/check-fixture-change.mjs`). `AGENTS.md` gains a table of each load-bearing rule and what turns red when it is broken. No change to play or frames (issue #242).
 
@@ -128,7 +132,8 @@ First release made with the release workflow: signed tag, zip of the built page,
 - CGA mode is out of scope; the target is EGA `SCREEN 9`, 640x350.
 - `GORILLA.BAS` is Microsoft's and is not in this repository.
 
-[Unreleased]: https://github.com/MikeSherman/qbasic-gorillas-port/compare/0.4.0...main
+[Unreleased]: https://github.com/MikeSherman/qbasic-gorillas-port/compare/0.4.1...main
+[0.4.1]: https://github.com/MikeSherman/qbasic-gorillas-port/compare/0.4.0...0.4.1
 [0.4.0]: https://github.com/MikeSherman/qbasic-gorillas-port/compare/0.3.0...0.4.0
 [0.3.0]: https://github.com/MikeSherman/qbasic-gorillas-port/compare/0.2.0...0.3.0
 [0.2.0]: https://github.com/MikeSherman/qbasic-gorillas-port/compare/0.1.0...0.2.0
