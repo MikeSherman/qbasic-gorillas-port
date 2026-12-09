@@ -182,6 +182,9 @@ See [ARCHITECTURE.md](ARCHITECTURE.md#ui-internals).
 ## Conventions
 
 - Test-driven; `main` stays green (`npm run check`).
+- Lint keeps `src/sim` and `src/render` free of clock, randomness and DOM use, and a PR that
+  changes a parity-gate fixture fails unless it has the `fixture-change` label. `AGENTS.md`
+  lists each rule and what turns red when it is broken.
 - Feature branch, then a pull request linked to an issue, then squash-merge. Never push
   to `main` directly.
 - Before a PR is merged its author reviews and updates `README.md`, `BUILD_LOG.md`

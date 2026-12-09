@@ -95,6 +95,38 @@ in an issue and change the gate in its own reviewed PR.
 
 `npm run check` runs all of these. Run it before you open the PR and again before the merge.
 
+A PR that changes a gate fixture (`src/**/__fixtures__/**`, `tools/dos/fixtures/**`) or one of
+the gate test files above (or `src/demo/dos-gate.test.ts`) fails the `fixture-guard` check
+unless it has the label `fixture-change`. Add the label only to the PR whose purpose is that
+gate change, and say in it why the original differs.
+
+## What turns red when a rule is broken
+
+"Ruleset" is the `main` branch ruleset on GitHub, so the merge is refused. A CI job that is
+not a required check shows red on the PR but does not block the merge by itself.
+
+| rule | what turns red |
+|---|---|
+| PR only, never a push to `main`; no force-push or deletion of `main` | ruleset (pull request required, non-fast-forward, deletion) |
+| squash merge only, linear history | ruleset (allowed merge method squash, linear history) |
+| rebase on `origin/main` before the merge | ruleset (required checks must pass on a branch that is up to date with `main`) |
+| signed commits | ruleset (signatures required on `main`). Commits on a feature branch: nothing; the squash merge is signed by GitHub |
+| `npm run check` green (typecheck, lint, vitest, so every parity gate) | CI job `check`, required |
+| the built page works in a browser | CI job `browser`, required; the Pages build runs it again before the upload |
+| no new CodeQL error or high-severity security alert | ruleset (code scanning) |
+| parity gates at 0 differing pixels and matching hashes | the gate tests listed above, in `check` |
+| do not update a fixture or hash to make a gate pass | workflow `fixture-guard` (`tools/check-fixture-change.mjs`, tested by `tools/check-fixture-change.test.ts`); not a required check |
+| `src/sim` and `src/render` deterministic: no clock, randomness, DOM or host API, no import of `src/ui`, `src/audio`, `src/demo`, `src/tools`, `node:*` or React | `npm run lint` (`no-restricted-globals`, `no-restricted-properties`, `no-restricted-imports` in `eslint.config.js`; the one exception is `Date` in `src/sim/game.ts` for the `timerSeed` default) and `tools/lint-determinism.test.ts`, both in `check`. Test files are exempt |
+| the page draws only what the original draws, plus Tab | the `src/ui/` tests and the browser smoke |
+| the Playwright image tag equals `@playwright/test` | `e2e/check-image-pin.mjs` in the `browser` job |
+| no test hooks in the production build | `e2e/check-dist-hooks.mjs` in the `browser` job |
+| lint skips the gitignored local folders | `tools/lint-ignores.test.ts` |
+| GORILLA.BAS and `QBASIC.EXE` never committed | nothing; `.gitignore` keeps `git add` from picking them up |
+| do not touch `src/` to fix the oracle | nothing; review only |
+| issue first; test first | nothing; review only |
+| update `README.md`, `BUILD_LOG.md`, `RESUME.md` in the same PR | nothing; review only |
+| `Assisted-by:` trailer on agent commits | nothing; review only |
+
 ## Rules
 
 - **Feature branch, then PR, then squash merge.** Open or link an issue first. Merge with
@@ -132,6 +164,6 @@ in an issue and change the gate in its own reviewed PR.
 ## Style
 
 TypeScript, 2-space indent, LF in source files (`.editorconfig`). ESLint config is in
-`eslint.config.js`; `npm run lint` must pass. `src/sim/` is deterministic (no DOM, no clock) but imports pure helpers from `src/render/`;
+`eslint.config.js`; `npm run lint` must pass. `src/sim/` is deterministic (no DOM, no clock; lint enforces it there and in `src/render/`) but imports pure helpers from `src/render/`;
 UI code lives in `src/ui/`, audio in `src/audio/`, drawing in `src/render/`. See "Project
 layout" in `README.md`.

@@ -11,6 +11,9 @@ numbers refer to
 
 ## [Unreleased]
 
+### Added
+- Rules that used to be prose only now fail a check. ESLint bans clock, randomness, DOM and host APIs (`Date`, `performance`, timers, `requestAnimationFrame`, `window`, `document`, `globalThis`, `Math.random` and more) and imports of the page, audio, CLI, `node:*` and React modules in `src/sim` and `src/render` (tests exempt; `Date` stays allowed in `src/sim/game.ts` for the `timerSeed` default), with `tools/lint-determinism.test.ts` proving each ban. The new `fixture-guard` workflow fails a PR that changes a parity-gate fixture or gate test unless it has the `fixture-change` label (`tools/check-fixture-change.mjs`). `AGENTS.md` gains a table of each load-bearing rule and what turns red when it is broken. No change to play or frames (issue #242).
+
 ### Changed
 - ESLint 9 (end of life) -> ESLint 10, with `@eslint/js` 10 as a declared devDependency. Four `no-useless-assignment` hits fixed mechanically in `src/render/sun.ts`, `src/sim/play-shot.ts` and `tools/dos/`; no change to play or frames. Dependabot no longer ignores eslint majors (issue #238).
 
