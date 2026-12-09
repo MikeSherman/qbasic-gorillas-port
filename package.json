@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.4.0",
   "type": "module",
-  "description": "TypeScript/React port of IBM QBasic GORILLA.BAS (1991), pixel-exact on 20 scripted matches and 645 recorded games against QB64 and real QBasic.",
+  "description": "TypeScript/React port of IBM QBasic GORILLA.BAS (1991): 0 differing pixels in every frame of 20 scripted matches and 645 recorded games against QB64 and real QBasic.",
   "author": "Mike Sherman",
   "license": "MIT",
   "repository": {

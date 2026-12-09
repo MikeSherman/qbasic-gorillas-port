@@ -14,16 +14,15 @@ Correction (2026-11-29, issue #183): this line used to describe the project as a
 
 ```bash
 cd qbasic-gorillas-port   # your clone
-npm install
-npm test            # unit tests (the count is printed; 502 on 2026-11-29); see README.md for all scripts
-npm run demo        # headless ASCII demo: seed 2024, 45deg, v55
-npm run demo -- 777 60 70   # custom: seed angle velocity
+npm ci
+npm test            # unit tests (the count is printed; 488 on 2026-12-09); see README.md for all scripts
+npm run snapshot -- 2024    # headless opening scene of seed 2024 as a PNG in evidence/
 npm run check       # typecheck + lint + test (the green gate)
 ```
 
-The demo generates a seeded skyline, fires one shot, prints the banana arc as
-ASCII, and shows the outcome. Same seed + move always draws the same picture —
-that determinism is the whole point. (The original-style canvas page is `npm run dev`; it was S3 and was rebuilt in PR #69.)
+The snapshot draws the seeded skyline headless. Same seed always draws the same picture;
+that determinism is the whole point. The original-style canvas page is `npm run dev`; it was S3 and was rebuilt in PR #69.
+(Updated 2026-12-09, issue #239: this block used to run `npm run demo`, an ASCII one-shot demo that PR B deleted in issue #184.)
 
 ---
 
@@ -205,6 +204,7 @@ All visual/gameplay fidelity done *by eye against reference screenshots*; SOUND 
 Scene now closely matches the reference screenshots (evidence/reference/). Runnable:
 `npm run dev` (play / Watch AI vs AI), `npm run snapshot -- <seed>`, `npm run demo`,
 `npm run match`, `npm run ai-match`, `npm test`, `npm run check`.
+(Note 2026-12-09: `npm run demo`, `match` and `ai-match` were deleted in issue #184; this list is history.)
 
 ### Remaining (deferred): SOUND (2026-11-27 note: built and merged, see "Original sound")
 - `PLAY "MBO0L32EFGEFDC"` (explosion) + victory tune via a Web Audio PLAY-macro parser.
@@ -584,3 +584,11 @@ The reference screenshots were the colour truth while the port was built by eye,
 - Mike's own `npm run check` on main ef820d9 (Node 26, npm 11) failed lint with 192 errors, all in gitignored local files under `evidence/` (for example `evidence/compare/sound-waveform/compare.mjs`, `evidence/dos/play-r4/*.mjs`). CI was green only because a clone has no `evidence/`. `eslint.config.js` now ignores every folder in `.gitignore` (`node_modules/`, `dist/`, `coverage/`, `.vscode/`, `.idea/`, `qb64/`, `evidence/`, `e2e-out/`, `test-results/`). New `tools/lint-ignores.test.ts` reads the folder lines of `.gitignore` and asserts ESLint's `isPathIgnored` is true for `x.mjs`, `x.js` and `nested/x.ts` under each; before the fix 5 of its 10 tests failed (`.vscode/`, `.idea/`, `evidence/`, `e2e-out/`, `test-results/`).
 - `package.json` gains `"allowScripts": { "esbuild": true }`, written by `npm install-scripts approve esbuild --no-allow-scripts-pin`. npm 11's docs (`npm help install-scripts`) say name-only entries allow any future version, while the default pinned form (`esbuild@0.28.2`) would stop covering esbuild after the next Dependabot bump. `npm ci` no longer prints the install-scripts warning.
 - Worktree, Node 26.14.0 / npm 11.21.3 via mise: with a throwaway `evidence/lint-probe.mjs` (uses `console`, `process` and an undefined name) `npm run check` passed (48 files, 488 tests); probe deleted; `npm run build` passed. Nothing under `src/` and no parity fixture changes. Mike made this fix release 0.4.1 (milestone 0.4.1 on #236 and PR #237); CHANGELOG has a Fixed line under [Unreleased], and the release stamp and version bump are a later step.
+
+### Stale docs and claims brought up to date (2026-12-09, issue #239, milestone 0.4.1)
+- README TL;DR: the old "How close" bullet put frame equality and full-game equality in one sentence. It is now two bullets. Frames: 0 differing pixels in every frame of the 20 scripted matches (8,785 QB64 and 10,019 real-QBasic frames, from the drift gates) and of the 645 campaign games (486 QB64 + 159 real QBasic, `docs/campaigns/README.md`). Banana positions, compared as exact bits: bit-exact against QB64 in the scripted matches and the 486 games (campaign 1 at ban-every 2); 5,384 of 5,426 stored real-QBasic positions bit-exact and 42 within 1 ULP; the 159 real-QBasic games ran before #148 and every one differed in banana or impact bits, at most 2.3e-4 px and no pixel (`docs/reports/qbasic-whole-game-campaign.md`), not re-run. The `package.json` description now says only the frame claim.
+- `docs/how-it-was-built.md`: the CI paragraph lists the three ci.yml jobs (`check`, `coverage`, `browser`) and the other workflows; a dated re-read at main 8655da1: 134 PRs (127 merged, none open), 105 issues (8 open), 155 commits, all 155 `verified: true` by `gh api .../commits/<sha>` one by one, 22 with an `Assisted-by: Kiro Crew` trailer. The 2026-11-29 reads stay as dated history.
+- `RESUME.md`: the 0.1.0, 0.3.0 and 0.4.0 bullets say they were published (`gh release list`: 0.1.0 2026-11-29 22:42, 0.3.0 2026-12-09 01:13, 0.4.0 07:57 UTC) instead of "follow the merge"; the demo page head bullet names the Pages run that deployed it (48203002556); "Next in the v1 list: the release workflow PR" and "First real run is the 0.2.0 rehearsal" are gone; counts refreshed; TL;DR bullet count is five.
+- `BUILD_LOG.md`: the Quick start ran `npm run demo`, deleted in issue #184. It now runs `npm ci`, `npm test`, `npm run snapshot -- 2024` and `npm run check`, with a dated note. The S3 history entry that lists `npm run demo`, `match` and `ai-match` keeps its text and gains a one-line note.
+- Not changed: the OpenSSF Best Practices entry (bestpractices.dev project 17313) still says `test_most` Unmet, no coverage tool; only Mike can edit it, and the PR body has the replacement text. No `src/`, fixture or workflow change.
+- Worktree, Node 26.14.0 via mise: `npm run check` passed (48 files, 488 tests).
