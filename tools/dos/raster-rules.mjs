@@ -14,9 +14,9 @@ export function lineQBasic(x0, y0, x1, y1, num = 3, den = 4) {
   const pts = [];
   const dx = Math.abs(x1 - x0), dy = Math.abs(y1 - y0);
   // endpoints are always ordered left to right first (both octant families)
-  if (x0 > x1 || (x0 === x1 && y0 > y1)) [x0, y0, x1, y1] = [x1, y1, x0, y0];
+  // x1 is not read after the swap. A second swap `if (x0 > x1)` inside the dx >= dy branch could never fire after this one.
+  if (x0 > x1 || (x0 === x1 && y0 > y1)) [x0, y0, y1] = [x1, y1, y0];
   if (dx >= dy) {
-    if (x0 > x1) [x0, y0, x1, y1] = [x1, y1, x0, y0];
     const sy = y1 >= y0 ? 1 : -1;
     for (let t = 0; t <= dx; t++) pts.push([x0 + t, y0 + sy * (dx === 0 ? 0 : Math.floor((dy * t * den + num * dx) / (dx * den)))]);
   } else {

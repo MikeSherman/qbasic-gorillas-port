@@ -11,6 +11,9 @@ numbers refer to
 
 ## [Unreleased]
 
+### Changed
+- ESLint 9 (end of life) -> ESLint 10, with `@eslint/js` 10 as a declared devDependency. Four `no-useless-assignment` hits fixed mechanically in `src/render/sun.ts`, `src/sim/play-shot.ts` and `tools/dos/`; no change to play or frames. Dependabot no longer ignores eslint majors (issue #238).
+
 ### Fixed
 - `npm run check` no longer fails lint on a working checkout: ESLint now ignores every folder in `.gitignore` (`evidence/`, `e2e-out/`, `test-results/` and the rest), and a test keeps the two lists in step. `package.json` `allowScripts` approves esbuild's install script by name, so npm 11 no longer warns on `npm ci` and esbuild bumps stay covered (issue #236).
 

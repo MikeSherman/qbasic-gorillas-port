@@ -55,10 +55,11 @@ function line(buf: DenseAttrBuffer, x1: number, y1: number, x2: number, y2: numb
  * endpoints ordered left to right (vertical: top to bottom), minor offset = floor(d * t / D + 3/4) in integers.
  */
 function lineQBasic(buf: DenseAttrBuffer, ax: number, ay: number, bx: number, by: number, attr: number): void {
-  let [x0, y0, x1, y1] = [ax, ay, bx, by];
+  let [x0, y0, y1] = [ax, ay, by];
+  const x1 = bx;
   const dx = Math.abs(x1 - x0);
   const dy = Math.abs(y1 - y0);
-  if (x0 > x1 || (x0 === x1 && y0 > y1)) [x0, y0, x1, y1] = [x1, y1, x0, y0];
+  if (x0 > x1 || (x0 === x1 && y0 > y1)) [x0, y0, y1] = [x1, y1, y0]; // x1 is not read after the swap
   const sy = y1 >= y0 ? 1 : -1;
   if (dx >= dy) {
     for (let t = 0; t <= dx; t++) buf.setAttr(x0 + t, y0 + sy * (dx === 0 ? 0 : Math.floor((dy * t * 4 + 3 * dx) / (dx * 4))), attr);

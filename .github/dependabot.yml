@@ -5,10 +5,9 @@ updates:
     schedule:
       interval: weekly
     ignore:
-      # Left out on purpose, see BUILD_LOG.md, "Dependabot, audit and dependency updates" (issue #175):
-      # eslint 10 flags no-useless-assignment in src/sim, typescript 7 is not supported by typescript-eslint.
-      - dependency-name: eslint
-        update-types: ["version-update:semver-major"]
+      # Left out on purpose: typescript-eslint does not support TypeScript 7 (BUILD_LOG.md,
+      # "Dependabot, audit and dependency updates", issue #175). ESLint majors are no longer held
+      # back since ESLint 10 (issue #238).
       - dependency-name: typescript
         update-types: ["version-update:semver-major"]
   - package-ecosystem: github-actions
