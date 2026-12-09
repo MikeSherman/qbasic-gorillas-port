@@ -1,6 +1,6 @@
 # How this port was built
 
-This is an account of how qbasic-gorillas-port was made, written for two readers: someone deciding what Mike Sherman did on this project, and someone interested in how AI coding agents can be run on a task that has to be exactly right. Every number below points to a file in this repository, to [`BUILD_LOG.md`](../BUILD_LOG.md), or to a read of GitHub made on 2026-11-29. Where something is not verified, it says so in [What is not verified](#what-is-not-verified).
+This is an account of how qbasic-gorillas-port was made, written for two readers: someone deciding what Mike Sherman did on this project, and someone interested in how AI coding agents can be run on a task that has to be exactly right. Every number below points to a file in this repository, to [`BUILD_LOG.md`](../BUILD_LOG.md), or to a dated read of GitHub (the latest on 2026-12-09, see [Workflow and the paper trail](#workflow-and-the-paper-trail)). Where something is not verified, it says so in [What is not verified](#what-is-not-verified).
 
 ## Who did what
 
@@ -84,9 +84,11 @@ Their findings went back to the authors as issues and PRs ([`review-3-fixes.md`]
 
 ## Workflow and the paper trail
 
-The rules are in [`AGENTS.md`](../AGENTS.md) and [`CONTRIBUTING.md`](../CONTRIBUTING.md): an issue first, a feature branch, a PR, a squash merge, never a push to `main`, tests first, `npm run check` green, and the three docs updated in the same PR. CI (`.github/workflows/ci.yml`) runs `npm ci` and `npm run check` on every PR.
+The rules are in [`AGENTS.md`](../AGENTS.md) and [`CONTRIBUTING.md`](../CONTRIBUTING.md): an issue first, a feature branch, a PR, a squash merge, never a push to `main`, tests first, `npm run check` green, and the three docs updated in the same PR. CI (`.github/workflows/ci.yml`) runs three jobs on every PR and push to `main`: `check` (`npm ci`, `npm run check`, `npm run build`), `coverage` (`npm run test:coverage`, report only, figures in the job summary) and `browser` (the Playwright tests of the built page in the pinned Linux image, after checks that the image pin matches the lockfile and that `dist/` has no test hooks). CodeQL code scanning, Scorecard and PSScriptAnalyzer run as their own workflows, and the Pages workflow runs the browser tests on its own build before the upload.
 
-Read from GitHub on 2026-11-29 (before this PR was opened): 97 pull requests, all merged; 71 issues, none open; 125 commits on `main`, and the API reported `verified: true` for all 125. Re-read later on 2026-11-29 (issue #183): 107 pull requests (101 merged), 77 issues (2 open, the pre-public fix issues #183 and #184) and 129 commits on `main`; the `verified` count was not re-read.
+Read from GitHub on 2026-11-29 (before PR #170, which added this page, was opened): 97 pull requests, all merged; 71 issues, none open; 125 commits on `main`, and the API reported `verified: true` for all 125. Re-read later on 2026-11-29 (issue #183): 107 pull requests (101 merged), 77 issues (2 open, the pre-public fix issues #183 and #184) and 129 commits on `main`; the `verified` count was not re-read.
+
+Re-read on 2026-12-09 at `main` 8655da1 (issue #239; `gh pr list --state all`, `gh issue list --state all`, `git rev-list --count origin/main`, and `gh api repos/MikeSherman/qbasic-gorillas-port/commits/<sha>` for every commit): 134 pull requests (127 merged, none open), 105 issues (8 open: #224 to #229 for later milestones and the backlog, #238 for ESLint 10, and #239 for this docs pass) and 155 commits on `main`, all 155 with `verified: true`. 22 of the 155 carry an `Assisted-by: Kiro Crew` trailer; the convention started on 2026-11-29 (issue #183) and applies only to new commits.
 
 [`BUILD_LOG.md`](../BUILD_LOG.md) is the dated record, with an issue or PR link on most entries, and [`RESUME.md`](../RESUME.md) lets a session with no memory pick the work up. `gh pr list --state merged` is the full list.
 
