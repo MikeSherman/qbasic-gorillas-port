@@ -27,10 +27,11 @@ The latest release and `main` get fixes. Older 0.x releases do not. This section
 
 | Version | Supported |
 |---|---|
-| `main` (unreleased changes after 0.3.0) | yes |
-| `0.3.0` (signed tag `0.3.0`, 2026-12-09) | yes, it is the latest release |
-| `0.2.0` (signed tag `0.2.0`, 2026-11-30) | no, upgrade to 0.3.0 |
-| `0.1.0` (first release, signed tag `0.1.0`, 2026-11-29) | no, upgrade to 0.3.0 |
+| `main` (unreleased changes after 0.4.0) | yes |
+| `0.4.0` (signed tag `0.4.0`, 2026-12-09, needs Node 26 or newer) | yes, it is the latest release |
+| `0.3.0` (signed tag `0.3.0`, 2026-12-09) | no, upgrade to 0.4.0 |
+| `0.2.0` (signed tag `0.2.0`, 2026-11-30) | no, upgrade to 0.4.0 |
+| `0.1.0` (first release, signed tag `0.1.0`, 2026-11-29) | no, upgrade to 0.4.0 |
 
 Fixes land on `main` first and go into the next release. Older 0.x releases are not
 back-ported. Release history is in

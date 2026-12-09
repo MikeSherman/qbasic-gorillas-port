@@ -1,7 +1,7 @@
 {
   "name": "qbasic-gorillas-port",
   "private": true,
-  "version": "0.3.0",
+  "version": "0.4.0",
   "type": "module",
   "description": "TypeScript/React port of IBM QBasic GORILLA.BAS (1991), pixel-exact on 20 scripted matches and 645 recorded games against QB64 and real QBasic.",
   "author": "Mike Sherman",

@@ -11,6 +11,10 @@ numbers refer to
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-09
+
+Node 26 is now the minimum supported Node. Node 22 and every Node version older than 26 are no longer supported. No change to play or frames (issue #234).
+
 ### Changed
 - Node 26 (Active LTS) is now the supported Node: `engines.node` is `>=26` (was `>=22.12`), `.nvmrc` is 26, so CI, Pages, release and the local browser run all use Node 26, and `@types/node` is `^26.6.11` (supersedes Dependabot #217). This is a support change under `docs/stability.md`: the developer commands are no longer promised on Node 22. The built `dist/` is byte-identical to the Node 22 build, and every test and parity gate gives the same result (issue #223).
 
@@ -114,7 +118,8 @@ First release made with the release workflow: signed tag, zip of the built page,
 - CGA mode is out of scope; the target is EGA `SCREEN 9`, 640x350.
 - `GORILLA.BAS` is Microsoft's and is not in this repository.
 
-[Unreleased]: https://github.com/MikeSherman/qbasic-gorillas-port/compare/0.3.0...main
+[Unreleased]: https://github.com/MikeSherman/qbasic-gorillas-port/compare/0.4.0...main
+[0.4.0]: https://github.com/MikeSherman/qbasic-gorillas-port/compare/0.3.0...0.4.0
 [0.3.0]: https://github.com/MikeSherman/qbasic-gorillas-port/compare/0.2.0...0.3.0
 [0.2.0]: https://github.com/MikeSherman/qbasic-gorillas-port/compare/0.1.0...0.2.0
 [0.1.0]: https://github.com/MikeSherman/qbasic-gorillas-port/releases/tag/0.1.0
