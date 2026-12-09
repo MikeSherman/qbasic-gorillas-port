@@ -9,7 +9,7 @@ AI coding agents: read [`AGENTS.md`](AGENTS.md) too. Project state and how to re
 
 ## Setup
 
-You need Node 22.12 or newer and npm.
+You need Node 26 or newer and npm.
 
 ```bash
 npm ci
