@@ -13,6 +13,7 @@ numbers refer to
 
 ### Fixed
 - `npm run check` no longer fails lint on a working checkout: ESLint now ignores every folder in `.gitignore` (`evidence/`, `e2e-out/`, `test-results/` and the rest), and a test keeps the two lists in step. `package.json` `allowScripts` approves esbuild's install script by name, so npm 11 no longer warns on `npm ci` and esbuild bumps stay covered (issue #236).
+- Docs claims made precise and stale figures refreshed: the README TL;DR (and the `package.json` description) states the frame claim and the banana-position claim separately and says the 159 real-QBasic campaign games differed in banana or impact bits; `docs/how-it-was-built.md` lists the current CI jobs and a dated 2026-12-09 GitHub count; out-of-date `RESUME.md` bullets and the `npm run demo` Quick start in `BUILD_LOG.md` are fixed (issue #239).
 
 ## [0.4.0] - 2026-12-09
 
