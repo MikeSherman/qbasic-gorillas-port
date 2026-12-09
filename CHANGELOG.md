@@ -11,6 +11,9 @@ numbers refer to
 
 ## [Unreleased]
 
+### Fixed
+- `npm run check` no longer fails lint on a working checkout: ESLint now ignores every folder in `.gitignore` (`evidence/`, `e2e-out/`, `test-results/` and the rest), and a test keeps the two lists in step. `package.json` `allowScripts` approves esbuild's install script by name, so npm 11 no longer warns on `npm ci` and esbuild bumps stay covered (issue #236).
+
 ## [0.4.0] - 2026-12-09
 
 Node 26 is now the minimum supported Node. Node 22 and every Node version older than 26 are no longer supported. No change to play or frames (issue #234).
