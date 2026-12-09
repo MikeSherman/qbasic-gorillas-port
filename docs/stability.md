@@ -41,7 +41,8 @@ A change that alters frames or results for an existing target, seed and input, o
 or changes anything in the "Promised" list, is a breaking change. It ships only in a new
 major version (2.0.0) and has a `CHANGELOG.md` entry that says what changed and why. A
 committed parity fixture or hash changes only in its own reviewed pull request, never to
-make a failing test pass.
+make a failing test pass. A PR that improves the qbasic target may lower the DOS ratchet
+baseline in the same PR, with the `fixture-change` label.
 
 If the original really differs from the port, that is a bug. Fixing it changes output,
 so it follows the same rule: it is listed in the changelog and ships with a major
