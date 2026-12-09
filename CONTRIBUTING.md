@@ -4,8 +4,8 @@ Thanks for looking. This project is a pixel-parity port of IBM QBasic **GORILLA.
 built as a showcase of test-driven, agent-assisted development. Changes are welcome, but
 the bar is "still identical to the original", so read the parity section first.
 
-AI coding agents: read [`AGENTS.md`](AGENTS.md) too. Project state and how to resume work:
-[`RESUME.md`](RESUME.md). History: [`BUILD_LOG.md`](BUILD_LOG.md).
+AI coding agents: read [`AGENTS.md`](AGENTS.md) too. Project state: the open issues and
+milestones. History: [`BUILD_LOG.md`](BUILD_LOG.md).
 
 ## Setup
 
@@ -88,9 +88,9 @@ rasterisation and in sound waveform. See [`docs/oracle-and-targets.md`](docs/ora
 - Open an issue first (or link one). Work on a feature branch; do not push to `main`.
 - Name branches by intent: `feat/...`, `fix/...`, `docs/...`, `test/...`, `chore/...`.
 - Open a PR against `main`. It is **squash-merged**; the PR title becomes the commit.
-- Maintainers update `README.md`, `BUILD_LOG.md` and `RESUME.md` in the same PR for their own
-  changes (counts, scripts, state, links), and review them even when nothing changed. **Outside
-  contributors are exempt:** you do not need to touch those three files. A maintainer will fold
+- Maintainers update `README.md` and `BUILD_LOG.md` in the same PR for their own
+  changes (counts, scripts, links), and review them even when nothing changed. **Outside
+  contributors are exempt:** you do not need to touch those two files. A maintainer will fold
   your change into them before or at merge.
 - Do not change a parity gate (hash, fixture, tolerance) to make it pass. If you believe the
   original differs from the gate, open an issue with the evidence.

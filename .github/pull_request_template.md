@@ -14,8 +14,8 @@
       (or the PR says why and shows the oracle evidence). A PR that improves the qbasic target may
       lower the DOS ratchet baseline, with the `fixture-change` label and the reason.
 - [ ] New logic has a test; a bug fix has a test that fails without it.
-- [ ] `README.md`, `BUILD_LOG.md` and `RESUME.md` were reviewed and updated in this PR
-      (counts, scripts, state, links), or each is noted here as unchanged.
+- [ ] `README.md` and `BUILD_LOG.md` were reviewed and updated in this PR
+      (counts, scripts, links), or each is noted here as unchanged.
 - [ ] `CHANGELOG.md` has an entry under Unreleased if the change is user-visible.
 - [ ] Nothing from the original is committed (`*.BAS`, `QBASIC.EXE`, `qb64/`, `evidence/`).
 - [ ] The PR will be squash-merged.

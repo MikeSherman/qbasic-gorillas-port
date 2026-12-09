@@ -17,6 +17,10 @@ New logic gets a test. A bug fix gets a test that fails without the fix.
 
 Install dependencies with `npm ci` only; `npm install` can rewrite `package-lock.json`.
 
+CI cannot run the oracle or DOS tools. When a change can alter pixels or banana positions, the gate
+is `npm run check` plus the oracle comparison the change needs, run locally
+([oracle tooling](oracle-tooling.md)).
+
 ## Scripts that are not part of `check`
 
 | script | when to run it |

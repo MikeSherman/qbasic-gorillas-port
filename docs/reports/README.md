@@ -2,7 +2,7 @@
 
 One line per report in this folder: the question it answers and the date it was written. Dates come from the report text; "undated" means the report gives none, and the issue or PR it names is shown instead.
 
-These are dated snapshots. Reports marked *superseded* were written before the original-style UI (PR #69) was merged on 2026-11-28 and still call it a draft; the current state is in [`BUILD_LOG.md`](../../BUILD_LOG.md) and [`RESUME.md`](../../RESUME.md). The `evidence/` folder they cite is gitignored, so numbers in them that came from oracle captures are not reproducible from a clone (see the README table "What is and is not verified").
+These are dated snapshots. Reports marked *superseded* were written before the original-style UI (PR #69) was merged on 2026-11-28 and still call it a draft; the current state is in [`BUILD_LOG.md`](../../BUILD_LOG.md) and [`docs/fidelity-and-status.md`](../fidelity-and-status.md). The `evidence/` folder they cite is gitignored, so numbers in them that came from oracle captures are not reproducible from a clone (see the README table "What is and is not verified").
 
 What 1.x promises (a policy, not a report): [stability.md](../stability.md).
 
