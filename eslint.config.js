@@ -25,7 +25,21 @@ const globals = Object.fromEntries(
 );
 
 export default defineConfig([
-  { ignores: ['dist/', 'node_modules/', 'coverage/', 'qb64/'] },
+  // Every folder in .gitignore: local output and tooling a clone does not have (evidence/,
+  // e2e-out/, qb64/, ...). Keep in step with .gitignore; tools/lint-ignores.test.ts checks it.
+  {
+    ignores: [
+      'node_modules/',
+      'dist/',
+      'coverage/',
+      '.vscode/',
+      '.idea/',
+      'qb64/',
+      'evidence/',
+      'e2e-out/',
+      'test-results/',
+    ],
+  },
   js.configs.recommended,
   {
     files: ['**/*.{ts,tsx}'],
