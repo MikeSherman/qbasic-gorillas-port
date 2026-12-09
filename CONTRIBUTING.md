@@ -110,7 +110,7 @@ docs(dos): re-measure intro tunes 1319/1331 in real QBasic, add PLAY queue probe
 
 Types in use: `feat`, `fix`, `test`, `docs`, `chore`. Scopes: `sim`, `ui`, `audio`, `dos`,
 `campaign`, `live`, `render`. The subject is imperative and lower-case. The body says what
-was measured, not only what changed. Older subjects have no type (for example "Whole-game campaign under the qbasic target (#133)"). Commits are signed locally with Mike's GPG key and GitHub signs the squash merges; a commit made unsigned will not match the rest of `main`. No force-push or history rewrite (Mike's one-off re-sign of 2026-11-29 excepted).
+was measured, not only what changed. Older subjects have no type (for example "Whole-game campaign under the qbasic target (#133)"). The maintainer's commits are signed locally with the maintainer's GPG key, and GitHub signs every squash merge. Outside contributors do not need to sign. Do not force-push or rewrite the history of a pushed branch, including your PR branch: bring it up to date with the "Update branch" button, `gh pr update-branch`, or a merge of `main` (the maintainer's one-off re-sign of `main` on 2026-11-29 excepted).
 
 ### AI-assisted commits
 

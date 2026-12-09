@@ -11,9 +11,10 @@ committed. (The "credit-soak prototype" description of the first plan was remove
 
 ## State (2026-12-09; run `git log origin/main --oneline -15` for the exact head, no sha is pinned here)
 - Stale docs pass (issue #239, milestone 0.4.1): the README TL;DR states the frames claim and the banana-position claim separately (package.json description matches); `docs/how-it-was-built.md` lists the current CI jobs and a dated 2026-12-09 GitHub read; the release, Pages and count bullets below are current; BUILD_LOG's Quick start no longer names the deleted `npm run demo`. The OpenSSF Best Practices entry still says no coverage tool is run (`test_most`); only Mike can edit it, and the PR for #239 has the text.
-- Rules enforced by checks (issue #242, milestone 0.4.1): ESLint bans clock, randomness, DOM, host APIs and page/audio/CLI/`node:*`/React imports in `src/sim` and `src/render` (tests exempt, `Date` allowed in `src/sim/game.ts` for `timerSeed`), proven by `tools/lint-determinism.test.ts`. Workflow `fixture-guard` fails a PR that changes a gate fixture or gate test without the label `fixture-change` (not a required check; adding it to the `main` ruleset is Mike's call). `AGENTS.md` has a rule-to-check table that says which rules are still review only.
+- Rules enforced by checks (issue #242, milestone 0.4.1): ESLint bans clock, randomness, DOM, host APIs and page/audio/CLI/`node:*`/React imports in `src/sim` and `src/render` (tests exempt, `Date` allowed in `src/sim/game.ts` for `timerSeed`), proven by `tools/lint-determinism.test.ts`. Workflow `fixture-guard` fails a PR that changes a gate fixture or gate test without the label `fixture-change` (now a required check in the `main` ruleset). `AGENTS.md` has a rule-to-check table that says which rules no check enforces.
+- Agent instructions by topic (issue #246, milestone 0.4.1): root `AGENTS.md` keeps setup, the gate and the rule-to-check table; the details are in `docs/agents/` (git workflow, docs before merge, testing, parity gates, oracle tooling, TypeScript conventions, PowerShell 5.1). `.gitignore` now ignores `QBASIC.EXE` and `*.exe`. The rules below match it: bring a pushed branch up to date by merge, never rebase plus force-push; the maintainer merges supported-Node, release, `LICENSE` and settings changes.
 - ESLint 10 (issue #238, milestone 0.4.1): eslint ^10.16.0 and `@eslint/js` ^10.0.1 (now declared); the four new `no-useless-assignment` hits were fixed mechanically (none mirrors a GORILLA.BAS line), no fixture or hash changed. Dependabot no longer ignores eslint majors; typescript 7 is still held back. Released in 0.4.1 (with #236, #239 and #242).
-- Release 0.4.1 (issue #244, milestone 0.4.1): a patch of tooling and docs, no change to play or frames: ESLint 10 (#238), the determinism lint bans and the `fixture-guard` workflow (#242), the lint-ignore and esbuild install-script fix (#236), and the docs refresh (#239). CHANGELOG stamped 2026-12-09, package.json and lockfile at 0.4.1, SECURITY.md lists 0.4.1 and `main`. The signed tag, Mike's `.asc` and the publish follow the merge (CONTRIBUTING.md, "Cutting a release"); check `gh release list` for the result.
+- Release 0.4.1 (issue #244, milestone 0.4.1): a patch of tooling and docs, no change to play or frames: ESLint 10 (#238), the determinism lint bans and the `fixture-guard` workflow (#242), the lint-ignore and esbuild install-script fix (#236), the docs refresh (#239), and the `AGENTS.md` split with the `.exe` ignore (#246, added to the stamped 0.4.1 section before the tag). CHANGELOG stamped 2026-12-09, package.json and lockfile at 0.4.1, SECURITY.md lists 0.4.1 and `main`. The signed tag, Mike's `.asc` and the publish follow the merge (CONTRIBUTING.md, "Cutting a release"); check `gh release list` for the result.
 - Node 26 (issue #223, milestone 0.4.0, supersedes Dependabot #217): `engines.node` is `>=26`, `.nvmrc` is 26 (CI, Pages, release and `npm run test:browser:local` read it), `@types/node` is `^26.6.11`. It was the first end-to-end test case for the browser tests: the full local run on `main` (Node 22) and on the branch (Node 26) gave the same step results, test counts and `dist/` sha256 (BUILD_LOG 2026-12-09). Released in 0.4.0.
 - Release 0.4.0 (issue #234, milestone 0.4.0): the Node 26 move; Node older than 26 is no longer supported, no change to play. CHANGELOG stamped 2026-12-09, package.json and lockfile at 0.4.0, SECURITY.md lists 0.4.0 and `main`. Published 2026-12-09 07:57 UTC with the signed tag and Mike's `.asc` (`gh release list`); Pages run 48256494986 deployed it.
 - Release 0.3.0 (issue #231): the browser tests (#221) and the Dependabot updates #215, #216, #218 and #222; no change to play. CHANGELOG stamped 2026-12-09, package.json and lockfile at 0.3.0, SECURITY.md lists 0.3.0 and `main`. Published 2026-12-09 01:13 UTC with the signed tag and Mike's `.asc`; Pages run 48203002556 was the first real run of the Pages pre-upload smoke.
@@ -69,7 +70,7 @@ committed. (The "credit-soak prototype" description of the first plan was remove
 
   `npm run ui-frames -- <move-file> --target <t>` writes the UI's own board frames for `compare-match`. Independent test and retest: `docs/reports/ui-oracle-test.md`, `ui-oracle-retest.md` (19 matches x 2 targets 0 px; qbasic events only a 1 to 4 ULP banana y). The audible check of the page is done (Mike played full games with sound on, 2026-11-29, by ear, not measured). Still open: the open items in
   `docs/reports/feature-gap-audit.md`.
-- Repo conventions for humans and AI agents: `CONTRIBUTING.md`, `AGENTS.md`, `CHANGELOG.md` (add an Unreleased entry for user-visible changes), `CODE_OF_CONDUCT.md`, `SECURITY.md`, `.github/` (issue and PR templates, CI). The port's code is MIT (`LICENSE`, added 2026-11-29 on Mike's approval); GORILLA.BAS is Microsoft's, not in the repo and not covered. Repo description and topics were set with `gh repo edit` the same day.
+- Repo conventions for humans and AI agents: `CONTRIBUTING.md`, `AGENTS.md` (details in `docs/agents/`), `CHANGELOG.md` (add an Unreleased entry for user-visible changes), `CODE_OF_CONDUCT.md`, `SECURITY.md`, `.github/` (issue and PR templates, CI). The port's code is MIT (`LICENSE`, added 2026-11-29 on Mike's approval); GORILLA.BAS is Microsoft's, not in the repo and not covered. Repo description and topics were set with `gh repo edit` the same day.
 - Details and links: `README.md` (what works, scripts, oracle how-to), `BUILD_LOG.md`
   (dated entries with issue and PR links), `docs/reports/*.md` (committed copies of the reports a resumer needs; the
   rest of `evidence/compare/*.md` is gitignored and exists only on Mike's host).
@@ -81,9 +82,11 @@ committed. (The "credit-soak prototype" description of the first plan was remove
 - **Feature branch + issue + PR + squash-merge (`gh pr merge`) only.** Never push to
   `main`, not even docs. Push with an explicit remote and branch name
   (`git push origin <branch>`); a bare `git push` is blocked.
-- **Rebase on `origin/main` just before you merge.** Other sessions edit the docs too.
-- **Docs rule (Mike, 2026-11-26):** before any PR is merged, its author reviews
-  `README.md`, `BUILD_LOG.md` and `RESUME.md` and updates them in that PR.
+- **Bring the branch up to date with `main` just before you merge:**
+  `gh pr update-branch <n>` or a merge of `origin/main`, never a rebase plus force-push. Rebase only
+  before the first push. Other branches edit the docs too.
+- **Docs rule (Mike, 2026-11-26):** before any PR is merged, its author checks
+  `README.md`, `BUILD_LOG.md` and `RESUME.md` and either updates each in that PR or notes it there as unchanged.
 - **Use a clean worktree off `origin/main`** (`git worktree add ..\<name> -b <branch> origin/main`)
   when the main checkout is dirty or on another branch. Junction `node_modules` from the main
   checkout, copy needed gitignored `evidence/oracle/oracle-*` files in, remove the worktree after merge.
@@ -93,8 +96,8 @@ committed. (The "credit-soak prototype" description of the first plan was remove
 - **Sound:** built and merged. Mike listened to the WAVs (square waves seem good); Mike has also played full games in a browser with sound on (2026-11-29) and says it sounds fine: by ear on his machine, not measured. Change sound only through an issue and PR.
 - PR #69 (original-style UI) is merged; `feat/original-ui` is finished. Any change to the page goes through a new issue and PR.
 - **Tests green:** `npm run check` before merging. CI (`.github/workflows/ci.yml`, `npm ci` + `npm run check` on Ubuntu, Node from `.nvmrc`, plus the `browser` job in the Playwright image) runs on every PR and on `main`; CI cannot run the oracle or DOS tools, so the local `npm run check` plus any oracle comparison your change needs stays the gate.
-- Commits are signed locally with Mike's GPG key (`user.signingkey`, global `commit.gpgsign=true`); there is no repo-local override. GitHub signs the squash merges itself (web-flow key). No commit may be made unsigned. If signing fails (a pinentry prompt cannot show in an unattended session), stop and ask Mike to run `echo test | gpg --clearsign` in a real terminal.
-- No force-push, no history rewrite of pushed commits. The one exception was Mike's re-sign of main on 2026-11-29 (`docs/reports/resign-sha-map.tsv`).
+- Commits are signed locally with Mike's GPG key (`user.signingkey`, global `commit.gpgsign=true`); there is no repo-local override. GitHub signs the squash merges itself (web-flow key). No commit may be made unsigned. This binds the maintainer and agents on the maintainer's machine; outside contributors need not sign, and GitHub signs the squash merge. If signing fails (a pinentry prompt cannot show in an unattended session), stop and ask Mike to run `echo test | gpg --clearsign` in a real terminal.
+- No force-push, no history rewrite of pushed commits, on any branch. The one exception was Mike's re-sign of main on 2026-11-29 (`docs/reports/resign-sha-map.tsv`).
 - Unattended runs must never block on a modal dialog: the QB64 oracle uses an `ON ERROR`
   handler that writes a file and exits nonzero, with a kill timeout.
 
@@ -105,11 +108,12 @@ committed. (The "credit-soak prototype" description of the first plan was remove
 2. `git log origin/main --oneline -15` and `gh pr list --state open`: see what has landed
    and what is in flight. Read `BUILD_LOG.md` (the 2026-11-27 entries are in PR order, but check dates, newest is not guaranteed last) and the session ledger
    (`session_ledger_read`, its `next` field).
-3. `npm install` if `node_modules` is missing, then `npm run check`.
+3. `npm ci` if `node_modules` is missing, then `npm run check`.
 4. To use the oracle you need `qb64\qb64.exe` and `evidence\oracle\GORILLA.BAS`; see
    `tools/oracle/README.md`. Re-capture instead of trusting old `.attr` files (check mtimes).
 5. Pick the next item (`docs/fidelity-and-status.md` "Status, known deviations and what is not done"), open an issue, branch, work, update the three
-   docs, PR, rebase, squash-merge.
+   docs, PR, bring it up to date, squash-merge (routine PRs; the maintainer merges changes to the
+   supported Node version, releases, `LICENSE` and repository settings).
 6. If a shell command hangs for more than 30 s, stop and say so; do not re-fire it.
 
 ## Durable records outside the repo

@@ -50,7 +50,7 @@ Source: [`docs/oracle-and-targets.md`](oracle-and-targets.md), "Render target"; 
 
 ## The parity gates
 
-A gate is a test that fails when the port drifts from a captured oracle. They are committed, run in CI on every PR, and [`AGENTS.md`](../AGENTS.md) forbids updating a fixture or hash to make one pass:
+A gate is a test that fails when the port drifts from a captured oracle. They are committed, run in CI on every PR, and [`docs/agents/parity-gates.md`](agents/parity-gates.md) forbids updating a fixture or hash to make one pass:
 
 - `src/render/oracle-frame-gate.test.ts`: opening frames at 0 differing pixels (committed seeds 2024 and 7).
 - `src/demo/midgame-oracle-gate.test.ts`: frame hashes and banana and flight-end impact bits of the 20 scripted matches under QB64. `src/demo/dos-gate.test.ts` does the same for real QBasic as a ratchet that fails only when a number gets worse.

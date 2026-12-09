@@ -24,8 +24,12 @@ Thumbs.db
 *.bas
 GORILLA.BAS.txt
 
-# QB64 reference oracle checkout — review-only tooling, never committed
+# QB64 V2.1 checkout used to compile the oracle, a local tool, never committed
 qb64/
+
+# Real QBasic 1.1 and compiled binaries: not redistributable, never committed
+QBASIC.EXE
+*.exe
 
 # Generated visual-snapshot output
 evidence/
