@@ -2,8 +2,9 @@ name: Fixture guard
 
 # Fails a pull request that changes a parity-gate fixture or gate test (list in
 # tools/check-fixture-change.mjs) unless the PR has the label `fixture-change`.
-# AGENTS.md "Parity gates": never update a fixture or hash to make a gate pass; a real gate
-# change goes in its own reviewed PR. Its own workflow, so adding or removing the label
+# docs/agents/parity-gates.md: never update a fixture or hash to make a gate pass; a real gate
+# change goes in its own PR, except that a PR improving the qbasic target may lower the DOS
+# ratchet baseline. Its own workflow, so adding or removing the label
 # re-runs only this check, not the CI jobs.
 on:
   pull_request:

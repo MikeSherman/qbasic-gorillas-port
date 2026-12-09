@@ -1,6 +1,7 @@
-// A parity gate must not be made to pass by editing its fixture or hash (AGENTS.md "Parity gates").
+// A parity gate must not be made to pass by editing its fixture or hash (docs/agents/parity-gates.md).
 // This fails a pull request that changes a gate fixture or a gate test, unless the PR carries the
-// `fixture-change` label, which says the gate change is the point of the PR and gets its own review.
+// `fixture-change` label, which says the gate change is the point of the PR (or that the PR improves
+// the qbasic target and lowers the DOS ratchet baseline).
 // usage: git diff --name-only --no-renames <base> <head> | FIXTURE_CHANGE_LABEL=true|false node tools/check-fixture-change.mjs
 // Tested by tools/check-fixture-change.test.ts.
 /* global process, console */
@@ -32,7 +33,8 @@ if (hits.length === 0) {
   console.error(
     `check-fixture-change: this PR changes parity-gate files:\n  ${hits.join('\n  ')}\n` +
       'Do not update a fixture or hash to make a gate pass; find the cause. If the original really differs,\n' +
-      'change the gate in its own PR and add the label fixture-change to it (AGENTS.md "Parity gates").',
+      'change the gate in its own PR (or lower the DOS ratchet baseline in the PR that improves it)\n' +
+      'and add the label fixture-change to it (docs/agents/parity-gates.md).',
   );
   process.exit(1);
 }

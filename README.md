@@ -187,8 +187,9 @@ See [ARCHITECTURE.md](ARCHITECTURE.md#ui-internals).
   lists each rule and what turns red when it is broken.
 - Feature branch, then a pull request linked to an issue, then squash-merge. Never push
   to `main` directly.
-- Before a PR is merged its author reviews and updates `README.md`, `BUILD_LOG.md`
-  and `RESUME.md` in that PR.
+- Before a PR is merged, `README.md`, `BUILD_LOG.md` and `RESUME.md` are checked in that PR:
+  each is updated or noted in the PR as unchanged. Outside contributors are exempt; the
+  maintainer folds their change into these files at merge (see `CONTRIBUTING.md`).
 - Portable: Node and npm only; the oracle scripts are Windows PowerShell.
 
 ## Credits and licence

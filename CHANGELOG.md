@@ -13,16 +13,18 @@ numbers refer to
 
 ## [0.4.1] - 2026-12-09
 
-Tooling and docs only: ESLint 10, lint and CI checks for the determinism and fixture rules, a lint fix for working checkouts, and more precise docs. No change to play or frames: the four `src/` edits are mechanical lint fixes, and every parity gate gives the same result (issue #244).
+Tooling and docs only: ESLint 10, lint and CI checks for the determinism and fixture rules, a lint fix for working checkouts, more precise docs, and agent instructions split by topic. No change to play or frames: the four `src/` edits are mechanical lint fixes, and every parity gate gives the same result (issues #244 and #246).
 
 ### Added
 - Rules that used to be prose only now fail a check. ESLint bans clock, randomness, DOM and host APIs (`Date`, `performance`, timers, `requestAnimationFrame`, `window`, `document`, `globalThis`, `Math.random` and more) and imports of the page, audio, CLI, `node:*` and React modules in `src/sim` and `src/render` (tests exempt; `Date` stays allowed in `src/sim/game.ts` for the `timerSeed` default), with `tools/lint-determinism.test.ts` proving each ban. The new `fixture-guard` workflow fails a PR that changes a parity-gate fixture or gate test unless it has the `fixture-change` label (`tools/check-fixture-change.mjs`). `AGENTS.md` gains a table of each load-bearing rule and what turns red when it is broken. No change to play or frames (issue #242).
 
 ### Changed
+- `AGENTS.md` is now a short root file (setup, the gate, and the table of each rule and what turns red) that links to topic files in `docs/agents/`. The rules now say that a pushed branch is brought up to date with `gh pr update-branch` or a merge of `main`, never a rebase plus force-push; that the maintainer merges changes to the supported Node version, releases, `LICENSE` and repository settings; that outside contributors need not sign; that `npm run build` passes before a PR and `npm ci` is the install command; and that "supported browsers" means the current Chrome, Firefox and Safari, with CI testing Chromium only. `fixture-guard` is listed as the required check it is, `src/demo/dos-gate.test.ts` joins the parity-gate list (PR template too), and a PR that improves the qbasic target may lower the DOS ratchet baseline. No change to play or frames (issue #246).
 - ESLint 9 (end of life) -> ESLint 10, with `@eslint/js` 10 as a declared devDependency. Four `no-useless-assignment` hits fixed mechanically in `src/render/sun.ts`, `src/sim/play-shot.ts` and `tools/dos/`; no change to play or frames. Dependabot no longer ignores eslint majors (issue #238).
 
 ### Fixed
 - `npm run check` no longer fails lint on a working checkout: ESLint now ignores every folder in `.gitignore` (`evidence/`, `e2e-out/`, `test-results/` and the rest), and a test keeps the two lists in step. `package.json` `allowScripts` approves esbuild's install script by name, so npm 11 no longer warns on `npm ci` and esbuild bumps stay covered (issue #236).
+- `.gitignore` now lists `QBASIC.EXE` and `*.exe`, so real QBasic and compiled oracle binaries cannot be committed by mistake; the README already said they were ignored (issue #246).
 - Docs claims made precise and stale figures refreshed: the README TL;DR (and the `package.json` description) states the frame claim and the banana-position claim separately and says the 159 real-QBasic campaign games differed in banana or impact bits; `docs/how-it-was-built.md` lists the current CI jobs and a dated 2026-12-09 GitHub count; out-of-date `RESUME.md` bullets and the `npm run demo` Quick start in `BUILD_LOG.md` are fixed (issue #239).
 
 ## [0.4.0] - 2026-12-09

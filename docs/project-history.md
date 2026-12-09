@@ -9,7 +9,7 @@ The front of the README is the pitch. The documents below are the working record
 | [docs/reports/README.md](reports/README.md) | Index of the committed reports: comparisons, reviews and campaign results. |
 | [docs/campaigns/README.md](campaigns/README.md) | Whole-game campaign run settings and results. |
 | [CHANGELOG.md](../CHANGELOG.md) | Notable changes, in Keep a Changelog form. |
-| [AGENTS.md](../AGENTS.md) | Instructions for AI coding agents working in this repository. |
+| [AGENTS.md](../AGENTS.md) | Instructions for AI coding agents working in this repository: the rules and what enforces each one, with the details by topic in [docs/agents/](agents/). |
 | [SECURITY.md](../SECURITY.md) | How to report a security problem. |
 | [fidelity-and-status.md](fidelity-and-status.md) | Measured results, known deviations and what is not done. |
 | [oracle-and-targets.md](oracle-and-targets.md) | Render targets, oracle captures, campaign runner and the DOS comparison. |

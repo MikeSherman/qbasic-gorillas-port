@@ -2,7 +2,7 @@ import { ESLint } from 'eslint';
 import { describe, expect, it } from 'vitest';
 
 // src/sim and src/render must be deterministic: no clock, no randomness, no DOM, no import of the
-// page, audio or CLI layers (AGENTS.md "Style"). eslint.config.js bans these there; this test lints
+// page, audio or CLI layers (docs/agents/typescript-conventions.md "Determinism"). eslint.config.js bans these there; this test lints
 // probe snippets as if they lived in those folders, so weakening or deleting the bans turns it red.
 const eslint = new ESLint();
 
