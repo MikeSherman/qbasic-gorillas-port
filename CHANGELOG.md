@@ -11,6 +11,9 @@ numbers refer to
 
 ## [Unreleased]
 
+### Changed
+- Node 26 (Active LTS) is now the supported Node: `engines.node` is `>=26` (was `>=22.12`), `.nvmrc` is 26, so CI, Pages, release and the local browser run all use Node 26, and `@types/node` is `^26.6.11` (supersedes Dependabot #217). This is a support change under `docs/stability.md`: the developer commands are no longer promised on Node 22. The built `dist/` is byte-identical to the Node 22 build, and every test and parity gate gives the same result (issue #223).
+
 ## [0.3.0] - 2026-12-09
 
 Browser tests for the page and the dependency updates they checked. No change to play or frames (issue #231).

@@ -47,7 +47,7 @@ Measured results and the known deviations are in [docs/fidelity-and-status.md](d
 
 ## How to play
 
-The game is hosted at [https://mikesherman.github.io/qbasic-gorillas-port/](https://mikesherman.github.io/qbasic-gorillas-port/). To run it locally you need Node 22.12 or newer and npm, a desktop browser and a keyboard (the page has no touch input).
+The game is hosted at [https://mikesherman.github.io/qbasic-gorillas-port/](https://mikesherman.github.io/qbasic-gorillas-port/). To run it locally you need Node 26 or newer and npm, a desktop browser and a keyboard (the page has no touch input).
 
 ```bash
 npm ci
@@ -94,7 +94,7 @@ The render target setting, the oracle capture commands, the whole-game campaign 
 
 ## Quick start
 
-Needs Node 22.12 or newer and npm. No other tools are needed to run the tests or work on `src/`. To run the game, see "How to play" above.
+Needs Node 26 or newer and npm. No other tools are needed to run the tests or work on `src/`. To run the game, see "How to play" above.
 
 ```bash
 npm ci

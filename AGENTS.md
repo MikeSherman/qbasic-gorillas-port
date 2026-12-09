@@ -9,7 +9,7 @@ pixel against the original. The project state and how to resume a cold session a
 
 ## Setup
 
-- Node 22.12 or newer and npm. `npm ci` (or `npm install`), then `npm run check`.
+- Node 26 or newer and npm. `npm ci` (or `npm install`), then `npm run check`.
 - No other tool is needed to play, run the unit tests or work on `src/`.
 - The development host is Windows with **Windows PowerShell 5.1**. The oracle and DOS
   scripts (`tools/oracle`, `tools/dos`, `tools/campaign`) are `.ps1` files.

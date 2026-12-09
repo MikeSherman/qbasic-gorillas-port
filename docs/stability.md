@@ -16,7 +16,7 @@ Until then, 0.x releases may change anything, and each change is listed in
   Full screen and M (mute) draw nothing.
 - **Developer commands that need no local files.** `npm ci`, `npm run check`,
   `npm run build` and `npm run dev` keep working on the Node version named in the
-  `engines` field of `package.json` (22.12 or newer today).
+  `engines` field of `package.json` (26 or newer today).
 - **Signed releases.** From 0.2.0, each release has a signed tag and a signed release
   file, and a `CHANGELOG.md` entry. [`SECURITY.md`](../SECURITY.md) lists the supported
   versions and is updated at each release.
