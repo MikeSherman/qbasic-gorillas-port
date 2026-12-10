@@ -11,6 +11,9 @@ numbers refer to
 
 ## [Unreleased]
 
+### Removed
+- `RESUME.md`, the cold-start guide from the initial build. Its rules are in `AGENTS.md` and `docs/agents/`, its state in the issues, milestones and `BUILD_LOG.md`, and its tool notes in `docs/oracle-and-targets.md` and `docs/agents/oracle-tooling.md`. The few lines that had no other home moved there: the cold-start steps are now "Starting work" in `docs/agents/git-workflow.md`. The docs-before-merge rule now covers `README.md` and `BUILD_LOG.md`. Docs only (issue #248).
+
 ## [0.4.1] - 2026-12-09
 
 Tooling and docs only: ESLint 10, lint and CI checks for the determinism and fixture rules, a lint fix for working checkouts, more precise docs, and agent instructions split by topic. No change to play or frames: the four `src/` edits are mechanical lint fixes, and every parity gate gives the same result (issues #244 and #246).

@@ -6,9 +6,10 @@ qbasic-gorillas-port is a TypeScript/React port of IBM QBasic **GORILLA.BAS** (1
 pixel and bit by bit against the running original, so a change that alters one pixel or one banana
 position is a bug until the original is shown to differ.
 
-Project state and how to resume work: [`RESUME.md`](RESUME.md) (do not copy that state here). Dated
-history: [`BUILD_LOG.md`](BUILD_LOG.md). Full reference: [`README.md`](README.md). "The maintainer"
-below is the repository owner.
+Project state: the open issues and milestones, and the dated history in
+[`BUILD_LOG.md`](BUILD_LOG.md) (do not copy that state here). How to start work from a clone:
+[git workflow](docs/agents/git-workflow.md#starting-work). Full reference: [`README.md`](README.md).
+"The maintainer" below is the repository owner.
 
 ## Setup and the gate
 
@@ -49,7 +50,7 @@ catches it: the rule holds only if you follow it.
 | lint skips the gitignored local folders | `tools/lint-ignores.test.ts` | |
 | never commit `GORILLA.BAS` (or any copy), `QBASIC.EXE` or any `.exe`, `qb64/` or `evidence/` | nothing; `.gitignore` covers all of them, so `git add` skips them | [oracle tooling](docs/agents/oracle-tooling.md#local-material) |
 | open or link an issue first; test first | nothing | [git workflow](docs/agents/git-workflow.md), [testing](docs/agents/testing.md) |
-| check `README.md`, `BUILD_LOG.md` and `RESUME.md` in the same PR: update each, or note it in the PR as unchanged | nothing | [docs before merge](docs/agents/docs-before-merge.md) |
+| check `README.md` and `BUILD_LOG.md` in the same PR: update each, or note it in the PR as unchanged | nothing | [docs before merge](docs/agents/docs-before-merge.md) |
 | `Assisted-by:` trailer on any commit an AI tool wrote or substantially shaped | nothing | [git workflow](docs/agents/git-workflow.md#commits) |
 | do not change `LICENSE` or the repository settings | nothing; the maintainer decides those | [git workflow](docs/agents/git-workflow.md#things-the-maintainer-decides) |
 
@@ -57,8 +58,8 @@ catches it: the rule holds only if you follow it.
 
 Read the file for the area you touch before you change it.
 
-- [Git workflow](docs/agents/git-workflow.md): issue, branch, commit, signing, push, merge, worktrees.
-- [Docs before merge](docs/agents/docs-before-merge.md): the three files every PR checks.
+- [Git workflow](docs/agents/git-workflow.md): starting work, issue, branch, commit, signing, push, merge, worktrees.
+- [Docs before merge](docs/agents/docs-before-merge.md): the two files every PR checks.
 - [Testing](docs/agents/testing.md): test first, the test scripts, browser tests in Docker.
 - [Parity gates](docs/agents/parity-gates.md): the gates, `fixture-guard`, what to do when one goes red.
 - [Oracle and DOS tooling](docs/agents/oracle-tooling.md): local material, render targets, running a comparison.

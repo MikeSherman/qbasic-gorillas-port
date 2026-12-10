@@ -4,12 +4,12 @@ This is an account of how qbasic-gorillas-port was made, written for two readers
 
 ## Who did what
 
-Mike Sherman directed the project, set the rules, made the decisions and reviewed the results. AI coding agents ([Kiro Crew](https://kiro.dev), an agent tool that runs AI coding sessions) wrote the code and the tests. A coordinating agent session (the "conductor") split the work into tasks and handed each task to its own agent session (a "chat"). Mike read the results, made the decisions and merged (README, "Who did what"; [`RESUME.md`](../RESUME.md)). The agents had GORILLA.BAS and QB64's source in front of them and translated from them.
+Mike Sherman directed the project, set the rules, made the decisions and reviewed the results. AI coding agents ([Kiro Crew](https://kiro.dev), an agent tool that runs AI coding sessions) wrote the code and the tests. A coordinating agent session (the "conductor") split the work into tasks and handed each task to its own agent session (a "chat"). Mike read the results, made the decisions and merged (README, "Who did what"; [`AGENTS.md`](../AGENTS.md)). The agents had GORILLA.BAS and QB64's source in front of them and translated from them.
 
 Examples of decisions that were Mike's, as recorded in the repository:
 
 - The render target setting: support both QB64 and real QBasic, chosen once per match ([`BUILD_LOG.md`](../BUILD_LOG.md), "Render target plumbing", issue #115; default changed to `qbasic` in issue #125).
-- The docs-before-merge rule (2026-11-26): every PR updates `README.md`, `BUILD_LOG.md` and `RESUME.md` ([`RESUME.md`](../RESUME.md), Rules).
+- The docs-before-merge rule (2026-11-26): every PR updates `README.md` and `BUILD_LOG.md` ([docs before merge](agents/docs-before-merge.md)). Until issue #248 it also covered `RESUME.md`, a cold-start guide that was then retired.
 - The original-style UI: exactly what the original draws, plus Tab for AI vs AI ([`README.md`](../README.md), "How to play"; PR [#69](https://github.com/MikeSherman/qbasic-gorillas-port/pull/69)).
 - The method wording. Mike spotted that "black box" was wrong, and the docs were corrected ([`BUILD_LOG.md`](../BUILD_LOG.md), issue #165, [PR #166](https://github.com/MikeSherman/qbasic-gorillas-port/pull/166)).
 - The one-off re-sign of `main` (see [Signed history](#signed-history-and-the-2026-11-29-re-sign)).
@@ -70,7 +70,7 @@ The scripted matches were chosen by hand. To cover what nobody thought of, `src/
 | 3 (`-Edge -Frac`) | qb64 | 46 | all identical | `docs/campaigns/README.md` |
 | qbasic | qbasic | 159 | 119,282 of 119,282 frames at 0 px; every game differs in banana or impact bits | `docs/reports/qbasic-whole-game-campaign.md` |
 
-That is 486 QB64 games (320 + 120 + 46) and 159 real-QBasic games, 645 in all. The G9 fix is the x87 `cos`/`sin` ULP fix ([`RESUME.md`](../RESUME.md), State), and the 203-of-320 figure above is the sum of the "before" counts in the campaign 1 rows (39, 36, 63 and 65). So the first campaign did expose a real numeric bug.
+That is 486 QB64 games (320 + 120 + 46) and 159 real-QBasic games, 645 in all. The G9 fix is the x87 `cos`/`sin` ULP fix ([`BUILD_LOG.md`](../BUILD_LOG.md#oracle-parity-2026-11-26-pr-43-to-61), "G9 1-ULP banana x"), and the 203-of-320 figure above is the sum of the "before" counts in the campaign 1 rows (39, 36, 63 and 65). So the first campaign did expose a real numeric bug.
 
 ## Independent testers and reviewers
 
@@ -80,17 +80,17 @@ Authoring and checking were done in separate chats. Reports in `docs/reports/` b
 - [`round-review-3.md`](reports/round-review-3.md) (PRs #82 to #90) and [`round-review-4.md`](reports/round-review-4.md) (PRs #91 to #95): "Reviewer wrote none of this work." They re-ran `npm run check` and checked claims against GORILLA.BAS and `libqb.cpp`.
 - [`ui-oracle-test.md`](reports/ui-oracle-test.md) and [`ui-oracle-retest.md`](reports/ui-oracle-retest.md): a tester worker, with no changes to the branch, compared the page's own frames with both oracles and drove a Chromium in Docker.
 
-Their findings went back to the authors as issues and PRs ([`review-3-fixes.md`](reports/review-3-fixes.md), [`review-3-low-fixes.md`](reports/review-3-low-fixes.md), [`ui-test-fixes.md`](reports/ui-test-fixes.md)). The first overnight review rated stale `RESUME.md` content as HIGH, so the cold-start document is itself under review.
+Their findings went back to the authors as issues and PRs ([`review-3-fixes.md`](reports/review-3-fixes.md), [`review-3-low-fixes.md`](reports/review-3-low-fixes.md), [`ui-test-fixes.md`](reports/ui-test-fixes.md)). The first overnight review rated stale `RESUME.md` content as HIGH, so the cold-start document was itself under review; it was retired in issue #248.
 
 ## Workflow and the paper trail
 
-The rules are in [`AGENTS.md`](../AGENTS.md) and [`CONTRIBUTING.md`](../CONTRIBUTING.md): an issue first, a feature branch, a PR, a squash merge, never a push to `main`, tests first, `npm run check` green, and the three docs updated in the same PR. CI (`.github/workflows/ci.yml`) runs three jobs on every PR and push to `main`: `check` (`npm ci`, `npm run check`, `npm run build`), `coverage` (`npm run test:coverage`, report only, figures in the job summary) and `browser` (the Playwright tests of the built page in the pinned Linux image, after checks that the image pin matches the lockfile and that `dist/` has no test hooks). CodeQL code scanning, Scorecard, PSScriptAnalyzer and `fixture-guard` (a PR that changes a parity-gate fixture needs the `fixture-change` label) run as their own workflows, and the Pages workflow runs the browser tests on its own build before the upload.
+The rules are in [`AGENTS.md`](../AGENTS.md) and [`CONTRIBUTING.md`](../CONTRIBUTING.md): an issue first, a feature branch, a PR, a squash merge, never a push to `main`, tests first, `npm run check` green, and `README.md` and `BUILD_LOG.md` checked in the same PR. CI (`.github/workflows/ci.yml`) runs three jobs on every PR and push to `main`: `check` (`npm ci`, `npm run check`, `npm run build`), `coverage` (`npm run test:coverage`, report only, figures in the job summary) and `browser` (the Playwright tests of the built page in the pinned Linux image, after checks that the image pin matches the lockfile and that `dist/` has no test hooks). CodeQL code scanning, Scorecard, PSScriptAnalyzer and `fixture-guard` (a PR that changes a parity-gate fixture needs the `fixture-change` label) run as their own workflows, and the Pages workflow runs the browser tests on its own build before the upload.
 
 Read from GitHub on 2026-11-29 (before PR #170, which added this page, was opened): 97 pull requests, all merged; 71 issues, none open; 125 commits on `main`, and the API reported `verified: true` for all 125. Re-read later on 2026-11-29 (issue #183): 107 pull requests (101 merged), 77 issues (2 open, the pre-public fix issues #183 and #184) and 129 commits on `main`; the `verified` count was not re-read.
 
 Re-read on 2026-12-09 at `main` 8655da1 (issue #239; `gh pr list --state all`, `gh issue list --state all`, `git rev-list --count origin/main`, and `gh api repos/MikeSherman/qbasic-gorillas-port/commits/<sha>` for every commit): 134 pull requests (127 merged, none open), 105 issues (8 open: #224 to #229 for later milestones and the backlog, #238 for ESLint 10, and #239 for this docs pass) and 155 commits on `main`, all 155 with `verified: true`. 22 of the 155 carry an `Assisted-by: Kiro Crew` trailer; the convention started on 2026-11-29 (issue #183) and applies only to new commits.
 
-[`BUILD_LOG.md`](../BUILD_LOG.md) is the dated record, with an issue or PR link on most entries, and [`RESUME.md`](../RESUME.md) lets a session with no memory pick the work up. `gh pr list --state merged` is the full list.
+[`BUILD_LOG.md`](../BUILD_LOG.md) is the dated record, with an issue or PR link on most entries, and the issues and milestones hold the current state. A session with no memory starts from [`AGENTS.md`](../AGENTS.md) ([starting work](agents/git-workflow.md#starting-work)). `gh pr list --state merged` is the full list.
 
 ## Signed history and the 2026-11-29 re-sign
 
@@ -100,7 +100,7 @@ Commits are signed locally with Mike's GPG key, and GitHub signs the squash merg
 
 - **The edits to the oracle.** No unedited GORILLA.BAS run was compared with an instrumented copy (see above).
 - **Shared authorship.** The port and the oracle scripts were written by the same agents. A shared misreading of the original would not show up as a difference.
-- **QBasic banana bits.** Under `qbasic`, 42 of 5,426 stored real-QBasic banana positions still differ by 1 ULP in y, probably x87 `FSIN`/`FCOS` in DOSBox-X, which was not probed ([`RESUME.md`](../RESUME.md), issue #147). The 159-game campaign ran before that fix, its events were not stored, and it was not re-run.
+- **QBasic banana bits.** Under `qbasic`, 42 of 5,426 stored real-QBasic banana positions still differ by 1 ULP in y, probably x87 `FSIN`/`FCOS` in DOSBox-X, which was not probed ([`BUILD_LOG.md`](../BUILD_LOG.md#qbasic-banana-bits-2026-11-27-issue-147), issue #147). The 159-game campaign ran before that fix, its events were not stored, and it was not re-run.
 - **Campaign coverage.** Campaign 1 ran at ban-every 2, so odd banana steps were not compared in those 320 games. The per-game rows of campaigns 2 and 3 were lost, so only the summary table is committed ([`docs/campaigns/README.md`](campaigns/README.md)). Some games use stress values the original cannot produce (velocity above 360, seeds outside 0 to 86400).
 - **Real QBasic is checked on the 20 scripted matches, the 159 campaign games and 55 text-screen frames**, not on the 486 QB64 games. A DOS capture takes 6 to 130 s per match (README).
 - **The page.** Since issue #221 the built page is tested in a browser (Playwright, Chromium, in CI and before each Pages upload): typed names and one throw paint the same pixels as the headless `ui-frames` path on both targets, and full screen and mute draw nothing. Those tests run on a fake clock and only check that the sound starts with the right wave type, so real-time page pacing and sound have still not been measured; Mike's check was by ear. The README table "What is and is not verified" lists what `npm run check` reproduces from a clone and what needs local material. The original, `QBASIC.EXE`, QB64, DOSBox-X and `evidence/` are not in the repository, so a reader cannot re-run the oracle comparisons without supplying them.

@@ -28,7 +28,7 @@ The two original runtimes also disagree with each other: QB64 and real QBasic 1.
 - Differential verification against a reference: the port is a source-level translation of the original, checked by running edited copies of the original in QB64 and real QBasic (the "oracle": the original game with a few lines added so it can read scripted moves and dump every frame and banana position). Hashes and fixtures of those dumps are committed, so the test suite fails if the port's output drifts.
 - Deterministic simulation: a pure, headless `src/sim` with a QBasic-compatible random number generator and x87 long-double arithmetic (the 80-bit floating-point format the original's maths used).
 - Test design: 20 scripted matches, whole-game campaigns of random matches (159 against real QBasic, 486 against QB64), and event checks on banana positions as hex bits, because pixel equality can hide small floating-point drift.
-- An AI-agent workflow with a paper trail: every change has an issue, a branch, a pull request and a signed squash merge, and the build log and resume guide let a new agent session continue.
+- An AI-agent workflow with a paper trail: every change has an issue, a branch, a pull request and a signed squash merge, and the dated build log and the issue and pull request trail record why each change was made.
 
 **Who did what.** Mike Sherman directed the work, set the rules, made the decisions and reviewed the results. AI coding agents wrote the code and the tests. They ran in Kiro Crew, an agent tool in which one coordinating session (the "conductor") hands each task to its own agent session (a "chat"). The agents also read the original GORILLA.BAS source while doing it; see the credits section at the end.
 
@@ -173,7 +173,7 @@ How the layers fit together, the data flow and the gates: [ARCHITECTURE.md](ARCH
 - `evidence/` (gitignored): oracle captures, port snapshots, and `evidence/compare/*.md`
   reports of each comparison.
 - Stability ([docs/stability.md](docs/stability.md)): what 1.x promises (frames and results for a given target, seed and input; the URL option and keys; the npm commands) and what it does not (`src/` as a library, the Windows-only tools, touch, CGA, sound beyond checking by ear).
-- Project history ([docs/project-history.md](docs/project-history.md)): `BUILD_LOG.md` (dated record of what was built, with issue and PR links), `RESUME.md` (rules and how a new agent session picks the work up) and the reports index.
+- Project history ([docs/project-history.md](docs/project-history.md)): `BUILD_LOG.md` (dated record of what was built, with issue and PR links), `CHANGELOG.md` and the reports index. The rules for AI agents are in `AGENTS.md` and `docs/agents/`.
 
 ### UI internals
 
@@ -187,7 +187,7 @@ See [ARCHITECTURE.md](ARCHITECTURE.md#ui-internals).
   lists each rule and what turns red when it is broken.
 - Feature branch, then a pull request linked to an issue, then squash-merge. Never push
   to `main` directly.
-- Before a PR is merged, `README.md`, `BUILD_LOG.md` and `RESUME.md` are checked in that PR:
+- Before a PR is merged, `README.md` and `BUILD_LOG.md` are checked in that PR:
   each is updated or noted in the PR as unchanged. Outside contributors are exempt; the
   maintainer folds their change into these files at merge (see `CONTRIBUTING.md`).
 - Portable: Node and npm only; the oracle scripts are Windows PowerShell.
