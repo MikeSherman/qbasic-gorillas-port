@@ -12,4 +12,4 @@ PowerShell 7.
   quotes) and check them with `[System.Management.Automation.Language.Parser]::ParseFile(...)` before
   running.
 - `npm` resolves to `npm.ps1`, which drops the `--`. Use `npm.cmd` when you pass flags after `--`.
-- Playwright: see [testing](testing.md#browser-tests). It never runs directly on this host.
+- Playwright: see [testing](testing.md#browser-tests). It does not run directly on a Windows host; use Docker there.

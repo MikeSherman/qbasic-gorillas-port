@@ -44,7 +44,7 @@ catches it: the rule holds only if you follow it.
 | fix `tools/`, never bend `src/` to fit the oracle tooling; when the port and the oracle disagree, do not change `src/` until the oracle capture is shown correct | nothing | [parity gates](docs/agents/parity-gates.md#when-a-gate-goes-red) |
 | `src/sim` and `src/render` deterministic and free of UI, host and Node imports | `npm run lint` and `tools/lint-determinism.test.ts`, in `check` | [TypeScript conventions](docs/agents/typescript-conventions.md#determinism) |
 | the page draws only what the original draws, plus Tab | the `src/ui/` tests and the browser smoke | [parity gates](docs/agents/parity-gates.md) |
-| Playwright runs only in Linux or the Docker container, never on the Windows host | nothing | [testing](docs/agents/testing.md#browser-tests) |
+| Playwright runs on a macOS or Linux host (project-local install) or in the pinned Docker image, never directly on a Windows host | nothing | [testing](docs/agents/testing.md#browser-tests) |
 | the Playwright image tag equals `@playwright/test` | `e2e/check-image-pin.mjs` in the `browser` job | [testing](docs/agents/testing.md#browser-tests) |
 | no test hooks in the production build | `e2e/check-dist-hooks.mjs` in the `browser` job | [testing](docs/agents/testing.md#browser-tests) |
 | lint skips the gitignored local folders | `tools/lint-ignores.test.ts` | |
@@ -60,7 +60,7 @@ Read the file for the area you touch before you change it.
 
 - [Git workflow](docs/agents/git-workflow.md): starting work, issue, branch, commit, signing, push, merge, worktrees.
 - [Docs before merge](docs/agents/docs-before-merge.md): the two files every PR checks.
-- [Testing](docs/agents/testing.md): test first, the test scripts, browser tests in Docker.
+- [Testing](docs/agents/testing.md): test first, the test scripts, browser tests, on the host or in Docker.
 - [Parity gates](docs/agents/parity-gates.md): the gates, `fixture-guard`, what to do when one goes red.
 - [Oracle and DOS tooling](docs/agents/oracle-tooling.md): local material, render targets, running a comparison.
 - [TypeScript conventions](docs/agents/typescript-conventions.md): style, layers, determinism.
