@@ -45,9 +45,9 @@ could alter pixels or banana positions, say so in the PR; a maintainer can run t
 - `npm run test:coverage` runs vitest with V8 coverage of `src/` and writes `coverage/` (HTML
   report included). It is a report, not a gate: no threshold, and `check` does not run it.
 - `npm run test:browser` runs the Playwright browser tests (`e2e/*.pw.ts`) against the built
-  page (`npm run build` first). Linux only: CI runs it in the job `browser`. Do not run Playwright
-  on a Windows host.
-- To run the browser tests locally on Windows, start Docker Desktop and run
+  page (`npm run build` first). CI runs it in the job `browser`. On macOS or Linux you can run it on
+  the host after `npx playwright install chromium`; on Windows do not run Playwright directly.
+- To run the browser tests locally in Docker (the route on Windows), start Docker Desktop and run
   `npm run test:browser:local` (or `npm.cmd run test:browser:local -- -Out <folder> -Evidence <folder>`).
   It runs every mode in one container of the pinned Playwright image, with Node from `.nvmrc`,
   and writes `e2e-out/local/summary.md`; exit 0 means every step met its expectation. Without
