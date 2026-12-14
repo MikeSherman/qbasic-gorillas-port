@@ -30,6 +30,14 @@ is `npm run check` plus the oracle comparison the change needs, run locally
 | `npm run test:browser` | macOS or Linux host (CI job `browser`, the Pages build). Not on a Windows host |
 | `npm run test:browser:local` | Docker, for every browser-test mode (below); the route on a Windows host |
 
+## Secrets scan
+
+The workflow `.github/workflows/secrets-scan.yml` runs TruffleHog over the commits of every pull
+request and every push to `main`, with read-only permissions. A key-shaped string, a private key
+header or a password in a URL fails the job. Never put a real secret in a doc, fixture or workflow.
+If the job flags a fake value, change the value so it no longer has a provider's shape; do not
+disable the job. The maintainer adds the check to the `main` ruleset.
+
 ## Browser tests
 
 Playwright tests (`e2e/*.pw.ts`) run against `vite preview` of `dist/`.
