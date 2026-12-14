@@ -27,8 +27,8 @@ is `npm run check` plus the oracle comparison the change needs, run locally
 |---|---|
 | `npm run test:runner` | after you change `tools/campaign/run-campaign.ps1`. Pester, Windows PowerShell 5.1 only, about 20 s |
 | `npm run test:coverage` | when you want the V8 coverage report of `src/` in `coverage/`. Report only, no threshold; CI job `coverage` publishes it |
-| `npm run test:browser` | Linux only (CI job `browser`, the Pages build). Never on the Windows host |
-| `npm run test:browser:local` | on the Windows host, for every browser-test mode (below) |
+| `npm run test:browser` | macOS or Linux host (CI job `browser`, the Pages build). Not on a Windows host |
+| `npm run test:browser:local` | Docker, for every browser-test mode (below); the route on a Windows host |
 
 ## Browser tests
 
@@ -37,9 +37,13 @@ Playwright tests (`e2e/*.pw.ts`) run against `vite preview` of `dist/`.
 Browsers have no pinned version. "Supported browsers" means the current release of Chrome, Firefox
 and Safari on a desktop; CI tests Chromium only.
 
-- Do not run Playwright directly on the Windows host: no `npx playwright`, no Playwright scripts, no
-  browser install on the host. Use `npm run test:browser:local`, which runs the pinned Playwright
-  image in Docker Desktop. Run one container at a time and nothing heavy beside it.
+- On a macOS or Linux host, Playwright may run directly. Install the browser inside the project
+  (`npx playwright install chromium`), run `npm run build` and then `npm run test:browser`. Servers
+  bind to 127.0.0.1 (the config does). Stop any browser or server process you started when the run ends.
+  CI runs the pinned image, so if a host run and CI disagree, CI is the reference.
+- On a Windows host, do not run Playwright directly: no `npx playwright`, no Playwright scripts, no
+  browser install. Use `npm run test:browser:local`, which runs the pinned Playwright image in Docker
+  Desktop. Run one container at a time and nothing heavy beside it. Docker stays an option on macOS and Linux.
 - `npm run test:browser:local` runs every browser-test mode, the negative controls and, when
   `evidence/` exists (mounted read-only), the oracle mode, on the Node version in `.nvmrc`. Summary:
   `e2e-out/local/summary.md`. Flags: `npm.cmd run test:browser:local -- -Out <folder> -Evidence <folder>`.
