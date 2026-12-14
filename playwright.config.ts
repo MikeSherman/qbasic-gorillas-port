@@ -1,8 +1,9 @@
 import { defineConfig, devices } from '@playwright/test';
 
 /**
- * Browser tests (e2e/*.pw.ts). Linux only: a CI runner in the pinned Playwright image, or the same image
- * in Docker locally (npm run test:browser:local). Never on the Windows host. No test loads the live site.
+ * Browser tests (e2e/*.pw.ts). CI runs them in the pinned Playwright image. Locally: directly on a macOS or
+ * Linux host (npx playwright install chromium), or in the same image in Docker (npm run test:browser:local),
+ * which is the only route on a Windows host. No test loads the live site.
  *
  * Modes:
  *   PR check (default):  serves dist/ with `vite preview` on 127.0.0.1:4173 (base /)
