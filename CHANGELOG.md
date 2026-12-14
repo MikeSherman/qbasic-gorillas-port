@@ -11,6 +11,9 @@ numbers refer to
 
 ## [Unreleased]
 
+### Changed
+- Docs: Playwright browser tests may run directly on a macOS or Linux host with a project-local install; Docker stays an option and the only route on Windows. No script or CI change (issue #255).
+
 ### Removed
 - `RESUME.md`, the cold-start guide from the initial build. Its rules are in `AGENTS.md` and `docs/agents/`, its state in the issues, milestones and `BUILD_LOG.md`, and its tool notes in `docs/oracle-and-targets.md` and `docs/agents/oracle-tooling.md`. The few lines that had no other home moved there: the cold-start steps are now "Starting work" in `docs/agents/git-workflow.md`. The docs-before-merge rule now covers `README.md` and `BUILD_LOG.md`. Docs only (issue #248).
 
