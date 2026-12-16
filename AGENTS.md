@@ -39,6 +39,7 @@ catches it: the rule holds only if you follow it.
 | `npm run check` and `npm run build` green | CI job `check`, required | [testing](docs/agents/testing.md) |
 | the built page works in a browser | CI job `browser`, required; the Pages build runs it again before the upload | [testing](docs/agents/testing.md#browser-tests) |
 | no new CodeQL error or high-severity security alert | ruleset (code scanning) | |
+| no committed secret in a PR's commits or a push to `main` | workflow `secrets-scan` (TruffleHog, read-only); a required check once the maintainer adds it to the ruleset | [testing](docs/agents/testing.md#secrets-scan) |
 | parity gates at 0 differing pixels and matching hashes; the DOS ratchet never gets worse | the gate tests, in `check` | [parity gates](docs/agents/parity-gates.md) |
 | never update a fixture or hash to make a gate pass | workflow `fixture-guard` (label `fixture-change`), required | [parity gates](docs/agents/parity-gates.md#fixture-guard) |
 | fix `tools/`, never bend `src/` to fit the oracle tooling; when the port and the oracle disagree, do not change `src/` until the oracle capture is shown correct | nothing | [parity gates](docs/agents/parity-gates.md#when-a-gate-goes-red) |
