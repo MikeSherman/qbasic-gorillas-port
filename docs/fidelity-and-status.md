@@ -13,7 +13,8 @@ Measured against the original compiled with QB64 V2.1 (the "oracle"), not by eye
 - **Live game:** the canvas plays throws through the same verified `doShot` path
   (`src/sim/play-shot.ts`) that the mid-game comparison uses, so what you see in the
   browser is what was compared. Since issue #221 the built page is tested in Chromium (Playwright, in CI and
-  before each Pages upload) against the `ui-frames` pixels, and locally against the oracle frames of the
+  before each Pages upload) against the `ui-frames` pixels (since issue #224 also a two-round match to GAME OVER,
+  play again y and n, and an AI vs AI round, against the page's own `Flow` run headless), and locally against the oracle frames of the
   9 scripted matches the browser can reproduce (8 under qbasic, `t_timer_seed` under qb64; see ARCHITECTURE.md,
   "Tests and gates"). Real-time rAF pacing is still not measured (the tests use a fake clock); an earlier
   one-off Chromium run (Docker) is in section 3 of docs/reports/ui-oracle-test.md.

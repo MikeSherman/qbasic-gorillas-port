@@ -104,5 +104,11 @@ export function frameVerdict(idx: number[], frames: number): { allInOrder: boole
  *   overlay  an empty 40x40 coloured DIV is added over the page
  *   draw     one canvas pixel is changed after a key that must draw nothing
  *   wave     the audio test expects the other target's wave
+ * Full-game controls (e2e/games.pw.ts):
+ *   game-seed       the clock is not moved after the first time, so round 2 gets round 1's seed
+ *   gameover-first  the first expected picture of match 1's GAME OVER screen is changed
+ *   again-y         "play again?" is answered Y (upper case, which the original ignores) instead of y
+ *   again-n         "play again?" is answered N instead of n
+ *   ai-mid          one expected hash changed: a mid-round picture of the AI vs AI round the canvas showed
  */
 export const NEG = process.env.NEG_CONTROL ?? '';
