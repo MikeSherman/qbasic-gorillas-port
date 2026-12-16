@@ -8,6 +8,9 @@
  * RGBA the page puts on the canvas (attrBufferToRGBA with the game palette). The browser test hashes
  * canvas.getImageData() the same way, so equal hashes mean equal pixels.
  *
+ * It also plays the full-game scripts of e2e/games.ts (two matches with play again y and n, and an AI vs AI round)
+ * through the same Flow (e2e/game-twin.ts) and writes every canvas picture to e2e-out/expected-games-<target>.json.
+ *
  * Needs TZ=UTC: timerSeed reads local hours, and the browser context runs with timezoneId 'UTC'.
  */
 import { execFileSync } from 'node:child_process';
@@ -17,6 +20,8 @@ import { timerSeed } from '../src/sim/game.ts';
 import type { RenderTarget } from '../src/sim/target.ts';
 import { rgbaHash } from './hash.ts';
 import { SMOKE, type Expected } from './shared.ts';
+import { GAME_TESTS, type GameExpected } from './games.ts';
+import { playScript } from './game-twin.ts';
 
 function main(): void {
   if (process.env.TZ !== 'UTC') throw new Error('run with TZ=UTC (the browser context uses timezoneId UTC)');
@@ -46,6 +51,9 @@ function main(): void {
     };
     writeFileSync(join(out, `expected-${target}.json`), JSON.stringify(exp, null, 1));
     console.log(`make-expected: ${target} seed ${seed}: ${exp.frames.length} frames`);
+    const games: GameExpected[] = Object.entries(GAME_TESTS).map(([test, steps]) => ({ target, test, segments: playScript(steps, target) }));
+    writeFileSync(join(out, `expected-games-${target}.json`), JSON.stringify(games, null, 1));
+    console.log(`make-expected: ${target} games: ${games.map((g) => `${g.test} ${g.segments.reduce((n, s) => n + s.pictures.length, 0)} pictures`).join(', ')}`);
   }
 }
 

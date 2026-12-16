@@ -105,6 +105,8 @@ run pr pass '' ''
 
 # 2. negative controls on the same build
 SMOKE='smoke (qbasic|qb64)'
+GAME='game (qbasic|qb64)'
+AI='ai (qbasic|qb64)'
 # name ; playwright -g ; an error must contain ; no error may contain (fields split on ';'; the last two are
 # plain substrings for e2e/report-check.mjs, '|' separates alternatives)
 NEGS=(
@@ -116,6 +118,11 @@ NEGS=(
   "overlay;smoke|draw nothing;toEqual;"
   "draw;draw nothing;m drew nothing;"
   "wave;audio;toEqual;"
+  "game-seed;$GAME;match 1 round 1 throw 2: the next picture is the headless next screen;match 1 round 1 throw 1:"
+  "gameover-first;$GAME;match 1 GAME OVER: starts on the headless first picture;match 1 round"
+  "again-y;$GAME;setup after y:;match 1 GAME OVER|play again (first time)"
+  "again-n;$GAME;intro after n:;setup after y|match 2 GAME OVER|play again (second time)"
+  "ai-mid;$AI;AI vs AI round 1: every canvas picture;starts on"
 )
 for n in "${NEGS[@]}"; do
   IFS=';' read -r name grep must forbid <<<"$n"
