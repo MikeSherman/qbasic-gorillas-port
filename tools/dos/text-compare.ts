@@ -1,7 +1,7 @@
 /**
  * Real QBasic text screens vs the page's `Flow` (qbasic target), pixel by pixel.
- *   npx tsx tools/dos/text-compare.ts <run dir from run-dos.ps1 on GORILLA_TEXT.BAS> <font 8x14 .bin> [out dir] [1|2]
- * (scenario 2 = the run dir of GORILLA_TEXT2.BAS, see make-text-oracle.ps1)
+ *   npx tsx tools/dos/text-compare.ts <run dir from run-dos.mjs on GORILLA_TEXT.BAS> <font 8x14 .bin> [out dir] [1|2]
+ * (scenario 2 = the run dir of GORILLA_TEXT2.BAS, see make-text-oracle.mjs)
  * Real side: T<nnnn>.BIN (B800:0000 text memory, char+attribute; glyphs from the DOSBox-X EGA ROM font dump) and
  * F<nnnn>.P0..P3 (SCREEN 9 bit planes), listed in EVENTS.TXT. Port side: the same keys through Flow (seed 2024), the
  * GAME OVER and play-again screens through the same draw functions Flow uses. Text cursor excluded on both sides.

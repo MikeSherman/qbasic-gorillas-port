@@ -12,6 +12,7 @@ numbers refer to
 ## [Unreleased]
 
 ### Added
+- Node versions of the DOS tools: `tools/dos/run-dos.mjs`, `run-dos-oracle.mjs`, `run-probes.mjs` and `run-qb64.mjs` (same flags as kebab-case options), tested with stub emulators on macOS, Linux and Windows. They run on macOS: QBasic 1.1 under DOSBox-X 2026.12.01 gives the same `.attr` hashes as the Windows runs (issue #274).
 - Node versions of the four patch builders (`tools/oracle/make-oracle.mjs`, `make-match-oracle.mjs`, `tools/dos/make-dos-oracle.mjs`, `make-text-oracle.mjs`) and a shared `tools/lib/`, tested on a synthetic source; the `.ps1` builders stay for now (#269). CI job `tools-os` runs the tool tests on Windows and macOS.
 - Browser tests for full games (`e2e/games.pw.ts`): on `qbasic` and `qb64`, a two-round match to GAME OVER, "play again?" answered y and n, and an AI vs AI round started with Tab. Each canvas picture is matched in order with the page's own `Flow` run headless on the same keys and clock (`e2e/game-twin.ts`), with a negative control for each check. Tests only; no change to play or frames (issue #224).
 
@@ -19,6 +20,7 @@ numbers refer to
 - Docs: Playwright browser tests may run directly on a macOS or Linux host with a project-local install; Docker stays an option and the only route on Windows. No script or CI change (issue #255).
 
 ### Removed
+- `tools/dos/run-dos.ps1`, `run-dos-oracle.ps1`, `run-probes.ps1`, `run-qb64.ps1`, `make-dos-oracle.ps1`, `make-text-oracle.ps1` (replaced by Node), and `scan-dosbox-mem.ps1` with `probes/wait.bas` and `probes/verscan.bas` (a Windows-only memory reader used once to read QBasic's banner; not ported).
 - `RESUME.md`, the cold-start guide from the initial build. Its rules are in `AGENTS.md` and `docs/agents/`, its state in the issues, milestones and `BUILD_LOG.md`, and its tool notes in `docs/oracle-and-targets.md` and `docs/agents/oracle-tooling.md`. The few lines that had no other home moved there: the cold-start steps are now "Starting work" in `docs/agents/git-workflow.md`. The docs-before-merge rule now covers `README.md` and `BUILD_LOG.md`. Docs only (issue #248).
 
 ## [0.4.1] - 2026-12-09
