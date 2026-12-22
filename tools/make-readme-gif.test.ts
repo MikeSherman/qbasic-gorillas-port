@@ -28,7 +28,8 @@ describe('make-readme-gif', () => {
     expect(r.stderr).toContain('ffmpeg not found on PATH; pass --ffmpeg');
   });
 
-  it('writes the frames of src/demo/gif-frames-ui.ts and calls ffmpeg twice (stub ffmpeg)', () => {
+  // shortcut: the stub ffmpeg is a shell script, so this test is skipped on Windows (the argument lists are checked above); upgrade to a .cmd stub if Windows frames need proof
+  it.skipIf(process.platform === 'win32')('writes the frames of src/demo/gif-frames-ui.ts and calls ffmpeg twice (stub ffmpeg)', () => {
     const dir = mkdtempSync(join(tmpdir(), 'gif-'));
     const stub = join(dir, 'ffmpeg-stub');
     writeFileSync(stub, `#!/bin/sh\necho "$@" >> ${join(dir, 'calls.txt')}\nfor last; do :; done\necho x > "$last"\n`);
