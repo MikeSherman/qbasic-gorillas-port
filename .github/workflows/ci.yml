@@ -47,6 +47,24 @@ jobs:
           path: coverage/
           retention-days: 14
 
+  # The Node oracle/DOS/campaign tools on Windows and macOS: paths, CRLF, .exe names, process kill, memory parsing.
+  # No emulator, no GORILLA.BAS, no browser. Report only until the maintainer adds it to the ruleset.
+  tools-os:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npx vitest run tools
+
   # Browser tests (e2e/*.pw.ts) against `vite preview` of dist/, inside the official Playwright image.
   # The oracle tests skip here (no ORACLE_DIR); they run only locally with npm run test:browser:local.
   browser:

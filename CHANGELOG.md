@@ -12,6 +12,7 @@ numbers refer to
 ## [Unreleased]
 
 ### Added
+- Node versions of the four patch builders (`tools/oracle/make-oracle.mjs`, `make-match-oracle.mjs`, `tools/dos/make-dos-oracle.mjs`, `make-text-oracle.mjs`) and a shared `tools/lib/`, tested on a synthetic source; the `.ps1` builders stay for now (#269). CI job `tools-os` runs the tool tests on Windows and macOS.
 - Browser tests for full games (`e2e/games.pw.ts`): on `qbasic` and `qb64`, a two-round match to GAME OVER, "play again?" answered y and n, and an AI vs AI round started with Tab. Each canvas picture is matched in order with the page's own `Flow` run headless on the same keys and clock (`e2e/game-twin.ts`), with a negative control for each check. Tests only; no change to play or frames (issue #224).
 
 ### Changed

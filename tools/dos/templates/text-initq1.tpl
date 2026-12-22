@@ -1,0 +1,8 @@
+  ZtQ(1) = "Alexander" + CHR$(8) + CHR$(8) + CHR$(13)
+  ZtQ(2) = CHR$(13)
+  ZtQ(3) = "abc" + CHR$(13)
+  ZtQ(4) = "999999999999" + CHR$(13)
+  ZtQ(5) = "3" + CHR$(13)
+  ZtQ(6) = "x" + CHR$(13)
+  ZtQ(7) = "-5" + CHR$(13)
+  ZtQ(8) = CHR$(13)
