@@ -1,5 +1,5 @@
 // Build GORILLA_match.BAS (a scripted-MATCH oracle for QB64) from a COPY of the original GORILLA.BAS (never edits the original).
-// Node port of tools/oracle/make-match-oracle.ps1; writes the same bytes. Usage: node tools/oracle/make-match-oracle.mjs [--source <GORILLA.BAS>] [--out-dir <dir>]
+// Node port of the former make-match-oracle.ps1; writes the same bytes. Usage: node tools/oracle/make-match-oracle.mjs [--source <GORILLA.BAS>] [--out-dir <dir>]
 /* global process, console, URL */
 import { mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';

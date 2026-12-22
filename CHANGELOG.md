@@ -13,12 +13,14 @@ numbers refer to
 
 ### Added
 - Node versions of the four patch builders (`tools/oracle/make-oracle.mjs`, `make-match-oracle.mjs`, `tools/dos/make-dos-oracle.mjs`, `make-text-oracle.mjs`) and a shared `tools/lib/`, tested on a synthetic source; the `.ps1` builders stay for now (#269). CI job `tools-os` runs the tool tests on Windows and macOS.
+- Node versions of the QB64 oracle scripts (`tools/oracle/capture.mjs`, `capture-match.mjs`, `verify.mjs`, `run-edge.mjs`, `run-endless.mjs`; `attr-to-png.mjs` exports `attrToPng` and `convertMatch`), tested with a stub QB64 on Windows, macOS and Linux (issue #273). On a Mac, `capture-match.mjs --match a_crater` with an x86_64 QB64 (x87 sin/cos) gave 374 of 374 `.attr`, `events.json` and `.pal` byte-identical to the Windows capture; `tools/oracle/README.md` says which QB64 build to use on macOS.
 - Browser tests for full games (`e2e/games.pw.ts`): on `qbasic` and `qb64`, a two-round match to GAME OVER, "play again?" answered y and n, and an AI vs AI round started with Tab. Each canvas picture is matched in order with the page's own `Flow` run headless on the same keys and clock (`e2e/game-twin.ts`), with a negative control for each check. Tests only; no change to play or frames (issue #224).
 
 ### Changed
 - Docs: Playwright browser tests may run directly on a macOS or Linux host with a project-local install; Docker stays an option and the only route on Windows. No script or CI change (issue #255).
 
 ### Removed
+- Six oracle PowerShell scripts: `capture.ps1`, `verify.ps1`, `run-edge.ps1`, `run-endless.ps1`, `sidebyside.ps1` (now `capture.mjs` calling `tools/dos/side-by-side.mjs`) and `make-oracle.ps1` (replaced by the `.mjs` builder from #269). `run-endless.mjs` no longer prints the peak working set. `capture-match.ps1` and `make-match-oracle.ps1` stay until the campaign port deletes them with `run-campaign.ps1`, which still calls them (issue #273).
 - `RESUME.md`, the cold-start guide from the initial build. Its rules are in `AGENTS.md` and `docs/agents/`, its state in the issues, milestones and `BUILD_LOG.md`, and its tool notes in `docs/oracle-and-targets.md` and `docs/agents/oracle-tooling.md`. The few lines that had no other home moved there: the cold-start steps are now "Starting work" in `docs/agents/git-workflow.md`. The docs-before-merge rule now covers `README.md` and `BUILD_LOG.md`. Docs only (issue #248).
 
 ## [0.4.1] - 2026-12-09
