@@ -17,6 +17,8 @@ Results go to `evidence/dos/probes/` (gitignored). Findings: `evidence/compare/q
 
 ## DOS frame oracle (real QBasic frames)
 
+Node builders: `node tools/dos/make-dos-oracle.mjs` and `node tools/dos/make-text-oracle.mjs [--scenario 1|2]`, with `--source <bas>` and `--out-dir <dir>`, write the same bytes as the `.ps1` builders below (the `.ps1` stay until `run-dos-oracle.ps1` moves). Tails are in `tools/dos/templates/` (byte-exact, `-text`).
+
 | file | does |
 |---|---|
 | `make-dos-oracle.ps1` | patches a COPY of the original GORILLA.BAS for real QBasic (same edits and hooks as `tools/oracle/make-match-oracle.ps1`; moves read from MOVES.TXT; frames dumped as 4 BSAVE'd bit planes through OUT &H3CE/&H3CF, proven equal to POINT on r1-open) |
