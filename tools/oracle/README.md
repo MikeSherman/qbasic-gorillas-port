@@ -10,6 +10,10 @@ Scripts that build and run the "oracle": the ORIGINAL GORILLA.BAS compiled with 
 
 `make-oracle.ps1` checks the expected source lines with short match strings only (e.g. `RANDOMIZE (TIMER)`, `DoSun SUNHAPPY`) and replaces them with harness code. It contains no verbatim copy of the original. If your copy differs (line numbers or text), it stops with the line it expected.
 
+## Node builders (Windows, macOS, Linux)
+
+`node tools/oracle/make-oracle.mjs` and `node tools/oracle/make-match-oracle.mjs`, with `--source <bas>` and `--out-dir <dir>`, write the same bytes as the two `.ps1` builders below (the `.ps1` stay until their callers move). The shared code is in `tools/lib/`. `node tools/lib/check-golden.mjs [--source <bas>]` builds all five patched files from your `GORILLA.BAS` and compares their SHA-256 with the PowerShell output (local only; CI tests the builders on a synthetic source, `tools/lib/make-synthetic-source.mjs`). `tools/oracle/templates/*.tpl` are byte-exact tails and are marked `-text` in `.gitattributes`: do not re-save them.
+
 ## Scripts (Windows PowerShell 5.1, run from the repo root)
 
 | script | does |
