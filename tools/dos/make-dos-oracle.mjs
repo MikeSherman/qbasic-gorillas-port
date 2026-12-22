@@ -1,5 +1,5 @@
 // Build GORILLA_DOS.BAS (a scripted-MATCH oracle for real QBasic 1.1 under DOSBox-X) from a COPY of the original GORILLA.BAS.
-// Node version of the former make-dos-oracle.ps1 (removed); wrote the same bytes. Usage: node tools/dos/make-dos-oracle.mjs [--source <GORILLA.BAS>] [--out-dir <dir>]
+// Node version of make-dos-oracle.ps1 (which stays until the campaign PR); writes the same bytes. Usage: node tools/dos/make-dos-oracle.mjs [--source <GORILLA.BAS>] [--out-dir <dir>]
 /* global process, console, URL */
 import { mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
