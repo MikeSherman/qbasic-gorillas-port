@@ -49,7 +49,7 @@
     "check": "npm run typecheck && npm run lint && npm run test",
     "test:coverage": "vitest run --coverage",
     "test:browser": "playwright test",
-    "test:browser:local": "powershell -NoProfile -ExecutionPolicy Bypass -File e2e/run-local.ps1"
+    "test:browser:local": "node e2e/run-local.mjs"
   },
   "dependencies": {
     "react": "^19.1.0",

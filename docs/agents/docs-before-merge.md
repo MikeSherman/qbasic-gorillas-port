@@ -12,7 +12,7 @@ Check:
   and a GitHub count is refreshed with a new dated read,
 - the links and npm script names,
 - the README screenshots and GIF when the look of the game changes: rerun `npm run readme-shots`
-  and `tools/make-readme-gif.ps1`.
+  and `node tools/make-readme-gif.mjs --ui`.
 
 Other branches edit these files too, so bring the branch up to date with `main` just before the merge
 and check them again ([keeping a branch up to date](git-workflow.md#keeping-a-branch-up-to-date)).
