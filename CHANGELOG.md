@@ -12,6 +12,7 @@ numbers refer to
 ## [Unreleased]
 
 ### Fixed
+- `npm run ui-screens` no longer hangs after screen 07: the script now waits for the GorillaIntro view pose to end (about 15.9 s of Flow time) before screen 05, and a stuck game-over loop throws instead of spinning. A new test runs it and expects 14 PNGs (issue #287).
 - On the `qbasic` target, an empty gravity entry on the page now uses SINGLE 9.8 like real QBasic's `gravity# = 9.8`; the page used the double, so one banana frame (`ban-050`) was 18 px off for some throws (seed 42, angle 30, velocity 58; seed 2024, 30, 100). A typed `9.8` and the `qb64` target stay double. README images and GIF frames are unchanged (issue #259).
 
 ### Changed
