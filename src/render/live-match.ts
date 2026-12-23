@@ -114,7 +114,7 @@ export interface LiveOptions {
   roundSeed?: (round: number) => number;
   /** player names (HUD); default Player 1 / Player 2 */
   names?: readonly [string, string];
-  /** GetInputs gravity, default 9.8 */
+  /** GetInputs gravity as typed (a double); unset = the empty prompt, the default plotShot picks per target (SINGLE 9.8 on qbasic) */
   gravity?: number;
   /** raster target, fixed for the whole match (buffer and sprites are built with it); default qbasic */
   target?: RenderTarget;
@@ -139,12 +139,14 @@ export class LiveMatch {
   private readonly roundSeed: (round: number) => number;
   /** names, rounds, gravity and the seed source as the GameConfig every round's state carries */
   private readonly config: GameConfig;
+  private readonly gravity: number | undefined;
 
   constructor(seed: number, opts: LiveOptions = {}) {
     this.playState = opts.playState ?? newPlayState();
     this.rounds = opts.rounds ?? 3;
     this.target = opts.target ?? DEFAULT_TARGET;
     this.roundSeed = opts.roundSeed ?? ((r) => (r === 1 ? seed : nextRoundSeed(seed, r)));
+    this.gravity = opts.gravity;
     this.config = {
       ...DEFAULT_CONFIG,
       seed: this.roundSeed(1),
@@ -216,7 +218,7 @@ export class LiveMatch {
     const pace = new WaitAccumulator(this.playState, this.target);
     const out = doShot(
       buf,
-      { player, angle, velocity, wind: this.game.wind, gorillas: this.gorillas, pace, gravity: this.config.gravity, target: this.target, fastTop: true },
+      { player, angle, velocity, wind: this.game.wind, gorillas: this.gorillas, pace, ...(this.gravity === undefined ? {} : { gravity: this.gravity }), target: this.target, fastTop: true },
       (kind) => frames.push({ name: kind, upto: buf.journal.length, waitBefore: pace.take(), plays: pace.takePlays() }),
     );
     const tailPlays = pace.takePlays();

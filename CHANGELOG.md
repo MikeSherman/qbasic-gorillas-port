@@ -11,6 +11,9 @@ numbers refer to
 
 ## [Unreleased]
 
+### Fixed
+- On the `qbasic` target, an empty gravity entry on the page now uses SINGLE 9.8 like real QBasic's `gravity# = 9.8`; the page used the double, so one banana frame (`ban-050`) was 18 px off for some throws (seed 42, angle 30, velocity 58; seed 2024, 30, 100). A typed `9.8` and the `qb64` target stay double. README images and GIF frames are unchanged (issue #259).
+
 ### Changed
 
 - Bump `@playwright/test` to 1.66.1 and pin the browser-test image to `playwright:v1.66.1-noble` (#264).
