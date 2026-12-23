@@ -13,6 +13,7 @@ numbers refer to
 
 ### Changed
 - `docs/how-it-was-built.md` records the gravity catch (#259, PR #289) as a mistake found in review of agent-written work: what was wrong, why the tests missed it, and which tests now catch it (issue #295).
+- The browser tests run on Firefox and WebKit as well as Chromium, in the same pinned Playwright image and in the same required `browser` job. The pixels, keys and full screen match on all three. Two audio checks state a per-engine difference: Firefox with no sound device (the CI container) keeps the context suspended, and the audio tests record no Playwright trace because of a WebKit side effect. The negative controls and the oracle mode stay on Chromium. No change to play or frames (issue #225).
 
 ## [0.5.1] - 2026-12-23
 

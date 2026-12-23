@@ -1,4 +1,5 @@
-import type { Page } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
+import { SMOKE } from './shared.ts';
 
 /** SHA-256 of the canvas's RGBA pixels, computed in the page (no screenshot, no scaling). */
 export async function canvasHash(page: Page): Promise<string> {
@@ -112,3 +113,24 @@ export function frameVerdict(idx: number[], frames: number): { allInOrder: boole
  *   ai-mid          one expected hash changed: a mid-round picture of the AI vs AI round the canvas showed
  */
 export const NEG = process.env.NEG_CONTROL ?? '';
+
+/** Opens the page with a fake clock paused at SMOKE.timeMs; returns console errors as they arrive. */
+export async function open(page: Page, target: string): Promise<string[]> {
+  const errors: string[] = [];
+  page.on('console', (m) => {
+    if (m.type() === 'error') errors.push(m.text());
+  });
+  page.on('pageerror', (e) => errors.push(String(e)));
+  await page.clock.install({ time: SMOKE.timeMs - 60_000 });
+  await page.goto(`?target=${target}`);
+  await expect(page.locator('canvas')).toHaveCount(1);
+  await page.clock.pauseAt(SMOKE.timeMs);
+  if (NEG === 'overlay') {
+    await page.evaluate(() => {
+      const d = document.createElement('div');
+      d.style.cssText = 'position:fixed;left:0;top:0;width:40px;height:40px;background:#f00';
+      document.body.appendChild(d);
+    });
+  }
+  return errors;
+}

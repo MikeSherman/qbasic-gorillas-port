@@ -45,9 +45,10 @@ could alter pixels or banana positions, say so in the PR; a maintainer can run t
   report included). It is a report, not a gate: no threshold, and `check` does not run it.
 - `npm run test:browser` runs the Playwright browser tests (`e2e/*.pw.ts`) against the built
   page (`npm run build` first). CI runs it in the job `browser`. On macOS or Linux you can run it on
-  the host after `npx playwright install chromium`; on Windows do not run Playwright directly.
+  the host after `npx playwright install chromium firefox webkit`; on Windows do not run Playwright
+  directly. It runs on Chromium, Firefox and WebKit; `-- --project=chromium` runs one engine.
 - To run every browser-test mode locally, run `npm run test:browser:local`. On macOS or Linux it runs on
-  the host (after `npx playwright install chromium`); with `--docker`, or on Windows (the only route
+  the host (after `npx playwright install chromium firefox webkit`); with `--docker`, or on Windows (the only route
   there), it runs in one container of the pinned Playwright image, so start Docker Desktop first. Flags:
   `npm run test:browser:local -- --docker --out <folder> --evidence <folder>`. It uses Node from `.nvmrc`
   and writes `e2e-out/local/summary.md`; exit 0 means every step met its expectation. Without
