@@ -11,6 +11,10 @@ numbers refer to
 
 ## [Unreleased]
 
+### Changed
+
+- Bump `@playwright/test` to 1.66.1 and pin the browser-test image to `playwright:v1.66.1-noble` (#264).
+
 ## [0.5.0] - 2026-12-23
 
 The developer tooling is now Node only and runs on macOS, Linux and Windows: every PowerShell script is replaced by an `.mjs` tool, and `tools-macos` runs the tool tests weekly and gates releases. Also new browser tests for full games and dependency bumps. No change to play or frames (issue #285).
