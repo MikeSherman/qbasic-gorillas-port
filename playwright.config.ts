@@ -2,7 +2,7 @@ import { defineConfig, devices } from '@playwright/test';
 
 /**
  * Browser tests (e2e/*.pw.ts). CI runs them in the pinned Playwright image. Locally: directly on a macOS or
- * Linux host (npx playwright install chromium), or in the same image in Docker (npm run test:browser:local),
+ * Linux host (npx playwright install chromium), or in the same image in Docker (npm run test:browser:local -- --docker),
  * which is the only route on a Windows host. No test loads the live site.
  *
  * Modes:
@@ -10,6 +10,10 @@ import { defineConfig, devices } from '@playwright/test';
  *   Pages pre-upload:    PW_BASE=/qbasic-gorillas-port/ after `npm run build -- --base=/qbasic-gorillas-port/`
  *   oracle (local only): ORACLE_DIR=<evidence dir> also runs e2e/oracle.pw.ts against the oracle frames
  */
+// e2e/oracle.pw.ts needs TZ=UTC (CI and e2e/run-local.sh set it). Set it here so a host run passes whatever the
+// shell has (unset or another zone); the test workers inherit it.
+process.env.TZ = 'UTC';
+
 const base = process.env.PW_BASE ?? '/';
 
 export default defineConfig({
