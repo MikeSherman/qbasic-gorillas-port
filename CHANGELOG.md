@@ -11,6 +11,9 @@ numbers refer to
 
 ## [Unreleased]
 
+### Changed
+- The browser tests run on Firefox and WebKit as well as Chromium, in the same pinned Playwright image and in the same required `browser` job. The pixels, keys and full screen match on all three. Two audio checks state a per-engine difference: Firefox with no sound device (the CI container) keeps the context suspended, and the audio tests record no Playwright trace because of a WebKit side effect. The negative controls and the oracle mode stay on Chromium. No change to play or frames (issue #225).
+
 ## [0.5.1] - 2026-12-23
 
 Patch release: one parity fix on the `qbasic` target (an empty gravity entry), two tool fixes (`ui-screens`, `make-readme-gif`) and Playwright 1.66.1. No other change to play or frames (issue #292).

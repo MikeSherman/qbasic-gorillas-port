@@ -88,7 +88,9 @@ jobs:
       - run: npm run build
       - name: No test-hook name in the production build (one-canvas guard)
         run: node e2e/check-dist-hooks.mjs
-      - run: npm run test:browser # smoke, keys draw nothing, audio; the oracle tests skip without ORACLE_DIR
+      # smoke, keys draw nothing, audio, full games, on chromium, firefox and webkit (playwright.config.ts projects);
+      # the oracle tests skip without ORACLE_DIR
+      - run: npm run test:browser
       - if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

@@ -8,10 +8,10 @@
 # Never directly on a Windows host.
 #   0. image-pin   the image tag equals @playwright/test in package-lock.json (e2e/check-image-pin.mjs)
 #      check       npm ci, then npm run check (typecheck, lint, vitest and the parity gates) on the .nvmrc Node
-#   1. pr          npm run build, the one-canvas guard on dist/ (e2e/check-dist-hooks.mjs), then all tests
-#                  (oracle match tests skip without ORACLE_DIR)
-#   2. negatives   one run per NEG_CONTROL; each must fail, on its target check and (extra-first) on no other
-#   3. oracle      ORACLE_DIR=/evidence, the 9 oracle matches, then the oracle extra-first control on a_crater and
+#   1. pr          npm run build, the one-canvas guard on dist/ (e2e/check-dist-hooks.mjs), then all tests on
+#                  Chromium, Firefox and WebKit (oracle match tests skip without ORACLE_DIR)
+#   2. negatives   one run per NEG_CONTROL, on Chromium; each must fail, on its target check and (extra-first) on no other
+#   3. oracle      ORACLE_DIR=/evidence, on Chromium, the 9 oracle matches, then the oracle extra-first control on a_crater and
 #                  t_timer_seed; skipped if /evidence is missing
 #   4. postdeploy  npm run build -- --base=/qbasic-gorillas-port/ (as pages.yml builds it), PW_BASE set;
 #                  sha256 of every dist/ file before and after the tests must be equal
@@ -135,13 +135,13 @@ NEGS=(
 )
 for n in "${NEGS[@]}"; do
   IFS=';' read -r name grep must forbid <<<"$n"
-  NEG_CONTROL=$name run "neg-$name" fail "$must" "$forbid" -g "$grep"
+  NEG_CONTROL=$name run "neg-$name" fail "$must" "$forbid" --project=chromium -g "$grep"
 done
 
 # 3. oracle (local evidence only)
 if [ -d "$EVIDENCE/oracle" ] && [ -d "$EVIDENCE/dos/frames" ]; then
-  ORACLE_DIR="$EVIDENCE" run oracle pass '' '' -g oracle
-  ORACLE_DIR="$EVIDENCE" NEG_CONTROL=extra-first run neg-oracle-extra-first fail "starts on the oracle's first frame" "every picture is an oracle frame|ends on the oracle's last frame" -g "oracle (coverage|qbasic a_crater|qb64 t_timer_seed)"
+  ORACLE_DIR="$EVIDENCE" run oracle pass '' '' --project=chromium -g oracle
+  ORACLE_DIR="$EVIDENCE" NEG_CONTROL=extra-first run neg-oracle-extra-first fail "starts on the oracle's first frame" "every picture is an oracle frame|ends on the oracle's last frame" --project=chromium -g "oracle (coverage|qbasic a_crater|qb64 t_timer_seed)"
 else
   echo "SKIPPED oracle: $EVIDENCE/oracle or $EVIDENCE/dos/frames is missing (the local evidence/ folder: mounted read-only in a container, or --evidence on a host)" | tee "$OUT/oracle-skipped.txt"
   row oracle pass - skipped 0 "no evidence folder"

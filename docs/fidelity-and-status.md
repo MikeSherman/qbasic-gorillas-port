@@ -12,7 +12,7 @@ Measured against the original compiled with QB64 V2.1 (the "oracle"), not by eye
   See `docs/reports/midgame-compare.md`.
 - **Live game:** the canvas plays throws through the same verified `doShot` path
   (`src/sim/play-shot.ts`) that the mid-game comparison uses, so what you see in the
-  browser is what was compared. Since issue #221 the built page is tested in Chromium (Playwright, in CI and
+  browser is what was compared. Since issue #221 the built page is tested in Chromium, and since issue #225 also in Firefox and WebKit (Playwright, in CI and
   before each Pages upload) against the `ui-frames` pixels (since issue #224 also a two-round match to GAME OVER,
   play again y and n, and an AI vs AI round, against the page's own `Flow` run headless), and locally against the oracle frames of the
   9 scripted matches the browser can reproduce (8 under qbasic, `t_timer_seed` under qb64; see ARCHITECTURE.md,

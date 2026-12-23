@@ -47,10 +47,20 @@ disable the job. The maintainer adds the check to the `main` ruleset.
 Playwright tests (`e2e/*.pw.ts`) run against `vite preview` of `dist/`.
 
 Browsers have no pinned version. "Supported browsers" means the current release of Chrome, Firefox
-and Safari on a desktop; CI tests Chromium only.
+and Safari on a desktop. `playwright.config.ts` has three projects, `chromium`, `firefox` and `webkit`
+(issue #225), and the required job `browser` runs all three on every PR, in the pinned Linux image.
+`--project=<name>` runs one engine. The negative controls and the oracle mode run on Chromium only.
+Where an engine really differs, the check says so per engine in a comment next to it; never weaken a
+check for one engine. Two such checks, both in `e2e/audio.pw.ts`:
 
-- On a macOS or Linux host, Playwright may run directly. Install the browser inside the project
-  (`npx playwright install chromium`), run `npm run build` and then `npm run test:browser`. Servers
+- Firefox in a Linux container with no sound device (`/dev/snd` missing, as in CI and `--docker`):
+  `AudioContext.resume()` never settles, so the context stays `suspended` after the first key. The
+  test still checks that the first key calls `resume()` and that the tones have the target's wave.
+- WebKit: with Playwright's trace recorder on, a later test's context turned `running` with no key, so
+  `e2e/audio.pw.ts` records no trace (`test.use({ trace: 'off' })`, for every engine).
+
+- On a macOS or Linux host, Playwright may run directly. Install the browsers inside the project
+  (`npx playwright install chromium firefox webkit`), run `npm run build` and then `npm run test:browser`. Servers
   bind to 127.0.0.1 (the config does). Stop any browser or server process you started when the run ends.
   CI runs the pinned image, so if a host run and CI disagree, CI is the reference.
 - On a Windows host, do not run Playwright directly: no `npx playwright`, no Playwright scripts, no
@@ -60,7 +70,7 @@ and Safari on a desktop; CI tests Chromium only.
 - `npm run test:browser:local` runs every browser-test mode, the negative controls and, when
   `evidence/` exists, the oracle mode, on the Node version in `.nvmrc`. On a macOS or Linux host it
   runs `e2e/run-local.sh` in a temporary copy of the repo with the host's Node (exit 3 if its major
-  differs from `.nvmrc`) and Playwright's own browsers (`npx playwright install chromium` once). With
+  differs from `.nvmrc`) and Playwright's own browsers (`npx playwright install chromium firefox webkit` once). With
   `--docker` or on Windows it starts the pinned image (`evidence/` mounted read-only); without Docker
   it stops with exit 2 and a message. Summary: `e2e-out/local/summary.md`. Flags:
   `npm run test:browser:local -- --docker --out <folder> --evidence <folder>`.
