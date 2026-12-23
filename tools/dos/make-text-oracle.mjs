@@ -1,5 +1,5 @@
 // Build GORILLA_TEXT.BAS / GORILLA_TEXT2.BAS: a copy of the original patched to capture the TEXT screens and typed-input screens on real QBasic.
-// Node port of tools/dos/make-text-oracle.ps1; writes the same bytes. Usage: node tools/dos/make-text-oracle.mjs [--source <GORILLA.BAS>] [--out-dir <dir>]
+// Node version of the former make-text-oracle.ps1 (removed); wrote the same bytes. Usage: node tools/dos/make-text-oracle.mjs [--source <GORILLA.BAS>] [--out-dir <dir>]
 /* global process, console, URL */
 import { mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';

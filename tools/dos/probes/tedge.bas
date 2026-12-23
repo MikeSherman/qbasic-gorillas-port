@@ -1,4 +1,4 @@
-' TIMER edge probe (midnight and noon): the DOS clock is set just before an edge (run-dos.ps1 -Pre "TIME 23:59:59" or "TIME 11:59:59").
+' TIMER edge probe (midnight and noon): the DOS clock is set just before an edge (run-dos.mjs --pre "TIME 23:59:59" or "TIME 11:59:59").
 ' Part A: every distinct TIMER value read in a tight loop until 4 values past the edge (or 80 values), as SINGLE hex
 '   (big-endian, like HEX$(CVL(MKS$))) and decimal; after each value RANDOMIZE t! and the first 6 RND values (hex).
 ' Part B: RANDOMIZE with fixed edge constants, then 6 RND each. All lines share one generator (RANDOMIZE keeps the

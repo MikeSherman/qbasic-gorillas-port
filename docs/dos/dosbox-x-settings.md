@@ -1,13 +1,15 @@
 # DOSBox-X settings record
 
-Recorded 2026-11-27. DOSBox-X **2026.10.01** (exe file version, read from `dosbox-x.exe`; the `-version` flag did not return headless, see smoke runs). Install: a local DOSBox-X folder (set `DOSBOX_X` to its `dosbox-x.exe`), default/suggested DOS version and text options chosen in the installer.
+Recorded 2026-11-27. DOSBox-X **2026.10.01** (exe file version, read from `dosbox-x.exe`; the `-version` flag did not return headless, see smoke runs). Install: a local DOSBox-X folder (set `DOSBOX_X` to its `dosbox-x.exe`, or `dosbox-x` on macOS), default/suggested DOS version and text options chosen in the installer.
 
-> **Update 2026-11-27:** QBASIC.EXE has since been supplied. The pinned conf (`dosbox-x.pinned.conf`) is in use by `tools/dos/run-dos.ps1` and produced every real-QBasic result since (10,019 frames, 159 games). The "not supplied yet", "proposed" and "unproven" wording below is the state at the time of the first record.
+> **Update 2026-11-27:** QBASIC.EXE has since been supplied. The pinned conf (`dosbox-x.pinned.conf`) is in use by `tools/dos/run-dos.mjs` and produced every real-QBasic result since (10,019 frames, 159 games). The "not supplied yet", "proposed" and "unproven" wording below is the state at the time of the first record.
+
+> **Update 2026-12-22:** DOSBox-X **2026.12.01** (SDL2, arm64, Homebrew formula `dosbox-x`) on macOS with this pinned conf and `tools/dos/run-dos.mjs` gives the same bytes as the Windows runs (2026.10.01) on all 23 matches that have Windows data: 0 frame differences, and the float, rnd and round probes are byte-identical. `a_crater`: 374 of 374 `.attr` and 1500 of 1500 raw plane and event files equal, two runs identical (only `VER.TXT` differs). The TIMER probe differs by design (host clock). The Windows `events.json` was written by an older converter, so the raw `EVENTS.TXT` is the comparison.
 
 Files in this folder:
 
 - (`dosbox-x.mike.conf`, a full copy of Mike's active `dosbox-x.conf`, was removed in issue #173. Section 1 below records the only value that differs from the shipped defaults.)
-- `dosbox-x.pinned.conf`: pinned profile for comparisons (used by `tools/dos/run-dos.ps1`).
+- `dosbox-x.pinned.conf`: pinned profile for comparisons (used by `tools/dos/run-dos.mjs`).
 
 ## 1. Mike's install against shipped defaults
 
