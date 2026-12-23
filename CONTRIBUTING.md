@@ -40,8 +40,7 @@ could alter pixels or banana positions, say so in the PR; a maintainer can run t
 
 - `npm test` runs vitest. `npm run test:watch` watches.
 - `npm run check` also runs `tsc --noEmit` and ESLint. It must pass before you open a PR.
-- `npm run test:runner` runs Pester tests of the campaign runner. Windows PowerShell 5.1 only;
-  run it if you change `tools/campaign/run-campaign.ps1`.
+- The campaign runner tests (`tools/campaign/run-campaign.test.ts`) are part of `npm test`.
 - `npm run test:coverage` runs vitest with V8 coverage of `src/` and writes `coverage/` (HTML
   report included). It is a report, not a gate: no threshold, and `check` does not run it.
 - `npm run test:browser` runs the Playwright browser tests (`e2e/*.pw.ts`) against the built

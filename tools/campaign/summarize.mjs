@@ -1,5 +1,5 @@
 /* global process, console */
-// Summary helper for run-campaign.ps1 (node, no dependencies).
+// Summary helper for run-campaign.mjs (node, no dependencies).
 //   node summarize.mjs row <match-json> <status>   one JSON row on stdout, from evidence/compare/match-<name>.json
 //   node summarize.mjs table <summary.jsonl>       markdown table on stdout
 import { readFileSync } from 'node:fs';

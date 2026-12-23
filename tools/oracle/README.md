@@ -42,7 +42,7 @@ Checked 2026-12-22 on the Mac with the x86_64 + x87 build: `capture-match.mjs --
 
 ## Scripts (run from anywhere)
 
-`capture-match.ps1` and `make-match-oracle.ps1` (Windows PowerShell 5.1) stay for now: `tools/campaign/run-campaign.ps1` still calls the first, which calls the second. They are the old versions of `capture-match.mjs` and `make-match-oracle.mjs`; use the `.mjs`. The campaign PR deletes both with `run-campaign.ps1`.
+`capture-match.ps1` and `make-match-oracle.ps1` are removed; `tools/campaign/run-campaign.mjs` calls `capture-match.mjs`.
 
 | script | does |
 |---|---|
