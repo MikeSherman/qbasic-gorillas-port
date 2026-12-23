@@ -2,6 +2,7 @@ import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, writeFi
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 // @ts-expect-error TS7016: the .mjs tools have no declaration files, and they are not type-checked (tools/*.mjs convention)
 import { runCampaign } from './run-campaign.mjs';
@@ -19,7 +20,7 @@ type Scenario = {
   matchFrames?: Record<string, number>;
 };
 
-const here = path.dirname(new URL(import.meta.url).pathname);
+const here = path.dirname(fileURLToPath(import.meta.url));
 
 function fakeRoot(id: string, sc: Scenario = {}, parent = mkdtempSync(path.join(tmpdir(), 'camp-'))) {
   const root = path.join(parent, id);
