@@ -11,10 +11,14 @@ numbers refer to
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-23
+
+The developer tooling is now Node only and runs on macOS, Linux and Windows: every PowerShell script is replaced by an `.mjs` tool, and `tools-macos` runs the tool tests weekly and gates releases. Also new browser tests for full games and dependency bumps. No change to play or frames (issue #285).
+
 ### Added
 - Node campaign runner: `tools/campaign/run-campaign.mjs` (same options as kebab-case flags: `--seed --count --first --ban-every --min-free-mb --retry-errors --edge --frac --target --dos-timeout`) and `banana-hex.mjs --regen <oracle dir>`. Its tests (`tools/campaign/run-campaign.test.ts`, 13 tests, no emulator) replace the 10 Pester cases and run in `npm test`. Free memory is read per platform (`vm_stat` on macOS, `MemAvailable` on Linux) so the wait does not block on a Mac with reclaimable memory (issue #277).
 - Node versions of the DOS tools: `tools/dos/run-dos.mjs`, `run-dos-oracle.mjs`, `run-probes.mjs` and `run-qb64.mjs` (same flags as kebab-case options), tested with stub emulators on macOS, Linux and Windows. They run on macOS: QBasic 1.1 under DOSBox-X 2026.12.01 gives the same `.attr` hashes as the Windows runs (issue #274).
-- Node versions of the four patch builders (`tools/oracle/make-oracle.mjs`, `make-match-oracle.mjs`, `tools/dos/make-dos-oracle.mjs`, `make-text-oracle.mjs`) and a shared `tools/lib/`, tested on a synthetic source; the `.ps1` builders stay for now (#269). CI job `tools-os` runs the tool tests on Windows and macOS.
+- Node versions of the four patch builders (`tools/oracle/make-oracle.mjs`, `make-match-oracle.mjs`, `tools/dos/make-dos-oracle.mjs`, `make-text-oracle.mjs`) and a shared `tools/lib/`, tested on a synthetic source; the `.ps1` builders they replace are deleted (#269). CI job `tools-os` runs the tool tests on Windows; `tools-macos` runs them on macOS (see Changed).
 - Node versions of the QB64 oracle scripts (`tools/oracle/capture.mjs`, `capture-match.mjs`, `verify.mjs`, `run-edge.mjs`, `run-endless.mjs`; `attr-to-png.mjs` exports `attrToPng` and `convertMatch`), tested with a stub QB64 on Windows, macOS and Linux (issue #273). On a Mac, `capture-match.mjs --match a_crater` with an x86_64 QB64 (x87 sin/cos) gave 374 of 374 `.attr`, `events.json` and `.pal` byte-identical to the Windows capture; `tools/oracle/README.md` says which QB64 build to use on macOS.
 - Browser tests for full games (`e2e/games.pw.ts`): on `qbasic` and `qb64`, a two-round match to GAME OVER, "play again?" answered y and n, and an AI vs AI round started with Tab. Each canvas picture is matched in order with the page's own `Flow` run headless on the same keys and clock (`e2e/game-twin.ts`), with a negative control for each check. Tests only; no change to play or frames (issue #224).
 
@@ -23,6 +27,7 @@ numbers refer to
 - The tooling is Node only. AGENTS.md, README.md, ARCHITECTURE.md, CONTRIBUTING.md, SECURITY.md and the docs under `docs/` now name the `.mjs` tools and say they run on macOS, Linux and Windows; `docs/agents/oracle-tooling.md` has a "QB64 on macOS" section (x86_64 under Rosetta with the x87 sin/cos header). `tools/no-powershell.test.ts` fails if a `.ps1` or `.psd1` file is tracked. Stale `.ps1` names in comments and in the `compare` error message are updated. Tooling and docs only; no change to play or frames (issue #279, closes #227: the campaign tests are vitest now and run in `tools-os` on Windows).
 - `npm run test:browser:local` is now a Node script (`e2e/run-local.mjs`): it runs every browser-test mode on a macOS or Linux host, or in the pinned Playwright image with `--docker` (the only route on a Windows host, where Playwright still never runs directly; without Docker it stops with a message). `npm run test:browser` sets `TZ=UTC` itself, so it passes on a Mac with no `TZ` set. `tools/make-readme-gif.mjs` replaces `tools/make-readme-gif.ps1` (same frames, `--ui --match <move-file>`). `e2e/run-local.ps1` and `tools/make-readme-gif.ps1` are deleted. Tooling only; no change to play or frames (issue #270).
 - Docs: Playwright browser tests may run directly on a macOS or Linux host with a project-local install; Docker stays an option and the only route on Windows. No script or CI change (issue #255).
+- Dependency updates since 0.4.1: vite 8.4.2, @typescript-eslint/parser 8.76.0 and eslint-plugin 8.75.0, @types/node 26.6.12, @types/react 19.3.4, tsx 4.23.16 and eslint 10.17.0 (devDependencies); github/codeql-action/upload-sarif 4.39.7, actions/upload-pages-artifact 5.0.1 and trufflesecurity/trufflehog 3.100.2 (workflows) (#250-#254, #261-#263, #265-#268).
 
 ### Fixed
 - `tools/no-powershell.test.ts` failed in the copy without `.git` that `npm run test:browser:local` checks (`git ls-files`: not a git repository). Without `.git` it now walks the tree and skips the folders in `.gitignore`; with `.git` it still reads the tracked files. Test and tooling only; no change to play or frames (issue #283).
@@ -30,8 +35,8 @@ numbers refer to
 ### Removed
 - `PSScriptAnalyzerSettings.psd1`, the `psscriptanalyzer.yml` workflow (not a required check) and `docs/agents/powershell.md`, since the repo has no PowerShell file left (issue #279).
 - The campaign PowerShell files (`run-campaign.ps1`, `run-campaign.Tests.ps1`, `test-stubs/`, `banana-hex.ps1`), the `npm run test:runner` script, and the `.ps1` kept only for them: `capture-match.ps1`, `make-match-oracle.ps1`, `run-dos-oracle.ps1`, `make-dos-oracle.ps1`, `run-dos.ps1` (issue #277).
-- `tools/dos/run-probes.ps1`, `run-qb64.ps1` and `make-text-oracle.ps1` (replaced by Node; `run-dos.ps1`, `run-dos-oracle.ps1` and `make-dos-oracle.ps1` stay until the campaign PR, because `tools/campaign/run-campaign.ps1` still calls them), and `scan-dosbox-mem.ps1` with `probes/wait.bas` and `probes/verscan.bas` (a Windows-only memory reader used once to read QBasic's banner; not ported).
-- Six oracle PowerShell scripts: `capture.ps1`, `verify.ps1`, `run-edge.ps1`, `run-endless.ps1`, `sidebyside.ps1` (now `capture.mjs` calling `tools/dos/side-by-side.mjs`) and `make-oracle.ps1` (replaced by the `.mjs` builder from #269). `run-endless.mjs` no longer prints the peak working set. `capture-match.ps1` and `make-match-oracle.ps1` stay until the campaign port deletes them with `run-campaign.ps1`, which still calls them (issue #273).
+- `tools/dos/run-probes.ps1`, `run-qb64.ps1` and `make-text-oracle.ps1` (replaced by Node), and `scan-dosbox-mem.ps1` with `probes/wait.bas` and `probes/verscan.bas` (a Windows-only memory reader used once to read QBasic's banner; not ported).
+- Six oracle PowerShell scripts: `capture.ps1`, `verify.ps1`, `run-edge.ps1`, `run-endless.ps1`, `sidebyside.ps1` (now `capture.mjs` calling `tools/dos/side-by-side.mjs`) and `make-oracle.ps1` (replaced by the `.mjs` builder from #269). `run-endless.mjs` no longer prints the peak working set. The two campaign-only scripts `capture-match.ps1` and `make-match-oracle.ps1` went with `run-campaign.ps1` (issue #273).
 - `RESUME.md`, the cold-start guide from the initial build. Its rules are in `AGENTS.md` and `docs/agents/`, its state in the issues, milestones and `BUILD_LOG.md`, and its tool notes in `docs/oracle-and-targets.md` and `docs/agents/oracle-tooling.md`. The few lines that had no other home moved there: the cold-start steps are now "Starting work" in `docs/agents/git-workflow.md`. The docs-before-merge rule now covers `README.md` and `BUILD_LOG.md`. Docs only (issue #248).
 
 ## [0.4.1] - 2026-12-09
@@ -157,7 +162,8 @@ First release made with the release workflow: signed tag, zip of the built page,
 - CGA mode is out of scope; the target is EGA `SCREEN 9`, 640x350.
 - `GORILLA.BAS` is Microsoft's and is not in this repository.
 
-[Unreleased]: https://github.com/MikeSherman/qbasic-gorillas-port/compare/0.4.1...main
+[Unreleased]: https://github.com/MikeSherman/qbasic-gorillas-port/compare/0.5.0...main
+[0.5.0]: https://github.com/MikeSherman/qbasic-gorillas-port/compare/0.4.1...0.5.0
 [0.4.1]: https://github.com/MikeSherman/qbasic-gorillas-port/compare/0.4.0...0.4.1
 [0.4.0]: https://github.com/MikeSherman/qbasic-gorillas-port/compare/0.3.0...0.4.0
 [0.3.0]: https://github.com/MikeSherman/qbasic-gorillas-port/compare/0.2.0...0.3.0
