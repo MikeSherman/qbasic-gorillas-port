@@ -1,5 +1,5 @@
 /* global process, console */
-// Classify the event mismatches of diverged campaign matches (run after run-campaign.ps1, from the repo root).
+// Classify the event mismatches of diverged campaign matches (run after run-campaign.mjs, from the repo root).
 //   node tools/campaign/analyze.mjs <campaign dir>...      e.g. evidence/campaign/1 evidence/campaign/2
 // Reads <dir>/<match>.compare.json (kept for diverged matches) and evidence/scene-<match>-events.json for wind/player.
 // For every banana/impact mismatch: ULP distance of x and y (DOUBLE bits), wind sign, thrower, round, step.

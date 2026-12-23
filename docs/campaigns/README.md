@@ -1,11 +1,11 @@
 # Whole-game campaigns: how to reproduce them
 
 Each campaign plays random whole games in the QB64 oracle and the port and compares them frame by frame
-(`tools/campaign/run-campaign.ps1`). The move files are deterministic: the same generator arguments
+(`tools/campaign/run-campaign.mjs`). The move files are deterministic: the same generator arguments
 write the same files (`src/tools/gen-matches.ts`, covered by `gen-matches.test.ts`). The run needs
-`qb64\qb64.exe` and `evidence\oracle\GORILLA.BAS` (see `tools/oracle/README.md`).
+`qb64/qb64` (`qb64.exe` on Windows) and `evidence/oracle/GORILLA.BAS` (see `tools/oracle/README.md`).
 
-Command shape (Windows PowerShell 5.1): `powershell -File tools\campaign\run-campaign.ps1 -Seed <S> -Count <N> -BanEvery <K> [-Edge] [-Frac]`.
+Command shape: `node tools/campaign/run-campaign.mjs --seed <S> --count <N> --ban-every <K> [--edge] [--frac]`.
 Output goes to `evidence\campaign\<S>\` (gitignored): `moves\`, `summary.jsonl`, `summary.md`.
 
 | campaign | seed | games | -BanEvery | flags | frames compared | result |
@@ -25,7 +25,7 @@ Output goes to `evidence\campaign\<S>\` (gitignored): `moves\`, `summary.jsonl`,
 
 Stress values: the original cannot produce velocity above 360 (GetNum# rejects it, and has no minus key) or a round seed outside 0..86400 (it only calls RANDOMIZE (TIMER)). The oracle harness bypasses GetNum, so move files may contain them as physics stress; they are not real play. `parseMoveFile` reports them in `stress`, `match-frames` prints "stress, outside the original's input range: ..." and `--strict` rejects them, and `coverage.mjs` tallies them as `STRESS ...`. Campaign 1 (negative and above-86400 seeds), campaign 2 (velocities up to 1000) and campaign 3 (large and negative seeds) include them.
 
-Campaign 1 ran at the default ban-every 2 (`run-campaign.ps1` default; campaigns 2 and 3 used 1 on 60 + 34 games), so odd banana steps were not compared in those 320 games
+Campaign 1 ran at the default ban-every 2 (`run-campaign.mjs` default; campaigns 2 and 3 used 1 on 60 + 34 games), so odd banana steps were not compared in those 320 games
 (the flight-end impact bits and the later frames still were).
 
 ## What is committed here
@@ -44,7 +44,7 @@ Campaign 1 ran at the default ban-every 2 (`run-campaign.ps1` default; campaigns
 
 ## qbasic target campaign (issue #133)
 
-`powershell -File tools\campaign\run-campaign.ps1 -Seed <S> -Count <N> -BanEvery <K> -Target qbasic [-Edge] [-Frac]` plays the same generated games on real QBasic 1.1 under DOSBox-X (one emulator at a time, about 40 s per game) and compares them with the port at `--target qbasic`. Output: `evidence\campaign\qbasic-<S>\`. Per-game rows and tables of this campaign: `docs/campaigns/qbasic/seed<S>.summary.{jsonl,md}`; report `docs/reports/qbasic-whole-game-campaign.md`. Every game shows status `diverged` because of banana and impact bit differences (single `.1` and `9.8` in QBasic, x87 1-ULP); all frames are at 0 px.
+`node tools/campaign/run-campaign.mjs --seed <S> --count <N> --ban-every <K> --target qbasic [--edge] [--frac]` plays the same generated games on real QBasic 1.1 under DOSBox-X (one emulator at a time, about 40 s per game) and compares them with the port at `--target qbasic`. Output: `evidence\campaign\qbasic-<S>\`. Per-game rows and tables of this campaign: `docs/campaigns/qbasic/seed<S>.summary.{jsonl,md}`; report `docs/reports/qbasic-whole-game-campaign.md`. Every game shows status `diverged` because of banana and impact bit differences (single `.1` and `9.8` in QBasic, x87 1-ULP); all frames are at 0 px.
 
 | seed | games | -BanEvery | flags | frames compared | frames at 0 px |
 |---|---|---|---|---|---|

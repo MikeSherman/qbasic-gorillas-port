@@ -16,12 +16,12 @@ Results go to `evidence/dos/probes/` (gitignored). Findings: `evidence/compare/q
 
 ## DOS frame oracle (real QBasic frames)
 
-Node builders: `node tools/dos/make-dos-oracle.mjs` and `node tools/dos/make-text-oracle.mjs [--scenario 1|2]`, with `--source <bas>` and `--out-dir <dir>`, write the same bytes as the `.ps1` builders (`make-text-oracle.ps1` is removed; `make-dos-oracle.ps1` stays, see the note below). Tails are in `tools/dos/templates/` (byte-exact, `-text`).
+Node builders: `node tools/dos/make-dos-oracle.mjs` and `node tools/dos/make-text-oracle.mjs [--scenario 1|2]`, with `--source <bas>` and `--out-dir <dir>`, write the same bytes as the removed `.ps1` builders. Tails are in `tools/dos/templates/` (byte-exact, `-text`).
 
 | file | does |
 |---|---|
-| `make-dos-oracle.mjs` (and `.ps1`, see note) | patches a COPY of the original GORILLA.BAS for real QBasic (same edits and hooks as `tools/oracle/make-match-oracle.mjs`; moves read from MOVES.TXT; frames dumped as 4 BSAVE'd bit planes through OUT &H3CE/&H3CF, proven equal to POINT on r1-open) |
-| `run-dos-oracle.mjs --match a_crater,...` (and `.ps1`, see note) | patch, run under DOSBox-X (one at a time), convert; a match takes 6 to 130 s |
+| `make-dos-oracle.mjs` | patches a COPY of the original GORILLA.BAS for real QBasic (same edits and hooks as `tools/oracle/make-match-oracle.mjs`; moves read from MOVES.TXT; frames dumped as 4 BSAVE'd bit planes through OUT &H3CE/&H3CF, proven equal to POINT on r1-open) |
+| `run-dos-oracle.mjs --match a_crater,...` | patch, run under DOSBox-X (one at a time), convert; a match takes 6 to 130 s |
 | `dos-frames-to-attr.mjs` | planes to `oracle-<match>-<frame>.attr` and events.json (`evidence/dos/frames`) |
 | `compare-frames.mjs` | QBasic / QB64 / port per frame, residual pixels by frame kind, banana x#/y# and footprint check (`BANANA=1`) |
 | `side-by-side.mjs` | PNG of QBasic / QB64 / port, optionally a zoomed crop |
@@ -58,7 +58,7 @@ Move files are the ones in `tools/oracle/matches` plus `banevery <k>` and `point
 
 **Text screens:** `make-text-oracle.mjs [--scenario 1|2]` patches a COPY of the original for real QBasic to capture the TEXT (SCREEN 0) screens and the typed-input screens: keys are stuffed into the BIOS keyboard buffer (0040:001E) before each real INPUT, LINE INPUT and GetNum, then B800:0000 (4000 bytes, char+attribute) or the four bit planes are dumped; SparklePause is cut to one pass that dumps its 5 phases. Run with `run-dos.mjs --bas evidence/dos/oracle/GORILLA_TEXT.BAS --copy-all --out <dir>` (about 4 s). Scenario 1 = intro, names, points, gravity, V/P, P1 and P2 angle/velocity mid-typing, GAME OVER, play again; scenario 2 = long name, 2 rounds, gravity 5, angle 400 rejected, 3.5.2a, backspace past empty, empty Enter. Text frames carry no cursor (hardware cursor). Fonts: the glyph pixels come from the DOSBox-X ROM font dump `evidence/dos/fonts/ibm-ega__8x14.bin` (B800 text mode hides the font plane). Findings: `docs/reports/ui-text-qbasic-capture.md`.
 
-**Kept until the campaign PR:** `run-dos-oracle.ps1`, `make-dos-oracle.ps1` and `run-dos.ps1` stay, unchanged, because `tools/campaign/run-campaign.ps1` still calls `run-dos-oracle.ps1`, which calls the other two. Use the `.mjs` versions; the campaign PR deletes the three `.ps1` together with `run-campaign.ps1`.
+`run-dos-oracle.ps1`, `make-dos-oracle.ps1` and `run-dos.ps1` are removed; `tools/campaign/run-campaign.mjs --target qbasic` calls `run-dos-oracle.mjs`.
 
 `run-dos-oracle.mjs --move-file <path>` runs one move file from anywhere under the name on its `match` line (used by the campaign runner with `-Target qbasic`).
 

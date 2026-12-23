@@ -1,15 +1,43 @@
 /* global process, console */
 // Count banana and flight-end impact bit mismatches between two directories of events files.
 //   node tools/campaign/banana-hex.mjs <oracle dir> <port dir> [port prefix]
+//   node tools/campaign/banana-hex.mjs --regen <oracle dir> [--out <dir>]   (default out evidence/pb)
+// --regen first regenerates every scripted match in tools/oracle/matches that has an events file in <oracle dir>
+// (match-frames --ban-every 1 --target qbasic --out <dir>), then compares against that folder. Replaces banana-hex.ps1.
 // oracle files: oracle-<match>-events.json (real QBasic); port files: <prefix><match>-events.json
 // (default prefix scene-qbasic-, written by `match-frames --target qbasic --ban-every 1`).
 // Compares xHex and yHex only (never the decimal text). Prints one JSON line per match and a total.
-import { readdirSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { spawnSync } from 'node:child_process';
+import { existsSync, mkdirSync, readdirSync, readFileSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const [oDir, pDir, prefix = 'scene-qbasic-'] = process.argv.slice(2);
+let args = process.argv.slice(2);
+if (args[0] === '--regen') {
+  const root = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
+  const o = args.indexOf('--out');
+  const out = o < 0 ? 'evidence/pb' : args[o + 1];
+  const oracle = args[1];
+  if (!oracle || oracle.startsWith('--') || (o >= 0 && !out)) {
+    console.error('usage: banana-hex.mjs --regen <oracle dir> [--out <dir>]');
+    process.exit(2);
+  }
+  mkdirSync(out, { recursive: true });
+  const tsx = join(root, 'node_modules', 'tsx', 'dist', 'cli.mjs'); // no npx: it is npx.cmd on Windows
+  const mdir = join(root, 'tools', 'oracle', 'matches');
+  for (const f of readdirSync(mdir).filter((n) => n.endsWith('.txt')).sort()) {
+    if (!existsSync(join(oracle, `oracle-${f.slice(0, -4)}-events.json`))) continue;
+    const r = spawnSync(process.execPath, [tsx, join(root, 'src', 'demo', 'match-frames.ts'), join(mdir, f), '--ban-every', '1', '--target', 'qbasic', '--out', out], { cwd: root, stdio: 'ignore' });
+    if (r.status !== 0) {
+      console.error(`match-frames failed for ${f}`);
+      process.exit(1);
+    }
+  }
+  args = [oracle, out];
+}
+const [oDir, pDir, prefix = 'scene-qbasic-'] = args;
 if (!oDir || !pDir) {
-  console.error('usage: banana-hex.mjs <oracle dir> <port dir> [port prefix]');
+  console.error('usage: banana-hex.mjs <oracle dir> <port dir> [port prefix] | --regen <oracle dir> [--out <dir>]');
   process.exit(2);
 }
 const load = (f) => {

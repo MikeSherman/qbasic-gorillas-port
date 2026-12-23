@@ -25,7 +25,6 @@ is `npm run check` plus the oracle comparison the change needs, run locally
 
 | script | when to run it |
 |---|---|
-| `npm run test:runner` | after you change `tools/campaign/run-campaign.ps1`. Pester, Windows PowerShell 5.1 only, about 20 s |
 | `npm run test:coverage` | when you want the V8 coverage report of `src/` in `coverage/`. Report only, no threshold; CI job `coverage` publishes it |
 | `npm run test:browser` | macOS or Linux host (CI job `browser`, the Pages build). Not on a Windows host. Sets `TZ=UTC` itself (`playwright.config.ts`) |
 | `npm run test:browser:local` | every browser-test mode (below): on a macOS or Linux host, or with `--docker` in the pinned image; Docker only on a Windows host |
