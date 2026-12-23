@@ -4,7 +4,7 @@
 # PLAYWRIGHT_BROWSERS_PATH are then set by run-local.mjs). By hand, in a container:
 #   docker run --rm --init --memory=2g --shm-size=1g -e TZ=UTC -v <repo>:/src:ro [-v <repo>/evidence:/evidence:ro] \
 #     -v <out>:/out -v <volume holding node:<.nvmrc>'s /usr/local>:/opt/node:ro \
-#     mcr.microsoft.com/playwright:v1.65.2-noble@sha256:<digest> bash /src/e2e/run-local.sh
+#     mcr.microsoft.com/playwright:v1.66.1-noble@sha256:<digest> bash /src/e2e/run-local.sh
 # Never directly on a Windows host.
 #   0. image-pin   the image tag equals @playwright/test in package-lock.json (e2e/check-image-pin.mjs)
 #      check       npm ci, then npm run check (typecheck, lint, vitest and the parity gates) on the .nvmrc Node
