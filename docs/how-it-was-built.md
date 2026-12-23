@@ -61,7 +61,7 @@ The 20 scripted matches cover banana flight, explosions, craters, gorilla explos
 
 ## Whole-game campaigns
 
-The scripted matches were chosen by hand. To cover what nobody thought of, `src/tools/gen-matches.ts` writes random whole games (2 to 4 rounds, or 1 to 8 with `--edge`, with misses, building hits, sun shots, off-screen throws, self-hits and gorilla hits), and `tools/campaign/run-campaign.ps1` plays each in the oracle and in the port and compares every frame.
+The scripted matches were chosen by hand. To cover what nobody thought of, `src/tools/gen-matches.ts` writes random whole games (2 to 4 rounds, or 1 to 8 with `--edge`, with misses, building hits, sun shots, off-screen throws, self-hits and gorilla hits), and `tools/campaign/run-campaign.mjs` plays each in the oracle and in the port and compares every frame.
 
 | campaign | target | games | result | source |
 |---|---|---|---|---|
@@ -84,7 +84,7 @@ Their findings went back to the authors as issues and PRs ([`review-3-fixes.md`]
 
 ## Workflow and the paper trail
 
-The rules are in [`AGENTS.md`](../AGENTS.md) and [`CONTRIBUTING.md`](../CONTRIBUTING.md): an issue first, a feature branch, a PR, a squash merge, never a push to `main`, tests first, `npm run check` green, and `README.md` and `BUILD_LOG.md` checked in the same PR. CI (`.github/workflows/ci.yml`) runs three jobs on every PR and push to `main`: `check` (`npm ci`, `npm run check`, `npm run build`), `coverage` (`npm run test:coverage`, report only, figures in the job summary) and `browser` (the Playwright tests of the built page in the pinned Linux image, after checks that the image pin matches the lockfile and that `dist/` has no test hooks). CodeQL code scanning, Scorecard, PSScriptAnalyzer and `fixture-guard` (a PR that changes a parity-gate fixture needs the `fixture-change` label) run as their own workflows, and the Pages workflow runs the browser tests on its own build before the upload.
+The rules are in [`AGENTS.md`](../AGENTS.md) and [`CONTRIBUTING.md`](../CONTRIBUTING.md): an issue first, a feature branch, a PR, a squash merge, never a push to `main`, tests first, `npm run check` green, and `README.md` and `BUILD_LOG.md` checked in the same PR. CI (`.github/workflows/ci.yml`) runs three jobs on every PR and push to `main`: `check` (`npm ci`, `npm run check`, `npm run build`), `coverage` (`npm run test:coverage`, report only, figures in the job summary) and `browser` (the Playwright tests of the built page in the pinned Linux image, after checks that the image pin matches the lockfile and that `dist/` has no test hooks). CodeQL code scanning, Scorecard and `fixture-guard` (a PR that changes a parity-gate fixture needs the `fixture-change` label) run as their own workflows, and the Pages workflow runs the browser tests on its own build before the upload.
 
 Read from GitHub on 2026-11-29 (before PR #170, which added this page, was opened): 97 pull requests, all merged; 71 issues, none open; 125 commits on `main`, and the API reported `verified: true` for all 125. Re-read later on 2026-11-29 (issue #183): 107 pull requests (101 merged), 77 issues (2 open, the pre-public fix issues #183 and #184) and 129 commits on `main`; the `verified` count was not re-read.
 

@@ -63,7 +63,7 @@ const noHud = args.includes('--nohud');
 const seedArg = args.find((a, i) => !a.startsWith('--') && args[i - 1] !== '--target');
 const seed = parseSeed(seedArg);
 if (seed === null) fail(`invalid seed '${seedArg}' (expected an integer, e.g. 0, 7, 2024)`);
-// --nohud: oracle-<seed>-nohud.* (capture.ps1 -NoHud) against a port frame rasterised in-process without HUD.
+// --nohud: oracle-<seed>-nohud.* (capture.mjs --no-hud) against a port frame rasterised in-process without HUD.
 const tag = noHud ? '-nohud' : '';
 const ev = join(process.cwd(), 'evidence');
 // the reference follows the target: QB64 captures for qb64, the real-QBasic opening frame (evidence/dos/frames, open_<seed>) for qbasic
@@ -72,7 +72,7 @@ const oracleAttrPath =
   target === 'qbasic' ? join(ev, 'dos', 'frames', `oracle-open_${seed}-r1-open.attr`) : join(ev, 'oracle', `oracle-${seed}${tag}.attr`);
 if (target === 'qbasic' && !existsSync(oracleAttrPath)) fail(`missing ${oracleAttrPath} (real-QBasic opening frames exist for seeds 2024 and 7; use --target qb64 for QB64 captures)`);
 const portAttrPath = noHud ? null : join(ev, `scene${tsuf}-${seed}.attr`);
-if (!existsSync(oracleAttrPath)) fail(`missing ${oracleAttrPath} (run: tools\\oracle\\capture.ps1 -Seed ${seed}${noHud ? ' -NoHud' : ''})`);
+if (!existsSync(oracleAttrPath)) fail(`missing ${oracleAttrPath} (run: node tools/oracle/capture.mjs --seed ${seed}${noHud ? ' --no-hud' : ''})`);
 if (portAttrPath !== null && !existsSync(portAttrPath)) fail(`missing ${portAttrPath} (run: npm run snapshot -- ${seed}${tsuf ? ` --target ${target}` : ''})`);
 
 const oracle = new Uint8Array(readFileSync(oracleAttrPath));

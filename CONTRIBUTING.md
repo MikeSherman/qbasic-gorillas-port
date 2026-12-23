@@ -17,7 +17,7 @@ npm run check      # typecheck + lint + tests, the gate for every PR (CI also ru
 npm run dev        # the game at http://127.0.0.1:5173
 ```
 
-That is enough to work on everything in `src/` and to run the committed tests. On Windows
+That is enough to work on everything in `src/` and to run the committed tests. In a Windows
 PowerShell use `npm.cmd` when you pass flags after `--`.
 
 ## What you can change without the oracle files
@@ -32,7 +32,7 @@ You do not need GORILLA.BAS, QB64, DOSBox-X or QBASIC.EXE for any of these:
 - CI workflows, `package.json` scripts and the headless tools that read committed data
   (`npm run ui-screens`, `npm run readme-shots`, `npm run sound-wavs`).
 
-You do need the oracle files (and a Windows machine) to re-capture oracle frames, run
+You do need the oracle files (and QB64 or DOSBox-X on macOS, Linux or Windows) to re-capture oracle frames, run
 `npm run compare` or `compare-match`, or run the campaigns in `tools/campaign/`. If your change
 could alter pixels or banana positions, say so in the PR; a maintainer can run the comparison.
 
@@ -123,9 +123,9 @@ older agent-written commits have no trailer.
 1. Stamp `CHANGELOG.md` (`[Unreleased]` becomes `[X.Y.Z] - date`, fresh empty `[Unreleased]`, update the compare links) in a normal signed PR and merge it.
 2. Make a signed bare tag on the merge commit and push it by name: `git tag -s X.Y.Z -u 4CB884C4E7AF3B14`, `git tag -v X.Y.Z`, `git push origin X.Y.Z`. No `v` prefix.
 3. `.github/workflows/release.yml` runs on the tag: `npm ci`, `npm run check`, `npm run build`, zips `dist/` as `qbasic-gorillas-port-X.Y.Z.zip`, attests it, and creates a **draft** release with the zip and `qbasic-gorillas-port-X.Y.Z.sigstore.json`. Short notes come from the CHANGELOG section.
-4. Sign the zip locally and add the signature to the draft. `gpg` must be the Gpg4win one (`C:\Program Files (x86)\GnuPG\bin\gpg.exe`), primed from Windows PowerShell with `echo test | & "C:\Program Files (x86)\GnuPG\bin\gpg.exe" --clearsign`, not the UCRT64 copy:
+4. Sign the zip locally and add the signature to the draft. Prime the agent first with `echo test | gpg --clearsign`. On Windows `gpg` must be the Gpg4win one (`C:\Program Files (x86)\GnuPG\bin\gpg.exe`), not the UCRT64 copy:
 
-   ```powershell
+   ```sh
    gh release download X.Y.Z -R MikeSherman/qbasic-gorillas-port -p "*.zip"
    gpg --armor --detach-sign --local-user 4CB884C4E7AF3B14 qbasic-gorillas-port-X.Y.Z.zip
    gh release upload X.Y.Z qbasic-gorillas-port-X.Y.Z.zip.asc -R MikeSherman/qbasic-gorillas-port

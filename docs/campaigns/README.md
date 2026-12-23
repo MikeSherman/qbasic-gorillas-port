@@ -8,7 +8,7 @@ write the same files (`src/tools/gen-matches.ts`, covered by `gen-matches.test.t
 Command shape: `node tools/campaign/run-campaign.mjs --seed <S> --count <N> --ban-every <K> [--edge] [--frac]`.
 Output goes to `evidence\campaign\<S>\` (gitignored): `moves\`, `summary.jsonl`, `summary.md`.
 
-| campaign | seed | games | -BanEvery | flags | frames compared | result |
+| campaign | seed | games | --ban-every | flags | frames compared | result |
 |---|---|---|---|---|---|---|
 | 1 | 1 | 60 | 2 | | 36,650 | 60 identical after the G9 fix (39 before) |
 | 1 | 2 | 60 | 2 | | 36,942 | 60 identical (36 before) |
@@ -46,7 +46,7 @@ Campaign 1 ran at the default ban-every 2 (`run-campaign.mjs` default; campaigns
 
 `node tools/campaign/run-campaign.mjs --seed <S> --count <N> --ban-every <K> --target qbasic [--edge] [--frac]` plays the same generated games on real QBasic 1.1 under DOSBox-X (one emulator at a time, about 40 s per game) and compares them with the port at `--target qbasic`. Output: `evidence\campaign\qbasic-<S>\`. Per-game rows and tables of this campaign: `docs/campaigns/qbasic/seed<S>.summary.{jsonl,md}`; report `docs/reports/qbasic-whole-game-campaign.md`. Every game shows status `diverged` because of banana and impact bit differences (single `.1` and `9.8` in QBasic, x87 1-ULP); all frames are at 0 px.
 
-| seed | games | -BanEvery | flags | frames compared | frames at 0 px |
+| seed | games | --ban-every | flags | frames compared | frames at 0 px |
 |---|---|---|---|---|---|
 | 101 | 3 | 1 | | 2,826 | 2,826 |
 | 111 | 16 | 2 | | 9,704 | 9,704 |

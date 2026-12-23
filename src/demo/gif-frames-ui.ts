@@ -4,7 +4,7 @@
  * prompts typed key by key, then each throw's Angle and Velocity typed key by key, the flight, explosion and dance.
  * Every picture is Flow.frame(), the same one the page draws. Typing speed is an assumption (the original waits for a
  * human): TYPE_MS per key and PAUSE_MS after Enter. The play frames keep the original's pacing (Flow.advance).
- * Frames that do not change are merged. The encoder is an external ffmpeg: see tools/make-readme-gif.ps1 -Ui.
+ * Frames that do not change are merged. The encoder is an external ffmpeg: see tools/make-readme-gif.mjs --ui.
  * Default out dir is ./evidence/gif.
  */
 

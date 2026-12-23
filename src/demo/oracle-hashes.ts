@@ -36,7 +36,7 @@ const DOS_HEADER = 'qbasic 1.1 (QBASIC.EXE sha1 92BE77D6, banner "MS-DOS QBasic 
 
 /**
  * `--dos <match>...`: the same fixture from the real-QBasic frames in evidence/dos/frames
- * (tools/dos/run-dos-oracle.ps1) as src/demo/__fixtures__/dos-<match>.hashes. Only <frame> <hash>:
+ * (tools/dos/run-dos-oracle.mjs) as src/demo/__fixtures__/dos-<match>.hashes. Only <frame> <hash>:
  * QBasic's single `.1` shifts the banana's last bits, so the hex columns do not exist for DOS.
  * ban-every is the step gap between the first two ban frames of the DOS capture.
  * The hashes depend on the DOS capture being repeatable (checked by the QBasic probe chat).

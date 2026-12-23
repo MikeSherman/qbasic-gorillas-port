@@ -73,7 +73,7 @@ node tools/oracle/capture.mjs --seed 2024 --no-hud
 npm run compare -- 2024 --nohud --target qb64
 ```
 
-These are QB64 captures, so every command passes `--target qb64` (the default target is qbasic, which compares with real-QBasic frames; `--nohud` has no real-QBasic capture). On Windows PowerShell 5.1 use `npm.cmd` for the commands with flags after `--`: `npm` resolves to `npm.ps1`, which drops the `--`.
+These are QB64 captures, so every command passes `--target qb64` (the default target is qbasic, which compares with real-QBasic frames; `--nohud` has no real-QBasic capture). In a Windows PowerShell use `npm.cmd` for the commands with flags after `--`: `npm` resolves to `npm.ps1`, which drops the `--`.
 
 Outputs: `.attr` = 640x350 bytes, one attribute index per pixel (POINT), row-major. `.pal` = 16 x RGB from `_PALETTECOLOR` after the game's PALETTE remap. `.json` = seed, wind, lastBuilding, gorillas (PUT top-left of each 30x30 sprite box), building top-left corners.
 

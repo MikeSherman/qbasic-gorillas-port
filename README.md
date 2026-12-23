@@ -102,8 +102,8 @@ npm ci
 npm run check      # typecheck + lint + vitest (the green gate; it prints the file and test counts)
 ```
 
-On Windows PowerShell, use `npm.cmd` instead of `npm` when passing flags after `--`
-(`npm.ps1` drops the `--`).
+In a Windows PowerShell, use `npm.cmd` instead of `npm` when passing flags after `--`
+(`npm.ps1` drops the `--`). The tools under `tools/` are Node scripts and run the same on macOS, Linux and Windows.
 
 ### npm scripts
 
@@ -166,7 +166,7 @@ How the layers fit together, the data flow and the gates: [ARCHITECTURE.md](ARCH
   `ui-frames`, `ui-screens`, `timing-report`, `sound-wavs`, `oracle-hashes`, `dos-crops`, `dos-ratchet`).
 - `src/tools/`: `compare` and `compare-match` (oracle vs port).
 - `src/tools/gen-matches.ts`: random whole-game move-file generator for the campaign.
-- `tools/oracle/`: PowerShell and node scripts that build and run the QB64 oracle,
+- `tools/oracle/`: Node scripts that build and run the QB64 oracle,
   the frame-name contract `FRAMES.md`, and the match move files. `tools/dos/`: real QBasic under DOSBox-X (probes, frame and text oracles, raster rules; set `DOSBOX_X`, `QBASIC_EXE`). `tools/campaign/`: whole-game campaign runner and analysers. `tools/font/`: font table generators. The `.bas` sources under `tools/` are the project's own probe and harness programs and are force-added despite the `*.bas` ignore rule; only `GORILLA.BAS` and copies of it are forbidden.
 - `docs/`: `docs/reports/` (committed copies of the reports a resumer needs), `docs/campaigns/`, `docs/dos/` (DOSBox-X record). `.github/`: CI, issue and PR templates. `LICENSE`: MIT.
 - `evidence/` (gitignored): oracle captures, port snapshots, and `evidence/compare/*.md`
@@ -189,7 +189,7 @@ See [ARCHITECTURE.md](ARCHITECTURE.md#ui-internals).
 - Before a PR is merged, `README.md` and `BUILD_LOG.md` are checked in that PR:
   each is updated or noted in the PR as unchanged. Outside contributors are exempt; the
   maintainer folds their change into these files at merge (see `CONTRIBUTING.md`).
-- Portable: Node and npm only; the oracle scripts are Windows PowerShell.
+- Portable: Node and npm only, including the oracle scripts (macOS, Linux and Windows).
 
 ## Credits and licence
 

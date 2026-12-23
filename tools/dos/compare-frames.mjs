@@ -2,7 +2,7 @@
 // Three-way frame comparison: QBasic (DOS oracle) | QB64 (oracle) | port, for scripted matches.
 // Usage: node tools/dos/compare-frames.mjs <evidenceDir> <portDir> <match> [<match> ...]   (env MAX_LIST=n, default 12)
 //   QBasic frames: <evidenceDir>/dos/frames/oracle-<match>-<frame>.attr   (dos-frames-to-attr.mjs)
-//   QB64 frames:   <evidenceDir>/oracle/oracle-<match>-<frame>.attr       (tools/oracle/capture-match.ps1)
+//   QB64 frames:   <evidenceDir>/oracle/oracle-<match>-<frame>.attr       (tools/oracle/capture-match.mjs)
 //   port frames:   <portDir>/scene-<match>-<frame>.attr                   (npm run match-frames -- <moves> --out <portDir>)
 // Prints per match: frames compared, frames equal / different for each pair, and the differing pixels split into
 //   "baseline": pixels that already differ in the same round's r<R>-open frame (HUD text, sun rays, gorilla sprite arcs)

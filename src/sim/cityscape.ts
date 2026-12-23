@@ -148,7 +148,7 @@ export function generateCityscape(rng: QBasicRng): Cityscape {
   return { buildings, slope, wind, leftGorilla, rightGorilla, width: EGA_WIDTH, height: EGA_HEIGHT };
 }
 
-/** The level in the shape the QB64 oracle dumps (evidence/oracle make-oracle.ps1). */
+/** The level in the shape the QB64 oracle dumps (evidence/oracle make-oracle.mjs). */
 export interface OracleLevel {
   seed: number;
   wind: number;

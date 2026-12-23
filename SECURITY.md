@@ -16,8 +16,7 @@ guaranteed fix time.
 
 ## Scope
 
-The code is a browser game and a set of local developer tools (Node scripts and Windows
-PowerShell scripts that launch QB64 and DOSBox-X). It has no server, accounts or network
+The code is a browser game and a set of local developer tools (Node scripts that launch QB64 and DOSBox-X). It has no server, accounts or network
 services. Relevant reports include a vulnerability in the page or in a script that processes
 untrusted input, and secrets or private files committed by mistake.
 

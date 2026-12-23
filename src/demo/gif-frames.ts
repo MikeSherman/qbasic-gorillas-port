@@ -3,7 +3,7 @@
  * the README gameplay GIF, headless, under the default qbasic target. Plays the first throws of a scripted
  * match up to the first hit through LiveMatch and shows each frame for the time the original waits before
  * the next one (src/sim/timing.ts, frameTimes at PLAYBACK_SPEED). Frames with no wait are applied but not
- * written. The encoder is an external ffmpeg: see tools/make-readme-gif.ps1. Default out dir is ./evidence/gif.
+ * written. The encoder is an external ffmpeg: see tools/make-readme-gif.mjs. Default out dir is ./evidence/gif.
  */
 
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
