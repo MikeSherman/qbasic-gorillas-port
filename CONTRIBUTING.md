@@ -47,14 +47,14 @@ could alter pixels or banana positions, say so in the PR; a maintainer can run t
 - `npm run test:browser` runs the Playwright browser tests (`e2e/*.pw.ts`) against the built
   page (`npm run build` first). CI runs it in the job `browser`. On macOS or Linux you can run it on
   the host after `npx playwright install chromium`; on Windows do not run Playwright directly.
-- To run the browser tests locally in Docker (the route on Windows), start Docker Desktop and run
-  `npm run test:browser:local` (or `npm.cmd run test:browser:local -- -Out <folder> -Evidence <folder>`).
-  It runs every mode in one container of the pinned Playwright image, with Node from `.nvmrc`,
+- To run every browser-test mode locally, run `npm run test:browser:local`. On macOS or Linux it runs on
+  the host (after `npx playwright install chromium`); with `--docker`, or on Windows (the only route
+  there), it runs in one container of the pinned Playwright image, so start Docker Desktop first. Flags:
+  `npm run test:browser:local -- --docker --out <folder> --evidence <folder>`. It uses Node from `.nvmrc`
   and writes `e2e-out/local/summary.md`; exit 0 means every step met its expectation. Without
-  `evidence/` the oracle steps are skipped with a message. On Linux or macOS, the
-  `docker run` line at the top of `e2e/run-local.sh` does the same.
+  `evidence/` the oracle steps are skipped with a message.
 - When you bump `@playwright/test`, change the image tag and digest in `ci.yml`, `pages.yml` and
-  `e2e/run-local.ps1` in the same PR; `e2e/check-image-pin.mjs` fails otherwise.
+  `e2e/run-local.mjs` in the same PR; `e2e/check-image-pin.mjs` fails otherwise.
 
 ## How the oracle comparisons work
 

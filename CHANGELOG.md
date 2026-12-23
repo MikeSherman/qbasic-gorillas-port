@@ -17,6 +17,7 @@ numbers refer to
 - Browser tests for full games (`e2e/games.pw.ts`): on `qbasic` and `qb64`, a two-round match to GAME OVER, "play again?" answered y and n, and an AI vs AI round started with Tab. Each canvas picture is matched in order with the page's own `Flow` run headless on the same keys and clock (`e2e/game-twin.ts`), with a negative control for each check. Tests only; no change to play or frames (issue #224).
 
 ### Changed
+- `npm run test:browser:local` is now a Node script (`e2e/run-local.mjs`): it runs every browser-test mode on a macOS or Linux host, or in the pinned Playwright image with `--docker` (the only route on a Windows host, where Playwright still never runs directly; without Docker it stops with a message). `npm run test:browser` sets `TZ=UTC` itself, so it passes on a Mac with no `TZ` set. `tools/make-readme-gif.mjs` replaces `tools/make-readme-gif.ps1` (same frames, `--ui --match <move-file>`). `e2e/run-local.ps1` and `tools/make-readme-gif.ps1` are deleted. Tooling only; no change to play or frames (issue #270).
 - Docs: Playwright browser tests may run directly on a macOS or Linux host with a project-local install; Docker stays an option and the only route on Windows. No script or CI change (issue #255).
 
 ### Removed

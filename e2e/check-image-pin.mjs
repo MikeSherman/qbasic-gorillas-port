@@ -11,7 +11,7 @@ if (!want) {
   console.error('check-image-pin: @playwright/test is not in package-lock.json');
   process.exit(1);
 }
-const files = ['.github/workflows/ci.yml', '.github/workflows/pages.yml', 'e2e/run-local.ps1'];
+const files = ['.github/workflows/ci.yml', '.github/workflows/pages.yml', 'e2e/run-local.mjs'];
 const bad = [];
 for (const f of files) {
   const tags = [...readFileSync(f, 'utf8').matchAll(/mcr\.microsoft\.com\/playwright:v([0-9][^-@\s]*)/g)].map((m) => m[1]);

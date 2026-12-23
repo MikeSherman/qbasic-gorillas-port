@@ -27,8 +27,8 @@ is `npm run check` plus the oracle comparison the change needs, run locally
 |---|---|
 | `npm run test:runner` | after you change `tools/campaign/run-campaign.ps1`. Pester, Windows PowerShell 5.1 only, about 20 s |
 | `npm run test:coverage` | when you want the V8 coverage report of `src/` in `coverage/`. Report only, no threshold; CI job `coverage` publishes it |
-| `npm run test:browser` | macOS or Linux host (CI job `browser`, the Pages build). Not on a Windows host |
-| `npm run test:browser:local` | Docker, for every browser-test mode (below); the route on a Windows host |
+| `npm run test:browser` | macOS or Linux host (CI job `browser`, the Pages build). Not on a Windows host. Sets `TZ=UTC` itself (`playwright.config.ts`) |
+| `npm run test:browser:local` | every browser-test mode (below): on a macOS or Linux host, or with `--docker` in the pinned image; Docker only on a Windows host |
 
 ## Secrets scan
 
@@ -51,12 +51,17 @@ and Safari on a desktop; CI tests Chromium only.
   CI runs the pinned image, so if a host run and CI disagree, CI is the reference.
 - On a Windows host, do not run Playwright directly: no `npx playwright`, no Playwright scripts, no
   browser install. Use `npm run test:browser:local`, which runs the pinned Playwright image in Docker
-  Desktop. Run one container at a time and nothing heavy beside it. Docker stays an option on macOS and Linux.
+  Desktop (`--host` is refused there). Run one container at a time and nothing heavy beside it. Docker
+  stays an option on macOS and Linux (`--docker`).
 - `npm run test:browser:local` runs every browser-test mode, the negative controls and, when
-  `evidence/` exists (mounted read-only), the oracle mode, on the Node version in `.nvmrc`. Summary:
-  `e2e-out/local/summary.md`. Flags: `npm.cmd run test:browser:local -- -Out <folder> -Evidence <folder>`.
+  `evidence/` exists, the oracle mode, on the Node version in `.nvmrc`. On a macOS or Linux host it
+  runs `e2e/run-local.sh` in a temporary copy of the repo with the host's Node (exit 3 if its major
+  differs from `.nvmrc`) and Playwright's own browsers (`npx playwright install chromium` once). With
+  `--docker` or on Windows it starts the pinned image (`evidence/` mounted read-only); without Docker
+  it stops with exit 2 and a message. Summary: `e2e-out/local/summary.md`. Flags:
+  `npm run test:browser:local -- --docker --out <folder> --evidence <folder>`.
 - A bump of `@playwright/test` must change the image tag and digest in `.github/workflows/ci.yml`,
-  `.github/workflows/pages.yml` and `e2e/run-local.ps1` in the same PR; `e2e/check-image-pin.mjs`
+  `.github/workflows/pages.yml` and `e2e/run-local.mjs` in the same PR; `e2e/check-image-pin.mjs`
   fails otherwise.
 - `e2e/check-dist-hooks.mjs` fails a build that carries a test-hook name, so do not add test hooks
   to the page.
