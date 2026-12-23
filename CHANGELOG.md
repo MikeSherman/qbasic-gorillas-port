@@ -24,6 +24,9 @@ numbers refer to
 - `npm run test:browser:local` is now a Node script (`e2e/run-local.mjs`): it runs every browser-test mode on a macOS or Linux host, or in the pinned Playwright image with `--docker` (the only route on a Windows host, where Playwright still never runs directly; without Docker it stops with a message). `npm run test:browser` sets `TZ=UTC` itself, so it passes on a Mac with no `TZ` set. `tools/make-readme-gif.mjs` replaces `tools/make-readme-gif.ps1` (same frames, `--ui --match <move-file>`). `e2e/run-local.ps1` and `tools/make-readme-gif.ps1` are deleted. Tooling only; no change to play or frames (issue #270).
 - Docs: Playwright browser tests may run directly on a macOS or Linux host with a project-local install; Docker stays an option and the only route on Windows. No script or CI change (issue #255).
 
+### Fixed
+- `tools/no-powershell.test.ts` failed in the copy without `.git` that `npm run test:browser:local` checks (`git ls-files`: not a git repository). Without `.git` it now walks the tree and skips the folders in `.gitignore`; with `.git` it still reads the tracked files. Test and tooling only; no change to play or frames (issue #283).
+
 ### Removed
 - `PSScriptAnalyzerSettings.psd1`, the `psscriptanalyzer.yml` workflow (not a required check) and `docs/agents/powershell.md`, since the repo has no PowerShell file left (issue #279).
 - The campaign PowerShell files (`run-campaign.ps1`, `run-campaign.Tests.ps1`, `test-stubs/`, `banana-hex.ps1`), the `npm run test:runner` script, and the `.ps1` kept only for them: `capture-match.ps1`, `make-match-oracle.ps1`, `run-dos-oracle.ps1`, `make-dos-oracle.ps1`, `run-dos.ps1` (issue #277).

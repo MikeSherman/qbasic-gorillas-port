@@ -673,3 +673,8 @@ The reference screenshots were the colour truth while the port was built by eye,
 - In the last 25 CI runs the `tools-os` macOS leg was cancelled 11 times with 0 steps (no hosted runner within 15 minutes); Windows always passed in about 1 minute. Now `tools-os` is Windows only; `tools-macos.yml` runs the same steps on macOS weekly (Monday 05:41 UTC) and by `workflow_dispatch`, 60-minute timeout, `contents: read`.
 - `release.yml` gate: after checkout it asks the API (`actions: read`) for a successful `tools-macos` run with `head_sha` equal to the tagged commit; if none, it fails before `npm ci` with the command to run. `workflow_dispatch` (existing tag) is gated the same way. CONTRIBUTING.md "Cutting a release" has the new step 2.
 - Not a required check; `check`, `browser` and `fixture-guard` unchanged. README.md needs nothing (it does not name the job). No `src/` change, no fixture or hash changed.
+
+### no-powershell guard without .git (2026-12-23, issue #283)
+- The full local run found one failing test in `npm run test:browser:local` (host and `--docker`): `tools/no-powershell.test.ts` ran `git ls-files`, but `e2e/run-local.sh` copies the repo without `.git` before `npm run check`. Red first: the test failed in such a copy ("not a git repository").
+- Fix: `powerShellFiles(root)` uses `git ls-files` when `.git` exists, else walks the tree and skips `.git` and the folders in `.gitignore`. Two new cases: a copy without `.git` (skips ignored folders, finds `.ps1` and `.psd1`) and a git checkout with a tracked `.ps1`.
+- No `src/` change, no fixture or hash changed.
