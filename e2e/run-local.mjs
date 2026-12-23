@@ -16,7 +16,7 @@ import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 
 // tag must equal @playwright/test in package-lock.json (e2e/check-image-pin.mjs checks it)
-export const IMAGE = 'mcr.microsoft.com/playwright:v1.65.2-noble@sha256:d25b33f3d4d72b7cdc149823ebe8ced8df5d9cd2ceb543cfc92e1bfac071d2e5';
+export const IMAGE = 'mcr.microsoft.com/playwright:v1.66.1-noble@sha256:6e51ecafc37cbc4a35e851b5610767561f89e7f0de7d2e91032b74a24f854199';
 // Node comes from .nvmrc, never from the Playwright image (which has its own Node 26): the node:<major> image
 // pinned here is copied once into a Docker volume and put first on PATH in the Playwright container.
 export const NODE_IMAGES = {

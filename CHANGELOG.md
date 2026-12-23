@@ -14,6 +14,10 @@ numbers refer to
 ### Fixed
 - On the `qbasic` target, an empty gravity entry on the page now uses SINGLE 9.8 like real QBasic's `gravity# = 9.8`; the page used the double, so one banana frame (`ban-050`) was 18 px off for some throws (seed 42, angle 30, velocity 58; seed 2024, 30, 100). A typed `9.8` and the `qb64` target stay double. README images and GIF frames are unchanged (issue #259).
 
+### Changed
+
+- Bump `@playwright/test` to 1.66.1 and pin the browser-test image to `playwright:v1.66.1-noble` (#264).
+
 ## [0.5.0] - 2026-12-23
 
 The developer tooling is now Node only and runs on macOS, Linux and Windows: every PowerShell script is replaced by an `.mjs` tool, and `tools-macos` runs the tool tests weekly and gates releases. Also new browser tests for full games and dependency bumps. No change to play or frames (issue #285).
