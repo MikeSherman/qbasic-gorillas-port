@@ -43,7 +43,7 @@ There are two originals and they disagree, so the port reproduces either one, ch
 
 | target | original | differs in |
 |---|---|---|
-| `qbasic` (default) | real QBasic 1.1 under DOSBox-X | EGA 8x14 text font, sloped LINE, CIRCLE with aspect and arcs, SINGLE `.1` and `9.8` in the banana path, DOS TIMER, square-wave sound, a background `PLAY` queue that blocks when full |
+| `qbasic` (default) | real QBasic 1.1 under DOSBox-X | EGA 8x14 text font, sloped LINE, CIRCLE with aspect and arcs, SINGLE `.1` and (empty gravity prompt only, issue #259) `9.8` in the banana path, DOS TIMER, square-wave sound, a background `PLAY` queue that blocks when full |
 | `qb64` | QB64 V2.1 | 8x16 text font, QB64's LINE and CIRCLE, double `0.1`, triangle-wave sound |
 
 Source: [`docs/oracle-and-targets.md`](oracle-and-targets.md), "Render target"; [`BUILD_LOG.md`](../BUILD_LOG.md), issues #115 to #129. The first oracle was QB64. When real QBasic was added, it differed from QB64 on every frame, and that gap is what the `qbasic` target closed (README, "DOS comparison").

@@ -202,7 +202,8 @@ export class Flow {
   private readonly playState = newPlayState();
   private names: [string, string] = [DEFAULT_CONFIG.player1Name, DEFAULT_CONFIG.player2Name];
   private numGames = DEFAULT_CONFIG.rounds;
-  private gravity = DEFAULT_CONFIG.gravity;
+  /** typed gravity (VAL, a double); undefined = the prompt left empty, so plotShot's per-target default applies (#259) */
+  private gravity: number | undefined;
   private ai = false;
   private match: LiveMatch | null = null;
   // text phases
@@ -430,7 +431,7 @@ export class Flow {
       case 'gravity': {
         const g = qbVal(s);
         if (g > 0 || s.length === 0) {
-          this.gravity = g === 0 ? DEFAULT_CONFIG.gravity : g;
+          this.gravity = g === 0 ? undefined : g;
           this.enterChoice();
         } else this.askGravity();
         break;
@@ -530,12 +531,12 @@ export class Flow {
     this.ai = true;
     this.names = [DEFAULT_CONFIG.player1Name, DEFAULT_CONFIG.player2Name];
     this.numGames = DEFAULT_CONFIG.rounds;
-    this.gravity = DEFAULT_CONFIG.gravity;
+    this.gravity = undefined;
     this.startPlay();
   }
 
   private startPlay(): void {
-    const game = { rounds: this.numGames, names: this.names, gravity: this.gravity, playState: this.playState, target: this.target };
+    const game = { rounds: this.numGames, names: this.names, ...(this.gravity === undefined ? {} : { gravity: this.gravity }), playState: this.playState, target: this.target };
     // real game: RANDOMIZE (TIMER) every round, TIMER as the target reads it; an injected seed gives a reproducible match
     this.match = this.roundSeed
       ? new LiveMatch(0, { ...game, roundSeed: this.roundSeed })
