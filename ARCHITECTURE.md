@@ -80,7 +80,7 @@ Developer tooling lives in three places, for historical reasons. They are kept a
 
 - `src/demo/`: the TypeScript command-line tools behind the `npm run` scripts (`snapshot`, `match-frames`, `ui-frames`, `ui-screens`, `readme-shots`, `timing`, `sound-wavs`), the oracle hash tools, and two drift-gate tests with their fixtures.
 - `src/tools/`: the TypeScript compare tools (`compare`, `compare-match`) and the whole-game move-file generator (`gen-matches`), with their tests.
-- `tools/` (repository root): the PowerShell and Node scripts that build and run the oracles and campaigns, plus two TypeScript probes (`tools/dos/port-probes.ts`, `tools/dos/text-compare.ts`).
+- `tools/` (repository root): the Node scripts (`.mjs`) that build and run the oracles and campaigns, plus two TypeScript probes (`tools/dos/port-probes.ts`, `tools/dos/text-compare.ts`).
 
 `npm run typecheck` checks `src/` with `tsconfig.json`, and `tools/**/*.ts`, `vite.config.ts`, `e2e/**/*.ts` and `playwright.config.ts` with `tsconfig.tools.json`. The `.mjs` scripts under `tools/` are linted by ESLint but not type-checked.
 
@@ -88,14 +88,14 @@ The oracle pipelines do not run in CI. They need the original `GORILLA.BAS`, QB6
 
 | directory | what it does |
 |---|---|
-| `tools/oracle/` | `make-oracle.ps1` and `make-match-oracle.ps1` patch a copy of GORILLA.BAS (scripted input, fixed seed, intro and sound skipped, frame and event dump hooks, an `ON ERROR` handler and a kill timeout); `capture.ps1` and `capture-match.ps1` compile it with QB64 and run it; `matches/` holds the move files; `FRAMES.md` is the frame-name contract |
-| `tools/dos/` | the same idea for real QBasic under DOSBox-X: `make-dos-oracle.ps1`, `run-dos-oracle.ps1`, `make-text-oracle.ps1` (text memory of the intro and prompts), probes in `probes/` (floats, RND, rounding, TIMER), and the executable raster rules (`raster-rules.mjs`, `qbasic-circle.mjs`, `qbasic-line.mjs`) with fixtures in `fixtures/`. DOSBox-X settings are recorded in `docs/dos/` |
-| `tools/campaign/` | `run-campaign.ps1` plays random whole games through an oracle and the port, one at a time, resumable, with a memory check; `analyze*.mjs` and `coverage.mjs` classify differences; `run-campaign.Tests.ps1` is its Pester test |
+| `tools/oracle/` | `make-oracle.mjs` and `make-match-oracle.mjs` patch a copy of GORILLA.BAS (scripted input, fixed seed, intro and sound skipped, frame and event dump hooks, an `ON ERROR` handler and a kill timeout); `capture.mjs` and `capture-match.mjs` compile it with QB64 and run it; `matches/` holds the move files; `FRAMES.md` is the frame-name contract |
+| `tools/dos/` | the same idea for real QBasic under DOSBox-X: `make-dos-oracle.mjs`, `run-dos-oracle.mjs`, `make-text-oracle.mjs` (text memory of the intro and prompts), probes in `probes/` (floats, RND, rounding, TIMER), and the executable raster rules (`raster-rules.mjs`, `qbasic-circle.mjs`, `qbasic-line.mjs`) with fixtures in `fixtures/`. DOSBox-X settings are recorded in `docs/dos/` |
+| `tools/campaign/` | `run-campaign.mjs` plays random whole games through an oracle and the port, one at a time, resumable, with a memory check; `analyze*.mjs` and `coverage.mjs` classify differences; `run-campaign.test.ts` is its vitest test, which needs no emulator |
 | `tools/font/` | generators for the font tables (the qbasic 8x14 table is generated from real QBasic's own output) |
 
 The comparison loop, for one scripted match:
 
-1. `capture-match.ps1` (QB64) or `run-dos-oracle.ps1` (real QBasic) runs the edited original on a move file and writes one `.attr` pixel dump per named frame plus an events JSON (banana positions, impact points).
+1. `capture-match.mjs` (QB64) or `run-dos-oracle.mjs` (real QBasic) runs the edited original on a move file and writes one `.attr` pixel dump per named frame plus an events JSON (banana positions, impact points).
 2. `npm run match-frames -- <move-file> --target <t>` writes the port's frames with the same names, or `npm run ui-frames` does it through the page's own `Flow`.
 3. `npm run compare-match -- <match> --target <t>` pairs the frames, prints a per-frame table and an events diff, and exits 1 on any difference, on a frame missing on one side, or on a frame that is one flat colour on both.
 

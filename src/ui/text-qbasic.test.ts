@@ -1,6 +1,6 @@
 ﻿/**
  * The UI's text screens against REAL QBasic 1.1 (DOSBox-X): tools/dos/fixtures/qbasic-text/frames.json.gz holds the
- * B800:0000 text memory (80x25 x char+attribute) dumped by tools/dos/make-text-oracle.ps1 after each screen of the
+ * B800:0000 text memory (80x25 x char+attribute) dumped by tools/dos/make-text-oracle.mjs after each screen of the
  * original GORILLA.BAS ran with stuffed keys. The qbasic target must show the same characters in the same colours
  * (the glyph pixels were compared to 0 px with tools/dos/text-compare.ts, see evidence/compare/ui-text-qbasic-compare.md).
  */

@@ -14,7 +14,7 @@ PlotShot has no top exit: above the top (y <= 0) the banana is not drawn but kee
 
 ## Render target (qb64 | qbasic)
 
-The port reproduces one of two originals, chosen by a setting: `qbasic` (real QBasic 1.1, the default since issue #125) or `qb64` (QB64 V2.1). Every QB64 gate pins `qb64` explicitly (the QB64 hash and frame gates, the sprite/sun/HUD parity tests, the campaign runner and generator, `sidebyside.ps1`), so none of them changes meaning with the default.
+The port reproduces one of two originals, chosen by a setting: `qbasic` (real QBasic 1.1, the default since issue #125) or `qb64` (QB64 V2.1). Every QB64 gate pins `qb64` explicitly (the QB64 hash and frame gates, the sprite/sun/HUD parity tests, the campaign runner and generator, `tools/dos/side-by-side.mjs`), so none of them changes meaning with the default.
 
 CLI defaults follow the target: `snapshot`, `match-frames`, `compare` and `compare-match` without `--target` use `qbasic`, and `compare`/`compare-match` then compare against the real-QBasic frames in `evidence/dos/frames`; add `--target qb64` for the QB64 oracle. It is `GameConfig.target` (`src/sim/target.ts`) and a plain parameter through the renderer, the shot layer (`doShot`, `LiveOptions.target`) and `aimingPlayer`; there is no global.
 
@@ -28,7 +28,7 @@ In-game tunes are too short to fill the queue, so match pacing and the victory d
 
 CLI: `--target qbasic|qb64` on `snapshot`, `match-frames`, `compare` and `compare-match` (default qbasic). qb64 file names are the historic ones; qbasic ones carry the target (`scene-qbasic-<match>-<frame>.attr`, `match-qbasic-<match>.json`). `npm run compare-match -- <match>` pairs the real-QBasic frames in `evidence/dos/frames` by default (`--oracle-dir` overrides).
 
-The campaign runner takes `-Target qb64` (default, QB64 oracle) or `-Target qbasic` (real QBasic in DOSBox-X) and passes the same value to `--target`.
+The campaign runner takes `--target qb64` (default, QB64 oracle) or `--target qbasic` (real QBasic in DOSBox-X) and passes the same value to `--target`.
 
 Committed DOS fixtures: `src/demo/__fixtures__/dos-<match>.hashes` (frame and sha256 prefix, made by `npx tsx src/demo/oracle-hashes.ts --dos <match>...` from `evidence/dos/frames`; the header names QBasic, DOSBox-X 2026.10.01 and the pinned conf) and small crops `src/render/__fixtures__/dos-crop-*.rle` (`src/demo/dos-crops.ts`).
 
@@ -41,71 +41,71 @@ The DOS capture of f_floor uses BanEvery 1 (its qb64 capture uses 4); the DOS fi
 Everything generated goes under `evidence/` (gitignored). You must bring your own
 `GORILLA.BAS` and QB64; see `tools/oracle/README.md` for details.
 
-- Put the original at `evidence\oracle\GORILLA.BAS` (or set `GORILLA_BAS`).
-- QB64 V2.1 at `qb64\qb64.exe` (or set `QB64_EXE`).
+- Put the original at `evidence/oracle/GORILLA.BAS` (or set `GORILLA_BAS`).
+- QB64 V2.1 at `qb64/qb64` (`qb64.exe` on Windows), or set `QB64_EXE`. On macOS see [QB64 on macOS](agents/oracle-tooling.md#qb64-on-macos).
 
-Opening frame, one seed (Windows PowerShell 5.1, from the repo root):
-
-```
-powershell -File tools\oracle\capture.ps1 -Seed 2024    # QB64 side: writes evidence\oracle\oracle-2024.*
-npm run snapshot -- 2024 --target qb64                   # port side: evidence\scene-2024.attr
-npm run compare -- 2024 --target qb64                    # report + evidence\compare\diff-2024.png
-```
-
-Mid-game match (move files are in `tools\oracle\matches\`):
+Opening frame, one seed (from the repo root, any OS):
 
 ```
-powershell -File tools\oracle\capture-match.ps1 -Match a_crater   # QB64 side
+node tools/oracle/capture.mjs --seed 2024                # QB64 side: writes evidence/oracle/oracle-2024.*
+npm run snapshot -- 2024 --target qb64                   # port side: evidence/scene-2024.attr
+npm run compare -- 2024 --target qb64                    # report + evidence/compare/diff-2024.png
+```
+
+Mid-game match (move files are in `tools/oracle/matches/`):
+
+```
+node tools/oracle/capture-match.mjs --match a_crater   # QB64 side
 npm run match-frames -- tools/oracle/matches/a_crater.txt --target qb64   # port side
 npm run compare-match -- a_crater --target qb64                           # per-frame table, events diff
 ```
 
-Use the same `--ban-every k` on both sides (`capture-match.ps1 -BanEvery k`). Run
+Use the same `--ban-every k` on both sides (`capture-match.mjs --ban-every k`). Run
 `match-frames` before `compare-match`, or every frame shows `missing-port`.
 
 ### Whole-game campaign (random full matches, oracle vs port)
 
 ```
-powershell -File tools\campaign\run-campaign.ps1 -Seed 1 -Count 60 [-BanEvery 2] [-MinFreeMB 1024] [-RetryErrors]
+node tools/campaign/run-campaign.mjs --seed 1 --count 60 [--ban-every 2] [--min-free-mb 1024] [--retry-errors]
 ```
 
 `npm run gen-matches -- --seed S --count N --out dir` writes N whole-game move files
 (2 to 4 rounds, seeds positive, negative, 0 and large, throws chosen by trial through
 `doShot` to cover misses, building hits, sun shots, off-screen, self-hits and gorilla
-hits). The runner plays each one at a time through `capture-match.ps1 -MoveFile`,
-`match-frames` and `compare-match`, appends a row to `evidence\campaign\<seed>\summary.jsonl`
+hits). The runner plays each one at a time through `capture-match.mjs --move-file`,
+`match-frames` and `compare-match`, appends a row to `evidence/campaign/<seed>/summary.jsonl`
 and writes `summary.md`. Re-running skips finished matches (resumable); it waits while
-free memory is under `-MinFreeMB`; frame files are deleted after the compare unless the
+free memory is under `--min-free-mb`; frame files are deleted after the compare unless the
 match diverged. `node tools/campaign/analyze.mjs evidence/campaign/<seed>...` classifies
-event mismatches (ULP size, wind, player, round). Two runners with different `-Seed`
+event mismatches (ULP size, wind, player, round). Two runners with different `--seed`
 values can run side by side when memory allows. Needs the same QB64 and `GORILLA.BAS` as above.
 A match that fails is recorded in `summary.jsonl` with a status other than `ok`: `oracle-error` (capture exit
 code not 0, note carries the oracle's error text), `port-error` (`match-frames`), `compare-error` (`compare-match`
 exit code not 0 or 1, no compare json, or 0 frames) or `diverged`. Each path was forced once on 2026-11-27
-(`docs/reports/runner-smoke.md`). `-RetryErrors` re-runs the `*-error` rows.
+(`docs/reports/runner-smoke.md`). `--retry-errors` re-runs the `*-error` rows.
 
-**`-Target qbasic`** (issue #133): the original is real QBasic 1.1 under DOSBox-X (`tools\dos\run-dos-oracle.ps1 -MoveFile`; needs `evidence\dos\QBASIC.EXE` and `evidence\oracle\GORILLA.BAS`, one emulator at a time, about 40 s per game) and the port runs with `--target qbasic`.
+**`--target qbasic`** (issue #133): the original is real QBasic 1.1 under DOSBox-X (`tools/dos/run-dos-oracle.mjs --move-file`; needs `evidence/dos/QBASIC.EXE` and `evidence/oracle/GORILLA.BAS`, one emulator at a time, about 40 s per game) and the port runs with `--target qbasic`.
 
-Output goes to `evidence\campaign\qbasic-<seed>\`; frames land in `evidence\dos\frames`; the failure rules are the same (no events file or no frames = `oracle-error`). `node tools/campaign/analyze-events.mjs evidence/campaign/qbasic-<seed>...` sizes the event differences.
+Output goes to `evidence/campaign/qbasic-<seed>/`; frames land in `evidence/dos/frames`; the failure rules are the same (no events file or no frames = `oracle-error`). `node tools/campaign/analyze-events.mjs evidence/campaign/qbasic-<seed>...` sizes the event differences.
 
-The first campaign (159 games) is in `docs/reports/qbasic-whole-game-campaign.md`; run settings and per-game tables are in `docs/campaigns/qbasic/`. `-Target qb64` is unchanged.
+The first campaign (159 games) is in `docs/reports/qbasic-whole-game-campaign.md`; run settings and per-game tables are in `docs/campaigns/qbasic/`. `--target qb64` is unchanged.
 
-Campaign 2 (`-Edge`, i.e. `gen-matches --edge`): gravity, names, 1 to 8 rounds, velocity 0/1/>200,
+Campaign 2 (`--edge`, i.e. `gen-matches --edge`): gravity, names, 1 to 8 rounds, velocity 0/1/>200,
 angles 0/90/180/270/360 and decimals; `node tools/campaign/coverage.mjs <moves dir>...` tallies
 what a set of games covered. Two runners at once need two checkouts (worktrees): the oracle exe
-`evidence\oracle\gorilla_match.exe` is shared inside one checkout. Result: `evidence/compare/whole-game-campaign-2.md`.
+`evidence/oracle/gorilla_match.exe` is shared inside one checkout. Result: `evidence/compare/whole-game-campaign-2.md`.
 
-Campaign 3 (`-Edge -Frac`, i.e. `gen-matches --edge --frac`; `--frac` has its own random stream, so campaign 1 and 2 files stay byte for byte): fractional, above-2^32 and TIMER-form round seeds and decimal velocities. Leftovers: move files take fractional and large `round seed` values and decimal velocities (QB64 rounds a velocity to the INTEGER half to even, `cint`); `timerSeed()` returns a QB64 TIMER value (1/18.2 s tick stored as a SINGLE); the oracle's `ZmPad`$ no longer wraps frame names at step 1000 (`ban-1000`); the live `LiveMatch.throwShot` and the canvas velocity box accept decimals.
+Campaign 3 (`--edge --frac`, i.e. `gen-matches --edge --frac`; `--frac` has its own random stream, so campaign 1 and 2 files stay byte for byte): fractional, above-2^32 and TIMER-form round seeds and decimal velocities. Leftovers: move files take fractional and large `round seed` values and decimal velocities (QB64 rounds a velocity to the INTEGER half to even, `cint`); `timerSeed()` returns a QB64 TIMER value (1/18.2 s tick stored as a SINGLE); the oracle's `ZmPad`$ no longer wraps frame names at step 1000 (`ban-1000`); the live `LiveMatch.throwShot` and the canvas velocity box accept decimals.
 
 `timerSeed()` seeds every round of the live game (`src/ui/flow.ts`).
 
 ## DOS comparison (real QBasic under DOSBox-X)
 
-DOSBox-X 2026.10.01 is installed outside the repo. The install's settings, the render-affecting ones and a pinned comparison profile are recorded in docs/dos/dosbox-x-settings.md (with docs/dos/dosbox-x.pinned.conf). Real QBasic (QBASIC.EXE, supplied by the owner, gitignored, never committed) now runs under DOSBox-X: the probe programs in `tools/dos/probes/` (floats, RND, rounding, TIMER and more) run in QBasic and QB64 and a TypeScript twin for the port, a runner (`powershell -File tools\dos\run-probes.ps1`) and a comparer.
+DOSBox-X 2026.10.01 is installed outside the repo. The install's settings, the render-affecting ones and a pinned comparison profile are recorded in docs/dos/dosbox-x-settings.md (with docs/dos/dosbox-x.pinned.conf). Real QBasic (QBASIC.EXE, supplied by the owner, gitignored, never committed) now runs under DOSBox-X: the probe programs in `tools/dos/probes/` (floats, RND, rounding, TIMER and more) run in QBasic and QB64 and a TypeScript twin for the port, a runner (`node tools/dos/run-probes.mjs`) and a comparer.
 
 Findings (evidence/compare/qbasic-dos-probes.md, gitignored): RND is bit-identical in QBasic, QB64 and the port; real QBasic treats the literal `.1` in `t# = t# + .1` as SINGLE (the port under qb64 and QB64 use the double 0.1, no probe coordinate changed pixel; the qbasic target uses SINGLE, see below); INTEGER assignment overflow raises error 6 in QBasic but wraps in QB64.
 
-See `tools/dos/README.md`. A DOS frame oracle now exists (`tools/dos/make-dos-oracle.ps1`, `run-dos-oracle.ps1`): all 20 scripted matches (10,017 frames at that time) were run on real QBasic and compared with QB64 and the port (`evidence/compare/qbasic-dos-frames.md`, gitignored).
+See `tools/dos/README.md`. A DOS frame oracle now exists (`tools/dos/make-dos-oracle.mjs`, `run-dos-oracle.mjs`): all 20 scripted matches (10,017 frames at that time) were run on real QBasic and compared with QB64 and the port (`evidence/compare/qbasic-dos-frames.md`, gitignored).
 
 First result (2026-11-27, before the qbasic target): the port equalled QB64 on every frame, but real QBasic differed from both on every frame (HUD text, sun rays, gorilla sprite arcs, and every CIRCLE-drawn explosion); banana positions landed on the same pixels.
 

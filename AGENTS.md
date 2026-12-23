@@ -19,8 +19,9 @@ Project state: the open issues and milestones, and the dated history in
   before you open the PR. Run `npm run check` again before the merge.
 - Nothing else is needed to work on `src/`. The oracle tools need local files a clone does not have:
   [oracle and DOS tooling](docs/agents/oracle-tooling.md).
-- The oracle, DOS and campaign tools are Windows PowerShell 5.1 scripts. On that shell use `npm.cmd`
-  when you pass flags after `--`, and read [PowerShell 5.1 quirks](docs/agents/powershell.md).
+- The oracle, DOS and campaign tools are Node scripts (`.mjs`) that run on macOS, Linux and Windows.
+  There is no PowerShell in the repo (`tools/no-powershell.test.ts`). On a Windows PowerShell,
+  `npm` resolves to `npm.ps1`, which drops the `--`: use `npm.cmd` there when you pass flags after `--`.
 
 ## What turns red when a rule is broken
 
@@ -63,6 +64,5 @@ Read the file for the area you touch before you change it.
 - [Docs before merge](docs/agents/docs-before-merge.md): the two files every PR checks.
 - [Testing](docs/agents/testing.md): test first, the test scripts, browser tests, on the host or in Docker.
 - [Parity gates](docs/agents/parity-gates.md): the gates, `fixture-guard`, what to do when one goes red.
-- [Oracle and DOS tooling](docs/agents/oracle-tooling.md): local material, render targets, running a comparison.
+- [Oracle and DOS tooling](docs/agents/oracle-tooling.md): local material, QB64 on macOS, render targets, running a comparison.
 - [TypeScript conventions](docs/agents/typescript-conventions.md): style, layers, determinism.
-- [PowerShell 5.1 quirks](docs/agents/powershell.md): for any `.ps1` or shell command on the Windows host.

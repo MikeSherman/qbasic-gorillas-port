@@ -18,8 +18,8 @@ From a clone:
    is in flight. Read the newest `BUILD_LOG.md` entries; check their dates, since the newest entry
    is not always the last one in the file.
 3. `npm ci` if `node_modules` is missing, then `npm run check`.
-4. The oracle needs local files a clone does not have (`qb64\qb64.exe`,
-   `evidence\oracle\GORILLA.BAS`): see [oracle tooling](oracle-tooling.md) and
+4. The oracle needs local files a clone does not have (`qb64/qb64`,
+   `evidence/oracle/GORILLA.BAS`): see [oracle tooling](oracle-tooling.md) and
    [`tools/oracle/README.md`](../../tools/oracle/README.md).
 5. Pick the next item from the open issues (or `docs/fidelity-and-status.md`, "Status, known
    deviations and what is not done"), then follow the steps below.
@@ -91,11 +91,11 @@ are not required to sign; GitHub signs the squash merge.
 
 When the main checkout is dirty or on another branch, work in a clean worktree:
 
-```powershell
-git worktree add ..\<name> -b <branch> origin/main
+```sh
+git worktree add ../<name> -b <branch> origin/main
 ```
 
-Junction `node_modules` from the main checkout, and remove the worktree after the merge. To run an
+Link `node_modules` from the main checkout (a symlink; a junction on Windows), and remove the worktree after the merge. To run an
 oracle comparison in it, see [oracle tooling](oracle-tooling.md#running-a-comparison-in-a-worktree).
 
 ## Things the maintainer decides

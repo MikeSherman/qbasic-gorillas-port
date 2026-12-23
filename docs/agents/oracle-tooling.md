@@ -17,6 +17,9 @@ None of these is in git, and none may be committed. A fresh clone or worktree ha
 | `evidence/` | oracle frames, snapshots, reports, DOS captures | generated and large |
 | DOSBox-X | installed outside the repo | settings are recorded in [`docs/dos/`](../dos/dosbox-x-settings.md) |
 
+All the tools are Node scripts (`.mjs`) and run the same on macOS, Linux and Windows. Their flags are
+long and kebab-case (`--ban-every`, `--move-file`). Paths in the docs use `/`.
+
 Do not edit the DOSBox-X install's own `dosbox-x.conf`; comparisons use the pinned profile
 [`docs/dos/dosbox-x.pinned.conf`](../dos/dosbox-x.pinned.conf). Run one DOSBox-X at a time.
 
@@ -24,6 +27,18 @@ Tests that would need them run against the committed fixtures instead ([parity g
 If the files or tools a task needs are missing, say so in the PR. Do not substitute your own data.
 When the tooling itself is broken, fix it under `tools/`; never change `src/` to fit it
 ([parity gates](parity-gates.md#when-a-gate-goes-red)).
+
+## QB64 on macOS
+
+Frames and banana positions match the Windows ones only with an **x86_64** QB64 run under Rosetta
+whose `sin` and `cos` are replaced by the x87 `fsin` and `fcos` instructions (a header added with
+`-include` to `internal/c/makeline_osx.txt`). The arm64 build does not match (0 of 374 frames for
+`a_crater`). The plain x86_64 build matches frames but 7 of 20 matches differ in the last bits of the
+banana `xHex` and `yHex`. Point the tools at the build with `QB64_EXE=<folder>/qb64` or `--qb64`, with
+the wrapper folder first on `PATH`. The steps, the header and the measurements are in
+[`tools/oracle/README.md`](../../tools/oracle/README.md#qb64-on-macos). Real QBasic runs under
+DOSBox-X 2026.12.01 on macOS and gives the same frames as on Windows
+([`tools/dos/README.md`](../../tools/dos/README.md)).
 
 ## Render targets
 
@@ -63,7 +78,7 @@ Scripted matches: `npm run match-frames` (or `ui-frames`), then `npm run compare
   names and the move-file format in [`tools/oracle/FRAMES.md`](../../tools/oracle/FRAMES.md); move
   files in `tools/oracle/matches/`.
 - `tools/dos/`: real QBasic under DOSBox-X. [`tools/dos/README.md`](../../tools/dos/README.md).
-- `tools/campaign/`: whole-game campaigns (`run-campaign.ps1`; the move-file generator is
+- `tools/campaign/`: whole-game campaigns (`run-campaign.mjs`; the move-file generator is
   `npm run gen-matches`, `src/tools/gen-matches.ts`). Run arguments and results:
   [`docs/campaigns/README.md`](../campaigns/README.md).
 - Committed copies of the reports a resumer needs: [`docs/reports/`](../reports/README.md).

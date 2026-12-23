@@ -15,6 +15,11 @@ New logic gets a test. A bug fix gets a test that fails without the fix.
 (`tsc -b` plus the Vite build, which can fail where the typecheck in `check` passes; the CI job
 `check` runs both). Run `npm run check` again before the merge.
 
+The Node tools under `tools/` and `e2e/` have vitest tests that need no emulator (they use stub QB64
+and DOSBox-X programs). The CI job `tools-os` runs them on Windows and macOS, and `check` on Linux.
+There is no PowerShell and no Pester: `tools/no-powershell.test.ts` fails if a `.ps1` or `.psd1` file
+is tracked.
+
 Install dependencies with `npm ci` only; `npm install` can rewrite `package-lock.json`.
 
 CI cannot run the oracle or DOS tools. When a change can alter pixels or banana positions, the gate
