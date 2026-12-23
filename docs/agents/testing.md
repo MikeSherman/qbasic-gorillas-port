@@ -59,12 +59,14 @@ check for one engine. Two such checks, both in `e2e/audio.pw.ts`:
 - WebKit: with Playwright's trace recorder on, a later test's context turned `running` with no key, so
   `e2e/audio.pw.ts` records no trace (`test.use({ trace: 'off' })`, for every engine).
 
-- Firefox on a macOS 27 host: Playwright's Firefox exits at launch with "Could not find profile
-  folder" (Playwright 1.66.1, firefox-1589; microsoft/playwright#42768: it also uses the protected
-  `~/Library/Application Support/Firefox`). A reinstall does not help. Use `--docker`, or run
-  `--project=chromium` and `--project=webkit` on the host. Setting `MOZ_APP_DATA` and
-  `MOZ_LOCAL_APP_DATA` to an empty folder let Firefox start in one test run; that workaround is
-  not part of the config.
+- Firefox on a macOS 27 host: if Playwright's Firefox exits at launch with "Could not find profile
+  folder", the folder `~/Library/Application Support/Firefox` is missing (seen with Playwright 1.66.1,
+  firefox-1589). Opening regular Firefox once creates it, and then
+  `npm run test:browser -- --project=firefox` passes (10 passed, 9 skipped: the oracle tests, no
+  `ORACLE_DIR`). `mkdir -p ~/Library/Application\ Support/Firefox` should do the same; that was not
+  tested. A reinstall of the browser does not help.
+- "Executable doesn't exist" for `firefox-1572` (or another old number) means `node_modules` is older
+  than `package-lock.json` (Playwright 1.65.2 against the 1.66.1 lockfile). Run `npm ci`.
 
 - On a macOS or Linux host, Playwright may run directly. Install the browsers inside the project
   (`npx playwright install chromium firefox webkit`), run `npm run build` and then `npm run test:browser`. Servers

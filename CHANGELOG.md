@@ -14,6 +14,7 @@ numbers refer to
 ### Changed
 - `docs/how-it-was-built.md` records the gravity catch (#259, PR #289) as a mistake found in review of agent-written work: what was wrong, why the tests missed it, and which tests now catch it (issue #295).
 - The browser tests run on Firefox and WebKit as well as Chromium, in the same pinned Playwright image and in the same required `browser` job. The pixels, keys and full screen match on all three. Two audio checks state a per-engine difference: Firefox with no sound device (the CI container) keeps the context suspended, and the audio tests record no Playwright trace because of a WebKit side effect. The negative controls and the oracle mode stay on Chromium. No change to play or frames (issue #225).
+- `docs/agents/testing.md` gives the real cause of Playwright's Firefox failing at launch on a macOS 27 host ("Could not find profile folder"): the folder `~/Library/Application Support/Firefox` is missing, and opening regular Firefox once creates it. It also names the stale `node_modules` error (issue #297).
 
 ## [0.5.1] - 2026-12-23
 
