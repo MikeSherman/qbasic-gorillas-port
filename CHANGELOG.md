@@ -11,6 +11,9 @@ numbers refer to
 
 ## [Unreleased]
 
+### Changed
+- `docs/how-it-was-built.md` records the gravity catch (#259, PR #289) as a mistake found in review of agent-written work: what was wrong, why the tests missed it, and which tests now catch it (issue #295).
+
 ## [0.5.1] - 2026-12-23
 
 Patch release: one parity fix on the `qbasic` target (an empty gravity entry), two tool fixes (`ui-screens`, `make-readme-gif`) and Playwright 1.66.1. No other change to play or frames (issue #292).

@@ -12,6 +12,7 @@ Examples of decisions that were Mike's, as recorded in the repository:
 - The docs-before-merge rule (2026-11-26): every PR updates `README.md` and `BUILD_LOG.md` ([docs before merge](agents/docs-before-merge.md)). Until issue #248 it also covered `RESUME.md`, a cold-start guide that was then retired.
 - The original-style UI: exactly what the original draws, plus Tab for AI vs AI ([`README.md`](../README.md), "How to play"; PR [#69](https://github.com/MikeSherman/qbasic-gorillas-port/pull/69)).
 - The method wording. Mike spotted that "black box" was wrong, and the docs were corrected ([`BUILD_LOG.md`](../BUILD_LOG.md), issue #165, [PR #166](https://github.com/MikeSherman/qbasic-gorillas-port/pull/166)).
+- The review catch on gravity: the page used a double where the original uses a SINGLE (issue #259, [PR #289](https://github.com/MikeSherman/qbasic-gorillas-port/pull/289); see [Independent testers and reviewers](#independent-testers-and-reviewers)).
 - The one-off re-sign of `main` (see [Signed history](#signed-history-and-the-2026-11-29-re-sign)).
 - The sound check. Mike played full games in a browser with sound on and says it sounds fine. That is by ear on his machine, not a measurement ([`BUILD_LOG.md`](../BUILD_LOG.md), issue #165).
 
@@ -81,6 +82,8 @@ Authoring and checking were done in separate chats. Reports in `docs/reports/` b
 - [`ui-oracle-test.md`](reports/ui-oracle-test.md) and [`ui-oracle-retest.md`](reports/ui-oracle-retest.md): a tester worker, with no changes to the branch, compared the page's own frames with both oracles and drove a Chromium in Docker.
 
 Their findings went back to the authors as issues and PRs ([`review-3-fixes.md`](reports/review-3-fixes.md), [`review-3-low-fixes.md`](reports/review-3-low-fixes.md), [`ui-test-fixes.md`](reports/ui-test-fixes.md)). The first overnight review rated stale `RESUME.md` content as HIGH, so the cold-start document was itself under review; it was retired in issue #248.
+
+One mistake in agent-written work was caught this way: gravity (issue #259, [PR #289](https://github.com/MikeSherman/qbasic-gorillas-port/pull/289)). It was found during an AI review and test cycle run by the maintainer. On the `qbasic` target the page used gravity 9.8 as a double, but the original stores the literal 9.8 as a SINGLE. This showed with an empty gravity entry and in every AI vs AI match. In a 715-throw sweep, 4 throws drew one banana frame (`ban-050`) shifted by one pixel (18 pixels differ). The tests missed it because they compared the page with the headless `Flow`, which had the same bug. PR #289 added `src/ui/default-gravity.test.ts` (expected `ban-050` hashes inline; empty and typed 9.8, both targets, two throws; 2 of 8 failed before the fix). A real QBasic run with an empty prompt matches the fixed path in every frame ([`BUILD_LOG.md`](../BUILD_LOG.md), "Default gravity is SINGLE on qbasic"). That run used the oracle's scripted assignment, not an empty Enter typed into real QBasic.
 
 ## Workflow and the paper trail
 
