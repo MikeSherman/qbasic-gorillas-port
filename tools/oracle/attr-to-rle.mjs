@@ -1,7 +1,7 @@
 // Usage: node tools/oracle/attr-to-rle.mjs <seed> [--nohud]
-// Reads evidence/oracle/oracle-<seed>[-nohud].attr (640x350 attr bytes from capture.ps1) and writes
+// Reads evidence/oracle/oracle-<seed>[-nohud].attr (640x350 attr bytes from capture.mjs) and writes
 // src/render/__fixtures__/oracle-frame-<seed>[-hud].rle: run-length tokens "<hex attr>:<run>", 24 per line.
-// --nohud: capture made with -NoHud -> oracle-frame-<seed>.rle; otherwise the HUD frame -> oracle-frame-<seed>-hud.rle.
+// --nohud: capture made with --no-hud -> oracle-frame-<seed>.rle; otherwise the HUD frame -> oracle-frame-<seed>-hud.rle.
 /* global process, console */
 import { readFileSync, writeFileSync } from 'node:fs';
 

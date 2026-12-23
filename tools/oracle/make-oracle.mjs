@@ -1,5 +1,5 @@
 // Build GORILLA_oracle.BAS (the opening-frame oracle for QB64) from a COPY of the original GORILLA.BAS (never edits the original).
-// Node port of tools/oracle/make-oracle.ps1; writes the same bytes. Usage: node tools/oracle/make-oracle.mjs [--source <GORILLA.BAS>] [--out-dir <dir>]
+// Node port of the former make-oracle.ps1; writes the same bytes. Usage: node tools/oracle/make-oracle.mjs [--source <GORILLA.BAS>] [--out-dir <dir>]
 // Edits (1-based line numbers in GORILLA.BAS, checked by expect):
 //   229 Intro, 233 GetInputs -> skipped / hardcoded names
 //   235 GorillaIntro        -> KEPT (it calls SetScreen = the PALETTE remap, and builds the gorilla sprites)
@@ -97,7 +97,7 @@ export function patch(lines) {
   // the error handler goes last (shifts later line numbers); it sits after END, before CGABanana: (line 277, above all edits)
   p.insert(276, HANDLER);
   const count = lines.length;
-  // the tail is an array in the .ps1, so the whole file ends up plain CRLF
+  // the tail is an array in the old .ps1, so the whole file ends up plain CRLF
   lines.push(...TAIL);
   return { bytes: p.render(), count };
 }
