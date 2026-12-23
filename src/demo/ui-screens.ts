@@ -37,7 +37,7 @@ shot('03-gorillaintro-choice');
 f.key('v');
 f.advance(1200);
 shot('04-view-intro-pose');
-f.advance(5000);
+for (let i = 0; i < 2000 && f.phase === 'view'; i++) f.advance(20); // the view intro runs ~15.9 s
 shot('05-aim-empty');
 const twin = new LiveMatch(2024, { rounds: 1 });
 const ai = aimingPlayer();
@@ -61,7 +61,10 @@ while (!twin.over) {
   }
   if (f.phase === 'sleep') break;
 }
-while (f.phase !== 'gameover') f.advance(50);
+for (let i = 0; f.phase !== 'gameover'; i++) {
+  if (i > 20000) throw new Error(`ui-screens: stuck in phase ${f.phase} before GAME OVER`);
+  f.advance(50);
+}
 f.advance(60 * 3);
 shot('09-game-over');
 f.key('x');

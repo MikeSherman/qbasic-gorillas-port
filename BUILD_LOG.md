@@ -689,3 +689,8 @@ The reference screenshots were the colour truth while the port was built by eye,
 - Fix: `Flow` keeps an empty entry as `undefined` and `LiveMatch` passes it on, so `plotShot` (the one place with the per-target default) decides. `src/ui/default-gravity.test.ts` holds the expected `ban-050` hashes inline (empty and typed 9.8, qbasic and qb64, two throws); it failed on 2 of 8 before the fix.
 - `npm run readme-shots` PNGs are byte-equal to `docs/images/`; the 258 GIF source frames of `gif-frames-ui.ts` (seed 2024, throws 55 57 and 45 70) are identical before and after. `e2e/game-twin.ts` drives the same `Flow`, so page and twin share the fix.
 - Not done: the empty Enter was not typed into real QBasic (the oracle skips GetInputs and runs the same assignment); no 715-throw sweep. No fixture or hash changed.
+
+### ui-screens no longer hangs (2026-12-23, issue #287)
+- Cause: `src/demo/ui-screens.ts` advanced 6.2 s after the `v` key, but the view intro lasts about 15.9 s under the qbasic target. Screens 05-07 were still in phase `view`, their keys were dropped, and `while (f.phase !== 'gameover')` spun forever in phase `aim`. The script has hung since its first commit (#69), and no test or workflow ran it.
+- Red first: `src/demo/ui-screens.test.ts` runs the script and expects exit 0 and 14 PNGs; on the old script it timed out at 60 s. Fix: step until the view phase ends, and throw after 20,000 steps in the game-over loop. Green in about 0.4 s; screens 05-07 now show aim, aim, fly.
+- No change under `src/sim`, `src/render` or `src/ui`; no fixture or hash changed. README needs nothing.
