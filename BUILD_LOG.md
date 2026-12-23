@@ -712,4 +712,5 @@ The reference screenshots were the colour truth while the port was built by eye,
 - The negative controls and the oracle mode run on Chromium only (`--project=chromium` in `e2e/run-local.sh`; `e2e/oracle.pw.ts` skips the other engines).
 - Time in the pinned image (Docker on an arm64 Mac): Chromium alone 20 s, all three 77 s. That is about 1 minute more per PR, under the 3 minutes at which the extra engines would move to `main` and a schedule, so they run on every PR. `npm run test:browser:local -- --docker` with the local evidence: every step met (pr 77 s, oracle 87 s, postdeploy 77 s).
 - On the macOS host, Chromium and WebKit pass. Firefox was not run on the host: inside the sandbox it exits at launch ("Could not find profile folder"), which is the sandbox, not the test.
+- First CI run: every Firefox test failed at launch. In a GitHub job container the job runs as root but `$HOME` is `/github/home`, owned by another user, and Firefox then refuses to start. `ci.yml` (`browser`) and `pages.yml` set `HOME: /root`, as Playwright's error message advises.
 - No `src/` change, no fixture or hash changed.

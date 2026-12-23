@@ -74,6 +74,8 @@ jobs:
       options: --init --ipc=host # Playwright docs recommend both; --init reaps the preview server
     env:
       TZ: UTC # timerSeed reads local hours; the browser context also runs with timezoneId UTC
+      # Firefox refuses to start as root when $HOME (/github/home in a job container) belongs to another user
+      HOME: /root
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Image tag must equal @playwright/test in package-lock.json
