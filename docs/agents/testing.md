@@ -16,7 +16,7 @@ New logic gets a test. A bug fix gets a test that fails without the fix.
 `check` runs both). Run `npm run check` again before the merge.
 
 The Node tools under `tools/` and `e2e/` have vitest tests that need no emulator (they use stub QB64
-and DOSBox-X programs). The CI job `tools-os` runs them on Windows and macOS, and `check` on Linux.
+and DOSBox-X programs). The CI job `tools-os` runs them on Windows, `check` on Linux, and the workflow `tools-macos.yml` on macOS weekly and by hand (`gh workflow run tools-macos.yml --ref main`). macOS is not in the PR run because GitHub's hosted macOS runners are often not assigned in time (issue #281). `release.yml` needs a green `tools-macos` run on the tagged commit.
 There is no PowerShell and no Pester: `tools/no-powershell.test.ts` fails if a `.ps1` or `.psd1` file
 is tracked.
 
