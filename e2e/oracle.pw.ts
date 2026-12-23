@@ -98,8 +98,9 @@ test('oracle coverage: the runnable scripted matches are exactly CASES; the rest
 });
 
 for (const c of CASES) {
-  test(`oracle ${c.target} ${c.match}: every canvas picture of every throw is an oracle frame`, async ({ page }) => {
+  test(`oracle ${c.target} ${c.match}: every canvas picture of every throw is an oracle frame`, async ({ page, browserName }) => {
     const odir = ORACLE_DIR ? join(ORACLE_DIR, ORACLE_SUBDIR[c.target]) : '';
+    test.skip(browserName !== 'chromium', 'the local oracle mode runs on Chromium only');
     test.skip(!ORACLE_DIR || !existsSync(odir), 'ORACLE_DIR with local oracle frames not set');
     test.setTimeout(300_000); // f_floor has 21 throws, about 2000 canvas reads
     const mf = readMove(c.match);
