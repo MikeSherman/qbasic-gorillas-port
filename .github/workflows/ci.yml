@@ -47,14 +47,12 @@ jobs:
           path: coverage/
           retention-days: 14
 
-  # The Node oracle/DOS/campaign tools on Windows and macOS: paths, CRLF, .exe names, process kill, memory parsing.
+  # The Node oracle/DOS/campaign tools on Windows: paths, CRLF, .exe names, process kill, memory parsing.
   # No emulator, no GORILLA.BAS, no browser. Report only until the maintainer adds it to the ruleset.
+  # macOS runs in tools-macos.yml (weekly and by hand; a release needs it green): GitHub's hosted macOS
+  # runners were often not assigned within the 15 minutes, which cancelled the job on PRs (issue #281).
   tools-os:
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [windows-latest, macos-latest]
-    runs-on: ${{ matrix.os }}
+    runs-on: windows-latest
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

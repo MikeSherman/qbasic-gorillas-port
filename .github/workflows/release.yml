@@ -32,6 +32,7 @@ jobs:
       contents: write # create the draft release and upload assets
       id-token: write # sigstore signing for the attestation
       attestations: write # store the attestation
+      actions: read # list tools-macos runs for the gate below
     env:
       TAG: ${{ inputs.tag || github.ref_name }}
       GH_TOKEN: ${{ github.token }}
@@ -52,6 +53,15 @@ jobs:
           # Push: the tag that triggered the run. Dispatch: the named tag, never a branch.
           ref: ${{ github.event_name == 'workflow_dispatch' && format('refs/tags/{0}', inputs.tag) || github.ref }}
           persist-credentials: false
+      - name: Gate, a green macOS tools run on the tagged commit
+        run: |
+          set -euo pipefail
+          sha=$(git rev-parse HEAD)
+          ok=$(gh api "repos/${GH_REPO}/actions/workflows/tools-macos.yml/runs?head_sha=${sha}&status=success&per_page=1" --jq '.total_count')
+          if [ "${ok}" -lt 1 ]; then
+            echo "::error::No successful tools-macos run on ${sha} (tag ${TAG}). Run: gh workflow run tools-macos.yml --ref main, wait for it to pass, then re-run this release."
+            exit 1
+          fi
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc

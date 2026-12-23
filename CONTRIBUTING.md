@@ -121,8 +121,8 @@ older agent-written commits have no trailer.
 ## Cutting a release (maintainer)
 
 1. Stamp `CHANGELOG.md` (`[Unreleased]` becomes `[X.Y.Z] - date`, fresh empty `[Unreleased]`, update the compare links) in a normal signed PR and merge it.
-2. Make a signed bare tag on the merge commit and push it by name: `git tag -s X.Y.Z -u 4CB884C4E7AF3B14`, `git tag -v X.Y.Z`, `git push origin X.Y.Z`. No `v` prefix.
-3. `.github/workflows/release.yml` runs on the tag: `npm ci`, `npm run check`, `npm run build`, zips `dist/` as `qbasic-gorillas-port-X.Y.Z.zip`, attests it, and creates a **draft** release with the zip and `qbasic-gorillas-port-X.Y.Z.sigstore.json`. Short notes come from the CHANGELOG section.
+2. Run the macOS tools tests on `main` and see them green: `gh workflow run tools-macos.yml --ref main`, then `gh run list --workflow tools-macos.yml`. They also run weekly. `release.yml` fails before building anything unless a `tools-macos` run on the tagged commit succeeded. Then make a signed bare tag on the merge commit and push it by name: `git tag -s X.Y.Z -u 4CB884C4E7AF3B14`, `git tag -v X.Y.Z`, `git push origin X.Y.Z`. No `v` prefix.
+3. `.github/workflows/release.yml` runs on the tag: the macOS gate above, `npm ci`, `npm run check`, `npm run build`, zips `dist/` as `qbasic-gorillas-port-X.Y.Z.zip`, attests it, and creates a **draft** release with the zip and `qbasic-gorillas-port-X.Y.Z.sigstore.json`. Short notes come from the CHANGELOG section.
 4. Sign the zip locally and add the signature to the draft. Prime the agent first with `echo test | gpg --clearsign`. On Windows `gpg` must be the Gpg4win one (`C:\Program Files (x86)\GnuPG\bin\gpg.exe`), not the UCRT64 copy:
 
    ```sh
