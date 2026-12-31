@@ -115,9 +115,9 @@ was measured, not only what changed. Older subjects have no type (for example "W
 ### AI-assisted commits
 
 If an AI tool wrote or substantially shaped a commit, add an `Assisted-by:` trailer after the
-message body, naming the tool, for example `Assisted-by: Kiro Crew (agent session)`. Use the tool
-name, not a person. Human-only commits need no trailer. Existing history is not rewritten, so
-older agent-written commits have no trailer.
+message body, in the form `Assisted-by: Kiro:<model-id>`, or `Assisted-by: Kiro:auto` when Auto was
+on. Never guess the id. Use the tool name, not a person. Human-only commits need no trailer.
+Existing history is not rewritten, so older agent-written commits have no trailer.
 
 ## Cutting a release (maintainer)
 

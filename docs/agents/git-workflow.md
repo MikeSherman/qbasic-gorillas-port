@@ -64,7 +64,8 @@ the same docs.
 - Write the message to a file first and commit with `git commit -F <file>`.
 - Do not chain a commit and a push in one command.
 - Put an `Assisted-by:` trailer on any commit an AI tool wrote or substantially shaped, naming the
-  tool, for example `Assisted-by: Kiro Crew (agent session)`. Do not rewrite old commits to add it.
+  tool and the model, as `Assisted-by: Kiro:<model-id>`, or `Assisted-by: Kiro:auto` when Auto was on.
+  Never guess the id. Do not rewrite old commits to add it.
 
 ## Signed commits
 

@@ -163,7 +163,7 @@ Repro move files for every game of the first pass are in moves-<seed>\ (same nam
 cg1_045: oracle-error (the oracle exe produced no output and hit capture-match's 15 min timeout, cost 15 min). Retrying it passed (468 frames, 0 px), and running its exact move file by hand twice (banevery 2 and 4) also passed, so it is not reproducible. It happened while a second runner was active. Not diagnosed; use -RetryErrors.
 
 ## Not covered
-- Only what the oracle supports at the time of the run: default names, integer velocity >= 2 (the oracle chat has since added velocity 0/1, decimal angles, gravity 5 and 20, names and rounds; the generator does not use them yet), explicit per-round seeds (the original uses TIMER).
+- Only what the oracle supports at the time of the run: default names, integer velocity >= 2 (the oracle session has since added velocity 0/1, decimal angles, gravity 5 and 20, names and rounds; the generator does not use them yet), explicit per-round seeds (the original uses TIMER).
 - Style mix is fixed weights; "off-screen" is a requested style, not a counted result (the throws count 'offscreen-style' 269 requested). No coverage-driven generation, so rare cases (a banana leaving the top and returning, self-hit in round 2+ with specific scores, a game that ends on a 4th round tie) are only hit by chance. Match length is 2 to 4 rounds, never NumGames 5+.
 - --ban-every 2 was used, so odd banana steps were not frame-compared (the events JSON still carries every second step and the impact point, and explosions and craters are compared in full).
 - Oracle is QB64 only; real QBasic under DOSBox not compared. Text screens (intro, name prompts, game over) and sound not covered.

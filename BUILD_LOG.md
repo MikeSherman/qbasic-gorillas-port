@@ -100,6 +100,7 @@ against it pixel by pixel (see "Oracle parity" below). QB64 stays the oracle; re
   not proof of what served this session's turns. The earlier read-only orchestration
   sub-agent reported **3.02 credits** for its run; per-turn model identity remains
   unavailable under Auto.
+- **From 2026-12-31:** commits name the model in an `Assisted-by: Kiro:<model-id>` trailer (`Kiro:auto` when Auto was on). The id is the model that was picked, not proof of what ran. Older commits have no trailer.
 
 ## Next
 
@@ -487,7 +488,7 @@ The reference screenshots were the colour truth while the port was built by eye,
 - Source: a read-only pre-public review of main at 20a8564 (the report is local, `evidence/compare/pre-public-review.md`, gitignored). Docs only; no `src/` change.
 - NOTICE and the README credits now say the on-screen text (including the IBM copyright line), the tune strings and the sprite and banana DATA reproduce the original's (finding N-1).
 - Removed the early prototype wording and the remark about running out of credits from this file, `RESUME.md` and `docs/reports/overnight-review.md`, in dated-correction style (D-2). The older entries that mention overnight or unattended runs are left as written.
-- README: the first screen now has a plain sentence for readers who do not know QBasic, a measured claim instead of "pixel-perfect" and "every frame" (pixel-exact on 20 scripted matches and 645 recorded games; 5,384 of 5,426 stored real-QBasic banana positions bit-exact, the other 42 within 1 ULP), "sounds like" qualified as by ear, a keyboard and desktop note, and plain glosses for oracle, x87, ULP, conductor session, Kiro Crew and chat. The GitHub Pages steps moved to ARCHITECTURE.md ("Publishing a demo").
+- README: the first screen now has a plain sentence for readers who do not know QBasic, a measured claim instead of "pixel-perfect" and "every frame" (pixel-exact on 20 scripted matches and 645 recorded games; 5,384 of 5,426 stored real-QBasic banana positions bit-exact, the other 42 within 1 ULP), "sounds like" qualified as by ear, a keyboard and desktop note, and plain glosses for oracle, x87, ULP, coordinating session, Kiro Crew and agent session. The GitHub Pages steps moved to ARCHITECTURE.md ("Publishing a demo").
 - README nav cut to Architecture, How it was built, Contributing and Project history. New `docs/project-history.md` links BUILD_LOG, RESUME, the reports index and the rest. The sections "How faithful is it?" and "Status, known deviations" moved verbatim to `docs/fidelity-and-status.md`; "Throws that stay above the screen", "Render target", "Comparing against the QB64 oracle", the campaign runner and "DOS comparison" moved to `docs/oracle-and-targets.md`. Long paragraphs were split at sentence ends; no fact was dropped. Links that named the old README sections were updated.
 - CONTRIBUTING: outside contributors are exempt from the three-docs rule; new list "What you can change without the oracle files". CONTRIBUTING and AGENTS.md add an `Assisted-by:` trailer convention for AI-assisted commits (forward only, no history rewrite).
 - Counts refreshed on 2026-11-29: 129 commits on main, 107 pull requests (101 merged), 77 issues (2 open).
