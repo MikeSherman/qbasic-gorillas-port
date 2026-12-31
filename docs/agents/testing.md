@@ -31,6 +31,7 @@ is `npm run check` plus the oracle comparison the change needs, run locally
 | script | when to run it |
 |---|---|
 | `npm run test:coverage` | when you want the V8 coverage report of `src/` in `coverage/`. Report only, no threshold; CI job `coverage` publishes it |
+| `npm run test:mutation` | when you want the Stryker mutation score of `src/sim`. Report only, no threshold, not in CI. Split it by file with `--mutate` (one run of all files takes over 2 hours); see [`docs/reports/mutation-src-sim.md`](../reports/mutation-src-sim.md) |
 | `npm run test:browser` | macOS or Linux host (CI job `browser`, the Pages build). Not on a Windows host. Sets `TZ=UTC` itself (`playwright.config.ts`) |
 | `npm run test:browser:local` | every browser-test mode (below): on a macOS or Linux host, or with `--docker` in the pinned image; Docker only on a Windows host |
 

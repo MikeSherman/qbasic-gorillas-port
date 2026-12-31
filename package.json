@@ -46,6 +46,7 @@
     "readme-shots": "tsx src/demo/readme-shots.ts",
     "ui-frames": "tsx src/demo/ui-frames.ts",
     "check": "npm run typecheck && npm run lint && npm run test",
+    "test:mutation": "stryker run",
     "test:coverage": "vitest run --coverage",
     "test:browser": "playwright test",
     "test:browser:local": "node e2e/run-local.mjs"
@@ -57,6 +58,8 @@
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "@playwright/test": "1.66.1",
+    "@stryker-mutator/core": "^10.3.0",
+    "@stryker-mutator/vitest-runner": "^10.3.0",
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.1.0",

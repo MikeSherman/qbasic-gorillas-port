@@ -78,6 +78,8 @@ export default defineConfig([
       'evidence/',
       'e2e-out/',
       'test-results/',
+      '.stryker-tmp/',
+      'mutation-out/',
     ],
   },
   js.configs.recommended,

@@ -31,6 +31,10 @@ qb64/
 QBASIC.EXE
 *.exe
 
+# Local mutation-testing run (npm run test:mutation)
+.stryker-tmp/
+mutation-out/
+
 # Generated visual-snapshot output
 evidence/
 
