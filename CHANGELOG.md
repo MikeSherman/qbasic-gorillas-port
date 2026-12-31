@@ -11,10 +11,15 @@ numbers refer to
 
 ## [Unreleased]
 
+## [0.5.2] - 2026-12-31
+
+Patch release: the browser tests also run on Firefox and WebKit, two documentation fixes and five development-dependency bumps. No change to play or frames, no `src/` change (issue #305).
+
 ### Changed
 - `docs/how-it-was-built.md` records the gravity catch (#259, PR #289) as a mistake found in review of agent-written work: what was wrong, why the tests missed it, and which tests now catch it (issue #295).
 - The browser tests run on Firefox and WebKit as well as Chromium, in the same pinned Playwright image and in the same required `browser` job. The pixels, keys and full screen match on all three. Two audio checks state a per-engine difference: Firefox with no sound device (the CI container) keeps the context suspended, and the audio tests record no Playwright trace because of a WebKit side effect. The negative controls and the oracle mode stay on Chromium. No change to play or frames (issue #225).
 - `docs/agents/testing.md` gives the real cause of Playwright's Firefox failing at launch on a macOS 27 host ("Could not find profile folder"): the folder `~/Library/Application Support/Firefox` is missing, and opening regular Firefox once creates it. It also names the stale `node_modules` error (issue #297).
+- Dependencies: `minimatch` 11.0.12 -> 11.0.31 (transitive, #304), `vite` 8.4.2 -> 8.4.6 (#301), `trufflesecurity/trufflehog` action 3.100.2 -> 3.101.0 (#299; the scanner version in `secrets-scan.yml` stays 3.100.1), `@vitejs/plugin-react` 6.3.1 -> 6.4.0 (#303) and `@typescript-eslint/eslint-plugin` 8.75.0 -> 8.77.0 (#300; the lockfile also moves `@typescript-eslint/parser` to 8.77.0, so #302 was closed as no longer needed). Each was checked by CI and by the browser tests before its merge.
 
 ## [0.5.1] - 2026-12-23
 
@@ -179,7 +184,8 @@ First release made with the release workflow: signed tag, zip of the built page,
 - CGA mode is out of scope; the target is EGA `SCREEN 9`, 640x350.
 - `GORILLA.BAS` is Microsoft's and is not in this repository.
 
-[Unreleased]: https://github.com/MikeSherman/qbasic-gorillas-port/compare/0.5.1...main
+[Unreleased]: https://github.com/MikeSherman/qbasic-gorillas-port/compare/0.5.2...main
+[0.5.2]: https://github.com/MikeSherman/qbasic-gorillas-port/compare/0.5.1...0.5.2
 [0.5.1]: https://github.com/MikeSherman/qbasic-gorillas-port/compare/0.5.0...0.5.1
 [0.5.0]: https://github.com/MikeSherman/qbasic-gorillas-port/compare/0.4.1...0.5.0
 [0.4.1]: https://github.com/MikeSherman/qbasic-gorillas-port/compare/0.4.0...0.4.1
