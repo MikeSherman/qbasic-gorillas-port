@@ -30,7 +30,7 @@ The two original runtimes also disagree with each other: QB64 and real QBasic 1.
 - Test design: 20 scripted matches, whole-game campaigns of random matches (159 against real QBasic, 486 against QB64), and event checks on banana positions as hex bits, because pixel equality can hide small floating-point drift.
 - An AI-agent workflow with a paper trail: every change has an issue, a branch, a pull request and a signed squash merge, and the dated build log and the issue and pull request trail record why each change was made.
 
-**Who did what.** Mike Sherman directed the work, set the rules, made the decisions and reviewed the results. AI coding agents wrote the code and the tests. They ran in Kiro Crew, an agent tool in which one coordinating session (the "conductor") hands each task to its own agent session (a "chat"). The agents also read the original GORILLA.BAS source while doing it; see the credits section at the end.
+**Who did what.** Mike Sherman directed the work, set the rules, made the decisions and reviewed the results. AI coding agents wrote the code and the tests. They ran in Kiro Crew, an agent tool in which one coordinating session hands each task to its own agent session. The agents also read the original GORILLA.BAS source while doing it; see the credits section at the end.
 
 **What is and is not verified.**
 

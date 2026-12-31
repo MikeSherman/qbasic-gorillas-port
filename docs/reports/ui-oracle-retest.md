@@ -2,7 +2,7 @@
 
 > **Snapshot, superseded by the merged state.** Written before PR #69 (original-style UI) was merged on 2026-11-28 (squash `55abfa0`). Where this report calls #69 a draft or unmerged, or names `GorillaCanvas.tsx`, `loop.ts`, `clampGetNum` or head commits that are not on main, that was true on its date. The current state is in `RESUME.md` and `BUILD_LOG.md`. Paths under `evidence/` are local to the author's machine (gitignored).
 
-Tester (no code changes, nothing committed or pushed to feat/original-ui). Head from gh at start: `77e309f21fd87c2c11ce29379694ed67a844197b` (draft, open), matches the head named in the brief. Own temporary worktree (only node_modules, evidence/oracle, evidence/dos junctioned), removed at the end. Browser: Docker `playwright-attach` only, dist copied in and served on 127.0.0.1:8098 inside the container; container stopped at the end. Fix notes read: `evidence/compare/ui-test-fixes.md`.
+Tester (no code changes, nothing committed or pushed to feat/original-ui). Head from gh at start: `77e309f21fd87c2c11ce29379694ed67a844197b` (draft, open), matches the head named in the task. Own temporary worktree (only node_modules, evidence/oracle, evidence/dos junctioned), removed at the end. Browser: Docker `playwright-attach` only, dist copied in and served on 127.0.0.1:8098 inside the container; container stopped at the end. Fix notes read: `evidence/compare/ui-test-fixes.md`.
 
 ## Summary
 
@@ -105,6 +105,6 @@ No new difference in the pixels. Open items: (a) one 4-ULP banana y at `h_p2_sun
 - Typed 2-round game under qb64 not completed (budget 75 min); GAME OVER and play-again under qb64 not retested.
 - Audio not heard; only the analyser peak and oscillator types.
 - No old-head qb64 View Intro baseline.
-- Text-screen test, mute, full screen and Tab not rerun (not in the retest brief); they pass at fba17a6 and the changed files are the audio player and the page audio wrapper only, but I did not retest them.
+- Text-screen test, mute, full screen and Tab not rerun (not in the retest task); they pass at fba17a6 and the changed files are the audio player and the page audio wrapper only, but I did not retest them.
 - Risk: the frozen `Date` made the page's seeds constant, so that run is not a clock-seed test.
 

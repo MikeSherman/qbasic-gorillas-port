@@ -27,7 +27,7 @@ Oracle captured fresh in this run (events.json timestamps below; the oracle exe 
 
 Differing pixel groups: none, so there are no causes to list.
 
-Total for the 6 existing matches is 3770 frames, not 2533: the other chat likely used a banana step interval above 1 for f_floor.
+Total for the 6 existing matches is 3770 frames, not 2533: another agent session likely used a banana step interval above 1 for f_floor.
 
 ## New matches (move files in `evidence/compare/midgame-newmatches/`, not in tools/)
 
@@ -67,5 +67,5 @@ Logs: `evidence/compare/midgame-run6.log` (six existing matches, full compare ta
 
 - Why round 2 of g_negwind differs by 1 ULP (src/sim not read).
 - Sound, and any screens beyond the frame hooks in FRAMES.md.
-- Only one oracle build (QB64 V2.1); the hook set is the one the other chat defined, so a frame the hooks do not capture is not covered.
+- Only one oracle build (QB64 V2.1); the hook set is the one another agent session defined, so a frame the hooks do not capture is not covered.
 - A P1/P2 hit in a match with positive strong wind (seed 31337, wind 12) was probed but not captured.

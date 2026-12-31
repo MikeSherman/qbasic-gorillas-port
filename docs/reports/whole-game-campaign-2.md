@@ -54,7 +54,7 @@ Not covered by design (listed in the task): fractional seeds and decimal velocit
 
 - `src/tools/gen-matches.ts` (`--edge`, off = campaign-1 files byte for byte, tested), `src/tools/gen-matches.test.ts`
 - `tools/campaign/run-campaign.ps1` (`-Edge`, `banEvery` in each summary row), `tools/campaign/coverage.mjs` (new)
-- `tools/oracle/matches/p_x87_corners.txt` (new; not added to the drift-gate test, which another chat owns)
+- `tools/oracle/matches/p_x87_corners.txt` (new; not added to the drift-gate test, which another agent session owns)
 - `src/render/live-match.ts` (optional `gravity` option, 4 lines)
 - README campaign note, BUILD_LOG entry.
 

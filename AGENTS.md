@@ -53,7 +53,7 @@ catches it: the rule holds only if you follow it.
 | never commit `GORILLA.BAS` (or any copy), `QBASIC.EXE` or any `.exe`, `qb64/` or `evidence/` | nothing; `.gitignore` covers all of them, so `git add` skips them | [oracle tooling](docs/agents/oracle-tooling.md#local-material) |
 | open or link an issue first; test first | nothing | [git workflow](docs/agents/git-workflow.md), [testing](docs/agents/testing.md) |
 | check `README.md` and `BUILD_LOG.md` in the same PR: update each, or note it in the PR as unchanged | nothing | [docs before merge](docs/agents/docs-before-merge.md) |
-| `Assisted-by:` trailer on any commit an AI tool wrote or substantially shaped | nothing | [git workflow](docs/agents/git-workflow.md#commits) |
+| `Assisted-by: Kiro:<model-id>` trailer (or `Kiro:auto`) on any commit an AI tool wrote or substantially shaped; it names the model id, or `auto` | nothing | [git workflow](docs/agents/git-workflow.md#commits) |
 | do not change `LICENSE` or the repository settings | nothing; the maintainer decides those | [git workflow](docs/agents/git-workflow.md#things-the-maintainer-decides) |
 
 ## More instructions, by topic

@@ -2,7 +2,7 @@
 
 > **Snapshot, superseded by the merged state.** Written before PR #69 (original-style UI) was merged on 2026-11-28 (squash `55abfa0`). Where this report calls #69 a draft or unmerged, or names `GorillaCanvas.tsx`, `loop.ts`, `clampGetNum` or head commits that are not on main, that was true on its date. The current state is in `RESUME.md` and `BUILD_LOG.md`. Paths under `evidence/` are local to the author's machine (gitignored).
 
-Tester: independent worker (no code changes, no commit/push to feat/original-ui). PR #69 head checked with gh at start: `fba17a6850ecdd3fd4031d40ee176977197f38cf` (draft, open), unchanged. Own temporary worktree (detached at fba17a6; only node_modules, evidence/oracle, evidence/dos junctioned; removed at the end). Browser: Docker `playwright-attach` only, dist copied into the container and served there with `python3 -m http.server 8099 --bind 127.0.0.1` (the container cannot reach the host loopback). Container stopped at the end.
+Tester: independent agent session (no code changes, no commit/push to feat/original-ui). PR #69 head checked with gh at start: `fba17a6850ecdd3fd4031d40ee176977197f38cf` (draft, open), unchanged. Own temporary worktree (detached at fba17a6; only node_modules, evidence/oracle, evidence/dos junctioned; removed at the end). Browser: Docker `playwright-attach` only, dist copied into the container and served there with `python3 -m http.server 8099 --bind 127.0.0.1` (the container cannot reach the host loopback). Container stopped at the end.
 
 ## Summary
 
@@ -12,7 +12,7 @@ Tester: independent worker (no code changes, no commit/push to feat/original-ui)
 | 1b | UI frames vs real QBasic, 19 matches, `--target qbasic` | PASS on pixels (0 px every frame). Events: mismatch count reported, known `file` key artefact (see notes) |
 | 1c | p_x87_corners refused | PASS (refusal is correct per GetNum) |
 | 1d | Deliberately broken frame fails compare | PASS |
-| 2 | Real-QBasic text screens test | PASS (14/14 tests; real-DOSBox re-capture not run, per brief) |
+| 2 | Real-QBasic text screens test | PASS (14/14 tests; real-DOSBox re-capture not run, per the task) |
 | 3a | Typed 2-round game, default target (qbasic) | PASS visually, nothing extra drawn |
 | 3b | Typed game, ?target=qb64 | PARTIAL: typed throws and screens checked, no hit reached in the search budget, so no typed 2-round game; AI vs AI full game checked instead |
 | 3c | Sound | PARTIAL FAIL: AudioContext running after first key, output non-silent. BUT wrong waveform under ?target=qb64 (finding D1) |
@@ -107,7 +107,7 @@ Tab on the intro starts AI play; default target game ran 3 rounds to GAME OVER (
 No visible drawing difference from the original was found in any screen listed above.
 
 ## Skipped / not checked
-- Did not run DOSBox-X or QB64 (per brief); `text-compare.ts` real re-capture skipped.
+- Did not run DOSBox-X or QB64 (per the task); `text-compare.ts` real re-capture skipped.
 - No typed 2-round game under ?target=qb64 (no hit found in 18 typed throws; AI game used instead).
 - Did not listen to the audio; GetNum non-digit BEEP (`GORILLA.BAS:1157`) not tested; `n` at play again not exercised; round 3+ typed play, velocity above 360 typed in the browser, and the real-browser intro timing were not tested.
 - Events comparison under qbasic only inspected by first mismatch.

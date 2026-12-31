@@ -4,7 +4,7 @@ This is an account of how qbasic-gorillas-port was made, written for two readers
 
 ## Who did what
 
-Mike Sherman directed the project, set the rules, made the decisions and reviewed the results. AI coding agents ([Kiro Crew](https://kiro.dev), an agent tool that runs AI coding sessions) wrote the code and the tests. A coordinating agent session (the "conductor") split the work into tasks and handed each task to its own agent session (a "chat"). Mike read the results, made the decisions and merged (README, "Who did what"; [`AGENTS.md`](../AGENTS.md)). The agents had GORILLA.BAS and QB64's source in front of them and translated from them.
+Mike Sherman directed the project, set the rules, made the decisions and reviewed the results. AI coding agents ([Kiro Crew](https://kiro.dev), an agent tool that runs AI coding sessions) wrote the code and the tests. A coordinating agent session split the work into tasks and handed each task to its own agent session. Mike read the results, made the decisions and merged (README, "Who did what"; [`AGENTS.md`](../AGENTS.md)). The agents had GORILLA.BAS and QB64's source in front of them and translated from them.
 
 Examples of decisions that were Mike's, as recorded in the repository:
 
@@ -75,11 +75,11 @@ That is 486 QB64 games (320 + 120 + 46) and 159 real-QBasic games, 645 in all. T
 
 ## Independent testers and reviewers
 
-Authoring and checking were done in separate chats. Reports in `docs/reports/` begin by stating that the checker wrote none of the work under review:
+Authoring and checking were done in separate agent sessions. Reports in `docs/reports/` begin by stating that the checker wrote none of the work under review:
 
 - [`overnight-review.md`](reports/overnight-review.md): a reviewer read PRs #61 to #80, in a clean worktree, with no commits or pushes.
 - [`round-review-3.md`](reports/round-review-3.md) (PRs #82 to #90) and [`round-review-4.md`](reports/round-review-4.md) (PRs #91 to #95): "Reviewer wrote none of this work." They re-ran `npm run check` and checked claims against GORILLA.BAS and `libqb.cpp`.
-- [`ui-oracle-test.md`](reports/ui-oracle-test.md) and [`ui-oracle-retest.md`](reports/ui-oracle-retest.md): a tester worker, with no changes to the branch, compared the page's own frames with both oracles and drove a Chromium in Docker.
+- [`ui-oracle-test.md`](reports/ui-oracle-test.md) and [`ui-oracle-retest.md`](reports/ui-oracle-retest.md): a tester agent session, with no changes to the branch, compared the page's own frames with both oracles and drove a Chromium in Docker.
 
 Their findings went back to the authors as issues and PRs ([`review-3-fixes.md`](reports/review-3-fixes.md), [`review-3-low-fixes.md`](reports/review-3-low-fixes.md), [`ui-test-fixes.md`](reports/ui-test-fixes.md)). The first overnight review rated stale `RESUME.md` content as HIGH, so the cold-start document was itself under review; it was retired in issue #248.
 
@@ -109,7 +109,7 @@ Commits are signed locally with Mike's GPG key, and GitHub signs the squash merg
 - **The page.** Since issue #221 the built page is tested in a browser (Playwright, Chromium, and since issue #225 Firefox and WebKit, in CI and before each Pages upload): typed names and one throw paint the same pixels as the headless `ui-frames` path on both targets, and full screen and mute draw nothing. Those tests run on a fake clock and only check that the sound starts with the right wave type, so real-time page pacing and sound have still not been measured; Mike's check was by ear. The README table "What is and is not verified" lists what `npm run check` reproduces from a clone and what needs local material. The original, `QBASIC.EXE`, QB64, DOSBox-X and `evidence/` are not in the repository, so a reader cannot re-run the oracle comparisons without supplying them.
 - **Round seeds.** The original reseeds from `TIMER` each round, so its round seeds cannot be reproduced; the port derives them and the oracle matches use explicit seeds ([`docs/fidelity-and-status.md`](fidelity-and-status.md)).
 - **A deliberate deviation.** Throws that stay above the screen are bounded ([`docs/oracle-and-targets.md`](oracle-and-targets.md), "Throws that stay above the screen").
-- **Which model.** The Kiro Crew `Auto` setting hides the model that served each turn, so no per-turn model is recorded ([`BUILD_LOG.md`](../BUILD_LOG.md), "Environment / provenance").
+- **Which model.** The Kiro Crew `Auto` setting hides the model that served each turn, so no per-turn model is recorded. From 2026-12-31 commits carry `Assisted-by: Kiro:<model-id>` (or `Kiro:auto`). The id is the model that was picked, not proof of what ran; older commits have no trailer ([`BUILD_LOG.md`](../BUILD_LOG.md), "Environment / provenance").
 - **The hosted demo** is the GitHub Pages build of `main` ([https://mikesherman.github.io/qbasic-gorillas-port/](https://mikesherman.github.io/qbasic-gorillas-port/)); the release check only showed that the page and its script load. Since issue #221 the Pages workflow runs the browser smoke on its own build before the upload, but no test loads the live site. On 2026-11-30 Mike Sherman played it by hand in a browser under both `?target=qbasic` and `?target=qb64`. That was play by hand, not a measured comparison.
 
 ## Where to look next
