@@ -66,3 +66,4 @@ Read the file for the area you touch before you change it.
 - [Parity gates](docs/agents/parity-gates.md): the gates, `fixture-guard`, what to do when one goes red.
 - [Oracle and DOS tooling](docs/agents/oracle-tooling.md): local material, QB64 on macOS, render targets, running a comparison.
 - [TypeScript conventions](docs/agents/typescript-conventions.md): style, layers, determinism.
+- [Dependabot run and release skill](.kiro/skills/dependabot-release/SKILL.md): review the Dependabot PRs, merge them in order, prepare a release.
