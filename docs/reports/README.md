@@ -61,6 +61,7 @@ For the story around these reports (who wrote and who checked what, and what is 
 | [review-3-fixes.md](review-3-fixes.md) | What was fixed after review 3. *superseded* | 2026-11-28 |
 | [review-3-low-fixes.md](review-3-low-fixes.md) | The low-severity findings L1, L2, L3, L6 and L7 and their fixes. *superseded* | 2026-11-28 |
 | [round-review-4.md](round-review-4.md) | An independent review of PRs #91 to #95 and the RESUME cold start. *superseded* | 2026-11-28 |
+| [mutation-src-sim.md](mutation-src-sim.md) | How many code changes in `src/sim` do the tests catch? Stryker score 68.2% (74.0% of covered mutants), survivors by file (issue #228) | 2026-12-31 |
 
 ## Data
 
