@@ -735,3 +735,10 @@ The reference screenshots were the colour truth while the port was built by eye,
 - Result: 1461 mutants, 934 killed, 63 timeout, 351 survived, 113 no coverage; score 68.2% (74.0% of covered). Four runs split by `--mutate`, 35 minutes in all on an Apple M6. Report with every survivor by file and class: `docs/reports/mutation-src-sim.md`.
 - Found on the way: Stryker runs with all `src/` tests took over 17 minutes for the initial run alone and the DOS ratchet timed out, so the frame gates are not in this run. `vite.config.ts` now excludes `.stryker-tmp/**`, since leftover Stryker sandboxes were picked up by `npm test`; `.gitignore` and `eslint.config.js` list `.stryker-tmp/` and `mutation-out/`.
 - No `src/` change, no fixture or hash changed.
+
+### Divergence hunter against the real-QBasic frames (2027-01-01, issue #312)
+- New `tools/hunter/`: `mutants.mjs` (reads a Stryker JSON report, applies one mutant, seeded sample, frame-hash diff), `frame-hashes.ts`, `score.mjs` (one throwaway worktree per run, nothing under `src/` changes), `confirm.mjs` (DOSBox-X capture and `compare-match` per game), `prompt.mjs` and `hunt.mjs` (the model loop), `targets.json`; 14 tests in `tools/hunter/hunter.test.ts`. Design: `docs/hunter/design.md`.
+- The 28 move files that already have saved real-QBasic frames kill 146 of the 290 frame-reachable `src/sim` survivors from #228.
+- Of 20 sampled targets, 60 `gen-matches` games killed 1 (confirmed on real QBasic, 9 games, every frame at 0 px); `inkling-2-mini:26b-a5b-iq4_NL` (Ollama) and `claude-sonnet-5.5` (Kiro) killed 0 with 60 games each. A null result; no port divergence found. Report: `docs/hunter/results.md`.
+- No `src/` change, no fixture or hash changed.
+

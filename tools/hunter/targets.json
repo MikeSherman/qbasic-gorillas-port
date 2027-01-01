@@ -1,0 +1,482 @@
+{
+ "seed": 312,
+ "pool": 142,
+ "targets": [
+  {
+   "id": "278",
+   "file": "src/sim/play-shot.ts",
+   "location": {
+    "end": {
+     "column": 19,
+     "line": 303
+    },
+    "start": {
+     "column": 7,
+     "line": 303
+    }
+   },
+   "mutatorName": "EqualityOperator",
+   "replacement": "velocity <= 2",
+   "status": "Survived",
+   "draw": 2
+  },
+  {
+   "id": "161",
+   "file": "src/sim/collision.ts",
+   "location": {
+    "end": {
+     "column": 45,
+     "line": 66
+    },
+    "start": {
+     "column": 29,
+     "line": 66
+    }
+   },
+   "mutatorName": "ConditionalExpression",
+   "replacement": "false",
+   "status": "Survived",
+   "draw": 3
+  },
+  {
+   "id": "184",
+   "file": "src/sim/play-shot.ts",
+   "location": {
+    "end": {
+     "column": 71,
+     "line": 240
+    },
+    "start": {
+     "column": 16,
+     "line": 240
+    }
+   },
+   "mutatorName": "ArithmeticOperator",
+   "replacement": "1 - 1e-9 * (Math.abs(sx) + Math.abs(xi) + Math.abs(xw))",
+   "status": "NoCoverage",
+   "draw": 4
+  },
+  {
+   "id": "153",
+   "file": "src/sim/collision.ts",
+   "location": {
+    "end": {
+     "column": 25,
+     "line": 66
+    },
+    "start": {
+     "column": 9,
+     "line": 66
+    }
+   },
+   "mutatorName": "ConditionalExpression",
+   "replacement": "false",
+   "status": "Survived",
+   "draw": 5
+  },
+  {
+   "id": "214",
+   "file": "src/sim/play-shot.ts",
+   "location": {
+    "end": {
+     "column": 70,
+     "line": 245
+    },
+    "start": {
+     "column": 28,
+     "line": 245
+    }
+   },
+   "mutatorName": "ArithmeticOperator",
+   "replacement": "Math.abs(sy) + Math.abs(yi) - Math.abs(yg)",
+   "status": "NoCoverage",
+   "draw": 7
+  },
+  {
+   "id": "49",
+   "file": "src/sim/cityscape.ts",
+   "location": {
+    "end": {
+     "column": 55,
+     "line": 110
+    },
+    "start": {
+     "column": 9,
+     "line": 110
+    }
+   },
+   "mutatorName": "ConditionalExpression",
+   "replacement": "false",
+   "status": "Survived",
+   "draw": 8
+  },
+  {
+   "id": "331",
+   "file": "src/sim/play-shot.ts",
+   "location": {
+    "end": {
+     "column": 24,
+     "line": 333
+    },
+    "start": {
+     "column": 9,
+     "line": 333
+    }
+   },
+   "mutatorName": "EqualityOperator",
+   "replacement": "x > SCR_W - 10",
+   "status": "Survived",
+   "draw": 9
+  },
+  {
+   "id": "164",
+   "file": "src/sim/collision.ts",
+   "location": {
+    "end": {
+     "column": 66,
+     "line": 66
+    },
+    "start": {
+     "column": 49,
+     "line": 66
+    }
+   },
+   "mutatorName": "ConditionalExpression",
+   "replacement": "false",
+   "status": "Survived",
+   "draw": 11
+  },
+  {
+   "id": "165",
+   "file": "src/sim/collision.ts",
+   "location": {
+    "end": {
+     "column": 66,
+     "line": 66
+    },
+    "start": {
+     "column": 49,
+     "line": 66
+    }
+   },
+   "mutatorName": "EqualityOperator",
+   "replacement": "yi > this.height",
+   "status": "Survived",
+   "draw": 13
+  },
+  {
+   "id": "263",
+   "file": "src/sim/play-shot.ts",
+   "location": {
+    "end": {
+     "column": 24,
+     "line": 281
+    },
+    "start": {
+     "column": 19,
+     "line": 281
+    }
+   },
+   "mutatorName": "BooleanLiteral",
+   "replacement": "true",
+   "status": "Survived",
+   "draw": 14
+  },
+  {
+   "id": "181",
+   "file": "src/sim/play-shot.ts",
+   "location": {
+    "end": {
+     "column": 20,
+     "line": 238
+    },
+    "start": {
+     "column": 14,
+     "line": 238
+    }
+   },
+   "mutatorName": "ArithmeticOperator",
+   "replacement": "ix / t",
+   "status": "NoCoverage",
+   "draw": 15
+  },
+  {
+   "id": "200",
+   "file": "src/sim/play-shot.ts",
+   "location": {
+    "end": {
+     "column": 46,
+     "line": 241
+    },
+    "start": {
+     "column": 25,
+     "line": 241
+    }
+   },
+   "mutatorName": "EqualityOperator",
+   "replacement": "x + xTol >= SCR_W - 10",
+   "status": "NoCoverage",
+   "draw": 16
+  },
+  {
+   "id": "53",
+   "file": "src/sim/cityscape.ts",
+   "location": {
+    "end": {
+     "column": 55,
+     "line": 110
+    },
+    "start": {
+     "column": 34,
+     "line": 110
+    }
+   },
+   "mutatorName": "ArithmeticOperator",
+   "replacement": "MAX_HEIGHT - G_HEIGHT",
+   "status": "Survived",
+   "draw": 18
+  },
+  {
+   "id": "419",
+   "file": "src/sim/play-shot.ts",
+   "location": {
+    "end": {
+     "column": 24,
+     "line": 370
+    },
+    "start": {
+     "column": 16,
+     "line": 370
+    }
+   },
+   "mutatorName": "ConditionalExpression",
+   "replacement": "true",
+   "status": "Survived",
+   "draw": 19
+  },
+  {
+   "id": "338",
+   "file": "src/sim/play-shot.ts",
+   "location": {
+    "end": {
+     "column": 52,
+     "line": 333
+    },
+    "start": {
+     "column": 38,
+     "line": 333
+    }
+   },
+   "mutatorName": "EqualityOperator",
+   "replacement": "y > SCR_H - 3",
+   "status": "Survived",
+   "draw": 20
+  },
+  {
+   "id": "140",
+   "file": "src/sim/collision.ts",
+   "location": {
+    "end": {
+     "column": 45,
+     "line": 59
+    },
+    "start": {
+     "column": 29,
+     "line": 59
+    }
+   },
+   "mutatorName": "EqualityOperator",
+   "replacement": "xi > this.width",
+   "status": "Survived",
+   "draw": 21
+  },
+  {
+   "id": "179",
+   "file": "src/sim/play-shot.ts",
+   "location": {
+    "end": {
+     "column": 30,
+     "line": 237
+    },
+    "start": {
+     "column": 14,
+     "line": 237
+    }
+   },
+   "mutatorName": "ArithmeticOperator",
+   "replacement": "0.5 / (wind / 5)",
+   "status": "NoCoverage",
+   "draw": 22
+  },
+  {
+   "id": "201",
+   "file": "src/sim/play-shot.ts",
+   "location": {
+    "end": {
+     "column": 33,
+     "line": 241
+    },
+    "start": {
+     "column": 25,
+     "line": 241
+    }
+   },
+   "mutatorName": "ArithmeticOperator",
+   "replacement": "x - xTol",
+   "status": "NoCoverage",
+   "draw": 23
+  },
+  {
+   "id": "279",
+   "file": "src/sim/play-shot.ts",
+   "location": {
+    "end": {
+     "column": 19,
+     "line": 303
+    },
+    "start": {
+     "column": 7,
+     "line": 303
+    }
+   },
+   "mutatorName": "EqualityOperator",
+   "replacement": "velocity >= 2",
+   "status": "Survived",
+   "draw": 24
+  },
+  {
+   "id": "213",
+   "file": "src/sim/play-shot.ts",
+   "location": {
+    "end": {
+     "column": 71,
+     "line": 245
+    },
+    "start": {
+     "column": 20,
+     "line": 245
+    }
+   },
+   "mutatorName": "ArithmeticOperator",
+   "replacement": "1e-9 / (Math.abs(sy) + Math.abs(yi) + Math.abs(yg))",
+   "status": "NoCoverage",
+   "draw": 26
+  }
+ ],
+ "skipped": [
+  {
+   "id": "240",
+   "file": "src/sim/play-shot.ts",
+   "location": {
+    "end": {
+     "column": 39,
+     "line": 266
+    },
+    "start": {
+     "column": 26,
+     "line": 266
+    }
+   },
+   "mutatorName": "ArithmeticOperator",
+   "replacement": "a.angle * 180",
+   "status": "NoCoverage",
+   "draw": 1,
+   "reason": "qb64-only branch (cosSin path); the harness plays --target qbasic"
+  },
+  {
+   "id": "447",
+   "file": "src/sim/play-shot.ts",
+   "location": {
+    "end": {
+     "column": 21,
+     "line": 385
+    },
+    "start": {
+     "column": 5,
+     "line": 385
+    }
+   },
+   "mutatorName": "OptionalChaining",
+   "replacement": "hook('crater')",
+   "status": "Survived",
+   "draw": 6,
+   "reason": "hook is always passed in match-frames, so hook?.() and hook() are the same"
+  },
+  {
+   "id": "467",
+   "file": "src/sim/play-shot.ts",
+   "location": {
+    "end": {
+     "column": 88,
+     "line": 417
+    },
+    "start": {
+     "column": 62,
+     "line": 417
+    }
+   },
+   "mutatorName": "LogicalOperator",
+   "replacement": "a.target && DEFAULT_TARGET",
+   "status": "Survived",
+   "draw": 10,
+   "reason": "match-frames always passes target, so ?? and && give the same value"
+  },
+  {
+   "id": "318",
+   "file": "src/sim/play-shot.ts",
+   "location": {
+    "end": {
+     "column": 15,
+     "line": 325
+    },
+    "start": {
+     "column": 5,
+     "line": 325
+    }
+   },
+   "mutatorName": "UpdateOperator",
+   "replacement": "topWaits--",
+   "status": "Survived",
+   "draw": 12,
+   "reason": "topWaits only counts the Rest waits reported to pace; frames cannot see it"
+  },
+  {
+   "id": "242",
+   "file": "src/sim/play-shot.ts",
+   "location": {
+    "end": {
+     "column": 35,
+     "line": 268
+    },
+    "start": {
+     "column": 16,
+     "line": 268
+    }
+   },
+   "mutatorName": "ArithmeticOperator",
+   "replacement": "trig.sin / velocity",
+   "status": "NoCoverage",
+   "draw": 17,
+   "reason": "qb64-only branch (cosSin path); the harness plays --target qbasic"
+  },
+  {
+   "id": "424",
+   "file": "src/sim/play-shot.ts",
+   "location": {
+    "end": {
+     "column": 59,
+     "line": 374
+    },
+    "start": {
+     "column": 11,
+     "line": 374
+    }
+   },
+   "mutatorName": "ConditionalExpression",
+   "replacement": "false",
+   "status": "Survived",
+   "draw": 25,
+   "reason": "top-<S> frames are dropped by match-frames unless --top, so the hook call is not seen"
+  }
+ ]
+}
